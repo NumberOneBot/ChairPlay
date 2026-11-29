@@ -14,7 +14,7 @@ import io.github.numberonebot.chairplay.platform.MenuItem
  * follows the window's messages ahead of its own procedure (GLFW's), which still gets every other one.
  */
 internal class SystemMenu(private val items: List<MenuItem>) {
-    // The window procedure the hook hands messages on to, and the hook, kept from the garbage collector.
+    // The window procedure the hook hands messages on to, and the hook ([installed] keeps this menu).
     private var next: Pointer? = null
     private var hook: WinUser.WindowProc? = null
 
@@ -43,10 +43,15 @@ internal class SystemMenu(private val items: List<MenuItem>) {
             User32.INSTANCE.CallWindowProc(next, handle, message, wParam, lParam) ?: LRESULT(0)
         }
         hook = proc
+        installed += this
         next = User32.INSTANCE.SetWindowLongPtr(window, WinUser.GWL_WNDPROC, CallbackReference.getFunctionPointer(proc))
     }
 
     companion object {
+        // The installed menus, and with them their hooks, kept from the garbage collector: JNA frees a collected
+        // callback's code, and the window's next message would then crash the app (as ClientDrag keeps its own).
+        private val installed = mutableListOf<SystemMenu>()
+
         /** The [index]th item's id: a multiple of 16, as the low four bits are Windows' own, far below SC_SIZE (0xF000). */
         fun id(index: Int) = 0x0010 * (index + 1)
 
