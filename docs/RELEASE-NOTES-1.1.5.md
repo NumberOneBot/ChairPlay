@@ -11,6 +11,7 @@ This update can leave ChairPlay's button out of CarPlay, with F1 and the window 
 - **Settings files list the defaults as comments.** `settings.properties` and `input.properties` describe every setting with its default as a comment; only the settings you change are lines of their own, so new defaults reach you with updates. Your settings are kept.
 - **Car button for other apps.** Another app can show the car's own screen on its car display through the telemetry file, with a car button of its own (bit 15), as it shows CarPlay again with bit 14. See [Integrations](INTEGRATIONS.md).
 - **Sharing the CarPlay picture no longer closes ChairPlay.** With **Publish as a shared texture** on for **CarPlay picture** on the Experiments page, ChairPlay could close by itself during a CarPlay session.
+- **Window places survive an abrupt end.** ChairPlay closed abruptly, or the PC losing power, while it saved its windows' places could leave `window.properties` damaged, losing window places and the volume. The file is now replaced in one step.
 - **Num Enter works as Enter.** With **Global shortcuts** on, Num Enter pressed in another app also pressed Select in CarPlay. It now always selects in ChairPlay's windows and never acts as a global shortcut, as Enter.
 - **The controls window stays on its own virtual desktop.** Since 1.1.4, moving the controls window to another virtual desktop moved CarPlay's window with it. The controls window has its own taskbar button again, as before 1.1.4.
 

@@ -4,7 +4,6 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.util.Properties
 import kotlin.io.path.exists
-import kotlin.io.path.writeText
 
 /**
  * Where the window was: the top-left of its client area on the desktop and its size, in GLFW screen coordinates
@@ -198,7 +197,12 @@ internal fun readWindowState(dir: Path): Properties? {
     return runCatching { loadProperties(file, "") }.getOrNull()
 }
 
-/** Sets [values] in window.properties, each on its own line, leaving the other lines as they are. */
+/**
+ * Sets [values] in window.properties, each on its own line, leaving the other lines as they are. The file is replaced
+ * in one step: written in place, a write cut off (the process killed, the power gone) left its start as NUL bytes.
+ * One writer at a time, as the replacement goes through one temporary file.
+ */
+@Synchronized
 internal fun writeWindowState(dir: Path, values: List<Pair<String, String>>) {
     Files.createDirectories(dir)
     val file = dir.resolve(WindowPlacementStore.FILE)
@@ -207,5 +211,5 @@ internal fun writeWindowState(dir: Path, values: List<Pair<String, String>>) {
         val at = lines.indexOfFirst { it.startsWith("$key=") }
         if (at >= 0) lines[at] = "$key=$value" else lines += "$key=$value"
     }
-    file.writeText(lines.joinToString("\n", postfix = "\n"))
+    writeConfigText(file, lines.joinToString("\n", postfix = "\n"))
 }
