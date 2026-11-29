@@ -68,6 +68,14 @@ class CarIconConfigTest {
         assertEquals("ChairPlay", airPlay.oemLabel)
     }
 
+    // The CarPlay page's switch: the iPhone learns of the button as it connects.
+    @Test
+    fun `the car button's switch waits for the next connection and takes only true or false`() {
+        assertEquals(Applies.RECONNECT, EditableSettings.applies("car.button"))
+        assertEquals(emptyMap<String, String>(), EditableSettings.validate(mapOf("car.button" to "false"), emptyMap()))
+        assertEquals(setOf("car.button"), EditableSettings.validate(mapOf("car.button" to "maybe"), emptyMap()).keys)
+    }
+
     @Test
     fun `a small square icon is sent as it is`() {
         val dir = Files.createTempDirectory("chairplay-config")
