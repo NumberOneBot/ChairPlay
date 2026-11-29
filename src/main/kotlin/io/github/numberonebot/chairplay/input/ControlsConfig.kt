@@ -7,11 +7,11 @@ import java.util.Properties
 import io.github.numberonebot.chairplay.config.renderConfig
 
 /**
- * Everything a key can be bound to, with the setting that names its keys and the keys it has by default. An action
- * added after files were written ([yields]) gives up a default key such a file binds to another action. One that is not
- * [global] acts only in ChairPlay's windows, never as a global shortcut.
+ * Everything a key can be bound to, with the setting that names its keys and the keys it has by default. An action the
+ * file leaves out gives up a default key the file binds to another action: the user's line always wins (owner,
+ * 2026-11-29). One that is not [global] acts only in ChairPlay's windows, never as a global shortcut.
  */
-enum class ControlAction(val key: String, val defaults: String, val description: String, val yields: Boolean = false, val global: Boolean = true) {
+enum class ControlAction(val key: String, val defaults: String, val description: String, val global: Boolean = true) {
     KNOB_LEFT("key.knob.left", "Left", "tilt the knob left: focus moves left"),
     KNOB_RIGHT("key.knob.right", "Right", "tilt the knob right"),
     KNOB_UP("key.knob.up", "Up", "tilt the knob up"),
@@ -28,10 +28,10 @@ enum class ControlAction(val key: String, val defaults: String, val description:
     CALL_END("key.call.end", "F4", "end a call"),
     SIRI("key.siri", "S", "Siri"),
     // Not global: F1 in a game is the game's own help (owner, 2026-11-29).
-    SETTINGS("key.settings", "F1", "open the settings", yields = true, global = false),
+    SETTINGS("key.settings", "F1", "open the settings", global = false),
     RECONNECT("key.reconnect", "Ctrl+R", "end the CarPlay session gracefully and connect again"),
     SCREENSHOT("key.screenshot", "F12", "save the CarPlay screen as a PNG in the screenshots folder"),
-    FULLSCREEN("key.fullscreen", "F", "toggle the focused CarPlay or AltScreen window's full screen mode", yields = true),
+    FULLSCREEN("key.fullscreen", "F", "toggle the focused CarPlay or AltScreen window's full screen mode"),
     ALTSCREEN_CONTENT("key.altscreen.content", "F11", "switch the AltScreen between the HUD and the map view picked last"),
     ALTSCREEN_ZOOM_IN("key.altscreen.zoom.in", "Equal, Shift+Equal, KP_Add", "zoom the AltScreen map in"),
     ALTSCREEN_ZOOM_OUT("key.altscreen.zoom.out", "Minus, KP_Subtract", "zoom the AltScreen map out"),
@@ -41,9 +41,8 @@ enum class ControlAction(val key: String, val defaults: String, val description:
     VOLUME_MUTE("key.volume.mute", "Ctrl+M", "mute or unmute ChairPlay"),
     DRIVE(
         "key.drive", "F10", "drive the GPS car: the arrow keys then work the pedals and steer instead of moving through CarPlay, until pressed again",
-        yields = true,
     ),
-    GAUGES("key.gauges", "Shift+F10", "switch the GPS car's gauges between large and small, and save it", yields = true),
+    GAUGES("key.gauges", "Shift+F10", "switch the GPS car's gauges between large and small, and save it"),
 }
 
 /** A GLFW key code with the Shift, Ctrl and Alt bits that must be held. */
@@ -162,7 +161,8 @@ class ControlsConfig(
                     FIXED.firstOrNull { it.binding == binding && it.action != action }?.let { fixed ->
                         throw IllegalArgumentException("$FILE: ${action.key} = $value: ${fixed.reason}; take $text out of ${action.key}")
                     }
-                    if (written == null && action.yields && binding in bindings) continue
+                    // The file's own lines came first: a default key one of them took stays theirs.
+                    if (written == null && binding in bindings) continue
                     // The same key twice in one action, as an older file's "Enter, KP_Enter": once is enough.
                     if (bindings[binding] == action) continue
                     bindings[binding]?.let { other ->

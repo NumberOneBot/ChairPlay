@@ -44,16 +44,30 @@ class ControlsFileTest {
         assertTrue(Regex("(?m)^key\\.siri=").find(Files.readString(path)) == null)
     }
 
-    // A key bound elsewhere moves at once: the action it came from loses it in the same write.
+    private fun plain(): Map<String, String> =
+        java.util.Properties().apply { Files.newBufferedReader(path).use(::load) }.let { p -> p.stringPropertyNames().associateWith { p.getProperty(it) } }
+
+    // A key bound elsewhere moves at once. An action the user never changed stays unchanged, so later defaults still
+    // reach it; it just gives the key up (owner, 2026-11-29).
     @Test
-    fun `a key taken from another action leaves it`() {
+    fun `taking a key from an unwritten action leaves it unwritten`() {
         val controls = file()
 
         val result = saved(controls.save(mapOf("key.home" to "F3")))
 
-        assertEquals(mapOf("key.home" to "F3", "key.call.answer" to ""), result.changes)
+        assertEquals(mapOf("key.home" to "F3"), plain())
         assertEquals(ControlAction.HOME, result.config.bindings[KeyBinding(GLFW_KEY_F3, 0)])
-        assertTrue("\nkey.call.answer=\n" in Files.readString(path))
+        assertEquals(emptyList<String>(), result.config.keys(ControlAction.CALL_ANSWER))
+    }
+
+    // An action the user wrote loses the key in the same write, as before.
+    @Test
+    fun `taking a key from a written action rewrites it`() {
+        val controls = file("key.home=Home, F6, F7\n")
+
+        saved(controls.save(mapOf("key.siri" to "F6")))
+
+        assertEquals(mapOf("key.home" to "Home, F7", "key.siri" to "F6"), plain())
     }
 
     @Test
@@ -62,7 +76,7 @@ class ControlsFileTest {
 
         val result = saved(controls.save(mapOf("key.siri" to "Space")))
 
-        assertEquals("Enter", result.changes["key.select"])
+        assertEquals(mapOf("key.siri" to "Space"), result.changes)
         assertEquals(listOf("Enter"), result.config.keys(ControlAction.SELECT))
     }
 

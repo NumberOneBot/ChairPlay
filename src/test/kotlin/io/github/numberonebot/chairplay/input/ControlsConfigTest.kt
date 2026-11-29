@@ -50,6 +50,16 @@ class ControlsConfigTest {
         assertEquals("key.siri=F6\n", Files.readString(dir.resolve("controls.properties")))
     }
 
+    // The user's line always wins: an action he never changed gives up a default key he bound elsewhere, so a
+    // changed default can never stop the start (owner, 2026-11-29).
+    @Test
+    fun `a default gives up a key the file binds elsewhere`() {
+        val loaded = ControlsConfig.load(dirWith("key.siri = Home"))
+
+        assertEquals(ControlAction.SIRI, loaded.bindings[KeyBinding(GLFW_KEY_HOME, 0)])
+        assertEquals(emptyList<String>(), loaded.keys(ControlAction.HOME))
+    }
+
     // A start writes the file anew when it is stale: a written default becomes a comment, a change stays.
     @Test
     fun `the start rewrites a stale file`() {
@@ -149,7 +159,8 @@ class ControlsConfigTest {
         val cases = mapOf(
             "key.siri = Hyper+S" to "key.siri",
             "key.siri = Banana" to "key.siri",
-            "key.siri = F8" to "F8",
+            // Two lines the user wrote with one key: neither is a default to give way.
+            "key.siri = F8\nkey.home = F8" to "F8",
             "wheel.action = zoom" to "wheel.action",
             "wheel.invert = maybe" to "wheel.invert",
             "wheel.notches.per.step = 0" to "wheel.notches.per.step",

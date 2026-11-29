@@ -34,7 +34,8 @@ class ControlsFile(private val dir: Path) {
             val action = ControlAction.entries.firstOrNull { it.key == key } ?: continue
             val taken = names(value).mapNotNull(ControlsConfig::parseBinding).toSet()
             for (other in ControlAction.entries) {
-                if (other == action || other.key in changes) continue
+                // An action the user never wrote stays unwritten: it gives the key up by the user's line winning.
+                if (other == action || other.key in changes || (other.key !in plain && other.key !in all)) continue
                 val keys = all[other.key]?.let(::names) ?: current.keys(other)
                 val kept = keys.filter { ControlsConfig.parseBinding(it) !in taken }
                 if (kept.size != keys.size) all[other.key] = kept.joinToString(", ")
