@@ -11,9 +11,10 @@ import kotlin.io.path.writeText
 
 /**
  * Everything a key can be bound to, with the setting that names its keys and the keys it has by default. An action
- * added after files were written ([yields]) gives up a default key such a file binds to another action.
+ * added after files were written ([yields]) gives up a default key such a file binds to another action. One that is not
+ * [global] acts only in ChairPlay's windows, never as a global shortcut.
  */
-enum class ControlAction(val key: String, val defaults: String, val description: String, val yields: Boolean = false) {
+enum class ControlAction(val key: String, val defaults: String, val description: String, val yields: Boolean = false, val global: Boolean = true) {
     KNOB_LEFT("key.knob.left", "Left", "tilt the knob left: focus moves left"),
     KNOB_RIGHT("key.knob.right", "Right", "tilt the knob right"),
     KNOB_UP("key.knob.up", "Up", "tilt the knob up"),
@@ -29,7 +30,8 @@ enum class ControlAction(val key: String, val defaults: String, val description:
     CALL_ANSWER("key.call.answer", "F3", "answer a call"),
     CALL_END("key.call.end", "F4", "end a call"),
     SIRI("key.siri", "S", "Siri"),
-    SETTINGS("key.settings", "F1", "open the settings", yields = true),
+    // Not global: F1 in a game is the game's own help (owner, 2026-11-29).
+    SETTINGS("key.settings", "F1", "open the settings", yields = true, global = false),
     RECONNECT("key.reconnect", "Ctrl+R", "end the CarPlay session gracefully and connect again"),
     SCREENSHOT("key.screenshot", "F12", "save the CarPlay screen as a PNG in the screenshots folder"),
     FULLSCREEN("key.fullscreen", "F", "toggle the focused CarPlay or AltScreen window's full screen mode", yields = true),
@@ -80,6 +82,10 @@ class ControlsConfig(
 
     /** The keys [action] has whatever the file says: Escape for Back, Enter for Select. */
     fun fixedKeys(action: ControlAction): List<String> = FIXED.filter { it.action == action }.map { it.name }
+
+    /** Whether [key] with [mods] may act while another app has the focus: not a pinned key, nor one bound to an action that is not global. */
+    fun globalKey(key: Int, mods: Int): Boolean =
+        key !in PINNED_KEYS && bindings[KeyBinding(key, mods and MOD_MASK)]?.global != false
 
     fun summary(): String =
         "controls: ${bindings.values.toSet().size} actions, wheel=${if (wheel == WheelAction.NONE) "none" else "knob"}"

@@ -57,8 +57,8 @@ internal class AppGlobalKeys(
                 val callbacks = GlobalKeyboardCallbacks(
                     key = { key, phase, mods, background ->
                         if (generation == current) {
-                            // Enter and Escape, pinned to Select and Back, stay with the app that has the focus.
-                            val global = background && key !in ControlsConfig.PINNED_KEYS
+                            // Enter and Escape, pinned to Select and Back, and the settings' key stay with the app that has the focus.
+                            val global = background && config().globalKey(key, mods)
                             router.key(key, phase, mods, enabled && ready && global && !leases.active())
                             wake()
                         }
