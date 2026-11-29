@@ -11,6 +11,11 @@ New features and fixed bugs in ChairPlay.
 - F1 opens the settings, and goes back from them to CarPlay. The key can be changed on the Keyboard page, and it never acts as a global shortcut.
 - The CarPlay window's menu (its title bar icon) and the system tray icon's menu open the settings and show the controls and AltScreen windows. The tray icon's menu also has Exit.
 
+### Changed
+
+- Key bindings are kept in `input.properties` and start from the defaults: the old `controls.properties` is no longer read and can be deleted.
+- `settings.properties` and `input.properties` list every setting with its default as a comment; only the settings you change are lines of their own, so new defaults reach you with updates.
+
 ### Fixed
 
 - With **Publish as a shared texture** on for **CarPlay picture** on the Experiments page, ChairPlay could close by itself during a CarPlay session.
