@@ -1,5 +1,6 @@
 package io.github.numberonebot.chairplay.config
 
+import com.shilapi.xcertplay.airplay.AirPlayInfoPlist
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -66,6 +67,12 @@ class CarIconConfigTest {
 
         assertTrue(airPlay.icons.isEmpty())
         assertEquals("ChairPlay", airPlay.oemLabel)
+        // Left out of /info, the iPhone drew an empty tile where the button was (2026-11-29): it is told so.
+        val info = AirPlayInfoPlist.build(airPlay)
+        assertEquals(false, info["oemIconVisible"])
+        assertFalse(info.containsKey("oemIcons"))
+        Files.writeString(dir.resolve("settings.properties"), "car.button=true\n", StandardOpenOption.APPEND)
+        assertEquals(true, AirPlayInfoPlist.build(DesktopConfig(dir).airPlay)["oemIconVisible"])
     }
 
     // The CarPlay page's switch: the iPhone learns of the button as it connects.

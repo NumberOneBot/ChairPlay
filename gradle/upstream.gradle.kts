@@ -87,9 +87,11 @@ val upstreamCore by tasks.registering(Sync::class) {
             (
             "val displaySafe = display.safeArea ?: AirPlayInsets()" to "val displaySafe = area?.safeArea ?: display.safeArea ?: AirPlayInsets()"
             ),
+            // car.button off: with oemIconVisible left out, the iPhone drew an empty tile where the button was.
             "        if (config.icons.isNotEmpty()) {" to
                 "        io.github.numberonebot.chairplay.input.HandwritingHid.advertise(info,\n" +
                 "            experimental = config.keyboardInput, keyboard = config.keyboardInput)\n" +
+                "        if (config.icons.isEmpty()) info[\"oemIconVisible\"] = false\n" +
                 "        if (config.icons.isNotEmpty()) {",
         ),
         "com/shilapi/xcertplay/airplay/AirPlaySession.kt" to listOf(
