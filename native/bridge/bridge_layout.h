@@ -44,6 +44,7 @@
 #define CPB_BUTTON_END_CALL 4096u
 #define CPB_BUTTON_SIRI 8192u
 #define CPB_BUTTON_CARPLAY 16384u
+#define CPB_BUTTON_CAR 32768u
 
 /* cpb_telemetry.display_options, read in a record of 144 bytes or more: bit 0 the driver side, bits 1-2 the dock. */
 #define CPB_DISPLAY_RIGHT_HAND_DRIVE 1u

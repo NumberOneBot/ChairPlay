@@ -106,6 +106,8 @@ internal class AppControls(
     var fullscreen: () -> Unit = {}
     /** A game's CarPlay button: its car display shows CarPlay again; set once the audio exists. */
     var carPlayScreen: () -> Unit = {}
+    /** A game's car button: its car display shows the car's own screen; set once the audio exists. */
+    var carScreen: () -> Unit = {}
 
     fun close() {
         global.close()
@@ -154,6 +156,10 @@ internal class AppControls(
             carPlayScreen()
             return
         }
+        if (control == Control.CarScreen) {
+            carScreen()
+            return
+        }
         val session = expectedSession ?: return
         touchSender.execute {
             if (active() !== session) return@execute
@@ -168,7 +174,7 @@ internal class AppControls(
                 Control.NextAltscreenContent, Control.NextAltscreenCards, is Control.ShowAltscreenContent ->
                     altView.step(control, session)
                 Control.Fullscreen, Control.Screenshot, Control.Reconnect, is Control.VolumeStep, Control.MuteToggle, Control.DriveMode, Control.GaugeSize,
-                Control.CarPlayScreen -> Unit
+                Control.CarPlayScreen, Control.CarScreen -> Unit
             }
         }
     }

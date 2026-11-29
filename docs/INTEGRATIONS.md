@@ -92,6 +92,7 @@ ChairPlay decides what the car's display shows as a car's head unit does, and sa
 | Event | `screen` |
 |---|---|
 | CarPlay's car button (the first app on its home screen, ChairPlay's armchair here), or Back on CarPlay's home screen | 1: the car's own screen |
+| The app's car button (bit 15 of the telemetry's `buttons`, see [Controls](#controls)) | 1: the car's own screen |
 | Siri or a phone call, while the car's own screen shows | 0 for as long as it lasts, then 1 again, as CarPlay borrows a car's screen |
 | The app's CarPlay button (bit 14 of the telemetry's `buttons`, see [Controls](#controls)) | 0: CarPlay |
 | ChairPlay's window showing CarPlay again (Esc or **Show CarPlay** over its settings) | 0: CarPlay |
@@ -207,6 +208,7 @@ With bit 9, the app works CarPlay as ChairPlay's keys do, whether or not GPS spo
 | 12 | 4096 | End call | Ends a call as the bit turns on |
 | 13 | 8192 | Siri | Siri as the bit turns on |
 | 14 | 16384 | CarPlay | Shows CarPlay on the car's display again (`screen` 0 in the status file) as the bit turns on, as a car's CarPlay button does |
+| 15 | 32768 | Car | Shows the car's own screen (`screen` 1 in the status file) as the bit turns on, as a car's own button for its screen does |
 
 - Set a bit while the button is down and clear it when it is let go, every update. ChairPlay sees what is held at each read, so keep a bit set for at least 50 ms: a press shorter than one read can be missed.
 - The steps are counters, not presses: on each step add one to the field (or take one), and keep the sum. ChairPlay turns the knob, zooms, or steps the volume by the difference since its last read, so no step is lost however fast an encoder turns. They wrap round as 32-bit integers.
@@ -315,6 +317,7 @@ These snippets use [`bridge_layout.h`](../native/bridge/bridge_layout.h), whose 
 #define CPB_BUTTON_END_CALL 4096u
 #define CPB_BUTTON_SIRI 8192u
 #define CPB_BUTTON_CARPLAY 16384u
+#define CPB_BUTTON_CAR 32768u
 
 #define CPB_DISPLAY_RIGHT_HAND_DRIVE 1u
 #define CPB_DISPLAY_DOCK_AUTO 0u

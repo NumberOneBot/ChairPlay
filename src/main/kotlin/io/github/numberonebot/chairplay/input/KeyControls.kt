@@ -39,6 +39,8 @@ sealed interface Control {
     data object GaugeSize : Control
     /** A game's CarPlay button: its car display shows CarPlay again (BridgeScreen); nothing goes to the iPhone. */
     data object CarPlayScreen : Control
+    /** A game's car button: its car display shows the car's own screen (BridgeScreen); nothing goes to the iPhone. */
+    data object CarScreen : Control
 }
 
 /**

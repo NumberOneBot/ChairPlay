@@ -58,6 +58,14 @@ class BridgeControlsTest {
         assertEquals(emptyList<Control>(), update(buttons = CARPLAY))
     }
 
+    // The game's car button, as a car's own-screen button: its screen to the car, as the bit turns on.
+    @Test
+    fun `the car button gives the screen to the car as its bit turns on`() {
+        update()
+        assertEquals(listOf(Control.CarScreen), update(buttons = CAR))
+        assertEquals(emptyList<Control>(), update(buttons = CAR))
+    }
+
     // The counters' steps since the last record, however many there were between two reads: as the mouse wheel's.
     @Test
     fun `counters step the knob, the zoom and the volume by what they moved`() {
@@ -105,5 +113,6 @@ class BridgeControlsTest {
         const val END = 1 shl 12
         const val SIRI = 1 shl 13
         const val CARPLAY = 1 shl 14
+        const val CAR = 1 shl 15
     }
 }

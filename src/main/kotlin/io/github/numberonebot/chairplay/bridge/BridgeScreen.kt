@@ -2,9 +2,9 @@ package io.github.numberonebot.chairplay.bridge
 
 /**
  * Whose screen a game's car display shows, decided as a car's head unit decides it (owner, 2026-11-24): CarPlay's
- * until the car button (or Back on CarPlay's home screen, [carButton]) gives it to the car; CarPlay's again for as long
- * as Siri or a call lasts ([voice]), as CarPlay borrows a car's screen; and CarPlay's for good from the game's CarPlay
- * button ([carPlay]). Each change goes to [publish], [CARPLAY] or [CAR]. Nothing goes to the iPhone, which keeps
+ * until a car button (CarPlay's, Back on CarPlay's home screen, or the game's, [carButton]) gives it to the car;
+ * CarPlay's again for as long as Siri or a call lasts ([voice]), as CarPlay borrows a car's screen; and CarPlay's for
+ * good from the game's CarPlay button ([carPlay]). Each change goes to [publish], [CARPLAY] or [CAR]. Nothing goes to the iPhone, which keeps
  * sending its picture throughout.
  */
 class BridgeScreen(private val publish: (Int) -> Unit) {

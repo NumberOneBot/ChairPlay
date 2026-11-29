@@ -34,6 +34,7 @@ class BridgeControls {
             if (now.buttons and bit != 0 && was.buttons and bit == 0) pressControl(action)?.let(send)
         }
         if (now.buttons and CARPLAY != 0 && was.buttons and CARPLAY == 0) send(Control.CarPlayScreen)
+        if (now.buttons and CAR != 0 && was.buttons and CAR == 0) send(Control.CarScreen)
         // Int arithmetic wraps as the game's 32-bit counter does.
         (now.knobSteps - was.knobSteps).takeIf { it != 0 }?.let { send(Control.Knob(KnobInput(wheel = it), true)) }
         (now.zoomSteps - was.zoomSteps).takeIf { it != 0 }?.let { send(Control.MapZoom(it)) }
@@ -63,5 +64,7 @@ class BridgeControls {
         )
         /** The game's CarPlay button, no key's: its car display shows CarPlay again (BridgeScreen). */
         const val CARPLAY = 1 shl 14
+        /** The game's car button, no key's: its car display shows the car's own screen (BridgeScreen). */
+        const val CAR = 1 shl 15
     }
 }

@@ -117,7 +117,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
         audio.fadeOut()
         sessionDropped.get()()
         reconnect()
-    }) { controlsChanged.get()() }.apply { fullscreen = window::toggleFullscreen; carPlayScreen = audio.bridgeScreen::carPlay }
+    }) { controlsChanged.get()() }.apply { fullscreen = window::toggleFullscreen; carPlayScreen = audio.bridgeScreen::carPlay; carScreen = audio.bridgeScreen::carButton }
     val lockReady = CountDownLatch(1)
     val startBootstrap = AtomicReference<() -> Unit> {}
     val stopBootstrap = AtomicReference<() -> Unit> {}

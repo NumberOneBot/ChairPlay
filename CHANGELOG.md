@@ -4,6 +4,10 @@ New features and fixed bugs in ChairPlay.
 
 ## Unreleased
 
+### Added
+
+- Another app can show the car's own screen on its car display through the telemetry file, with a car button of its own (bit 15), as it shows CarPlay again with bit 14. See [Integrations](docs/INTEGRATIONS.md).
+
 ### Fixed
 
 - With **Publish as a shared texture** on for **CarPlay picture** on the Experiments page, ChairPlay could close by itself during a CarPlay session.
