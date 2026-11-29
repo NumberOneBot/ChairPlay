@@ -7,6 +7,7 @@ New features and fixed bugs in ChairPlay.
 ### Fixed
 
 - With **Publish as a shared texture** on for **CarPlay picture** on the Experiments page, ChairPlay could close by itself during a CarPlay session.
+- Since 1.1.4, moving the controls window to another virtual desktop moved CarPlay's window with it. The controls window is a window of its own again, with its own taskbar button, as before 1.1.4.
 
 ## 1.1.4 - 2026-11-26
 

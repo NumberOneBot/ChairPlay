@@ -16,16 +16,17 @@ import javax.imageio.ImageIO
  * WinRT notification that needs none, and AWT's SystemTray, in the image already (java.desktop), saves native code.
  * AWT starts only once the setting is on.
  */
-internal class AppTray(main: VideoWindow, altscreen: VideoWindow) {
-    private val windows = TrayWindows(main, listOf(altscreen), { it.visible }) { window, on -> window.commands.tray(on) }
+internal class AppTray(main: VideoWindow, others: List<VideoWindow>) {
+    private val windows = TrayWindows(main, others, { it.visible }) { window, on -> window.commands.tray(on) }
 
     @Volatile
     private var icon: TrayIcon? = null
 
     init {
         main.commands.onMinimized = { minimized -> if (minimized) windows.minimized() else windows.restored(main) }
-        // The AltScreen minimized alone goes to the taskbar: only its return (a call, its trigger) matters here.
-        altscreen.commands.onMinimized = { minimized -> if (!minimized) windows.restored(altscreen) }
+        // The AltScreen or the controls minimized alone goes to the taskbar: only its return (a call, its trigger)
+        // matters here.
+        others.forEach { other -> other.commands.onMinimized = { minimized -> if (!minimized) windows.restored(other) } }
         // No shutdown hook of its own: SystemTray.remove there waits for AWT's event thread, which no longer answers,
         // and the process never ends. AWT's own shutdown (WToolkit) deletes the icon.
     }

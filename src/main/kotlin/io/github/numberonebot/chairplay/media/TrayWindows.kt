@@ -3,9 +3,9 @@ package io.github.numberonebot.chairplay.media
 /**
  * Which of the app's windows wait in the system tray while [enabled] (window.tray), as the owner set it
  * (2026-11-26): minimizing [main] takes it there with each of [others] [shown] then (not hidden by its close button);
- * the others minimize to the taskbar as usual, so only [main] reports [minimized]. A click on the icon brings back all
+ * the others (the AltScreen, the controls) minimize to the taskbar as usual, so only [main] reports [minimized]. A click on the icon brings back all
  * that wait there, or takes the windows there when none does. [move] hides a window into the tray (true) or brings it
- * back (false). The windows Windows has [main] own (the controls) go and come back with it on their own.
+ * back (false).
  */
 internal class TrayWindows<W>(
     private val main: W,

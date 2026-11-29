@@ -27,7 +27,10 @@ internal class AppWindows(dir: Path, config: DesktopConfig, mainTitle: String) {
     val controls: VideoWindow
     val altscreen: VideoWindow
 
-    /** The system tray's icon (window.tray); the controls window, owned by CarPlay's, goes and comes with it. */
+    /**
+     * The system tray's icon (window.tray). The controls window is not owned by CarPlay's: owned, it would follow it to
+     * another virtual desktop (a user's report on 1.1.4).
+     */
     private val tray: AppTray
 
     init {
@@ -55,7 +58,6 @@ internal class AppWindows(dir: Path, config: DesktopConfig, mainTitle: String) {
                 it.onPlacement = { placement ->
                     runCatching { placements.save(placement, CONTROLS_SIZE) }.onFailure { error -> log("controls window place not saved: $error") }
                 }
-                it.commands.owner = main.commands
             }
         }
         // The altscreen (altscreen.enabled) gets a window of its own beside the main one; it takes no clicks, so a press
@@ -78,7 +80,7 @@ internal class AppWindows(dir: Path, config: DesktopConfig, mainTitle: String) {
                 }
             }
         }
-        tray = AppTray(main, altscreen).also { it.enabled(config.windowBehavior.tray) }
+        tray = AppTray(main, listOf(altscreen, controls)).also { it.enabled(config.windowBehavior.tray) }
     }
 
     fun saved(changes: Map<String, String>) {

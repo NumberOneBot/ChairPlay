@@ -10,13 +10,6 @@ class WindowCommands internal constructor(private val wake: () -> Unit, private 
     private val topmost = AtomicReference<Boolean?>()
     private val flashing = AtomicReference<Boolean?>()
     private val tray = AtomicReference<Boolean?>()
-    private var handle = 0L
-
-    /**
-     * The window this one belongs to, opened before it (the controls window's is CarPlay's, owner 2026-11-26): it has no
-     * taskbar button of its own, stays above it, and hides and comes back as that one is minimized and restored.
-     */
-    internal var owner: WindowCommands? = null
 
     /** Runs on the GL thread as the window is minimized (true) or comes back from minimized (false). */
     @Volatile
@@ -36,8 +29,6 @@ class WindowCommands internal constructor(private val wake: () -> Unit, private 
 
     /** Apply a saved preference before the newly created window is shown. */
     internal fun open(window: Long) {
-        handle = window
-        owner?.let { hooks.own(window, it.handle) }
         glfwSetWindowIconifyCallback(window) { _, minimized -> onMinimized(minimized) }
         applyTopmost(window)
     }
@@ -58,7 +49,6 @@ class WindowCommands internal constructor(private val wake: () -> Unit, private 
 
     private fun applyTray(window: Long, on: Boolean) {
         if (on) {
-            // Minimized first: Windows hides the windows it owns with it, and shows them again as it is restored.
             if (glfwGetWindowAttrib(window, GLFW_ICONIFIED) == GLFW_FALSE) glfwIconifyWindow(window)
             glfwHideWindow(window)
         } else {
