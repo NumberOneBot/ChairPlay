@@ -5,6 +5,7 @@ import com.sun.jna.platform.win32.User32
 import com.sun.jna.platform.win32.WinDef.HWND
 import com.sun.jna.platform.win32.WinUser
 import io.github.numberonebot.chairplay.platform.CloseWatch
+import io.github.numberonebot.chairplay.platform.MenuItem
 import io.github.numberonebot.chairplay.platform.WindowHooks
 import org.lwjgl.glfw.GLFWNativeWin32.glfwGetWin32Window
 
@@ -20,6 +21,8 @@ internal class WindowsWindowHooks : WindowHooks {
     }
 
     override fun dragByPicture(window: Long) = ClientDrag.install(nativeHandle(window))
+
+    override fun menu(window: Long, items: List<MenuItem>) = SystemMenu(items).install(nativeHandle(window))
 
     override fun mediaKeys(window: Long, key: (key: Int, action: Int, mods: Int) -> Unit) =
         MediaKeyHook.install(nativeHandle(window), key)

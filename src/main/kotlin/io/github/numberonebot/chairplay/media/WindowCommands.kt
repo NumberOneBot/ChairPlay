@@ -1,5 +1,6 @@
 package io.github.numberonebot.chairplay.media
 
+import io.github.numberonebot.chairplay.platform.MenuItem
 import io.github.numberonebot.chairplay.platform.WindowHooks
 import org.lwjgl.glfw.GLFW.*
 import java.util.concurrent.atomic.AtomicReference
@@ -27,10 +28,14 @@ class WindowCommands internal constructor(private val wake: () -> Unit, private 
     /** Hides the window, minimized and off the taskbar, for the system tray ([on]), or brings it back. */
     fun tray(on: Boolean) { tray.set(on); wake() }
 
+    /** Items for the window's own menu (its title bar icon's), set before it opens; none adds nothing. */
+    internal var menu: List<MenuItem> = emptyList()
+
     /** Apply a saved preference before the newly created window is shown. */
     internal fun open(window: Long) {
         glfwSetWindowIconifyCallback(window) { _, minimized -> onMinimized(minimized) }
         applyTopmost(window)
+        if (menu.isNotEmpty()) runCatching { hooks.menu(window, menu) }
     }
 
     /** [uiShown]: the settings page is to cover the window, which then leaves full screen (WindowFullscreen). */

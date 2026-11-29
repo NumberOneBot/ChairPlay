@@ -32,4 +32,7 @@ interface WindowHooks {
 
     /** Flashes the window's taskbar button until the window comes to the front ([on]), or stops it. */
     fun flash(window: Long, on: Boolean)
+
+    /** Adds [items] after a separator at the end of the window's own menu (its title bar icon's), picked on the GL thread. */
+    fun menu(window: Long, items: List<MenuItem>)
 }

@@ -15,6 +15,9 @@ internal interface WindowsRawApi : StdCallLibrary {
     fun GetRawInputData(input: Pointer, command: Int, data: Pointer?, size: IntByReference, header: Int): Int
     fun SetTimer(window: HWND, id: Pointer, millis: Int, callback: Pointer?): Pointer?
     fun KillTimer(window: HWND, id: Pointer): Boolean
+    fun GetSystemMenu(window: HWND, revert: Boolean): Pointer?
+    fun AppendMenu(menu: Pointer, flags: Int, id: Pointer?, text: String?): Boolean
+    fun EnableMenuItem(menu: Pointer, id: Int, flags: Int): Int
 
     companion object {
         val instance: WindowsRawApi by lazy { Native.load("user32", WindowsRawApi::class.java, W32APIOptions.DEFAULT_OPTIONS) }

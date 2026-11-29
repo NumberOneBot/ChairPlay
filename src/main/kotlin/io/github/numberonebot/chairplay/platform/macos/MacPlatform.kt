@@ -12,6 +12,7 @@ import io.github.numberonebot.chairplay.network.EthernetAdapter
 import io.github.numberonebot.chairplay.network.WlanConnection
 import io.github.numberonebot.chairplay.platform.Bluetooth
 import io.github.numberonebot.chairplay.platform.CloseWatch
+import io.github.numberonebot.chairplay.platform.MenuItem
 import io.github.numberonebot.chairplay.platform.DesktopShell
 import io.github.numberonebot.chairplay.platform.Feature
 import io.github.numberonebot.chairplay.platform.Firewall
@@ -80,6 +81,8 @@ private object MacWindows : WindowHooks {
     override fun mediaKeys(window: Long, key: (key: Int, action: Int, mods: Int) -> Unit) = notReady()
 
     override fun flash(window: Long, on: Boolean) = notReady()
+
+    override fun menu(window: Long, items: List<MenuItem>) = notReady()
 }
 
 private object MacBridge : GameBridge {

@@ -124,6 +124,8 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     val themeWatch = Executors.newSingleThreadScheduledExecutor { Thread(it, "theme-watch").apply { isDaemon = true } }
     val theme = CarPlayTheme(config.theme, themeWatch, touchSender, active::get).also { driving.carTheme = it::game }
     val gps = AtomicReference<AppGps?>()
+    // The windows the settings page's triggers and the menus show: the AltScreen's only while there is one.
+    val uiWindows = mapOf("altscreen" to altscreen.asUiWindow { altView.on }, "controls" to controlsWindow.asUiWindow())
     val ui = ChairPlayUi(dir, config, { Platforms.current.firewall.check(CarPlayConfig.PORT, config.uiServer.firewallPort, appLog) }, object : UiActions {
         override fun connect() = Thread({
             lockReady.await()
@@ -137,10 +139,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
             audio.fadeOut()
             Thread({ stopBootstrap.get()() }, "disconnect").apply { isDaemon = true }.start()
         }
-    }, window::repaint, ::log, buildMap {
-        put("altscreen", altscreen.asUiWindow { altView.on })
-        put("controls", controlsWindow.asUiWindow())
-    }, appControls.page, window.asUiMainWindow(), onBindings = { saved ->
+    }, window::repaint, ::log, uiWindows, appControls.page, window.asUiMainWindow(), onBindings = { saved ->
         bindings.set(saved)
         window.repaint()
         log(saved.summary())
@@ -178,7 +177,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     controlsChanged.set { ui.controlsChanged() }
     appControls.controlsPass = { controlsWindow.repaint() }
     appControls.gaugeSize = { ui.saveSettings(mapOf("gps.gauges" to driving.settings.gauges.other().key)) }
-    windowMenus(ui, appControls)
+    windowMenus(ui, appControls, windows, uiWindows)
     altscreen.onVisibility = {
         ui.windowsChanged()
         altView.visibilityChanged()
