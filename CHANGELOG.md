@@ -8,7 +8,7 @@ New features and fixed bugs in ChairPlay.
 
 - Another app can show the car's own screen on its car display through the telemetry file, with a car button of its own (bit 15), as it shows CarPlay again with bit 14. See [Integrations](docs/INTEGRATIONS.md).
 - **Car button** on the CarPlay page: turned off, CarPlay's home screen has no ChairPlay button, and Back there stays in CarPlay, as in cars without a button of their own. Applies at the next connection.
-- F1 opens the settings. The key can be changed on the Keyboard page, and it never acts as a global shortcut.
+- F1 opens the settings, and goes back from them to CarPlay. The key can be changed on the Keyboard page, and it never acts as a global shortcut.
 - The CarPlay window's menu (its title bar icon) and the system tray icon's menu open the settings and show the controls and AltScreen windows. The tray icon's menu also has Exit.
 
 ### Fixed
