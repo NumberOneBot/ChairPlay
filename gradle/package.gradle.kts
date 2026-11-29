@@ -164,7 +164,7 @@ val appHome: Provider<String> = providers.gradleProperty("chairplay.home")
 // tools and its cleanup journal). deploy keeps them, and the installer (gradle/installer.gradle.kts) refuses an image
 // holding any of them.
 val appDataFiles = listOf(
-    "settings.properties", "controls.properties", "window.properties", "carplay-icon.png", "identity.properties",
+    "settings.properties", "input.properties", "controls.properties", "window.properties", "carplay-icon.png", "identity.properties",
     "pairings/**", "offline-mfi/**", "logs/**", "screenshots/**", "ChairPlay.lock", "webview2/**", "cache/**",
 )
 project.extra["appDataFiles"] = appDataFiles
@@ -185,7 +185,7 @@ val syncApp by tasks.registering(Sync::class) {
     doFirst {
         val target = home.get()
         val entries = target.list().orEmpty()
-        val known = setOf("ChairPlay.exe", "settings.properties", "controls.properties", "carplay-icon.png", "identity.properties", "pairings", "offline-mfi")
+        val known = setOf("ChairPlay.exe", "settings.properties", "input.properties", "controls.properties", "carplay-icon.png", "identity.properties", "pairings", "offline-mfi")
         check(entries.isEmpty() || entries.any { it in known }) {
             "$target has files but no ChairPlay.exe or app data; refusing to replace its contents"
         }

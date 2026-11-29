@@ -68,7 +68,7 @@ while IFS= read -r -d '' meta && IFS= read -r -d '' path; do
             problems+=("$path: the app folder's data (offline-mfi, pairings, dist) never goes into git"); continue ;;
     esac
     case "$name" in
-        identity.properties | settings.properties | window.properties | controls.properties)
+        identity.properties | settings.properties | window.properties | controls.properties | input.properties)
             problems+=("$path: the app's own settings and identity file never goes into git"); continue ;;
     esac
     case "${name,,}" in
