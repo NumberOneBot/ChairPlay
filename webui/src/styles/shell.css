@@ -37,6 +37,12 @@ html:has(.shell) {
   font: inherit;
 }
 
+/* A button Tab reaches: a ring in the accent, as the tint has it; Chromium's own black ring was lost on the dark tints */
+.shell button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 /*
  * Through black, in step with the window's own fade (Fade.kt, 150 ms each half): going away the page dims at once,
  * faster than the window, so it is black well before the window hides it and the frame the web view keeps hidden is
