@@ -146,6 +146,11 @@ class UiModel(
     /** The car button on the CarPlay home screen. */
     fun carButton() = update { it.copy(screen = Screen.SETTINGS, waiting = false) }
 
+    /** The settings' key: the settings, or from them back to CarPlay, or to the start screen without a session. */
+    fun toggleSettings() {
+        if (state.screen != Screen.SETTINGS) show(Screen.SETTINGS) else if (!show(Screen.CARPLAY)) show(Screen.START)
+    }
+
     /** Shows [screen]; CarPlay only with a session. Returns whether it is shown. */
     fun show(screen: Screen): Boolean {
         var shown = false

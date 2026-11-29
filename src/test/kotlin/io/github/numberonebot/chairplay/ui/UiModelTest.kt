@@ -146,6 +146,22 @@ class UiModelTest {
         assertEquals(Screen.CARPLAY, model.state.screen)
     }
 
+    // The settings' key toggles, as F does full screen (owner, 2026-11-29): back to CarPlay, or the start screen without it.
+    @Test
+    fun `the settings' key opens the settings and leaves them again`() {
+        val model = model()
+        model.toggleSettings()
+        assertEquals(Screen.SETTINGS, model.state.screen)
+        model.toggleSettings()
+        assertEquals(Screen.START, model.state.screen)
+
+        model.sessionActive()
+        model.toggleSettings()
+        assertEquals(Screen.SETTINGS, model.state.screen)
+        model.toggleSettings()
+        assertEquals(Screen.CARPLAY, model.state.screen)
+    }
+
     @Test
     fun `CarPlay cannot be shown without a session`() {
         val model = model()

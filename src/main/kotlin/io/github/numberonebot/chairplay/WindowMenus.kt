@@ -11,7 +11,8 @@ import io.github.numberonebot.chairplay.ui.UiWindow
  * item shows its window and never hides it.
  */
 internal fun windowMenus(ui: ChairPlayUi, controls: AppControls, windows: AppWindows, uiWindows: Map<String, UiWindow>) {
-    controls.settings = ui::showSettings
+    // The key toggles, as F does full screen; a menu's item, chosen by sight, only opens them.
+    controls.settings = ui::toggleSettings
     val items = listOf(
         MenuItem("Settings") { ui.showSettings() },
         windowItem("Controls", uiWindows.getValue("controls")),
