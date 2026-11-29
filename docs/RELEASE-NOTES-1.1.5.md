@@ -1,0 +1,20 @@
+# ChairPlay 1.1.5
+
+This update can leave ChairPlay's button out of CarPlay, adds F1 and menus to reach the settings, lets another app switch its car display to the car's own screen, and fixes ChairPlay closing by itself while it shares the CarPlay picture and the controls window following CarPlay's to another virtual desktop.
+
+## What's changed
+
+- **Car button switch.** With **Car button** off on the CarPlay page, CarPlay's home screen has no ChairPlay button, and Back there stays in CarPlay, as in cars without a button of their own. Applies at the next connection.
+- **F1 for the settings.** F1 opens the settings and goes back from them to CarPlay. The key can be changed on the Keyboard page, and it never acts as a global shortcut.
+- **Window and tray menus.** The CarPlay window's menu (its title bar icon) and the system tray icon's menu open the settings and show the controls and AltScreen windows. The tray icon's menu also has Exit.
+- **Car button for other apps.** Another app can show the car's own screen on its car display through the telemetry file, with a car button of its own (bit 15), as it shows CarPlay again with bit 14. See [Integrations](INTEGRATIONS.md).
+- **Sharing the CarPlay picture no longer closes ChairPlay.** With **Publish as a shared texture** on for **CarPlay picture** on the Experiments page, ChairPlay could close by itself during a CarPlay session.
+- **The controls window stays on its own virtual desktop.** Since 1.1.4, moving the controls window to another virtual desktop moved CarPlay's window with it. The controls window has its own taskbar button again, as before 1.1.4.
+
+## Install or update
+
+Download **ChairPlay-1.1.5-setup.exe** from the [Releases page](https://github.com/NumberOneBot/ChairPlay/releases) and run it. Installation does not require administrator rights. Updates preserve settings, iPhone pairing, and MFi files. For the portable build, download **ChairPlay-1.1.5-portable.zip**: close ChairPlay, delete the **app**, **runtime**, and **helper** folders, and unpack the new zip over the old one.
+
+For problems, use **About > Report a problem** to include the app version in a new issue.
+
+[Full changelog](https://github.com/NumberOneBot/ChairPlay/blob/v1.1.5/CHANGELOG.md) · [Changes since v1.1.4](https://github.com/NumberOneBot/ChairPlay/compare/v1.1.4...v1.1.5)
