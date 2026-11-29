@@ -27,9 +27,21 @@ class ControlsFileTest {
         val result = saved(controls.save(mapOf("key.home" to "Home, F6")))
 
         val after = Files.readString(path)
-        assertEquals(before.replace("key.home=Home\n", "key.home=Home, F6\n"), after)
+        assertEquals(before.replace("#key.home=Home\n", "key.home=Home, F6\n"), after)
         assertEquals(ControlAction.HOME, result.config.bindings[KeyBinding(GLFW_KEY_F6, 0)])
         assertEquals(mapOf("key.home" to "Home, F6"), result.changes)
+    }
+
+    // Saving an action back to its defaults takes its line out of the user's: it is a comment again.
+    @Test
+    fun `saving an action back to its defaults comments its line`() {
+        val controls = file()
+
+        saved(controls.save(mapOf("key.siri" to "F6")))
+        saved(controls.save(mapOf("key.siri" to "S")))
+
+        assertTrue("\n#key.siri=S\n" in Files.readString(path))
+        assertTrue(Regex("(?m)^key\\.siri=").find(Files.readString(path)) == null)
     }
 
     // A key bound elsewhere moves at once: the action it came from loses it in the same write.
@@ -55,12 +67,13 @@ class ControlsFileTest {
     }
 
     @Test
-    fun `a setting the file lacks is added at its end`() {
-        val controls = file("# mine\nkey.home=Home\n")
+    fun `a save keeps the user's own lines and turns written defaults into comments`() {
+        val controls = file("# mine\nkey.home=Home, F6\nkey.back=Escape, Backspace\n")
 
         saved(controls.save(mapOf("key.siri" to "S, F2")))
 
-        assertEquals("# mine\nkey.home=Home\nkey.siri=S, F2\n", Files.readString(path))
+        val plain = java.util.Properties().apply { Files.newBufferedReader(path).use(::load) }
+        assertEquals(mapOf("key.home" to "Home, F6", "key.siri" to "S, F2"), plain.stringPropertyNames().associateWith { plain.getProperty(it) })
     }
 
     @Test

@@ -47,7 +47,7 @@ sealed interface Control {
 
 /**
  * The keyboard and mouse wheel as a car's knob, media keys and phone buttons, bound as [config] says
- * (controls.properties). Knob tilts (its X/Y axes nudge focus in a direction) and the select, back and home
+ * (input.properties). Knob tilts (its X/Y axes nudge focus in a direction) and the select, back and home
  * buttons hold until the key is released, so CarPlay can tell a long press; knob turns step at once, a held
  * key stepping on every [ControlsConfig.repeatEvery]-th repeat as upstream's CarPlayRemoteKeys does.
  * A key is released by its code alone, so letting go of a modifier first cannot leave a button held, nor can a

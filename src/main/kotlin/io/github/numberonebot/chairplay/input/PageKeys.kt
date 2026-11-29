@@ -8,7 +8,7 @@ import org.lwjgl.glfw.GLFW.GLFW_REPEAT
  * Keys pressed on a page of the web UI, which has the keyboard while it shows, handed on as if pressed on the window:
  * the same bindings, holds and repeats as [KeyControls]. Over the controls window's page every key of the app works;
  * over the settings only those that neither move about a page nor type ([worksOverSettings]), so the arrows, Enter,
- * Tab, Esc and Home stay the page's. Keys come by name, as controls.properties writes them ("Shift+F11", "Equal").
+ * Tab, Esc and Home stay the page's. Keys come by name, as input.properties writes them ("Shift+F11", "Equal").
  */
 class PageKeys(private val source: () -> ControlsConfig) {
     private val keys = KeyControls(source)

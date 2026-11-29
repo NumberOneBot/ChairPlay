@@ -1,6 +1,8 @@
 package io.github.numberonebot.chairplay.config
 
+import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.StandardCopyOption
 import kotlin.io.path.exists
 
 /** A commented group of settings in a template, with their default values. */
@@ -46,6 +48,25 @@ internal class ConfigTemplate(val header: String, val blocks: List<SettingBlock>
             for ((key, value) in unknown) append(escapeKey(key)).append('=').append(escapeValue(value)).append('\n')
         }
     }
+}
+
+/** Replaces [file] with [text] in one step, so a reader never sees half a file. */
+internal fun writeConfigText(file: Path, text: String) {
+    Files.createDirectories(file.toAbsolutePath().parent)
+    val temporary = file.resolveSibling("${file.fileName}.saving")
+    Files.writeString(temporary, text)
+    try {
+        Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
+    } finally {
+        Files.deleteIfExists(temporary)
+    }
+}
+
+/** Writes [template]'s text for [file]'s plain lines when the file is missing or says something else; returns that text. */
+internal fun renderConfig(file: Path, template: ConfigTemplate, remedy: String): String {
+    val text = template.render(readPlain(file, remedy))
+    if (!file.exists() || Files.readString(file) != text) writeConfigText(file, text)
+    return text
 }
 
 /** The plain lines of [file] (a commented line is not read); none when there is no file. */

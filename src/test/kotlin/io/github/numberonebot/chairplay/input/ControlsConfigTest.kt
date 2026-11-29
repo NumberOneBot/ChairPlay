@@ -9,27 +9,55 @@ import org.junit.Test
 import org.lwjgl.glfw.GLFW.*
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.Properties
 
 class ControlsConfigTest {
     private fun dirWith(vararg lines: String): Path = Files.createTempDirectory("chairplay-controls").also {
         if (lines.isNotEmpty()) Files.writeString(it.resolve(ControlsConfig.FILE), lines.joinToString("") { line -> "$line\n" })
     }
 
-    // The first start writes every action with its default keys, so the file documents itself.
+    private fun plainOf(dir: Path): Map<String, String> = Properties().apply {
+        Files.newBufferedReader(dir.resolve(ControlsConfig.FILE)).use(::load)
+    }.let { p -> p.stringPropertyNames().associateWith { p.getProperty(it) } }
+
+    // The first start writes every action commented at its default, so the file still lists them (owner, 2026-11-29).
     @Test
-    fun `a missing file is written with the defaults and loads as them`() {
+    fun `a missing file is written with every action commented at its default`() {
         val dir = dirWith()
 
         val loaded = ControlsConfig.load(dir)
 
         val text = Files.readString(dir.resolve(ControlsConfig.FILE))
-        // key=value without spaces, as settings.properties writes it.
-        for (action in ControlAction.entries) assertTrue("${action.key} missing", "\n${action.key}=" in text)
-        assertTrue("no spaces around =", " = " !in text.lines().filterNot { it.startsWith("#") }.joinToString("\n"))
+        for (action in ControlAction.entries) assertTrue("${action.key} missing", "\n#${action.key}=" in text)
+        assertEquals(emptyMap<String, String>(), plainOf(dir))
         assertEquals(ControlsConfig.DEFAULT.bindings, loaded.bindings)
         assertEquals(ControlsConfig.DEFAULT.bindings, ControlsConfig.load(dir).bindings)
         assertEquals(ControlAction.KNOB_PREVIOUS, loaded.bindings[KeyBinding(GLFW_KEY_TAB, GLFW_MOD_SHIFT)])
-        assertEquals(ControlAction.KNOB_NEXT, loaded.bindings[KeyBinding(GLFW_KEY_TAB, 0)])
+    }
+
+    // The bindings moved to input.properties: an older controls.properties is not read, nor touched (owner, 2026-11-30).
+    @Test
+    fun `the bindings file is input properties and an old controls file is not read`() {
+        val dir = dirWith()
+        Files.writeString(dir.resolve("controls.properties"), "key.siri=F6\n")
+
+        val loaded = ControlsConfig.load(dir)
+
+        assertEquals("input.properties", ControlsConfig.FILE)
+        assertEquals(ControlAction.SIRI, loaded.bindings[KeyBinding(GLFW_KEY_S, 0)])
+        assertNull(loaded.bindings[KeyBinding(GLFW_KEY_F6, 0)])
+        assertTrue(Files.exists(dir.resolve("input.properties")))
+        assertEquals("key.siri=F6\n", Files.readString(dir.resolve("controls.properties")))
+    }
+
+    // A start writes the file anew when it is stale: a written default becomes a comment, a change stays.
+    @Test
+    fun `the start rewrites a stale file`() {
+        val dir = dirWith("key.siri=S", "key.home=Home, F2")
+
+        ControlsConfig.load(dir)
+
+        assertEquals(mapOf("key.home" to "Home, F2"), plainOf(dir))
     }
 
     // The controls window labels each button with its first key, as the file names it.

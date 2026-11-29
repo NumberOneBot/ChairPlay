@@ -35,7 +35,7 @@ const APPLICATION_KEYS = new Set([
   'altscreen.always.on.top',
 ])
 
-/** The page a setting of settings.properties or controls.properties is on. */
+/** The page a setting of settings.properties or input.properties is on. */
 export function sectionOf(key: string): Section {
   if (key === 'updates.check.on.start') return 'about'
   if (APPLICATION_KEYS.has(key) || key.startsWith('log.')) return 'application'

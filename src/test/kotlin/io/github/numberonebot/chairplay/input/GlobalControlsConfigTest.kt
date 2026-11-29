@@ -13,9 +13,7 @@ class GlobalControlsConfigTest {
             val result = file.save(mapOf("global.enabled" to enabled))
             assertTrue(result is ControlsSave.Saved)
             assertEquals(before.bindings, file.read().bindings)
-            assertEquals(enabled, java.util.Properties().apply {
-                Files.newBufferedReader(dir.resolve(ControlsConfig.FILE)).use(::load)
-            }.getProperty("global.enabled"))
+            assertEquals(enabled == "true", file.read().globalEnabled)
         }
     }
 

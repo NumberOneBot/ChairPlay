@@ -1,8 +1,7 @@
 package io.github.numberonebot.chairplay.input
 
-import io.github.numberonebot.chairplay.config.SettingsFile
-import io.github.numberonebot.chairplay.config.editSettingsText
-import java.nio.file.Files
+import io.github.numberonebot.chairplay.config.readPlain
+import io.github.numberonebot.chairplay.config.writeConfigText
 import java.nio.file.Path
 
 /** What a save of the Keyboard page's changes came to. */
@@ -15,13 +14,12 @@ sealed interface ControlsSave {
 }
 
 /**
- * controls.properties as the Keyboard page changes it: each setting on its own line, comments and order kept, a
- * missing one added at the end ([SettingsFile]). A key that another action has moves at once: that action loses it in
+ * input.properties as the Keyboard page changes it, written whole from [CONTROLS_TEMPLATE]: a changed action is a plain
+ * line, one back at its defaults a comment again. A key that another action has moves at once: that action loses it in
  * the same write. Every change is checked with the start's own parser first, so its reasons read as the file's do.
  */
 class ControlsFile(private val dir: Path) {
     private val path = dir.resolve(ControlsConfig.FILE)
-    private val file = SettingsFile(path)
 
     /** The bindings as the file has them now. */
     fun read(): ControlsConfig = ControlsConfig.load(dir)
@@ -29,8 +27,8 @@ class ControlsFile(private val dir: Path) {
     @Synchronized
     fun save(changes: Map<String, String>): ControlsSave {
         require(changes.isNotEmpty()) { "nothing to save" }
-        val text = if (Files.exists(path)) Files.readString(path) else ControlsConfig.defaultText()
-        val current = runCatching { ControlsConfig.parse(text) }.getOrElse { return refused(changes, it) }
+        val plain = runCatching { readPlain(path, ControlsConfig.REMEDY) }.getOrElse { return refused(changes, it) }
+        val current = runCatching { ControlsConfig.parse(CONTROLS_TEMPLATE.render(plain)) }.getOrElse { return refused(changes, it) }
         val all = LinkedHashMap(changes)
         for ((key, value) in changes) {
             val action = ControlAction.entries.firstOrNull { it.key == key } ?: continue
@@ -42,8 +40,10 @@ class ControlsFile(private val dir: Path) {
                 if (kept.size != keys.size) all[other.key] = kept.joinToString(", ")
             }
         }
-        val config = runCatching { ControlsConfig.parse(editSettingsText(text, all)) }.getOrElse { return refused(changes, it) }
-        file.write(all)
+        // The exact text that will be written is what is checked: a value equal to its default goes back to a comment.
+        val text = CONTROLS_TEMPLATE.render(LinkedHashMap(plain).apply { putAll(all) })
+        val config = runCatching { ControlsConfig.parse(text) }.getOrElse { return refused(changes, it) }
+        writeConfigText(path, text)
         return ControlsSave.Saved(config, all)
     }
 

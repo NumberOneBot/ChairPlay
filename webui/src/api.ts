@@ -55,7 +55,7 @@ export type WindowsPlace =
 
 /** What the controls window shows beside its buttons (UiControls in Main.kt). */
 export interface ControlsState {
-  /** Each action's first key as controls.properties names it, by its name there without "key."; null when unbound. */
+  /** Each action's first key as input.properties names it, by its name there without "key."; null when unbound. */
   keys: Record<string, string | null>
   volume: { level: number; muted: boolean }
   /** What the AltScreen shows; null without an AltScreen. */
@@ -216,7 +216,7 @@ export interface SettingsData {
   audio: { outputs: string[]; inputs: string[]; defaultOutput?: string | null; defaultInput?: string | null }
 }
 
-/** One action of controls.properties, by its setting ("key.home"): its keys as the file names them, in order. */
+/** One action of input.properties, by its setting ("key.home"): its keys as the file names them, in order. */
 export interface ActionKeys {
   keys: string[]
   defaults: string[]
@@ -262,10 +262,10 @@ export interface Backend extends GpsBackend, SupportBackend {
   show(screen: Screen): Promise<boolean>
   /** Shows or hides a window; false when it is not available. Its new state comes with the next app state. */
   window(name: WindowName, visible: boolean): Promise<boolean>
-  /** Presses ([down]) or releases a controls window button: a key of controls.properties without "key.". */
+  /** Presses ([down]) or releases a controls window button: a key of input.properties without "key.". */
   control(action: string, down: boolean): Promise<void>
   /**
-   * Hands a key pressed on the page on to the app, as pressed on the window: its name as controls.properties writes
+   * Hands a key pressed on the page on to the app, as pressed on the window: its name as input.properties writes
    * it. [everything] over the controls window; over the settings the app takes only its own keys (F11, F12 and such).
    */
   key(name: string, phase: KeyPhase, everything: boolean): Promise<void>
@@ -290,7 +290,7 @@ export interface Backend extends GpsBackend, SupportBackend {
   showAltscreenFrame(view?: string): Promise<boolean>
   /** The key bindings; null when the app has none to change. */
   keyBindings(): Promise<ControlsData | null>
-  /** Saves controls.properties changes; the actions a key moved from are among those saved. */
+  /** Saves input.properties changes; the actions a key moved from are among those saved. */
   saveKeyBindings(changes: Record<string, string>): Promise<SaveOutcome>
   /**
    * Opens the settings in the PC's default browser, at their address on this PC or at [url], one of uiServer.urls;

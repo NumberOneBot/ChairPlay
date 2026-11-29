@@ -19,7 +19,7 @@ internal const val LATEST_RELEASE_DATE = "updates.latest.date"
 
 /**
  * The settings as the pages read and save them: settings.properties ([settings]) with when each change applies, the
- * sound devices ([audioDevices]) beside them, and controls.properties ([bindings]) for the Keyboard page. The stored
+ * sound devices ([audioDevices]) beside them, and input.properties ([bindings]) for the Keyboard page. The stored
  * Wi-Fi password never leaves: the page and the log learn only whether it is set. A save, and each connection's reading
  * of the settings ([connected]), tell the [model] what waits for a reconnection or a restart; a save tells [onSaved]
  * what changed, [onBindings] the bindings to put in force, and the pages ([changed]); a Wi-Fi network saved [connects]
@@ -192,7 +192,7 @@ internal class UiSettings(
 
     /**
      * The Keyboard page's bindings: each action's keys, defaults and fixed keys, and the wheel and repeat settings as
-     * controls.properties names them; null when the app has none to change.
+     * input.properties names them; null when the app has none to change.
      */
     fun controls(): Map<String, Any?>? {
         val config = bindings?.read() ?: return null

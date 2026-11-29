@@ -2,12 +2,9 @@ package io.github.numberonebot.chairplay.input
 
 import org.lwjgl.glfw.GLFW.*
 import java.io.StringReader
-import java.nio.file.Files
 import java.nio.file.Path
 import java.util.Properties
-import kotlin.io.path.exists
-import io.github.numberonebot.chairplay.config.loadProperties
-import kotlin.io.path.writeText
+import io.github.numberonebot.chairplay.config.renderConfig
 
 /**
  * Everything a key can be bound to, with the setting that names its keys and the keys it has by default. An action
@@ -55,7 +52,7 @@ data class KeyBinding(val key: Int, val mods: Int)
 enum class WheelAction { KNOB, NONE }
 
 /**
- * Key bindings and mouse-wheel flags from `controls.properties` in the app folder, written with the defaults
+ * Key bindings and mouse-wheel flags from `input.properties` in the app folder, written with the defaults
  * and their documentation on the first start. A setting left out keeps its default; an empty one turns the
  * action off. Mistakes stop the start with the setting named, so a typo never silently loses a control.
  */
@@ -91,14 +88,16 @@ class ControlsConfig(
         "controls: ${bindings.values.toSet().size} actions, wheel=${if (wheel == WheelAction.NONE) "none" else "knob"}"
 
     companion object {
-        const val FILE = "controls.properties"
+        /** The bindings' file; an older controls.properties is not read (owner, 2026-11-30). */
+        const val FILE = "input.properties"
+        internal const val REMEDY = "delete it to get the default keys back"
 
-        private const val REPEAT = "key.repeat.every"
-        private const val ZOOM_REPEAT = "key.zoom.repeat.every"
-        private const val WHEEL = "wheel.action"
-        private const val INVERT = "wheel.invert"
-        private const val NOTCHES = "wheel.notches.per.step"
-        private const val GLOBAL = "global.enabled"
+        internal const val REPEAT = "key.repeat.every"
+        internal const val ZOOM_REPEAT = "key.zoom.repeat.every"
+        internal const val WHEEL = "wheel.action"
+        internal const val INVERT = "wheel.invert"
+        internal const val NOTCHES = "wheel.notches.per.step"
+        internal const val GLOBAL = "global.enabled"
         private val MODIFIERS = mapOf("shift" to GLFW_MOD_SHIFT, "ctrl" to GLFW_MOD_CONTROL, "alt" to GLFW_MOD_ALT)
         internal const val MOD_MASK = GLFW_MOD_SHIFT or GLFW_MOD_CONTROL or GLFW_MOD_ALT
 
@@ -135,15 +134,8 @@ class ControlsConfig(
         // Lazy: parse needs KEY_NAMES, which is initialised below.
         val DEFAULT: ControlsConfig by lazy { parse(Properties()) }
 
-        /** Reads [FILE] in [dir], writing it with the defaults first if it is not there. */
-        fun load(dir: Path): ControlsConfig {
-            val file = dir.resolve(FILE)
-            if (!file.exists()) {
-                Files.createDirectories(dir)
-                file.writeText(defaultText())
-            }
-            return parse(loadProperties(file, "delete it to get the default keys back"))
-        }
+        /** Reads [FILE] in [dir], writing it first when it is missing or stale (a default written plainly, an old description). */
+        fun load(dir: Path): ControlsConfig = parse(renderConfig(dir.resolve(FILE), CONTROLS_TEMPLATE, REMEDY))
 
         /** [FILE]'s [text] as the start reads it; a mistake throws with the setting named. */
         internal fun parse(text: String): ControlsConfig = parse(Properties().apply { load(StringReader(text)) })
@@ -262,37 +254,6 @@ class ControlsConfig(
                 "kp_equal" to GLFW_KEY_KP_EQUAL,
                 "mediaprevious" to MediaKeys.PREVIOUS, "mediaplaypause" to MediaKeys.PLAY_PAUSE, "medianext" to MediaKeys.NEXT,
             ))
-        }
-
-        /** controls.properties with every action at its default keys, as the first start or deploy writes it. */
-        fun defaultText(): String = buildString {
-            append("# ChairPlay controls, read at start. Delete this file to get the defaults back.\n\n")
-            append("# action=keys, separated by commas; leave it empty to turn the action off.\n")
-            append("# Keys: 'A'-'Z', '0'-'9', 'F1'-'F25', 'Left', 'Right', 'Up', 'Down', 'Enter', 'Space', 'Tab', 'Escape',\n")
-            append("# 'Backspace', 'Insert', 'Delete', 'Home', 'End', 'PageUp', 'PageDown', 'KP_0'-'KP_9' (Num Enter is Enter),\n")
-            append("# 'KP_Add', 'KP_Subtract', 'Minus', 'Equal', 'Comma', 'Period', 'Slash', ... named after their place on\n")
-            append("# a US keyboard, so letters work in any layout. A raw GLFW key code is written '#290'.\n")
-            append("# The keyboard's track keys, 'MediaPrevious', 'MediaPlayPause' and 'MediaNext', always do what they say.\n")
-            append("# Modifiers: 'Shift+', 'Ctrl+', 'Alt+' (for example 'Ctrl+Shift+S').\n")
-            append("\n")
-            for (action in ControlAction.entries) {
-                append("# ${action.description}\n")
-                append("${action.key}=${action.defaults}\n")
-            }
-            append("\n")
-            append("# A held key-bound knob turn steps on every N-th key repeat.\n")
-            append("$REPEAT=3\n")
-            append("# A held AltScreen zoom key steps on every N-th key repeat; '0' steps once a press.\n")
-            append("$ZOOM_REPEAT=10\n")
-            append("# Use the same shortcuts in other apps too; the other app still receives every key.\n")
-            append("$GLOBAL=false\n")
-            append("\n")
-            append("# Mouse wheel: 'knob' turns the knob (scrolling down is forward), 'none' ignores the wheel.\n")
-            append("$WHEEL=knob\n")
-            append("# 'true' makes scrolling up forward, 'false' keeps down forward.\n")
-            append("$INVERT=false\n")
-            append("# Wheel notches per knob step.\n")
-            append("$NOTCHES=1\n")
         }
     }
 }

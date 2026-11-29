@@ -1,4 +1,4 @@
-// Fakes for the tests: app states, and the key bindings of a fresh controls.properties; the backend is fakeBackend.ts.
+// Fakes for the tests: app states, and the key bindings of a fresh input.properties; the backend is fakeBackend.ts.
 // Also how the tests find a control: by its data-testid, never by the words it shows (CLAUDE.md).
 import { screen } from '@testing-library/react'
 import type { AppState, ControlsData, SettingsData } from './api'
@@ -139,7 +139,7 @@ const DEFAULT_KEYS: [string, string[]][] = [
   ['key.gauges', ['Shift+F10']],
 ]
 
-/** The bindings as a fresh controls.properties has them. */
+/** The bindings as a fresh input.properties has them. */
 /** The keys each action has whatever the file says, as the app reports them. */
 const FIXED_KEYS: Record<string, string[]> = {
   'key.back': ['Escape'],

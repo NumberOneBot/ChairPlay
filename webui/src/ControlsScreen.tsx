@@ -3,7 +3,7 @@ import type { AppState, Backend } from './api'
 import { icons } from './controlsIcons'
 import { useKeysToApp } from './shell/useKeysToApp'
 
-/** Key names as Windows writes them: controls.properties says Escape, Equal and KP_Add for Esc, = and Num +. */
+/** Key names as Windows writes them: input.properties says Escape, Equal and KP_Add for Esc, = and Num +. */
 const KEY_LABELS: Record<string, string> = {
   escape: 'Esc',
   equal: '=',

@@ -90,14 +90,14 @@ fun interface UiSafeAreaFrame {
 /** The controls window's page: the car's buttons, and what it shows beside them. Safe from any thread. */
 interface UiControls {
     /**
-     * Presses ([down]) or releases the button [action] names: a key of controls.properties without its "key."
+     * Presses ([down]) or releases the button [action] names: a key of input.properties without its "key."
      * ("knob.select", "volume.up"). False when there is no such button.
      */
     fun control(action: String, down: Boolean): Boolean
 
     /**
      * A key pressed on a page, which has the keyboard while it shows, handed on as if pressed on the window: its name
-     * as controls.properties writes it ("Shift+F11"), [phase] "press", "repeat" or "release". [everything] over the
+     * as input.properties writes it ("Shift+F11"), [phase] "press", "repeat" or "release". [everything] over the
      * controls window's page; over the settings only the keys that neither move about the page nor type work. False
      * when the key does nothing there.
      */
@@ -257,11 +257,11 @@ interface UiApi {
 
     /**
      * The Keyboard page's bindings: each action's keys, defaults and fixed keys, and the wheel and repeat settings as
-     * controls.properties names them; null when the app has none to change.
+     * input.properties names them; null when the app has none to change.
      */
     fun controls(): Map<String, Any?>?
 
-    /** Saves controls.properties [changes] and puts them in force at once, or says why the start would refuse them. */
+    /** Saves input.properties [changes] and puts them in force at once, or says why the start would refuse them. */
     fun saveControls(changes: Map<String, String>): SaveResult
 
     /** Waits up to [timeoutMillis] for [version] to differ from [seen], and returns it. */

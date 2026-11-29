@@ -30,7 +30,7 @@ interface Wait {
 }
 
 /**
- * The key bindings of controls.properties, the wheel, and the key repeat. Changes apply at once. A keycap clicked waits
+ * The key bindings of input.properties, the wheel, and the key repeat. Changes apply at once. A keycap clicked waits
  * for the next key and takes it; + waits for one more; a right-click removes a key. A key another action has moves
  * here; Esc cancels the wait; Escape always goes back and Enter always selects, so their keycaps are locked.
  */
@@ -102,7 +102,7 @@ export function KeyboardPage({ state, backend, settings }: { state: AppState; ba
 
   if (!loaded) return null
   if (!data)
-    return <Message tone="warn" head="No key bindings." text="This ChairPlay has no controls.properties to change." />
+    return <Message tone="warn" head="No key bindings." text="This ChairPlay has no input.properties to change." />
 
   const value = (key: string) => data.settings[key] ?? ''
   const changedActions = Object.entries(data.actions).filter(([, action]) => action.keys.join() !== action.defaults.join())

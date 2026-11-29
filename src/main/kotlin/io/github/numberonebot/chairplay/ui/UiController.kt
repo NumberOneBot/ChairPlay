@@ -32,7 +32,7 @@ class UiController(
     private val audioDevices: () -> AudioDeviceNames = ::currentAudioDevices,
     /** The main window, whose size the CarPlay page compares with the picture's; null in tests without one. */
     private val mainWindow: UiMainWindow? = null,
-    /** controls.properties, which the Keyboard page changes; null where there is none to change. */
+    /** input.properties, which the Keyboard page changes; null where there is none to change. */
     private val bindings: ControlsFile? = null,
     /** Puts bindings the Keyboard page saved in force: the next key press reads them. */
     private val onBindings: (ControlsConfig) -> Unit = {},
