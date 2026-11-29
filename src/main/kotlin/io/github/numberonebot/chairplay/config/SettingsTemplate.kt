@@ -253,10 +253,3 @@ internal val SETTINGS_TEMPLATE = listOf(
     ),
 )
 
-/** A commented group of settings in the template, with their default values. */
-internal class SettingBlock(val comment: String, vararg entries: Pair<String, String>) {
-    val entries = entries.toList()
-
-    fun text(shown: List<Pair<String, String>>): String =
-        comment.lines().joinToString("") { "# $it\n" } + shown.joinToString("") { (key, value) -> "$key=$value\n" }
-}

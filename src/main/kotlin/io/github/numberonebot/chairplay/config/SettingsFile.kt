@@ -143,7 +143,7 @@ private fun unescape(c: Char): Char = when (c) {
 }
 
 /** Properties' escapes for a value: backslashes, leading spaces and tabs; other characters go as UTF-8. */
-private fun escapeValue(value: String): String {
+internal fun escapeValue(value: String): String {
     val out = StringBuilder()
     // Properties skips the spaces that start a value unless they are escaped.
     var leading = true
@@ -160,7 +160,7 @@ private fun escapeValue(value: String): String {
     return out.toString()
 }
 
-private fun escapeKey(key: String): String = buildString {
+internal fun escapeKey(key: String): String = buildString {
     for (c in key) {
         if (c == '=' || c == ':' || c == ' ' || c == '#' || c == '!' || c == '\\') append('\\')
         append(c)
