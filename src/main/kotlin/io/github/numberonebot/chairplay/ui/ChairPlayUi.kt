@@ -266,6 +266,11 @@ class ChairPlayUi(
     /** The car button on the CarPlay home screen: the settings screen covers CarPlay, or shows in the browser. */
     override fun carButton() = model.carButton()
 
+    /** The settings' key and the menus' Settings: the settings screen covers CarPlay. Safe from any thread. */
+    fun showSettings() {
+        model.show(Screen.SETTINGS)
+    }
+
     override fun close() {
         timeSaver.cancel()
         saveCarPlayTime()

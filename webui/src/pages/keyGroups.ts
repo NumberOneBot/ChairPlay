@@ -45,6 +45,7 @@ export const keyGroups = (): [group: string, actions: [key: string, label: strin
   [
     'ChairPlay',
     [
+      ['key.settings', 'Settings', 'Open the settings'],
       ['key.reconnect', 'Reconnect', 'End the CarPlay session gracefully and connect again'],
       ['key.screenshot', 'Screenshot', 'Save the CarPlay screen as a PNG file in the screenshots folder'],
       ['key.fullscreen', 'Full screen', 'Toggle full screen for the focused CarPlay or AltScreen window'],

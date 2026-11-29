@@ -178,6 +178,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     controlsChanged.set { ui.controlsChanged() }
     appControls.controlsPass = { controlsWindow.repaint() }
     appControls.gaugeSize = { ui.saveSettings(mapOf("gps.gauges" to driving.settings.gauges.other().key)) }
+    windowMenus(ui, appControls)
     altscreen.onVisibility = {
         ui.windowsChanged()
         altView.visibilityChanged()

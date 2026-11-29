@@ -108,6 +108,8 @@ internal class AppControls(
     var carPlayScreen: () -> Unit = {}
     /** A game's car button: its car display shows the car's own screen; set once the audio exists. */
     var carScreen: () -> Unit = {}
+    /** The settings' key: the settings over CarPlay; set once the UI exists (WindowMenus). */
+    var settings: () -> Unit = {}
 
     fun close() {
         global.close()
@@ -152,6 +154,10 @@ internal class AppControls(
             reconnect()
             return
         }
+        if (control == Control.Settings) {
+            settings()
+            return
+        }
         if (control == Control.CarPlayScreen) {
             carPlayScreen()
             return
@@ -174,7 +180,7 @@ internal class AppControls(
                 Control.NextAltscreenContent, Control.NextAltscreenCards, is Control.ShowAltscreenContent ->
                     altView.step(control, session)
                 Control.Fullscreen, Control.Screenshot, Control.Reconnect, is Control.VolumeStep, Control.MuteToggle, Control.DriveMode, Control.GaugeSize,
-                Control.CarPlayScreen, Control.CarScreen -> Unit
+                Control.CarPlayScreen, Control.CarScreen, Control.Settings -> Unit
             }
         }
     }

@@ -29,6 +29,7 @@ enum class ControlAction(val key: String, val defaults: String, val description:
     CALL_ANSWER("key.call.answer", "F3", "answer a call"),
     CALL_END("key.call.end", "F4", "end a call"),
     SIRI("key.siri", "S", "Siri"),
+    SETTINGS("key.settings", "F1", "open the settings", yields = true),
     RECONNECT("key.reconnect", "Ctrl+R", "end the CarPlay session gracefully and connect again"),
     SCREENSHOT("key.screenshot", "F12", "save the CarPlay screen as a PNG in the screenshots folder"),
     FULLSCREEN("key.fullscreen", "F", "toggle the focused CarPlay or AltScreen window's full screen mode", yields = true),

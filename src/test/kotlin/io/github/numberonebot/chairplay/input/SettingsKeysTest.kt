@@ -1,0 +1,26 @@
+package io.github.numberonebot.chairplay.input
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+import org.lwjgl.glfw.GLFW.GLFW_KEY_F1
+import org.lwjgl.glfw.GLFW.GLFW_PRESS
+import org.lwjgl.glfw.GLFW.GLFW_RELEASE
+
+/** The settings' key: the way to them with the car button off (car.button). */
+class SettingsKeysTest {
+    @Test
+    fun `F1 asks for the settings once per press`() {
+        val keys = KeyControls()
+        assertEquals(Control.Settings, keys.key(GLFW_KEY_F1, GLFW_PRESS, 0))
+        assertNull(keys.key(GLFW_KEY_F1, GLFW_RELEASE, 0))
+    }
+
+    // A file written before the action existed keeps its own F1.
+    @Test
+    fun `a file binding F1 elsewhere keeps it`() {
+        val config = ControlsConfig.parse("key.siri=F1")
+        assertEquals(Control.Siri, KeyControls(config).key(GLFW_KEY_F1, GLFW_PRESS, 0))
+        assertEquals(emptyList<String>(), config.keys(ControlAction.SETTINGS))
+    }
+}

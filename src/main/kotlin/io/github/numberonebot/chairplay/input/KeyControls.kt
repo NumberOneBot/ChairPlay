@@ -19,6 +19,8 @@ sealed interface Control {
     /** Saves what is on the CarPlay screen; nothing goes to the iPhone. */
     data object Screenshot : Control
     data object Fullscreen : Control
+    /** Shows the settings over CarPlay, as CarPlay's car button does; nothing goes to the iPhone. */
+    data object Settings : Control
     /** Ends the session as closing the window does and starts the connection over. */
     data object Reconnect : Control
     /** Zooms the altscreen's map [steps] times, in when positive (PhoneControl.mapZoom). */
@@ -153,6 +155,7 @@ internal fun pressControl(action: ControlAction): Control? = when (action) {
     ControlAction.CALL_END -> Control.Telephony(CallKey.HANG_UP)
     ControlAction.SIRI -> Control.Siri
     ControlAction.SCREENSHOT -> Control.Screenshot
+    ControlAction.SETTINGS -> Control.Settings
     ControlAction.RECONNECT -> Control.Reconnect
     ControlAction.ALTSCREEN_CONTENT -> Control.NextAltscreenContent
     ControlAction.ALTSCREEN_CARDS -> Control.NextAltscreenCards
