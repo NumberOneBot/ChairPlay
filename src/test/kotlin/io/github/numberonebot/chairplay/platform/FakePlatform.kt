@@ -62,6 +62,8 @@ internal class FakePlatform(
     override fun updateToast(toast: UpdateToast) = Unit
 
     override fun openFile(title: String, filterName: String, patterns: List<String>, folder: Path): Path? = null
+
+    override fun trayIcon(tooltip: String, clicked: () -> Unit, menu: () -> List<List<MenuItem>>): AutoCloseable = AutoCloseable {}
 }
 
 /** A global keyboard that counts its starts and closes and is ready when started. */

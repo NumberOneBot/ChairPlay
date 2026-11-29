@@ -51,6 +51,12 @@ internal interface Platform {
     /** The picture and the telemetry shared with games; the system's library loads when it is first used. */
     val bridge: GameBridge
 
+    /**
+     * The app's icon in the system tray, [tooltip] on hover, until closed: a click calls [clicked], and the menu shows
+     * [menu]'s groups, asked each time it opens. Throws when the system has no tray.
+     */
+    fun trayIcon(tooltip: String, clicked: () -> Unit, menu: () -> List<List<MenuItem>>): AutoCloseable
+
     /** The source of keys pressed while another window has focus; it listens once started. */
     fun globalKeyboard(callbacks: GlobalKeyboardCallbacks): GlobalKeyboardSource
 

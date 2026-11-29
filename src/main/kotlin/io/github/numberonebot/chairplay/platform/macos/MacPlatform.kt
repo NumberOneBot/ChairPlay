@@ -58,6 +58,8 @@ internal class MacPlatform : Platform {
     override val windowHooks: WindowHooks = MacWindows
     override val bridge: GameBridge = MacBridge
 
+    override fun trayIcon(tooltip: String, clicked: () -> Unit, menu: () -> List<List<MenuItem>>): AutoCloseable = notReady()
+
     override fun globalKeyboard(callbacks: GlobalKeyboardCallbacks): GlobalKeyboardSource = notReady()
 
     override fun webView(userData: Path, debug: Boolean): WebViewBackend = notReady()

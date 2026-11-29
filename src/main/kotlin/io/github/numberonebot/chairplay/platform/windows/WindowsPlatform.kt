@@ -10,6 +10,7 @@ import io.github.numberonebot.chairplay.platform.GameBridge
 import io.github.numberonebot.chairplay.platform.HardwareVideo
 import io.github.numberonebot.chairplay.platform.KeepAliveTuning
 import io.github.numberonebot.chairplay.platform.LocationSource
+import io.github.numberonebot.chairplay.platform.MenuItem
 import io.github.numberonebot.chairplay.platform.OneCopyClaim
 import io.github.numberonebot.chairplay.platform.PcNetwork
 import io.github.numberonebot.chairplay.platform.Platform
@@ -39,6 +40,9 @@ internal class WindowsPlatform : Platform {
     }
     override val windowHooks: WindowHooks by lazy { WindowsWindowHooks() }
     override val bridge: GameBridge by lazy { WindowsGameBridge }
+
+    override fun trayIcon(tooltip: String, clicked: () -> Unit, menu: () -> List<List<MenuItem>>): AutoCloseable =
+        WindowsTray(tooltip, clicked, menu)
 
     override fun globalKeyboard(callbacks: GlobalKeyboardCallbacks): GlobalKeyboardSource = WindowsRawKeyboard(callbacks)
 
