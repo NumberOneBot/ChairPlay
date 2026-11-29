@@ -4,6 +4,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import kotlin.io.path.exists
+import kotlin.io.path.readText
 
 /** A commented group of settings in a template, with their default values. */
 internal class SettingBlock(val comment: String, vararg entries: Pair<String, String>) {
@@ -61,7 +62,8 @@ internal fun writeConfigText(file: Path, text: String) {
 /** Writes [template]'s text for [file]'s plain lines when the file is missing or says something else; returns that text. */
 internal fun renderConfig(file: Path, template: ConfigTemplate, remedy: String): String {
     val text = template.render(readPlain(file, remedy))
-    if (!file.exists() || Files.readString(file) != text) writeConfigText(file, text)
+    // readText, as loadProperties reads: bytes that are not UTF-8 are U+FFFD, not an error (DamagedFile).
+    if (!file.exists() || file.readText() != text) writeConfigText(file, text)
     return text
 }
 

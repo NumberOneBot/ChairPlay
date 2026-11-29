@@ -49,6 +49,16 @@ class SettingsFileTest {
         assertEquals("metric", settings.read()["gps.units"])
     }
 
+    // A file saved in an ANSI editor reads its odd bytes as U+FFFD, as loadProperties does, and never stops the start.
+    @Test
+    fun `a file that is not UTF-8 still starts`() {
+        Files.write(file, "wifi.ssid=Гараж\n".toByteArray(charset("windows-1251")))
+
+        val effective = startSettings(file, SETTINGS_TEMPLATE, "delete it")
+
+        assertTrue(effective.getProperty("wifi.ssid").isNotEmpty())
+    }
+
     @Test
     fun `a start writes nothing when the file is current`() {
         startSettings(file, SETTINGS_TEMPLATE, "delete it")

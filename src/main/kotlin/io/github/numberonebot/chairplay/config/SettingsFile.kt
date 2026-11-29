@@ -33,6 +33,9 @@ internal fun escapeValue(value: String): String {
             '\\' -> out.append("\\\\")
             '\t' -> out.append("\\t")
             '\u000c' -> out.append("\\f")
+            // A hand-typed `\n` reads as a line break; written raw it would split the line in two.
+            '\n' -> out.append("\\n")
+            '\r' -> out.append("\\r")
             ' ' -> out.append(if (leading) "\\ " else " ")
             else -> out.append(c)
         }
@@ -43,7 +46,11 @@ internal fun escapeValue(value: String): String {
 
 internal fun escapeKey(key: String): String = buildString {
     for (c in key) {
-        if (c == '=' || c == ':' || c == ' ' || c == '#' || c == '!' || c == '\\') append('\\')
-        append(c)
+        when (c) {
+            '\n' -> append("\\n")
+            '\r' -> append("\\r")
+            '=', ':', ' ', '#', '!', '\\' -> append('\\').append(c)
+            else -> append(c)
+        }
     }
 }

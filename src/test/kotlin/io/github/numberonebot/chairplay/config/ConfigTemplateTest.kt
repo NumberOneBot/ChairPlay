@@ -35,7 +35,7 @@ class ConfigTemplateTest {
 
     @Test
     fun `special characters survive a round trip`() {
-        for (value in listOf("back\\slash", "  leading", "#hash", "a=b", "Ünï")) {
+        for (value in listOf("back\\slash", "  leading", "#hash", "a=b", "Ünï", "a\nb", "c\rd")) {
             assertEquals(value, parsed(template.render(mapOf("a" to value)))["a"])
         }
     }
