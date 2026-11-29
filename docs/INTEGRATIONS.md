@@ -91,7 +91,7 @@ ChairPlay decides what the car's display shows as a car's head unit does, and sa
 
 | Event | `screen` |
 |---|---|
-| CarPlay's car button (the first app on its home screen, ChairPlay's armchair here), or Back on CarPlay's home screen | 1: the car's own screen |
+| CarPlay's car button (the first app on its home screen, ChairPlay's armchair here), or Back on CarPlay's home screen. With **Car button** off on the CarPlay page, CarPlay has no such button and Back there stays in CarPlay: neither changes `screen` | 1: the car's own screen |
 | The app's car button (bit 15 of the telemetry's `buttons`, see [Controls](#controls)) | 1: the car's own screen |
 | Siri or a phone call, while the car's own screen shows | 0 for as long as it lasts, then 1 again, as CarPlay borrows a car's screen |
 | The app's CarPlay button (bit 14 of the telemetry's `buttons`, see [Controls](#controls)) | 0: CarPlay |
