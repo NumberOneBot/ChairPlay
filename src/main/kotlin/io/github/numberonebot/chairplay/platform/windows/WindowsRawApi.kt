@@ -21,6 +21,8 @@ internal interface WindowsRawApi : StdCallLibrary {
     fun CreatePopupMenu(): Pointer?
     fun TrackPopupMenu(menu: Pointer, flags: Int, x: Int, y: Int, reserved: Int, window: HWND, rect: Pointer?): Int
     fun DestroyMenu(menu: Pointer): Boolean
+    fun GetDpiForSystem(): Int
+    fun GetSystemMetricsForDpi(index: Int, dpi: Int): Int
 
     companion object {
         val instance: WindowsRawApi by lazy { Native.load("user32", WindowsRawApi::class.java, W32APIOptions.DEFAULT_OPTIONS) }

@@ -5,7 +5,8 @@ import com.sun.jna.Pointer
 import com.sun.jna.Structure
 import com.sun.jna.platform.win32.Guid
 import com.sun.jna.platform.win32.Kernel32
-import com.sun.jna.platform.win32.Shell32
+import com.sun.jna.WString
+import com.sun.jna.ptr.PointerByReference
 import com.sun.jna.platform.win32.User32
 import com.sun.jna.platform.win32.WinDef.HICON
 import com.sun.jna.platform.win32.WinDef.HWND
@@ -133,15 +134,18 @@ internal class WindowsTray(
         return ShellTray.instance.Shell_NotifyIconW(message, data)
     }
 
-    // The exe's own small icon, the one its taskbar button shows.
+    // The exe's own icon at the size the tray draws at the display scale, which its file holds (16 to 256 pixels): a
+    // smaller one is blurred up. shortcut: the size is the one at start; a scale changed later takes a restart.
     private fun appIcon(): HICON? {
         val exe = ProcessHandle.current().info().command().orElse(null) ?: return null
-        val small = arrayOfNulls<HICON>(1)
-        return if (Shell32.INSTANCE.ExtractIconEx(exe, 0, null, small, 1) > 0) small[0] else null
+        val size = raw.GetSystemMetricsForDpi(SM_CXSMICON, raw.GetDpiForSystem())
+        val icon = PointerByReference()
+        return if (ShellTray.instance.SHDefExtractIconW(WString(exe), 0, 0, icon, null, size) == 0) HICON(icon.value) else null
     }
 
     private interface ShellTray : StdCallLibrary {
         fun Shell_NotifyIconW(message: Int, data: NotifyIconData): Boolean
+        fun SHDefExtractIconW(file: WString, index: Int, flags: Int, large: PointerByReference?, small: PointerByReference?, size: Int): Int
 
         companion object {
             val instance: ShellTray by lazy { Native.load("shell32", ShellTray::class.java) }
@@ -172,6 +176,7 @@ internal class WindowsTray(
     }
 
     private companion object {
+        const val SM_CXSMICON = 49
         const val WM_NULL = 0x0000
         const val WM_CLOSE = 0x0010
         const val WM_CONTEXTMENU = 0x007B
