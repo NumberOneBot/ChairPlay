@@ -1,5 +1,5 @@
 import type { AppState, Backend } from '../api'
-import { Group, Row } from '../shell/controls'
+import { Group, Row, Switch } from '../shell/controls'
 import type { Settings } from '../shell/useSettings'
 import { ActualSize, Changed, parts, pendingOf, SafeArea, SizeRows } from './parts'
 
@@ -33,6 +33,7 @@ const LOOK_KEYS = [
   'display.safe.draw.outside',
   'display.corners',
   'display.touch',
+  'car.button',
 ]
 
 /** The picture CarPlay draws: its size and frame rate, how large it is, its look, and the safe area. */
@@ -149,6 +150,16 @@ export function CarPlayPage({ state, backend, settings }: { state: AppState; bac
           ['square', 'Square'],
           ['rounded', 'Rounded'],
         ])}
+      </Row>
+      <Row title="Show ChairPlay's button on the CarPlay home screen. It and Back on the home screen open these settings">
+        {/* Blank in the file is on, as the app reads it. */}
+        <Switch
+          label="Car button"
+          checked={settings.value('car.button') !== 'false'}
+          onChange={(on) => settings.save({ 'car.button': String(on) })}
+          testId="carplay-car-button"
+        />
+        <Changed keys={['car.button']} pending={pending} />
       </Row>
       <Group title="Safe area" note="Pixels at each edge" />
       <SafeArea settings={settings} prefix="display.safe" label="Insets" pending={pending} />

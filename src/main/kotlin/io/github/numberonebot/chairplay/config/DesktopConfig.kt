@@ -221,6 +221,9 @@ class DesktopConfig private constructor(private val dir: Path, startedWith: Desk
     val carLabel: String = settings.getProperty("car.label")?.trim()?.ifEmpty { null } ?: DEFAULT_CAR_LABEL
     internal val homeIcon = carIcon(dir, settings.getProperty("car.icon"))
 
+    /** car.button: whether the iPhone gets that button; without it, its requests for the car's screen open nothing. */
+    val carButton: Boolean = settings.booleanSetting("car.button", true)
+
     val hardwareVideo: Boolean = settings.choiceSetting("video.decoder", true, mapOf("hardware" to true, "software" to false))
 
     /** The settings as settings.properties has them now, with this start's identity and pairings. */

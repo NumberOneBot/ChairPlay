@@ -36,7 +36,8 @@ object CarPlayConfig {
         spatialAudio = config.spatialAudio,
         cluster = config.cluster?.toCarPlay(),
         oemLabel = config.carLabel,
-        icons = listOf(config.homeIcon),
+        // No icon: upstream leaves the button out of /info, as a car without one does.
+        icons = if (config.carButton) listOf(config.homeIcon) else emptyList(),
     )
 
     /**

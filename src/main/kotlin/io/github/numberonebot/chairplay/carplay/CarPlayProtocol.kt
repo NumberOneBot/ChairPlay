@@ -30,7 +30,10 @@ internal class CarPlayProtocol(
     private val sink = CarPlayMediaSink(audio.screens, audio.renderer, ::log, audio.microphone, config.echoCancellation,
         audio.duckSetting, audio.bufferedStatus, voice = audio.bridgeScreen::voice)
     private val data = CarPlayDataFeed(if (config.logCarPlayData) CarPlayDataLog(dir.resolve("logs"), log = ::log) else null)
-    private val bootstrap = WirelessBootstrap(config, sink, textInput.listener(carPlaySessions(carButton)), data).apply {
+    // car.button as the connection running told the iPhone, not as the file has it since: declared before bootstrap.
+    @Volatile
+    private var carButtonShown = config.carButton
+    private val bootstrap = WirelessBootstrap(config, sink, textInput.listener(carPlaySessions(carButton) { carButtonShown }), data).apply {
         // The iPhone's GPS for each connection that identifies with the GPS on, as the settings have it then: the car.
         newLocation = { _ -> CarPlayLocation(driving, ::log, gate = gpsGate) }
     }
@@ -41,7 +44,14 @@ internal class CarPlayProtocol(
     val connection: PhoneConnection get() = bootstrap
 
     /** Hears the settings each bring-up offers the iPhone its screens by, read from the file then, on its thread. */
-    var onConnection: (DesktopConfig) -> Unit by bootstrap::onConnection
+    var onConnection: (DesktopConfig) -> Unit = {}
+        set(value) {
+            field = value
+            bootstrap.onConnection = { now ->
+                carButtonShown = now.carButton
+                value(now)
+            }
+        }
 
     /** Ends the session, then the data log, then the screens, the microphones and the sound. */
     override fun close() {

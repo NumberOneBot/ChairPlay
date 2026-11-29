@@ -101,7 +101,7 @@ class SessionListenerTest {
     fun `the car button reaches the UI`() {
         sessions.linked(FakeLink())
 
-        carPlaySessions(sessions::carButton).onHostUiRequested(idleSession())
+        carPlaySessions(sessions::carButton) { true }.onHostUiRequested(idleSession())
 
         assertEquals(listOf("changed", "active", "car button"), calls)
         assertEquals(Screen.SETTINGS, model.state.screen)

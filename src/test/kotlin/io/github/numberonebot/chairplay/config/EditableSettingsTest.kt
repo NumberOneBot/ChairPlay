@@ -31,6 +31,14 @@ class EditableSettingsTest {
         assertEquals(setOf("car.label"), result.keys)
     }
 
+    // The car button's switch: the iPhone learns of the button as it connects.
+    @Test
+    fun `the car button waits for the next connection and takes only true or false`() {
+        assertEquals(Applies.RECONNECT, EditableSettings.applies("car.button"))
+        assertEquals(emptyMap<String, String>(), errors("car.button" to "false"))
+        assertEquals(setOf("car.button"), errors("car.button" to "maybe").keys)
+    }
+
     // Every setting the pages show: the iPhone, the CarPlay screen, the AltScreen, and the sound.
     @Test
     fun `the pages' settings can change`() {

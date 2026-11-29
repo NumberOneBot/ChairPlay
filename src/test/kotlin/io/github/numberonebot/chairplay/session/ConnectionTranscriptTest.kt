@@ -66,7 +66,7 @@ class ConnectionTranscriptTest : WirelessBootstrapFixture() {
         val links = SessionListener(active, ui, window, MainTitle(window, config), theme) {
             events += "changed, active ${(active.get() as CarPlayLink?)?.session?.let(::number) ?: "none"}"
         }
-        val base = carPlaySessions(links::carButton)
+        val base = carPlaySessions(links::carButton) { true }
         val sessionOne = AtomicReference<AirPlaySession>()
         val sessions = object : AirPlaySessionListener by base {
             override fun onSessionActive(session: AirPlaySession) {

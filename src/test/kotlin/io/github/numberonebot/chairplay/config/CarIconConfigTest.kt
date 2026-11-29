@@ -23,6 +23,7 @@ class CarIconConfigTest {
 
         assertEquals("ChairPlay", airPlay.deviceName)
         assertEquals("ChairPlay", airPlay.oemLabel)
+        assertTrue(DesktopConfig(dir).carButton)
         val icon = airPlay.icons.single()
         assertEquals(192, icon.widthPixels)
         assertEquals(192, icon.heightPixels)
@@ -52,6 +53,19 @@ class CarIconConfigTest {
         val image = ImageIO.read(ByteArrayInputStream(airPlay.icons.single().data))
         assertEquals(192 to 192, image.width to image.height)
         assertFalse(Files.exists(dir.resolve("carplay-icon.png")))
+    }
+
+    // Upstream leaves oemIconVisible and oemIcons out of /info with no icon, as a car without the button does.
+    @Test
+    fun `the car button can be left off`() {
+        val dir = Files.createTempDirectory("chairplay-config")
+        writeTestSettings(dir)
+        Files.writeString(dir.resolve("settings.properties"), "car.button=false\n", StandardOpenOption.APPEND)
+
+        val airPlay = DesktopConfig(dir).airPlay
+
+        assertTrue(airPlay.icons.isEmpty())
+        assertEquals("ChairPlay", airPlay.oemLabel)
     }
 
     @Test
