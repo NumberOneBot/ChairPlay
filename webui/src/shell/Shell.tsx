@@ -14,6 +14,7 @@ import { Message } from './controls'
 import { SECTIONS, type Section } from './sections'
 import { SupportCard } from './SupportCard'
 import { Toolbar } from './Toolbar'
+import { useBlurWhenHidden } from './useBlurWhenHidden'
 import { useKeyboardFocus } from './useKeyboardFocus'
 import { useKeysToApp } from './useKeysToApp'
 import { useSettings } from './useSettings'
@@ -64,6 +65,7 @@ export function Shell({ state, backend }: { state: AppState; backend: Backend })
   // F11, F12 and the app's other keys work over the settings as over CarPlay.
   useKeysToApp(backend, false)
   useKeyboardFocus(backend, state.controls?.globalKeyboard?.enabled === true)
+  useBlurWhenHidden()
 
   useEffect(() => {
     if (!showable) return
