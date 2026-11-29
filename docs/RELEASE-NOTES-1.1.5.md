@@ -1,6 +1,6 @@
 # ChairPlay 1.1.5
 
-This update can leave ChairPlay's button out of CarPlay, adds F1 and menus to reach the settings, lets another app switch its car display to the car's own screen, and fixes ChairPlay closing by itself while it shares the CarPlay picture and the controls window following CarPlay's to another virtual desktop.
+This update can leave ChairPlay's button out of CarPlay, with F1 and the window and tray menus as the ways to the settings. Another app can now switch its car display to the car's own screen. Two fixes: ChairPlay no longer closes by itself while it shares the CarPlay picture, and the controls window no longer follows CarPlay's to another virtual desktop.
 
 ## What's changed
 
