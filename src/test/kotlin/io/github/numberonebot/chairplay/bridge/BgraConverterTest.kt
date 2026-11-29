@@ -2,6 +2,7 @@ package io.github.numberonebot.chairplay.bridge
 
 import io.github.numberonebot.chairplay.media.DecodedFrame
 import io.github.numberonebot.chairplay.media.FramePool
+import org.bytedeco.javacpp.BytePointer
 import org.junit.Test
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -18,6 +19,19 @@ class BgraConverterTest {
     private fun first(converter: BgraConverter, frame: DecodedFrame): IntArray {
         val out = converter.convert(frame, converter.buffer(frame.width, frame.height))
         return IntArray(4) { out.get(it).toInt() and 0xFF }
+    }
+
+    @Test
+    fun `sws_scale gets four planes and four strides`() {
+        // sws_scale reads four entries of each array whatever the format; shorter ones crashed the process.
+        swsPlanes(BytePointer(1L)).use { planes ->
+            assertEquals(4L, planes.capacity())
+            for (i in 1L..3L) assertTrue(planes.get(BytePointer::class.java, i)?.isNull ?: true)
+        }
+        swsStrides(5120).use { strides ->
+            assertEquals(4L, strides.capacity())
+            assertEquals(listOf(5120, 0, 0, 0), (0L..3L).map { strides.get(it) })
+        }
     }
 
     @Test

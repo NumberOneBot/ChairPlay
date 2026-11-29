@@ -18,6 +18,13 @@ internal interface PictureConverter : Closeable {
     fun convert(frame: DecodedFrame, out: ByteBuffer): ByteBuffer
 }
 
+// sws_scale reads four entries of its plane and stride arrays whatever the format: shorter arrays let it read
+// past their native memory, which crashed the process once one ended at a page's end.
+internal fun swsPlanes(vararg planes: BytePointer): PointerPointer<BytePointer> =
+    PointerPointer<BytePointer>(*Array(4) { planes.getOrNull(it) ?: BytePointer() })
+
+internal fun swsStrides(vararg strides: Int) = IntPointer(*IntArray(4) { strides.getOrElse(it) { 0 } })
+
 /**
  * Turns a decoded YUV420P picture into packed BGRA the way the window draws it: BT.709 limited range in,
  * full range out (see `PictureGl`). Not thread safe; the video decoder thread owns it.
@@ -60,11 +67,10 @@ internal class BgraConverter : PictureConverter {
             address = context.address(); width = frame.width; height = frame.height
             setups++
         }
-        val planes = PointerPointer<BytePointer>(3L)
-            .put(0, BytePointer(frame.y)).put(1, BytePointer(frame.u)).put(2, BytePointer(frame.v))
-        val sourceStrides = IntPointer(*frame.strides)
-        val target = PointerPointer<BytePointer>(1L).put(0, BytePointer(out))
-        val targetStride = IntPointer(frame.width * 4)
+        val planes = swsPlanes(BytePointer(frame.y), BytePointer(frame.u), BytePointer(frame.v))
+        val sourceStrides = swsStrides(*frame.strides)
+        val target = swsPlanes(BytePointer(out))
+        val targetStride = swsStrides(frame.width * 4)
         try {
             check(sws_scale(context, planes, sourceStrides, 0, frame.height, target, targetStride) == frame.height) {
                 "incomplete BGRA frame"

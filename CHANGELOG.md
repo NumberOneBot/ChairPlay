@@ -2,6 +2,12 @@
 
 New features and fixed bugs in ChairPlay.
 
+## Unreleased
+
+### Fixed
+
+- With **Publish as a shared texture** on for **CarPlay picture** on the Experiments page, ChairPlay could close by itself during a CarPlay session.
+
 ## 1.1.4 - 2026-11-26
 
 ### Added
