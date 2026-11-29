@@ -45,6 +45,10 @@ internal class TrayWindows<W>(
         if (waiting.isEmpty()) minimized() else bringBack()
     }
 
+    /** Brings back all that waits in the tray, before the tray menu's item shows a window; none waiting moves nothing. */
+    @Synchronized
+    fun restore() = bringBack()
+
     // The main window last: the window brought back last takes the focus.
     private fun bringBack() {
         val back = waiting.sortedBy { it == main }

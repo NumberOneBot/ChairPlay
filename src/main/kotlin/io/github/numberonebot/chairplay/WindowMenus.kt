@@ -6,17 +6,19 @@ import io.github.numberonebot.chairplay.ui.UiWindow
 
 /**
  * The ways to the settings besides CarPlay's car button, which car.button can leave out (owner, 2026-11-29): the
- * settings' key (F1 by default), and the CarPlay window's own menu. That menu also shows the controls and AltScreen
- * windows, as the settings page's triggers do ([uiWindows]), the AltScreen's only while there is one; an item shows its
- * window and never hides it.
+ * settings' key (F1 by default), the CarPlay window's own menu and the tray icon's. The menus also show the controls
+ * and AltScreen windows, as the settings page's triggers do ([uiWindows]), the AltScreen's only while there is one; an
+ * item shows its window and never hides it.
  */
 internal fun windowMenus(ui: ChairPlayUi, controls: AppControls, windows: AppWindows, uiWindows: Map<String, UiWindow>) {
     controls.settings = ui::showSettings
-    windows.main.commands.menu = listOf(
+    val items = listOf(
         MenuItem("Settings") { ui.showSettings() },
         windowItem("Controls", uiWindows.getValue("controls")),
         windowItem("AltScreen", uiWindows.getValue("altscreen")),
     )
+    windows.main.commands.menu = items
+    windows.tray.menu = items
 }
 
 private fun windowItem(label: String, window: UiWindow) =

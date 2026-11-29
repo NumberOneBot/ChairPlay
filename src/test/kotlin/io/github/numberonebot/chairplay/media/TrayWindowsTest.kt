@@ -82,4 +82,24 @@ class TrayWindowsTest {
 
         assertEquals(listOf("main in", "alt in", "alt out", "main out"), moves)
     }
+
+    // The tray menu's items show a window: what waits in the tray comes back first, the main window last.
+    @Test
+    fun `restore brings back what waits, the main window last`() {
+        tray.enabled = true
+        tray.minimized()
+
+        tray.restore()
+
+        assertEquals(listOf("main in", "alt in", "alt out", "main out"), moves)
+    }
+
+    @Test
+    fun `restore with nothing waiting moves nothing`() {
+        tray.enabled = true
+
+        tray.restore()
+
+        assertEquals(emptyList<String>(), moves)
+    }
 }

@@ -31,7 +31,7 @@ internal class AppWindows(dir: Path, config: DesktopConfig, mainTitle: String) {
      * The system tray's icon (window.tray). The controls window is not owned by CarPlay's: owned, it would follow it to
      * another virtual desktop (a user's report on 1.1.4).
      */
-    private val tray: AppTray
+    val tray: AppTray
 
     init {
         val placements = WindowPlacementStore(dir)
