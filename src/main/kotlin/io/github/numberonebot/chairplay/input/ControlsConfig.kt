@@ -21,7 +21,7 @@ enum class ControlAction(val key: String, val defaults: String, val description:
     KNOB_DOWN("key.knob.down", "Down", "tilt the knob down"),
     KNOB_NEXT("key.knob.next", "Tab", "turn the knob one step forward"),
     KNOB_PREVIOUS("key.knob.previous", "Shift+Tab", "turn the knob one step back"),
-    SELECT("key.select", "Enter, KP_Enter, Space", "knob select"),
+    SELECT("key.select", "Enter, Space", "knob select"),
     BACK("key.back", "Escape, Backspace", "back"),
     HOME("key.home", "Home", "CarPlay home screen"),
     MEDIA_PREVIOUS("key.media.previous", "MediaPrevious, F7", "previous track"),
@@ -125,6 +125,13 @@ class ControlsConfig(
         /** The pinned keys, with any modifiers: they act only in ChairPlay's windows, never as global shortcuts. */
         val PINNED_KEYS: Set<Int> = FIXED.map { it.binding.key }.toSet()
 
+        /** Where keys come in: Num Enter is Enter, as Windows has it, pinned and never global (owner, 2026-11-29). */
+        fun bindingKey(key: Int): Int = if (key == GLFW_KEY_KP_ENTER) GLFW_KEY_ENTER else key
+
+        /** A key's name as the bindings keep it: KP_Enter, with or without modifiers, is Enter. */
+        private fun bindingName(name: String) = name.replace(KP_ENTER_NAME, "Enter")
+        private val KP_ENTER_NAME = Regex("(?i)kp_enter$")
+
         // Lazy: parse needs KEY_NAMES, which is initialised below.
         val DEFAULT: ControlsConfig by lazy { parse(Properties()) }
 
@@ -155,14 +162,17 @@ class ControlsConfig(
                 val value = written ?: action.defaults
                 val keys = value.split(',').map(String::trim).filter(String::isNotEmpty)
                 val bound = boundNames.getOrPut(action) { mutableListOf() }
-                for (name in keys) {
+                for (text in keys) {
+                    val name = bindingName(text)
                     val binding = parseBinding(name) ?: throw IllegalArgumentException(
-                        "$FILE: ${action.key} = $value: \"$name\" is not a key; use a name such as F5, Ctrl+S or #290",
+                        "$FILE: ${action.key} = $value: \"$text\" is not a key; use a name such as F5, Ctrl+S or #290",
                     )
                     FIXED.firstOrNull { it.binding == binding && it.action != action }?.let { fixed ->
-                        throw IllegalArgumentException("$FILE: ${action.key} = $value: ${fixed.reason}; take $name out of ${action.key}")
+                        throw IllegalArgumentException("$FILE: ${action.key} = $value: ${fixed.reason}; take $text out of ${action.key}")
                     }
                     if (written == null && action.yields && binding in bindings) continue
+                    // The same key twice in one action, as an older file's "Enter, KP_Enter": once is enough.
+                    if (bindings[binding] == action) continue
                     bindings[binding]?.let { other ->
                         throw IllegalArgumentException("$FILE: $name is bound to both ${other.key} (as ${names[binding]}) and ${action.key}")
                     }
@@ -248,7 +258,7 @@ class ControlsConfig(
                 "scrolllock" to GLFW_KEY_SCROLL_LOCK, "numlock" to GLFW_KEY_NUM_LOCK, "printscreen" to GLFW_KEY_PRINT_SCREEN,
                 "pause" to GLFW_KEY_PAUSE, "menu" to GLFW_KEY_MENU,
                 "kp_decimal" to GLFW_KEY_KP_DECIMAL, "kp_divide" to GLFW_KEY_KP_DIVIDE, "kp_multiply" to GLFW_KEY_KP_MULTIPLY,
-                "kp_subtract" to GLFW_KEY_KP_SUBTRACT, "kp_add" to GLFW_KEY_KP_ADD, "kp_enter" to GLFW_KEY_KP_ENTER,
+                "kp_subtract" to GLFW_KEY_KP_SUBTRACT, "kp_add" to GLFW_KEY_KP_ADD, "kp_enter" to GLFW_KEY_ENTER,
                 "kp_equal" to GLFW_KEY_KP_EQUAL,
                 "mediaprevious" to MediaKeys.PREVIOUS, "mediaplaypause" to MediaKeys.PLAY_PAUSE, "medianext" to MediaKeys.NEXT,
             ))
@@ -259,7 +269,7 @@ class ControlsConfig(
             append("# ChairPlay controls, read at start. Delete this file to get the defaults back.\n\n")
             append("# action=keys, separated by commas; leave it empty to turn the action off.\n")
             append("# Keys: 'A'-'Z', '0'-'9', 'F1'-'F25', 'Left', 'Right', 'Up', 'Down', 'Enter', 'Space', 'Tab', 'Escape',\n")
-            append("# 'Backspace', 'Insert', 'Delete', 'Home', 'End', 'PageUp', 'PageDown', 'KP_0'-'KP_9', 'KP_Enter',\n")
+            append("# 'Backspace', 'Insert', 'Delete', 'Home', 'End', 'PageUp', 'PageDown', 'KP_0'-'KP_9' (Num Enter is Enter),\n")
             append("# 'KP_Add', 'KP_Subtract', 'Minus', 'Equal', 'Comma', 'Period', 'Slash', ... named after their place on\n")
             append("# a US keyboard, so letters work in any layout. A raw GLFW key code is written '#290'.\n")
             append("# The keyboard's track keys, 'MediaPrevious', 'MediaPlayPause' and 'MediaNext', always do what they say.\n")

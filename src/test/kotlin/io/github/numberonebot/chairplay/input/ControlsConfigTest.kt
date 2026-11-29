@@ -51,9 +51,25 @@ class ControlsConfigTest {
         assertNull(loaded.bindings[KeyBinding(GLFW_KEY_S, 0)])
         assertTrue(ControlAction.HOME !in loaded.bindings.values)
         assertEquals(ControlAction.MEDIA_NEXT, loaded.bindings[KeyBinding(GLFW_KEY_F1, 0)])
-        assertEquals(ControlAction.SELECT, loaded.bindings[KeyBinding(GLFW_KEY_KP_ENTER, 0)])
+        assertEquals(ControlAction.SELECT, loaded.bindings[KeyBinding(GLFW_KEY_ENTER, 0)])
         assertNull("a listed action loses its other defaults", loaded.bindings[KeyBinding(GLFW_KEY_SPACE, 0)])
         assertEquals(ControlAction.BACK, loaded.bindings[KeyBinding(GLFW_KEY_ESCAPE, 0)])
+    }
+
+    // Num Enter is Enter, as Windows has it: a file's KP_Enter is Enter, and an older file's Select of both loads
+    // (owner, 2026-11-29).
+    @Test
+    fun `Num Enter is Enter`() {
+        assertEquals(GLFW_KEY_ENTER, ControlsConfig.bindingKey(GLFW_KEY_KP_ENTER))
+        assertEquals(GLFW_KEY_SPACE, ControlsConfig.bindingKey(GLFW_KEY_SPACE))
+        assertNull(ControlsConfig.DEFAULT.bindings[KeyBinding(GLFW_KEY_KP_ENTER, 0)])
+
+        val older = ControlsConfig.load(dirWith("key.select = Enter, KP_Enter, Space", "key.home = Shift+KP_Enter"))
+        assertEquals(ControlAction.SELECT, older.bindings[KeyBinding(GLFW_KEY_ENTER, 0)])
+        assertNull(older.bindings[KeyBinding(GLFW_KEY_KP_ENTER, 0)])
+        assertEquals(listOf("Enter", "Space"), older.keys(ControlAction.SELECT))
+        assertEquals(ControlAction.HOME, older.bindings[KeyBinding(GLFW_KEY_ENTER, GLFW_MOD_SHIFT)])
+        assertEquals(listOf("Shift+Enter"), older.keys(ControlAction.HOME))
     }
 
     // Whatever the file says, Escape goes back and Enter selects, so neither can leave the app without a way back.

@@ -116,7 +116,7 @@ const DEFAULT_KEYS: [string, string[]][] = [
   ['key.knob.down', ['Down']],
   ['key.knob.next', ['Tab']],
   ['key.knob.previous', ['Shift+Tab']],
-  ['key.select', ['Enter', 'KP_Enter', 'Space']],
+  ['key.select', ['Enter', 'Space']],
   ['key.back', ['Escape', 'Backspace']],
   ['key.home', ['Home']],
   ['key.media.previous', ['MediaPrevious', 'F7']],

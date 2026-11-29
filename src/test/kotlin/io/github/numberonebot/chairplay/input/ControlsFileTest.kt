@@ -50,8 +50,8 @@ class ControlsFileTest {
 
         val result = saved(controls.save(mapOf("key.siri" to "Space")))
 
-        assertEquals("Enter, KP_Enter", result.changes["key.select"])
-        assertEquals(listOf("Enter", "KP_Enter"), result.config.keys(ControlAction.SELECT))
+        assertEquals("Enter", result.changes["key.select"])
+        assertEquals(listOf("Enter"), result.config.keys(ControlAction.SELECT))
     }
 
     @Test

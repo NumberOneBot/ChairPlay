@@ -102,6 +102,16 @@ describe('ControlsScreen', () => {
     expect(backend.keys).toEqual(['Up press everything', 'Up release everything'])
   })
 
+  // Num Enter is Enter, as Windows has it (owner, 2026-11-29).
+  it('hands Num Enter on as Enter', () => {
+    const backend = new FakeBackend()
+    render(<ControlsScreen state={appState(live)} backend={backend} />)
+
+    fireEvent.keyDown(window, { code: 'NumpadEnter', key: 'Enter' })
+
+    expect(backend.keys).toEqual(['Enter press everything'])
+  })
+
   // Tab turns the knob; it must not also move a focus ring over the buttons, nor Enter or Space press one.
   it('keeps the keys it hands on from moving about the page', () => {
     const backend = new FakeBackend()

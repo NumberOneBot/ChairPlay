@@ -9,6 +9,7 @@ This update can leave ChairPlay's button out of CarPlay, with F1 and the window 
 - **Window and tray menus.** The CarPlay window's menu (its title bar icon) and the system tray icon's menu open the settings and show the controls and AltScreen windows. The tray icon's menu also has Exit.
 - **Car button for other apps.** Another app can show the car's own screen on its car display through the telemetry file, with a car button of its own (bit 15), as it shows CarPlay again with bit 14. See [Integrations](INTEGRATIONS.md).
 - **Sharing the CarPlay picture no longer closes ChairPlay.** With **Publish as a shared texture** on for **CarPlay picture** on the Experiments page, ChairPlay could close by itself during a CarPlay session.
+- **Num Enter works as Enter.** With **Global shortcuts** on, Num Enter pressed in another app also pressed Select in CarPlay. It now always selects in ChairPlay's windows and never acts as a global shortcut, as Enter.
 - **The controls window stays on its own virtual desktop.** Since 1.1.4, moving the controls window to another virtual desktop moved CarPlay's window with it. The controls window has its own taskbar button again, as before 1.1.4.
 
 ## Install or update
