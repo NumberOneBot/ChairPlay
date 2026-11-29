@@ -4,7 +4,6 @@ import io.github.numberonebot.chairplay.config.DesktopConfig
 import io.github.numberonebot.chairplay.config.AreaGroup
 import io.github.numberonebot.chairplay.config.areaKey
 import io.github.numberonebot.chairplay.carplay.CarPlayConfig
-import io.github.numberonebot.chairplay.config.WindowSize
 import io.github.numberonebot.chairplay.carplay.CarPlayProtocol
 import io.github.numberonebot.chairplay.input.Control
 import io.github.numberonebot.chairplay.input.ControlsConfig
@@ -248,22 +247,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     }
     connection.onStatus = { ui.bringUp(it); appGps.linkStatus(it) }
     connection.onLink = sessions::linked
-    // The screens saved since come with the next connection: the main window takes the new picture's shape and size,
-    // and the AltScreen turns on or off, or takes its new size and the view it starts with.
-    carPlay.onConnection = { now ->
-        ui.connected(now)
-        val size = WindowSize(now.displayWidth, now.displayHeight)
-        if (size != window.stream) {
-            log("display ${size.width}x${size.height} px from this connection on")
-            window.setStream(size)
-            title.connecting(size)
-        }
-        now.altscreenWarnings.forEach { appLog.log(LogLevel.WARNING, it) }
-        altView.connected(now)
-        appGps.carplay.identified(now.gps.carPlayGps)
-        // The GPS method chosen since the last connection goes in force with this one (D8).
-        appGps.coordinator.connected()
-    }
+    carPlay.onConnection = connectionApplies(ui, window, title, altView, appGps)
     Runtime.getRuntime().addShutdownHook(Thread {
         // The window and the shared picture are gone at once; the sound fades over the seconds the session takes to end.
         audio.closing()
