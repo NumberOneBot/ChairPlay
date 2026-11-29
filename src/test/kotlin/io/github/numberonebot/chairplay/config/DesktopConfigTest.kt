@@ -75,7 +75,7 @@ class DesktopConfigTest {
 
     // A file written by an older version gains the settings it lacks, after its own lines, which stay as they were.
     @Test
-    fun `an older settings file gains the missing settings and keeps its own`() {
+    fun `an older settings file keeps its own values and lists the rest commented`() {
         val dir = Files.createTempDirectory("chairplay-config")
         val old = "wifi.ssid=Home\nwifi.passphrase=secret123\ndisplay.width=1920\n"
         Files.writeString(dir.resolve("settings.properties"), old)
@@ -83,8 +83,8 @@ class DesktopConfigTest {
         val config = DesktopConfig(dir)
 
         val text = Files.readString(dir.resolve("settings.properties"))
-        assertTrue(text, text.startsWith(old))
-        for (key in DesktopConfig.SETTING_KEYS) assertTrue("$key missing", Regex("(?m)^${Regex.escape(key)}=").containsMatchIn(text))
+        assertEquals(mapOf("wifi.ssid" to "Home", "wifi.passphrase" to "secret123", "display.width" to "1920"), readPlain(dir.resolve("settings.properties"), "x"))
+        for (key in DesktopConfig.SETTING_KEYS) assertTrue("$key missing", Regex("(?m)^#?${Regex.escape(key)}=").containsMatchIn(text))
         assertEquals(1, Regex("(?m)^display\\.width=").findAll(text).count())
         assertEquals(1920, config.airPlay.main.widthPixels)
         DesktopConfig(dir)
@@ -173,7 +173,7 @@ class DesktopConfigTest {
     fun `the music ducks to the iPhone's level, else to -14 dB, unless set`() {
         assertEquals(DuckSetting(decibelGain(-14.0), iPhoneFirst = true), configWith().duckSetting)
         assertEquals(DuckSetting(0.1f, iPhoneFirst = false), configWith("audio.duck.db=-20", "audio.duck.iphone=false").duckSetting)
-        assertTrue(DesktopConfig.defaultSettingsText().contains("\naudio.duck.db=-14\n"))
+        assertEquals("-14", SETTINGS_TEMPLATE.defaults["audio.duck.db"])
         for (wrong in listOf("-31", "1", "half")) {
             assertTrue(wrong, runCatching { configWith("audio.duck.db=$wrong").duckSetting }.exceptionOrNull() is IllegalArgumentException)
         }
@@ -204,7 +204,7 @@ class DesktopConfigTest {
     fun `the CarPlay data log is off unless asked for`() {
         assertFalse(configWith().logCarPlayData)
         assertTrue(configWith("log.carplay.data=true").logCarPlayData)
-        assertTrue(DesktopConfig.defaultSettingsText().contains("\nlog.carplay.data=false\n"))
+        assertEquals("false", SETTINGS_TEMPLATE.defaults["log.carplay.data"])
         assertTrue(runCatching { configWith("log.carplay.data=yes").logCarPlayData }.exceptionOrNull() is IllegalArgumentException)
     }
 
@@ -215,7 +215,7 @@ class DesktopConfigTest {
         val default = defaultLogLevel(BuildInfo.load().version)
         assertEquals(default, configWith().logLevel.key)
         assertEquals(LogLevel.TRACE, configWith("log.level=Trace").logLevel)
-        assertTrue(DesktopConfig.defaultSettingsText().contains("\nlog.level=$default\n"))
+        assertEquals(default, SETTINGS_TEMPLATE.defaults["log.level"])
         assertEquals(LogLevel.INFO, configWith("log.level=loud").logLevel)
     }
 

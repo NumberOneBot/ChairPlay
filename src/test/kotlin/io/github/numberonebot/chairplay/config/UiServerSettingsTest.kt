@@ -31,7 +31,7 @@ class UiServerSettingsTest {
     }
 
     @Test fun `a new settings file has the port`() {
-        assertTrue("\nui.port=7529\n" in DesktopConfig.defaultSettingsText())
+        assertEquals("7529", SETTINGS_TEMPLATE.defaults["ui.port"])
     }
 
     @Test fun `the network is off unless the file turns it on`() {
@@ -55,6 +55,6 @@ class UiServerSettingsTest {
     }
 
     @Test fun `a new settings file has the network off`() {
-        assertTrue("\nui.network=false\n" in DesktopConfig.defaultSettingsText())
+        assertEquals("false", SETTINGS_TEMPLATE.defaults["ui.network"])
     }
 }

@@ -15,7 +15,8 @@ class UiGpsSettingsTest : UiControllerFixture() {
         val result = ui.saveSettings(mapOf("gps.method" to "usb", "gps.enabled" to "true", "gps.usb.device" to "X"))
 
         assertEquals(setOf("gps.method", "gps.enabled", "gps.usb.device"), result.errors.keys)
-        val values = SettingsFile(file).read()
+        // Not written: the file's own lines have none of them.
+        val values = io.github.numberonebot.chairplay.config.readPlain(file, "x")
         assertTrue(values["gps.method"] == null && values["gps.enabled"] == null && values["gps.usb.device"] == null)
         assertEquals(emptyList<Map<String, String>>(), saved)
     }

@@ -8,10 +8,6 @@ import kotlin.io.path.exists
 /** A commented group of settings in a template, with their default values. */
 internal class SettingBlock(val comment: String, vararg entries: Pair<String, String>) {
     val entries = entries.toList()
-
-    // The old way of writing every default plainly, for startSettings until it renders through ConfigTemplate.
-    fun text(shown: List<Pair<String, String>>): String =
-        comment.lines().joinToString("") { "# $it\n" } + shown.joinToString("") { (key, value) -> "$key=$value\n" }
 }
 
 /**

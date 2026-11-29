@@ -1,103 +1,85 @@
 package io.github.numberonebot.chairplay.config
 
+import io.github.numberonebot.chairplay.ui.BuildInfo
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.StringReader
 import java.nio.file.Files
-import java.util.Properties
+import java.nio.file.Path
 
 class SettingsFileTest {
-    private fun load(text: String): Properties = Properties().apply { load(StringReader(text)) }
+    private val dir: Path = Files.createTempDirectory("chairplay-settings")
+    private val file: Path = dir.resolve("settings.properties")
 
+    private fun plain(): Map<String, String> = readPlain(file, "delete it")
+
+    // An older file wrote every default plainly; its first start with this version keeps its own values and turns
+    // the defaults into comments, with no conversion code (owner, 2026-11-30).
     @Test
-    fun `a value changes on its own line and the comments and other lines stay`() {
-        val text = "# Wi-Fi network shared by this PC and the iPhone.\nwifi.ssid=Home\nwifi.passphrase=secret123\n\n" +
-            "# 'true' or 'false'\nui.autoshow=true\n"
+    fun `an old file keeps its values and comments its defaults`() {
+        val lines = SETTINGS_TEMPLATE.defaults + mapOf("wifi.ssid" to "Garage", "altscreen.enabled" to "true")
+        Files.writeString(file, lines.entries.joinToString("") { (key, value) -> "$key=$value\r\n" })
 
-        val edited = editSettingsText(text, mapOf("wifi.ssid" to "Garage", "ui.autoshow" to "false"))
+        val effective = startSettings(file, SETTINGS_TEMPLATE, "delete it")
 
-        assertEquals(
-            "# Wi-Fi network shared by this PC and the iPhone.\nwifi.ssid=Garage\nwifi.passphrase=secret123\n\n" +
-                "# 'true' or 'false'\nui.autoshow=false\n",
-            edited,
-        )
+        assertEquals(mapOf("wifi.ssid" to "Garage", "altscreen.enabled" to "true"), plain())
+        assertEquals(SETTINGS_TEMPLATE.defaults.keys, effective.stringPropertyNames().intersect(SETTINGS_TEMPLATE.defaults.keys))
+        assertEquals("1280", effective.getProperty("display.width"))
     }
 
-    // The owner may have written the file by hand: spaces around the separator, a colon, indentation.
+    // One source of defaults: a commented log.level is the template's, a release build's warnings.
     @Test
-    fun `the key and separator stay as written`() {
-        val edited = editSettingsText("  window.width = 1280\nwindow.height:720\n", mapOf("window.width" to "1600", "window.height" to "900"))
+    fun `a release build's log level is the template's`() {
+        val effective = startSettings(file, SETTINGS_TEMPLATE, "delete it")
 
-        assertEquals("  window.width = 1600\nwindow.height:900\n", edited)
+        assertEquals(defaultLogLevel(BuildInfo.load().version), effective.getProperty("log.level"))
     }
 
-    // A commented-out line with the same key is a comment, not a setting.
+    // The page saving a setting back to its default: the line is a comment again, and the value still reads.
     @Test
-    fun `comments that mention the key are left alone`() {
-        val edited = editSettingsText("#wifi.ssid=Old\n! wifi.ssid=Older\nwifi.ssid=Home\n", mapOf("wifi.ssid" to "New"))
+    fun `saving a setting back to its default comments it and reads it back`() {
+        val settings = SettingsFile(file)
 
-        assertEquals("#wifi.ssid=Old\n! wifi.ssid=Older\nwifi.ssid=New\n", edited)
+        settings.write(mapOf("gps.units" to "imperial"))
+        assertEquals("imperial", plain()["gps.units"])
+        settings.write(mapOf("gps.units" to "metric"))
+
+        assertEquals(null, plain()["gps.units"])
+        assertEquals("metric", settings.read()["gps.units"])
+    }
+
+    @Test
+    fun `a start writes nothing when the file is current`() {
+        startSettings(file, SETTINGS_TEMPLATE, "delete it")
+        val written = Files.getLastModifiedTime(file)
+        Thread.sleep(20)
+
+        startSettings(file, SETTINGS_TEMPLATE, "delete it")
+
+        assertEquals(written, Files.getLastModifiedTime(file))
     }
 
     // Properties reads a backslash as an escape and drops leading spaces: what is written must read back the same.
     @Test
     fun `values read back exactly as given`() {
-        val values = listOf("C:\\Users\\dark", "  leading spaces", "pa=ss:wo#rd!", "Гараж", "trailing \\", "tab\there")
-        for (value in values) {
-            val edited = editSettingsText("wifi.passphrase=old\n", mapOf("wifi.passphrase" to value))
-            assertEquals(value, load(edited).getProperty("wifi.passphrase"))
+        val settings = SettingsFile(file)
+        for (value in listOf("C:\\Users\\dark", "  leading spaces", "pa=ss:wo#rd!", "Гараж", "trailing \\", "tab\there")) {
+            settings.write(mapOf("wifi.passphrase" to value))
+            assertEquals(value, settings.read()["wifi.passphrase"])
         }
     }
 
     @Test
-    fun `a value spread over continuation lines is replaced whole`() {
-        val text = "wifi.ssid=Ho\\\n    me\nwifi.security=WPA_WPA2\n"
-
-        val edited = editSettingsText(text, mapOf("wifi.ssid" to "Garage"))
-
-        assertEquals("wifi.ssid=Garage\nwifi.security=WPA_WPA2\n", edited)
-    }
-
-    // Properties keeps the last of several lines with one key, so each gets the new value.
-    @Test
-    fun `every line of a repeated key gets the value`() {
-        val edited = editSettingsText("ui.autoshow=true\nui.autoshow=true\n", mapOf("ui.autoshow" to "false"))
-
-        assertEquals("ui.autoshow=false\nui.autoshow=false\n", edited)
-    }
-
-    @Test
-    fun `a key the file lacks is added at its end`() {
-        assertEquals("wifi.ssid=Home\nui.autoshow=false\n", editSettingsText("wifi.ssid=Home\n", mapOf("ui.autoshow" to "false")))
-        assertEquals("wifi.ssid=Home\nui.autoshow=false\n", editSettingsText("wifi.ssid=Home", mapOf("ui.autoshow" to "false")))
-    }
-
-    // Notepad writes CRLF; each line keeps the ending it had.
-    @Test
-    fun `line endings stay as they were`() {
-        val edited = editSettingsText("# Wi-Fi\r\nwifi.ssid=Home\r\nwifi.passphrase=x\r\n", mapOf("wifi.ssid" to "Garage"))
-
-        assertEquals("# Wi-Fi\r\nwifi.ssid=Garage\r\nwifi.passphrase=x\r\n", edited)
-    }
-
-    @Test
     fun `a line break in a value is refused`() {
-        assertThrows(IllegalArgumentException::class.java) { editSettingsText("wifi.ssid=Home\n", mapOf("wifi.ssid" to "a\nb=c")) }
+        assertThrows(IllegalArgumentException::class.java) { SettingsFile(file).write(mapOf("wifi.ssid" to "a\nb=c")) }
     }
 
     @Test
-    fun `the file is rewritten in place and reads back the new values`() {
-        val dir = Files.createTempDirectory("chairplay-settings")
-        val file = dir.resolve("settings.properties")
-        Files.writeString(file, "# comment\nwifi.ssid=Home\nwifi.passphrase=secret123\n")
-        val settings = SettingsFile(file)
+    fun `a save leaves no temporary file behind`() {
+        SettingsFile(file).write(mapOf("wifi.ssid" to "Home"))
 
-        settings.write(mapOf("wifi.passphrase" to "new passphrase"))
-
-        assertEquals("# comment\nwifi.ssid=Home\nwifi.passphrase=new passphrase\n", Files.readString(file))
-        assertEquals(mapOf("wifi.ssid" to "Home", "wifi.passphrase" to "new passphrase"), settings.read())
+        assertEquals(mapOf("wifi.ssid" to "Home"), plain())
         assertTrue("a temporary file was left behind", Files.list(dir).use { it.count() } == 1L)
     }
 }

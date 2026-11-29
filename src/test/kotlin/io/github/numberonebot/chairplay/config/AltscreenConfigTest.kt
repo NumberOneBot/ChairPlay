@@ -52,7 +52,7 @@ class AltscreenConfigTest {
         assertEquals(AreaChoice.Preset(AreaPreset.FULL), config.altscreenChoice(AltscreenContent.MAP))
         assertEquals(AreaChoice.Preset(AreaPreset.FULL), config.altscreenChoice(AltscreenContent.MAP_CARD))
         assertEquals(AltscreenCards.TOP, config.altscreen!!.cards)
-        val defaults = Properties().apply { load(StringReader(DesktopConfig.defaultSettingsText())) }
+        val defaults = Properties().apply { putAll(SETTINGS_TEMPLATE.defaults) }
         assertEquals("top", defaults.getProperty("altscreen.cards"))
         assertEquals("full", defaults.getProperty("altscreen.map.area"))
         assertEquals("center3", defaults.getProperty("altscreen.card.area"))

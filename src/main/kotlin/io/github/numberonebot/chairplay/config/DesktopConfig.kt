@@ -238,25 +238,22 @@ class DesktopConfig private constructor(private val dir: Path, startedWith: Desk
 
     fun mfiDirectory(): File = dir.resolve("offline-mfi").toFile()
 
-    private fun readSettings() = loadProperties(dir.resolve(SETTINGS_FILE), SETTINGS_REMEDY)
+    private fun readSettings() = settingsProperties(SETTINGS_TEMPLATE, dir.resolve(SETTINGS_FILE), SETTINGS_REMEDY)
 
-    private fun loadSettings() = startSettings(dir.resolve(SETTINGS_FILE), ::defaultSettingsText, SETTINGS_REMEDY)
+    private fun loadSettings() = startSettings(dir.resolve(SETTINGS_FILE), SETTINGS_TEMPLATE, SETTINGS_REMEDY)
 
     companion object {
-        /** settings.properties with every setting at its default, as the first start or deploy writes it. */
-        fun defaultSettingsText(): String =
-            "# ChairPlay settings, read at start. Delete this file to get the defaults back (the Wi-Fi too).\n" +
-                "# A setting this file lacks is added at its end, at its default, when the app starts.\n\n" +
-                SETTINGS_TEMPLATE.joinToString("") { it.text(it.entries) }
+        /** settings.properties with every setting commented at its default, as the first start or deploy writes it. */
+        fun defaultSettingsText(): String = SETTINGS_TEMPLATE.render(emptyMap())
 
         /** Every key settings.properties knows. */
-        val SETTING_KEYS: List<String> = SETTINGS_TEMPLATE.flatMap { block -> block.entries.map { it.first } }
+        val SETTING_KEYS: List<String> get() = SETTINGS_TEMPLATE.defaults.keys.toList()
 
         const val DEFAULT_DEVICE_NAME = "ChairPlay"
         const val DEFAULT_ICON_FILE = "carplay-icon.png"
         internal const val DEFAULT_CAR_LABEL = DEFAULT_DEVICE_NAME
         const val SETTINGS_FILE = "settings.properties"
-        private const val SETTINGS_REMEDY = "delete it to get the defaults back (the Wi-Fi too)"
+        internal const val SETTINGS_REMEDY = "delete it to get the defaults back (the Wi-Fi too)"
         /** The blue the HUD's animated maneuvers fill with (native/maneuver/render.c, ice). */
         const val DEFAULT_ACCENT = "#52c4ff"
         /** audio.duck.db: from about a thirtieth of the volume to the full volume. */

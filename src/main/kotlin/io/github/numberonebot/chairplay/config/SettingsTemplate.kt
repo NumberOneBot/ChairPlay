@@ -7,8 +7,8 @@ import io.github.numberonebot.chairplay.ui.BuildInfo
 /** log.level in a new settings file: a release build (it has a version) logs warnings and errors, a development build more. */
 internal fun defaultLogLevel(version: String?) = if (version != null) "warning" else "info"
 
-/** settings.properties as the first start writes it, and what an older file is completed with. */
-internal val SETTINGS_TEMPLATE = listOf(
+/** settings.properties' settings, each with its description and default, in the file's order. */
+private val SETTING_BLOCKS = listOf(
     SettingBlock("Router Wi-Fi details sent to the iPhone when CarPlay connects.", "wifi.ssid" to "", "wifi.passphrase" to ""),
     SettingBlock("Ethernet adapter GUID; blank selects the only active physical adapter when Wi-Fi is disconnected.",
         "network.ethernet.adapter" to ""),
@@ -253,3 +253,9 @@ internal val SETTINGS_TEMPLATE = listOf(
     ),
 )
 
+/** settings.properties as the app writes it: every setting, commented at its default unless changed (owner, 2026-11-29). */
+internal val SETTINGS_TEMPLATE = ConfigTemplate(
+    "# ChairPlay settings, read at start. A line that starts with # is the default; remove the # and change the value\n" +
+        "# to set your own. Delete this file to get every default back (the Wi-Fi too).\n\n",
+    SETTING_BLOCKS,
+)
