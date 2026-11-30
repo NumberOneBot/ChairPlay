@@ -74,6 +74,23 @@ class JoystickInputsTest {
     }
 
     @Test
+    // A wheel's paddles read 0 until first moved after the app starts, half way for their rest at -1 (owner, 2026-12-01).
+    fun `an axis not moved since its device appeared is at rest`() {
+        val paddle = JoyAxis(wheel, 6, 1, -1f)
+        val source = Fake(listOf(raw(wheel, axes = FloatArray(8))))
+        val inputs = JoystickInputs(source, { listOf(paddle) })
+        repeat(3) {
+            val still = inputs.pass()
+            assertEquals(emptyList<Any>(), still.changes)
+            assertEquals(0f, still.axes.getValue(paddle))
+        }
+        source.present = listOf(raw(wheel, axes = FloatArray(8) { if (it == 6) -1f else 0f }))
+        assertEquals(emptyList<Any>(), inputs.pass().changes)
+        source.present = listOf(raw(wheel, axes = FloatArray(8) { if (it == 6) 0.6f else 0f }))
+        assertEquals(listOf(paddle to true), inputs.pass().changes)
+    }
+
+    @Test
     fun `a pedal at rest minus one presses past half and the devices are listed`() {
         val pedal = JoyAxis(wheel, 2, 1, -1f)
         val source = Fake(listOf(raw(wheel, axes = floatArrayOf(0f, -1f, -1f))))

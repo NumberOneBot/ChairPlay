@@ -8,6 +8,9 @@ import org.lwjgl.glfw.GLFW.*
  */
 class Joystick(val guid: String, val name: String, val gamepad: Boolean, val buttons: BooleanArray, val hats: IntArray, val axes: FloatArray)
 
+/** How far a raw axis goes from its value as its device appeared before it counts as moved: past noise. */
+private const val AXIS_MOVED = 0.05f
+
 fun interface JoystickSource {
     fun present(): List<Joystick>
 }
@@ -71,6 +74,9 @@ class JoystickInputs(private val source: JoystickSource = GlfwJoysticks, private
     fun pass(): Inputs {
         val present = source.present()
         names = present.associate { it.guid to it.name }
+        // A device gone and back starts unmoved again.
+        firstAxes.keys.retainAll { it.first in names }
+        movedAxes.retainAll { it.first in names }
         any = present.isNotEmpty()
         val capturing = capture.pass(present)
         val now = HashSet<InputBinding>()
@@ -112,11 +118,25 @@ class JoystickInputs(private val source: JoystickSource = GlfwJoysticks, private
         val values = present.mapNotNull { joy ->
             when {
                 binding is PadAxis && joy.gamepad -> joy.axes.getOrNull(binding.axis)?.let { axisProgress(it, padRest(binding.axis), binding.sign) }
-                binding is JoyAxis && !joy.gamepad && joy.guid == binding.guid -> joy.axes.getOrNull(binding.axis)?.let { axisProgress(it, binding.rest, binding.sign) }
+                binding is JoyAxis && !joy.gamepad && joy.guid == binding.guid ->
+                    joy.axes.getOrNull(binding.axis)?.let { axisProgress(if (moved(joy.guid, binding.axis, it)) it else binding.rest, binding.rest, binding.sign) }
                 else -> null
             }
         }
         return values.maxByOrNull { kotlin.math.abs(it) }
+    }
+
+    // Each raw axis's value as its device appeared, until it moves. Windows gives an axis the middle of its range until
+    // the device first sends it, and a wheel's paddles send nothing until touched (owner, 2026-12-01): unmoved, an axis
+    // is at its binding's rest, or its paddle resting at -1 would sit half way pressed from the start.
+    private val firstAxes = HashMap<Pair<String, Int>, Float>()
+    private val movedAxes = HashSet<Pair<String, Int>>()
+
+    private fun moved(guid: String, axis: Int, value: Float): Boolean {
+        val key = guid to axis
+        if (key in movedAxes) return true
+        val first = firstAxes.getOrPut(key) { value }
+        return (kotlin.math.abs(value - first) > AXIS_MOVED).also { if (it) movedAxes += key }
     }
 
     /** The triggers rest at -1 in GLFW's gamepad state, the sticks at 0. */
