@@ -138,7 +138,7 @@ internal class WindowsTray(
     // smaller one is blurred up. shortcut: the size is the one at start; a scale changed later takes a restart.
     private fun appIcon(): HICON? {
         val exe = ProcessHandle.current().info().command().orElse(null) ?: return null
-        val size = raw.GetSystemMetricsForDpi(SM_CXSMICON, raw.GetDpiForSystem())
+        val size = trayIconSize()
         val icon = PointerByReference()
         return if (ShellTray.instance.SHDefExtractIconW(WString(exe), 0, 0, icon, null, size) == 0) HICON(icon.value) else null
     }
@@ -197,3 +197,16 @@ internal class WindowsTray(
         const val TPM_RETURNCMD = 0x100
     }
 }
+
+/**
+ * The size the tray draws its icon at the display scale. The tray starts before glfwInit makes the process aware of the
+ * scale, and a thread that is not is told 96 dpi (the 16-pixel icon, blurred up at 200 %): the calling thread, the
+ * tray's own, is made per-monitor aware first, as GLFW makes the process (its menu then draws at the scale too).
+ */
+internal fun trayIconSize(): Int {
+    val raw = WindowsRawApi.instance
+    raw.SetThreadDpiAwarenessContext(Pointer(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2))
+    return raw.GetSystemMetricsForDpi(49, raw.GetDpiForSystem()) // SM_CXSMICON
+}
+
+private const val DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2 = -4L
