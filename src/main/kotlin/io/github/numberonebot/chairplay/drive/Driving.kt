@@ -106,8 +106,10 @@ class Driving(
         if (on && held()) return hold()
         tracks.driver(on)?.let { control.takeKeyboardRequest(); return tracks.pass(it) }
         if (on && settings.external) return external(said)
-        // The GPS off, a game still drives the car for the gauges: nothing is sent, the outputs go only with gps.enabled.
-        if (settings.external) follow(said)?.let { return it }
+        // The GPS off, a game still drives the car for the gauges: nothing is sent, saved or kept (the outputs go only with
+        // gps.enabled), and the car goes back where it was when the game leaves.
+        if (settings.external) follow(said, own = false)?.let { return it }
+        guest.giveBack()
         handBack()
         if (on) return control.pass().also { dials.ownControls() }
         if (!control.keyboard && !drive.moving) return null
@@ -140,13 +142,15 @@ class Driving(
     private fun external(said: External): Double? {
         // The GPS page's drive mode switch shows or hides the gauges while the game drives, too.
         control.takeKeyboardRequest()
-        follow(said)?.let { return it }
+        guest.end()
+        follow(said, own = true)?.let { return it }
         handBack()
         return control.pass().also { dials.ownControls() }
     }
 
     // The game's place put on the car, or the car stopped where the game halted it; null when the game gives none.
-    private fun follow(said: External): Double? {
+    private fun follow(said: External, own: Boolean): Double? {
+        if (!own && (said is External.Drives && said.record.position || said == External.Halted && game.positioned)) guest.begin()
         when (said) {
             is External.Drives -> if (said.record.position) {
                 val record = said.record
@@ -157,13 +161,12 @@ class Driving(
                 )
                 dials.game = GaugeLimits(redlineRpm = record.redline, topSpeed = record.topSpeed)
                 tracks.releaseGauges()
-                placed = true
-                following = true
+                if (own) { placed = true; following = true }
                 return DriveControl.FRAME_SECONDS
             }
             External.Halted -> if (game.positioned) {
                 if (drive.moving) drive.stop()
-                following = true
+                if (own) following = true
                 return DriveControl.GAMEPAD_POLL_SECONDS
             }
             External.Absent -> {}
@@ -175,6 +178,8 @@ class Driving(
     fun lookForGame() {
         if (settings.external) game.lookForGame()
     }
+
+    private val guest = DrivingGuest(drive)
 
     // A car the game had stops where it is, parked and facing as it did, and keeps its place: the model never steps
     // on from a game's state.
@@ -272,7 +277,7 @@ class Driving(
     fun close() = remember(drive.snapshot())
 
     private fun remember(snapshot: DriveSnapshot) {
-        if (!placed) return
+        if (!placed || guest.active) return
         val place = String.format(Locale.ROOT, "%.5f, %.5f", snapshot.position.latitude, snapshot.position.longitude)
         runCatching { savePlace(mapOf("gps.start" to place, "gps.heading" to headingText(snapshot.car.headingDegrees))) }
             .onFailure { log("GPS car place not saved: $it") }

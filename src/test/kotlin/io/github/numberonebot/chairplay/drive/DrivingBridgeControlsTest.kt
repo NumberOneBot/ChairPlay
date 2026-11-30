@@ -62,8 +62,8 @@ class DrivingBridgeControlsTest {
     fun `a game's controls work with the GPS off`() {
         val driving = driving(on.copy(enabled = false)).found()
         source.record = record(2, buttons = SELECT, position = true)
-
-
+        driving.step()
+        assertEquals(listOf(Control.Knob(KnobInput(select = true), false)), sent)
     }
 
     @Test

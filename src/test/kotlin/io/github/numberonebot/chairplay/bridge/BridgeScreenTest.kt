@@ -61,4 +61,13 @@ class BridgeScreenTest {
         screen.toggle()
         assertEquals(listOf(BridgeScreen.CAR, BridgeScreen.CARPLAY, BridgeScreen.CAR, BridgeScreen.CARPLAY), published)
     }
+
+    @Test
+    fun `the car screen toggles the player's choice, shown once a call ends`() {
+        screen.voice(true)
+        screen.toggle()
+        assertEquals(emptyList<Int>(), published)
+        screen.voice(false)
+        assertEquals(listOf(BridgeScreen.CAR), published)
+    }
 }
