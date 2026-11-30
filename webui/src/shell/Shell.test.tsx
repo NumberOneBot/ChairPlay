@@ -1,13 +1,13 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { appState, control } from '../testing'
+import { absent, appState, control } from '../testing'
 import { FakeBackend } from '../fakeBackend'
 import { sectionOf } from './sections'
 import { Shell } from './Shell'
 
 afterEach(cleanup)
 
-const button = (name: string) => screen.getByRole('button', { name }) as HTMLButtonElement
+const button = (testId: string) => control(testId, 'button') as HTMLButtonElement
 const live = { phase: 'active', canShowCarPlay: true } as const
 
 describe('Waiting screen', () => {
@@ -16,14 +16,14 @@ describe('Waiting screen', () => {
     render(<Shell state={appState({ phase: 'calling', waiting: true })} backend={new FakeBackend()} />)
 
     expect(screen.queryByRole('tablist')).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Connect' })).toBeNull()
+    expect(absent('tb-connect')).toBe(true)
   })
 
   it('opens the settings when asked', () => {
     const backend = new FakeBackend()
     render(<Shell state={appState({ phase: 'starting', waiting: true })} backend={backend} />)
 
-    fireEvent.click(button('Settings'))
+    fireEvent.click(button('waiting-settings'))
 
     expect(backend.shown).toEqual(['settings'])
   })
@@ -33,21 +33,21 @@ describe('Shell toolbar', () => {
   it('before the Wi-Fi is set, Connect and the windows are off', () => {
     render(<Shell state={appState({ phase: 'setup' })} backend={new FakeBackend()} />)
 
-    expect(button('Connect').disabled).toBe(true)
-    for (const name of ['CarPlay', 'AltScreen', 'Controls']) {
-      expect(button(name).disabled).toBe(true)
+    expect(button('tb-connect').disabled).toBe(true)
+    for (const name of ['carplay', 'altscreen', 'controls']) {
+      expect(button('tb-' + name).disabled).toBe(true)
     }
-    expect(screen.queryByRole('button', { name: 'Reconnect' })).toBeNull()
+    expect(absent('tb-reconnect')).toBe(true)
   })
 
   it('connects from idle', () => {
     const backend = new FakeBackend()
     render(<Shell state={appState({ phase: 'idle' })} backend={backend} />)
 
-    fireEvent.click(button('Connect'))
+    fireEvent.click(button('tb-connect'))
 
     expect(backend.connects).toBe(1)
-    expect(screen.queryByRole('button', { name: 'Disconnect' })).toBeNull()
+    expect(absent('tb-disconnect')).toBe(true)
   })
 
   // Reconnect and Disconnect take Connect's place from the bring-up's start, so a stuck one can be ended.
@@ -56,9 +56,9 @@ describe('Shell toolbar', () => {
       const backend = new FakeBackend()
       render(<Shell state={appState({ phase })} backend={backend} />)
 
-      expect(screen.queryByRole('button', { name: 'Connect' })).toBeNull()
-      fireEvent.click(button('Reconnect'))
-      fireEvent.click(button('Disconnect'))
+      expect(absent('tb-connect')).toBe(true)
+      fireEvent.click(button('tb-reconnect'))
+      fireEvent.click(button('tb-disconnect'))
 
       expect([backend.reconnects, backend.disconnects]).toEqual([1, 1])
       cleanup()
@@ -69,12 +69,12 @@ describe('Shell toolbar', () => {
     const backend = new FakeBackend()
     render(<Shell state={appState(live)} backend={backend} />)
 
-    fireEvent.click(button('CarPlay'))
+    fireEvent.click(button('tb-carplay'))
     expect(backend.shown).toEqual(['carplay'])
     cleanup()
 
     render(<Shell state={appState({ phase: 'calling' })} backend={backend} />)
-    expect(button('CarPlay').disabled).toBe(true)
+    expect(button('tb-carplay').disabled).toBe(true)
   })
 
   // A tab never shows CarPlay itself: the app shows it in ChairPlay's window.
@@ -82,8 +82,8 @@ describe('Shell toolbar', () => {
     const backend = new FakeBackend()
     render(<Shell state={appState({ ...live, embedded: false })} backend={backend} />)
 
-    expect(button('CarPlay').disabled).toBe(false)
-    fireEvent.click(button('CarPlay'))
+    expect(button('tb-carplay').disabled).toBe(false)
+    fireEvent.click(button('tb-carplay'))
 
     expect(backend.shown).toEqual(['carplay'])
   })
@@ -93,10 +93,10 @@ describe('Shell toolbar', () => {
     const windows = { altscreen: { available: true, visible: true }, controls: { available: true, visible: false } }
     render(<Shell state={appState({ ...live, windows })} backend={backend} />)
 
-    expect(button('AltScreen').getAttribute('aria-pressed')).toBe('true')
-    expect(button('Controls').getAttribute('aria-pressed')).toBe('false')
-    fireEvent.click(button('AltScreen'))
-    fireEvent.click(button('Controls'))
+    expect(button('tb-altscreen').getAttribute('aria-pressed')).toBe('true')
+    expect(button('tb-controls').getAttribute('aria-pressed')).toBe('false')
+    fireEvent.click(button('tb-altscreen'))
+    fireEvent.click(button('tb-controls'))
 
     expect(backend.windows).toEqual([
       { name: 'altscreen', visible: false },
@@ -108,14 +108,14 @@ describe('Shell toolbar', () => {
     const windows = { altscreen: { available: false, visible: false }, controls: { available: true, visible: true } }
     render(<Shell state={appState({ ...live, windows })} backend={new FakeBackend()} />)
 
-    expect(button('AltScreen').disabled).toBe(true)
+    expect(button('tb-altscreen').disabled).toBe(true)
   })
 
   it('says in the toolbar when changes wait for a restart', () => {
     const state = appState({ ...live, restartPending: ['altscreen.enabled', 'display.width', 'display.height'] })
     render(<Shell state={state} backend={new FakeBackend()} />)
 
-    expect(screen.getByRole('img', { name: 'Restart needed' })).toBeTruthy()
+    expect(control('restart-mark', 'img')).toBeTruthy()
     // The same sign as a setting's that waits for a restart, not the Reconnect button's.
     expect(within(screen.getByRole('banner')).getByTestId('restart-mark')).toBeTruthy()
   })
@@ -144,8 +144,8 @@ describe('Shell toolbar', () => {
   it('has no Restart needed while nothing waits for one', () => {
     render(<Shell state={appState(live)} backend={new FakeBackend()} />)
 
-    expect(screen.queryByRole('img', { name: 'Restart needed' })).toBeNull()
-    expect(screen.queryByRole('img', { name: 'Reconnect needed' })).toBeNull()
+    expect(absent('restart-mark')).toBe(true)
+    expect(absent('reconnect-mark')).toBe(true)
   })
 
   // A change for the next connection lights the bar's Reconnect button, with no mark of its own (owner, 2026-11-12).
@@ -201,10 +201,10 @@ describe('Shell', () => {
     const inert = (element: HTMLElement) => element.closest('[inert]') !== null
     for (const phase of ['starting', 'calling', 'joining', 'retrying'] as const) {
       render(<Shell state={appState({ phase, canShowCarPlay: true })} backend={new FakeBackend()} />)
-      await screen.findByRole('textbox', { name: 'Network' })
+      await waitFor(() => control('wifi.ssid', 'textbox'))
 
       fireEvent.click(control('tab-carplay', 'tab'))
-      expect(inert(screen.getByRole('radiogroup', { name: 'Frame rate' })), `${phase} CarPlay`).toBe(false)
+      expect(inert(control('display.fps-60', 'radio')), `${phase} CarPlay`).toBe(false)
       fireEvent.click(control('tab-altscreen', 'tab'))
       expect(inert(control('altscreen-enabled', 'switch')), `${phase} AltScreen`).toBe(false)
       cleanup()
@@ -214,8 +214,8 @@ describe('Shell', () => {
   it('lets the pages the connection reads change once it is made, or when there is none', async () => {
     for (const phase of ['active', 'idle'] as const) {
       render(<Shell state={appState({ phase, canShowCarPlay: phase === 'active' })} backend={new FakeBackend()} />)
-      await screen.findByRole('textbox', { name: 'Network' })
-      fireEvent.click(screen.getByRole('tab', { name: 'CarPlay' }))
+      await waitFor(() => control('wifi.ssid', 'textbox'))
+      fireEvent.click(control('tab-carplay', 'tab'))
 
       expect(document.querySelector('[inert]')).toBeNull()
       cleanup()
@@ -225,12 +225,12 @@ describe('Shell', () => {
   it('opens on Connection and switches pages from the section list', () => {
     render(<Shell state={appState(live)} backend={new FakeBackend()} />)
 
-    expect(screen.getByRole('tab', { name: 'Connection' }).getAttribute('aria-selected')).toBe('true')
+    expect(control('tab-connection', 'tab').getAttribute('aria-selected')).toBe('true')
 
-    fireEvent.click(screen.getByRole('tab', { name: 'Audio' }))
+    fireEvent.click(control('tab-audio', 'tab'))
 
-    expect(screen.getByRole('tab', { name: 'Audio' }).getAttribute('aria-selected')).toBe('true')
-    expect(screen.getByRole('tab', { name: 'Connection' }).getAttribute('aria-selected')).toBe('false')
+    expect(control('tab-audio', 'tab').getAttribute('aria-selected')).toBe('true')
+    expect(control('tab-connection', 'tab').getAttribute('aria-selected')).toBe('false')
   })
 
   it('shows CarPlay on Escape when it can', () => {
@@ -254,7 +254,8 @@ describe('Shell', () => {
     fireEvent.keyDown(window, { code: 'Equal', key: '=', shiftKey: true })
     fireEvent.keyDown(window, { code: 'KeyF', key: 'f' })
     fireEvent.keyDown(window, { code: 'ShiftLeft', key: 'Shift', shiftKey: true })
-    const field = await screen.findByRole('textbox', { name: 'Network' })
+    await waitFor(() => control('wifi.ssid', 'textbox'))
+    const field = control('wifi.ssid', 'textbox')
     fireEvent.keyDown(field, { code: 'Minus', key: '-' })
     fireEvent.keyDown(field, { code: 'KeyF', key: 'f' })
     fireEvent.keyDown(field, { code: 'F12', key: 'F12' })

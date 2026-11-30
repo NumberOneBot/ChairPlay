@@ -17,7 +17,7 @@ export function Waiting({ state, backend }: { state: AppState; backend: Backend 
         <p className="title">{status.title}</p>
         <p className="detail">{status.detail}</p>
       </div>
-      <button type="button" className="btn small" title="Open the settings" onClick={() => backend.show('settings')}>
+      <button type="button" className="btn small" data-testid="waiting-settings" title="Open the settings" onClick={() => backend.show('settings')}>
         Settings
       </button>
     </div>

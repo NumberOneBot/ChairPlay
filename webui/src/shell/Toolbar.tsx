@@ -38,6 +38,7 @@ export function Toolbar({ state, backend, guide }: { state: AppState; backend: B
         type="button"
         className="btn"
         aria-label="CarPlay"
+        data-testid="tb-carplay"
         disabled={!session}
         title={!session ? 'Connect the iPhone first' : state.embedded ? 'Show CarPlay (Esc)' : "Show CarPlay in ChairPlay's window"}
         onClick={() => backend.show('carplay')}
@@ -95,6 +96,7 @@ export function Toolbar({ state, backend, guide }: { state: AppState; backend: B
             type="button"
             className="btn icon"
             aria-label="Disconnect"
+            data-testid="tb-disconnect"
             title="Disconnect: end the CarPlay session; connect again with Connect"
             onClick={() => backend.disconnect()}
           >
@@ -124,6 +126,7 @@ function WindowButton(props: { state: AppState; backend: Backend; name: WindowNa
       type="button"
       className={`btn ${shown ? 'on' : ''}`}
       aria-label={props.label}
+      data-testid={`tb-${props.name}`}
       aria-pressed={shown}
       disabled={!session || !available}
       title={title}

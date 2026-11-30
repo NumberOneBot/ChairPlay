@@ -60,6 +60,7 @@ export function parts(settings: Settings, pending: Pending = NOTHING_PENDING) {
       <>
         <Segmented
           label={label}
+          testId={key}
           value={value(key) || fallback}
           options={options}
           className={className}

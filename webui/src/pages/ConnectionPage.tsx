@@ -58,6 +58,7 @@ export function ConnectionPage(props: {
       value={value(key)}
       placeholder={placeholder}
       error={error(key)}
+      testId={key}
       onCommit={commit(key)}
     />
   )
