@@ -62,6 +62,23 @@ class JoystickCaptureTest {
     }
 
     @Test
+    fun `a pedal held when the wait starts is not taken when let go, but a fresh press then is`() {
+        for (held in listOf(0.8f, -0.6f)) {
+            // 0.8 and -0.6 are far from -1, 0 and 1: the pedal is not at rest, so it gives no rest to name until it settles.
+            val source = Fake(listOf(raw(wheel, axes = floatArrayOf(0f, 0f, 0f, held))))
+            val inputs = JoystickInputs(source)
+            val future = inputs.capture()
+            inputs.pass()
+            source.present = listOf(raw(wheel, axes = floatArrayOf(0f, 0f, 0f, -1f)))
+            inputs.pass()
+            assertFalse("held at $held", future.isDone)
+            source.present = listOf(raw(wheel, axes = floatArrayOf(0f, 0f, 0f, 0.2f)))
+            inputs.pass()
+            assertEquals("Joy $wheel Axis 3+ rest -1", future.getNow("none"))
+        }
+    }
+
+    @Test
     fun `a stick axis pushed down is named by its direction`() {
         val source = Fake(listOf(raw(wheel, axes = floatArrayOf(0f, 0f))))
         val inputs = JoystickInputs(source)

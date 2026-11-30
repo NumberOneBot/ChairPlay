@@ -62,7 +62,9 @@ internal class JoystickCapture {
             }
             joy.axes.forEachIndexed { a, value ->
                 val rest = if (joy.gamepad) (if (a == GLFW_GAMEPAD_AXIS_LEFT_TRIGGER || a == GLFW_GAMEPAD_AXIS_RIGHT_TRIGGER) -1f else 0f)
-                else rests.getOrPut("${joy.guid}/$a") { listOf(-1f, 0f, 1f).minBy { abs(it - value) } }
+                // A pedal held when the wait starts is not at rest: its rest is read once it settles near -1, 0 or 1.
+                else rests["${joy.guid}/$a"] ?: listOf(-1f, 0f, 1f).minBy { abs(it - value) }.takeIf { abs(it - value) <= 0.1f }
+                    ?.also { rests["${joy.guid}/$a"] = it } ?: return@forEachIndexed
                 // A trigger rests at one end and has one direction; the rest's other end has none.
                 val signs = if (rest == 0f) listOf(1, -1) else listOf(if (rest < 0f) 1 else -1)
                 for (sign in signs) put(if (joy.gamepad) PadAxis(a, sign) else JoyAxis(joy.guid, a, sign, rest), axisProgress(value, rest, sign))
