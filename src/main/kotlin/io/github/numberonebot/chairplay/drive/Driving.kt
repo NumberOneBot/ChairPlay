@@ -3,6 +3,7 @@ package io.github.numberonebot.chairplay.drive
 import io.github.numberonebot.chairplay.bridge.External
 import io.github.numberonebot.chairplay.bridge.TelemetryInput
 import io.github.numberonebot.chairplay.drive.track.*
+import io.github.numberonebot.chairplay.input.ControlsConfig
 import io.github.numberonebot.chairplay.platform.*
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
@@ -19,7 +20,7 @@ import kotlin.math.*
 class Driving(
     settings: GpsSettings,
     private val log: (String) -> Unit = {},
-    gamepad: () -> FloatArray? = GlfwGamepad::axes,
+    controls: () -> ControlsConfig = { ControlsConfig.DEFAULT },
     val nanoTime: () -> Long = System::nanoTime,
     private val locate: () -> LocationResult = Platforms.current.location::read,
     private val lookup: (Runnable) -> Unit = { Thread(it, "gps-start").apply { isDaemon = true }.start() },
@@ -54,7 +55,7 @@ class Driving(
         drive = Drive(settings.driven, settings.start ?: GeoPoint(0.0, 0.0), settings.headingDegrees, nanoTime)
     }
 
-    val control = DriveControl(drive, gamepad, onStopped = ::remember, nanoTime = nanoTime)
+    val control = DriveControl(drive, controls, onStopped = ::remember, nanoTime = nanoTime)
     /** The car's track playback ([DrivingTrack]); the app says through its [DrivingTrack.live] when a track may drive. */
     internal val tracks = DrivingTrack(drive, nanoTime, { placed = true }, ::remember)
     /** The recording loaded on the GPS page; [load] puts in another, stopped at its start, from any thread. */

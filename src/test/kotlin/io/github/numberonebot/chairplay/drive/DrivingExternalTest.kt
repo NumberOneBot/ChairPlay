@@ -17,6 +17,8 @@ class DrivingExternalTest {
     private var inputs = 0
     // The gamepad's right trigger, -1 let go.
     private var throttle = -1f
+        set(value) { field = value; current?.control?.axes = padAxes(floatArrayOf(0f, 0f, 0f, 0f, -1f, value)) }
+    private var current: Driving? = null
 
     private fun record(counter: Int, speed: Double = 20.0, paused: Boolean = false, gear: Int? = 3) = TelemetryRecord(
         counter = counter, paused = paused, gear = gear, speed = speed, headingDegrees = 135.0,
@@ -27,11 +29,10 @@ class DrivingExternalTest {
 
     private fun driving(settings: GpsSettings = on) = Driving(
         settings,
-        gamepad = { floatArrayOf(0f, 0f, 0f, 0f, -1f, throttle) },
         nanoTime = { now },
         lookup = { it.run() },
         telemetry = { inputs++; TelemetryInput(source, {}, { now }) },
-    ).also { it.savePlace = { place -> placeSaved += place } }
+    ).also { it.savePlace = { place -> placeSaved += place }; it.toggleKeyboard(); current = it }
 
     private fun at(seconds: Double) { now = (seconds * 1e9).toLong() }
 

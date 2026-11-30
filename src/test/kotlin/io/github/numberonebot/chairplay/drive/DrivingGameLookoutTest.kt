@@ -17,7 +17,6 @@ class DrivingGameLookoutTest {
     private var woken = 0
     private val driving = Driving(
         GpsSettings(true, start = GeoPoint(50.4501, 30.5234), external = true),
-        gamepad = { null },
         nanoTime = { now },
         lookup = { it.run() },
         telemetry = { TelemetryInput(source, {}, { now }) },

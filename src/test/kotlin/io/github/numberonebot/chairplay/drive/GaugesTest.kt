@@ -65,7 +65,7 @@ class GaugesTest {
     @Test
     fun `the gauges show exactly while drive mode is on`() {
         val settings = GpsSettings(true, start = GeoPoint(50.0, 30.0), headingDegrees = 135.0)
-        val driving = Driving(settings, gamepad = { null }, nanoTime = { 0L })
+        val driving = Driving(settings, nanoTime = { 0L })
         assertNull(driving.gauges())
         assertTrue(driving.driveMode(true))
         driving.pass()
@@ -85,7 +85,7 @@ class GaugesTest {
         driving.pass()
         assertNull(driving.gauges())
 
-        val off = Driving(GpsSettings(false, start = GeoPoint(50.0, 30.0)), gamepad = { null }, nanoTime = { 0L })
+        val off = Driving(GpsSettings(false, start = GeoPoint(50.0, 30.0)), nanoTime = { 0L })
         assertFalse(off.driveMode(true))
         off.pass()
         assertNull(off.gauges())

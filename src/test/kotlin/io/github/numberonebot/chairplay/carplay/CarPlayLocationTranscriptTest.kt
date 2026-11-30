@@ -10,6 +10,7 @@ import io.github.numberonebot.chairplay.drive.GpsSettings
 import io.github.numberonebot.chairplay.drive.LocationStatus
 import io.github.numberonebot.chairplay.drive.NmeaDialect
 import io.github.numberonebot.chairplay.drive.NmeaFraming
+import io.github.numberonebot.chairplay.drive.padAxes
 import io.github.numberonebot.chairplay.platform.LocationResult
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -37,9 +38,10 @@ class CarPlayLocationTranscriptTest {
     private val log: (String) -> Unit = { lines += "  log $it" }
     // GLFW's axes: the left stick's X first, the left and right triggers last, -1 let go.
     private var axes = floatArrayOf(0f, 0f, 0f, 0f, -1f, -1f)
+        set(value) { field = value; driving.control.axes = padAxes(value) }
     private val source = FakeSource()
     private var settings = GpsSettings(true, headingDegrees = 30.0, car = CarSpec(reverse = true))
-    private val driving = Driving(settings, log, gamepad = { axes }, nanoTime = { now },
+    private val driving = Driving(settings, log, nanoTime = { now },
         locate = { LocationResult.Found(kyiv) }, lookup = { it.run() }, telemetry = { TelemetryInput(source, log) { now } })
     private val schedule = FakeSchedule()
     private var failing = false
@@ -116,6 +118,7 @@ class CarPlayLocationTranscriptTest {
         lines += "> placed where Windows locates the PC"
         driving.saveTo {}
         ticks("parked", 2)
+        driving.toggleKeyboard()
         axes = floatArrayOf(0f, 0f, 0f, 0f, -1f, 1f)
         ticks("full throttle", 12)
         axes = floatArrayOf(-1f, 0f, 0f, 0f, -1f, 0f)

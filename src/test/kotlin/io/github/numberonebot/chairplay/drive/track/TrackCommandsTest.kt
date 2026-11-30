@@ -22,7 +22,7 @@ class TrackCommandsTest {
     @get:Rule val folder = TemporaryFolder()
 
     private var nowNanos = 0L
-    private val driving = Driving(GpsSettings(true, start = GeoPoint(50.45, 30.52)), gamepad = { null }, nanoTime = { nowNanos },
+    private val driving = Driving(GpsSettings(true, start = GeoPoint(50.45, 30.52)), nanoTime = { nowNanos },
         locate = { LocationResult.Unknown }, lookup = { it.run() })
     private val told = mutableListOf<String>()
     private val notices = object : TrackNotices {

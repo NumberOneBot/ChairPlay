@@ -11,7 +11,7 @@ class GaugeDemoTest {
     private val frame = 16_666_667L
     private val driving = Driving(
         GpsSettings(true, start = GeoPoint(50.45, 30.52), headingDegrees = 90.0, design = GaugeDesign.ITALIAN, gauges = GaugeSize.SMALL),
-        gamepad = { null }, nanoTime = { now },
+        nanoTime = { now },
     )
     private val demo = GaugeDemo(driving, nanoTime = { now })
 

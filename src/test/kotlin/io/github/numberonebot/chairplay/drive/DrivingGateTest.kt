@@ -9,7 +9,7 @@ import org.junit.Test
 class DrivingGateTest {
     private var now = 0L
     private val kyiv = GeoPoint(50.4501, 30.5234)
-    private val driving = Driving(GpsSettings(true, start = kyiv), gamepad = { null }, nanoTime = { now },
+    private val driving = Driving(GpsSettings(true, start = kyiv), nanoTime = { now },
         locate = { LocationResult.Unknown }, lookup = { it.run() })
 
     private fun drive(seconds: Double) {

@@ -37,7 +37,6 @@ class DrivingBridgeControlsTest {
 
     private fun driving(settings: GpsSettings = on) = Driving(
         settings,
-        gamepad = { null },
         nanoTime = { now },
         lookup = { it.run() },
         telemetry = { TelemetryInput(source, {}, { now }) },

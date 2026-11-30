@@ -14,7 +14,9 @@ class DrivingExternalGaugesTest {
     private var counter = 0
 
     // GLFW's axes, null for no gamepad: the left stick's X first, the left and right triggers last, -1 let go.
-    private var axes: FloatArray? = null
+    private var axes: FloatArray = floatArrayOf(0f, 0f, 0f, 0f, -1f, -1f)
+        set(value) { field = value; current.control.axes = padAxes(value) }
+    private lateinit var current: Driving
 
     private fun record(gear: Int? = 3, rpm: Double? = 4200.0, redline: Double? = null, topSpeed: Double? = null) = TelemetryRecord(
         counter = counter++, paused = false, gear = gear, speed = 20.0, headingDegrees = 135.0,
@@ -25,11 +27,11 @@ class DrivingExternalGaugesTest {
     private fun driving(): Driving {
         val driving = Driving(
             GpsSettings(true, start = GeoPoint(50.45, 30.52), external = true),
-            gamepad = { axes },
             nanoTime = { now },
             lookup = { it.run() },
             telemetry = { TelemetryInput(source, {}, { now }) },
         )
+        current = driving
         driving.toggleKeyboard()
         source.record = record()
         driving.lookForGame()

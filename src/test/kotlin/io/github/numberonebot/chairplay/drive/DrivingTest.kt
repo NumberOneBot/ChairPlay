@@ -17,7 +17,7 @@ class DrivingTest {
     private var asked = 0
 
     private fun driving(settings: GpsSettings, windows: LocationResult = LocationResult.Unknown) =
-        Driving(settings, gamepad = { null }, nanoTime = { now }, locate = { asked++; windows }, lookup = { it.run() })
+        Driving(settings, nanoTime = { now }, locate = { asked++; windows }, lookup = { it.run() })
             .also { it.savePlace = { place -> placeSaved += place } }
 
     // gps.start is where the car is: it starts there, facing gps.heading.
@@ -148,12 +148,12 @@ class DrivingTest {
     // With the GPS off the car stays put: the gamepad and drive mode do nothing, and a drive mode on ends.
     @Test
     fun `the car is driven only while the GPS is on`() {
-        val off = Driving(GpsSettings(false, start = kyiv), gamepad = { floatArrayOf(0f, 0f, 0f, 0f, -1f, 1f) }, nanoTime = { now })
+        val off = Driving(GpsSettings(false, start = kyiv), nanoTime = { now }).also { it.control.axes = padAxes(floatArrayOf(0f, 0f, 0f, 0f, -1f, 1f)) }
         assertNull(off.pass())
         assertFalse(off.toggleKeyboard())
         assertEquals(0.0, off.drive.snapshot().car.speed, 0.0)
 
-        val on = Driving(GpsSettings(true, start = kyiv), gamepad = { null }, nanoTime = { now })
+        val on = Driving(GpsSettings(true, start = kyiv), nanoTime = { now })
         assertTrue(on.toggleKeyboard())
         on.drive.input = CarInput(throttle = 1.0)
         repeat(120) { now += 16_666_667L; on.drive.advance() }

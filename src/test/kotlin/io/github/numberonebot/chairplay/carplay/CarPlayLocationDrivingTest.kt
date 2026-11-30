@@ -12,7 +12,7 @@ import org.junit.Test
 class CarPlayLocationDrivingTest {
     private val kyiv = GeoPoint(50.4501, 30.5234)
 
-    private fun driving(settings: GpsSettings) = Driving(settings, gamepad = { null }, nanoTime = { 0L }, lookup = {})
+    private fun driving(settings: GpsSettings) = Driving(settings, nanoTime = { 0L }, lookup = {})
 
     // Without a start, the car is nowhere: the iPhone gets no position, only the wheel speed.
     @Test

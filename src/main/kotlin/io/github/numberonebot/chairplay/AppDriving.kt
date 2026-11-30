@@ -34,12 +34,16 @@ internal fun uiDriving(driving: Driving, window: VideoWindow, screenshots: () ->
 }
 
 /**
- * The window loop's pass, on the main thread: the GPS car's, then every joystick's changes as the bindings map them
- * ([KeyControls.input]) sent to [controls]; joysticks are looked at now and then while any is present.
+ * The window loop's pass, on the main thread: every joystick's changes, which drive mode takes when a drive action holds
+ * them and the bindings map to the rest ([KeyControls.input], sent to [controls]), then the GPS car's pass with the axes read;
+ * joysticks are looked at now and then while any is present.
  */
 internal fun windowPass(driving: Driving, controls: AppControls, joysticks: JoystickInputs): () -> Double? = {
     val globalDue = controls.global.pass()
+    val inputs = joysticks.pass()
+    driving.control.axes = inputs.axes
+    driving.control.gamepad = joysticks.any
+    inputs.changes.forEach { (binding, down) -> if (!driving.control.input(binding, down)) controls.send(controls.keys.input(binding, down)) }
     val due = driving.pass()
-    joysticks.pass().changes.forEach { (binding, down) -> controls.send(controls.keys.input(binding, down)) }
     listOfNotNull(due, globalDue, controls.volumeTitlePass(), DriveControl.GAMEPAD_POLL_SECONDS.takeIf { joysticks.any }).minOrNull()
 }
