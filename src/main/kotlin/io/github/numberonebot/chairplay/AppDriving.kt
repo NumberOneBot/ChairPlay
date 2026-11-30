@@ -39,7 +39,7 @@ internal fun uiDriving(driving: Driving, window: VideoWindow, screenshots: () ->
 /**
  * The window loop's pass, on the main thread: every joystick's changes, which drive mode takes when a drive action holds
  * them and the bindings map to the rest ([KeyControls.input], sent to [controls]), then the GPS car's pass with the axes read;
- * joysticks are looked at now and then while any is present; then drive mode, however it came or went, in a title.
+ * joysticks are looked at now and then while any is present; then drive mode, however it came or went, for a title.
  */
 internal fun windowPass(driving: Driving, controls: AppControls, joysticks: JoystickInputs, driveTitle: (Boolean) -> Unit): () -> Double? = {
     val globalDue = controls.global.pass()

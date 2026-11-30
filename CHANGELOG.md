@@ -13,7 +13,7 @@ New features and fixed bugs in ChairPlay.
 - An input on the Input page shows a × in its corner on hover or focus, which removes it, as Delete and a right-click do.
 - **Car screen** key (no default) and the Drive mode section on the Input page: Throttle, Brake, Steer left, Steer right, and Steering, which replace the other bindings while drive mode is on. Car screen switches a game's car display between CarPlay and the car's own screen.
 - The gauges have a switch of their own, **Enabled** in **AltScreen > Gauges** (off by default; F10 turns it on and off): they show apart from drive mode and the GPS, so another app's telemetry can fill them with the GPS off. Shift+F10 or the gamepad's View button sets their size.
-- While drive mode is on, the AltScreen's title says **drive mode**, or the main window's title while the AltScreen is off.
+- While drive mode or Global controllers is on, the AltScreen's title says **drive mode** or **global controllers**, or the main window's title while the AltScreen is off.
 - F1 opens the settings, and goes back from them to CarPlay. The key can be changed on the Input page, and it never acts as a global shortcut.
 - The CarPlay window's menu (its title bar icon) and the system tray icon's menu open the settings and show the controls and AltScreen windows. The tray icon's menu also has Exit.
 

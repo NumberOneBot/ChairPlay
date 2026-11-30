@@ -287,7 +287,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
         }
     }, "instance-lock").apply { isDaemon = true }.start()
     // GLFW needs its windows and event loop on this, the main, thread; the bring-up runs on its own.
-    val driveTitle = DriveModeTitle(window::titleMode, altscreen::titleMode)
-    runWindows(window, *listOfNotNull(altscreen, controlsWindow).toTypedArray(), pass = windowPass(driving, appControls, joysticks) { driveTitle.pass(it, altView.on) }, opened = { windowsOpen(); appControls.global.pass(); ui.checkUpdatesAtStart() })
+    val modeTitle = ModeTitle(window::titleMode, altscreen::titleMode)
+    runWindows(window, *listOfNotNull(altscreen, controlsWindow).toTypedArray(), pass = windowPass(driving, appControls, joysticks) { modeTitle.pass(it, bindings.get().globalJoysticks, altView.on) }, opened = { windowsOpen(); appControls.global.pass(); ui.checkUpdatesAtStart() })
     exitProcess(0)
 }
