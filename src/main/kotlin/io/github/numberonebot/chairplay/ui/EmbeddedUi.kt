@@ -1,7 +1,5 @@
 package io.github.numberonebot.chairplay.ui
 
-import io.github.numberonebot.chairplay.config.CONTROLS_TINT
-import io.github.numberonebot.chairplay.config.tintBackground
 import io.github.numberonebot.chairplay.media.WindowChild
 
 /**
@@ -9,15 +7,9 @@ import io.github.numberonebot.chairplay.media.WindowChild
  * also runs the view's. Windows has WebView2; a macOS WKWebView in an NSWindow fits behind the same calls.
  */
 interface WebViewBackend {
-    /**
-     * Creates the view, hidden, as a child of [parent], on a [background] (opaque ARGB); throws with the reason when there
-     * is no web view to have.
-     */
-    fun create(parent: Long, background: Int): Long
+    /** Creates the view, hidden, as a child of [parent]; throws with the reason when there is no web view to have. */
+    fun create(parent: Long): Long
     fun navigate(view: Long, url: String)
-
-    /** What the view shows where the page has not drawn yet, as along the edges of a window that shrinks. */
-    fun setBackground(view: Long, background: Int)
 
     /** Covers the parent's client area from its top-left corner, in pixels. */
     fun setBounds(view: Long, width: Int, height: Int)
@@ -62,13 +54,10 @@ class EmbeddedUi(
     private val log: (String) -> Unit,
     private val onEmbedded: (Boolean) -> Unit,
     private val takesKeyboard: Boolean = true,
-    /** The page's ground (opaque ARGB), the theme's, read at every layout. */
-    private val background: () -> Int = { tintBackground(CONTROLS_TINT) },
 ) : WindowChild {
     private var web: WebViewBackend? = null
     private var parent = 0L
     private var view = 0L
-    private var ground = 0
     private var width = -1
     private var height = -1
     private var visible = false
@@ -77,8 +66,7 @@ class EmbeddedUi(
         parent = nativeWindow
         try {
             val made = backend()
-            ground = background()
-            view = made.create(nativeWindow, ground)
+            view = made.create(nativeWindow)
             made.navigate(view, url)
             web = made
         } catch (error: Throwable) {
@@ -104,11 +92,6 @@ class EmbeddedUi(
 
     override fun layout(width: Int, height: Int, shown: Boolean) {
         val made = web ?: return
-        val wanted = background()
-        if (wanted != ground) {
-            ground = wanted
-            made.setBackground(view, wanted)
-        }
         if (width != this.width || height != this.height) {
             this.width = width
             this.height = height
