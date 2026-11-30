@@ -34,6 +34,31 @@
   background-color: color-mix(in srgb, var(--fill) 32%, transparent);
 }
 
+/* The x that removes a chip: over its top-right corner, so the chip does not grow */
+.shell .kbd {
+  position: relative;
+}
+
+.shell .kbd-x {
+  display: none;
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--text);
+  font-size: 11px;
+  line-height: 12px;
+  text-align: center;
+}
+
+.shell button.kbd:hover .kbd-x,
+.shell button.kbd:focus-visible .kbd-x {
+  display: block;
+}
+
 /* The device before a gamepad or wheel input's name */
 .shell .kbd .device {
   flex: none;

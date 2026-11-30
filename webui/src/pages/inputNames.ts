@@ -17,8 +17,8 @@ const BUTTONS: Record<string, [string, string]> = {
   RB: ['RB', 'Right bumper'],
   LT: ['LT', 'Left trigger'],
   RT: ['RT', 'Right trigger'],
-  Back: ['Back', 'Back button'],
-  Start: ['Start', 'Start button'],
+  Back: ['View', 'View button (Back, Share, or Create on other gamepads)'],
+  Start: ['Menu', 'Menu button (Start or Options on other gamepads)'],
   LS: ['LS', 'Left stick pressed'],
   RS: ['RS', 'Right stick pressed'],
 }
@@ -94,6 +94,12 @@ export function wholeAxis(name: string): string {
 
 /** How the page shows [name]: a keyboard key gets no device; a name the page cannot read shows as it is. */
 export function inputLook(name: string, devices: Record<string, string> = {}): InputLook {
+  const look = bareLook(name, devices)
+  const hint = 'Click to press another input; right-click or Delete to remove it'
+  return { ...look, title: look.device ? `${look.title}. ${hint}` : hint }
+}
+
+function bareLook(name: string, devices: Record<string, string>): InputLook {
   const gamepad = /^Pad (\S+)$/.exec(name)
   if (gamepad) return pad(gamepad[1])
   const wheel = /^Joy (\S+) (.+)$/.exec(name)
@@ -102,5 +108,5 @@ export function inputLook(name: string, devices: Record<string, string> = {}): I
     if (look) return look
     return { device: 'wheel', text: name, title: name }
   }
-  return { device: null, text: keyLabel(name), title: 'Click to press another key; right-click to remove it' }
+  return { device: null, text: keyLabel(name), title: '' }
 }

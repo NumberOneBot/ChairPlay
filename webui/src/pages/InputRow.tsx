@@ -32,7 +32,8 @@ export function InputRow(props: {
       Press a key or button, or move an axis · Esc cancels
     </span>
   )
-  const differs = action.keys.join() !== action.defaults.join()
+  const remove = (index: number) => props.onSave(action.keys.filter((_, other) => other !== index))
+  const differs =action.keys.join() !== action.defaults.join()
   return (
     <Row label={props.label} title={props.title} className="keys-row">
       {action.keys.map((name, index) => {
@@ -56,12 +57,26 @@ export function InputRow(props: {
             onClick={() => props.onWait(index)}
             onContextMenu={(event) => {
               event.preventDefault()
-              props.onSave(action.keys.filter((_, other) => other !== index))
+              remove(index)
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Delete') remove(index)
             }}
           >
             {look.device === 'pad' && <PadIcon />}
             {look.device === 'wheel' && <WheelIcon />}
             {look.text}
+            <span
+              aria-hidden
+              className="kbd-x"
+              data-testid={`remove-${id}-${index}`}
+              onClick={(event) => {
+                event.stopPropagation()
+                remove(index)
+              }}
+            >
+              ×
+            </span>
           </button>
         )
       })}

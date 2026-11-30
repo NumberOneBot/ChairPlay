@@ -131,6 +131,27 @@ describe('Input page', () => {
     await waitFor(() => expect(backend.controlsSaved).toEqual([{ [action]: saved }]))
   })
 
+  it('removes an input with the x on its chip, without starting a wait', async () => {
+    const backend = new FakeBackend()
+    await inputPage(backend)
+    fireEvent.click(screen.getByTestId('remove-key.knob.left-1'))
+    await waitFor(() => expect(backend.controlsSaved).toEqual([{ 'key.knob.left': 'Left' }]))
+    expect(absent('input-wait')).toBe(true)
+  })
+
+  it('removes the focused input with Delete', async () => {
+    const backend = new FakeBackend()
+    await inputPage(backend)
+    fireEvent.keyDown(control('chip-key.knob.left-0', 'button'), { key: 'Delete' })
+    await waitFor(() => expect(backend.controlsSaved).toEqual([{ 'key.knob.left': 'Pad Left' }]))
+  })
+
+  it('gives a locked input no x', async () => {
+    await inputPage(new FakeBackend())
+    expect(absent('remove-key.select-0')).toBe(true)
+    expect(screen.getByTestId('remove-key.select-1')).toBeTruthy()
+  })
+
   it('takes five inputs on a row and no more', async () => {
     const backend = new FakeBackend()
     backend.bindings!.actions['key.siri'].keys = ['S', 'Pad A', 'Pad B', 'Pad X', 'Pad Y']
