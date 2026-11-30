@@ -26,7 +26,9 @@ object GlfwJoysticks : JoystickSource {
         val name = glfwGetJoystickName(jid) ?: guid
         // GLFW's buffers are its own memory, freed when a later call finds the device gone: copy each at once, and a null is a device gone.
         // A button past the real ones is the device's own, never the user's: it is left out (owner, 2026-11-30).
-        val real = buttonCounts.getOrPut(guid) { realButtons(guid) }
+        // Not getOrPut: it asks again for a null, and an XInput gamepad's is always null.
+        if (guid !in buttonCounts) buttonCounts[guid] = realButtons(guid)
+        val real = buttonCounts[guid]
         val buttons = glfwGetJoystickButtons(jid)?.let { b -> BooleanArray(minOf(b.remaining(), real ?: Int.MAX_VALUE)) { b.get(it).toInt() == GLFW_PRESS } }
             ?: return@flatMap emptyList()
         val hats = glfwGetJoystickHats(jid)?.let { h -> IntArray(h.remaining()) { h.get(it).toInt() } } ?: return@flatMap emptyList()
