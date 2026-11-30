@@ -325,7 +325,7 @@ class VideoWindow(
         // While an edge is dragged Windows runs its own message loop, and runWindows' passes wait for it to end: the
         // window draws, and lays out the web view, from the repaints Windows asks for meanwhile, or the part it grows
         // by stays white until the mouse lets go.
-        glfwSetWindowRefreshCallback(window) { _ -> step() }
+        glfwSetWindowRefreshCallback(window) { _ -> io.github.numberonebot.chairplay.ResizeDiag.refresh(window, resizable && child != null, stepping); step() } // DIAG resize: remove after
         running.set(true)
         child?.attach(hooks.nativeHandle(window))
     }
@@ -431,7 +431,7 @@ class VideoWindow(
         // A resize repaints the last picture even when no new one has arrived, or black before the first.
         glfwGetFramebufferSize(window, w, h)
         val resized = Size(w[0], h[0]).takeIf { it != framebufferSize && it.width > 0 && it.height > 0 }
-        framebufferSize = Size(w[0], h[0])
+        framebufferSize = Size(w[0], h[0]).also { io.github.numberonebot.chairplay.ResizeDiag.drawn(window, w[0], h[0]) } // DIAG resize: remove after
         titles.next(framebufferSize, pictureSize)?.let { glfwSetWindowTitle(window, it) }
         resized?.let(onResize)
         // What the window shows changes through black: the settings over CarPlay, the AltScreen's HUD and its views.
