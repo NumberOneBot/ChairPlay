@@ -46,6 +46,8 @@ internal fun installWindowInput(
     hooks.mediaKeys(window, key)
     glfwSetCharCallback(window) { _, codePoint -> character(codePoint) }
     glfwSetWindowFocusCallback(window) { _, focused -> focusChanged(focused) }
+    // The window may have taken the focus as it was shown, before this callback: seed the gain it missed.
+    if (glfwGetWindowAttrib(window, GLFW_FOCUSED) == GLFW_TRUE) focusChanged(true)
     glfwSetScrollCallback(window) { _, _, dy -> scroll(dy) }
 }
 
