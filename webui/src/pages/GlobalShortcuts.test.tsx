@@ -1,8 +1,8 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { afterEach, expect, it } from 'vitest'
 import { Shell } from '../shell/Shell'
 import { FakeBackend } from '../fakeBackend'
-import { appState } from '../testing'
+import { appState, control } from '../testing'
 
 afterEach(cleanup)
 
@@ -10,9 +10,10 @@ it('saves the global switch immediately and preserves the shared bindings', asyn
   const backend = new FakeBackend()
   const before = structuredClone(backend.bindings!.actions)
   render(<Shell state={appState()} backend={backend} />)
-  await screen.findByRole('textbox', { name: 'Network' })
-  fireEvent.click(screen.getByRole('tab', { name: 'Input' }))
-  const toggle = await screen.findByRole('switch', { name: 'Global shortcuts' })
+  await waitFor(() => control('tab-keyboard', 'tab'))
+  fireEvent.click(control('tab-keyboard', 'tab'))
+  await waitFor(() => control('global-shortcuts', 'switch'))
+  const toggle = control('global-shortcuts', 'switch')
   fireEvent.click(toggle)
   await waitFor(() => expect(backend.controlsSaved).toEqual([{ 'global.enabled': 'true' }]))
   expect(backend.bindings!.actions).toEqual(before)

@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { shortDeviceName } from './inputNames'
+import { shortDeviceName, usbId } from './inputNames'
+
+describe('usbId', () => {
+  it('reads the vendor and product from a GUID, byte-swapped', () => {
+    expect(usbId('030000006d04000072c2000000000000')).toBe('046d:c272')
+  })
+  it('keeps a GUID it cannot read', () => {
+    expect(usbId('abc')).toBe('abc')
+  })
+})
 
 describe('shortDeviceName', () => {
   it('takes the word with a digit, else the last word', () => {

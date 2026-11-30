@@ -236,11 +236,21 @@ export class FakeBackend implements Backend {
 
   /** Waiting captureInput calls; a test resolves one with `captured('Pad A')`, or null as a cancel or timeout does. */
   private captures: ((name: string | null) => void)[] = []
+  /** How many captureInput calls the page has made. */
+  captureRequests = 0
   async captureInput(): Promise<string | null> {
+    this.captureRequests++
     return new Promise((resolve) => this.captures.push(resolve))
   }
+  /** While set, cancelCapture stays pending until releaseCancels: the app serves requests on a thread pool. */
+  holdCancels = false
+  private releases: (() => void)[] = []
   async cancelCapture() {
+    if (this.holdCancels) await new Promise<void>((resolve) => this.releases.push(resolve))
     this.captured(null)
+  }
+  releaseCancels() {
+    this.releases.splice(0).forEach((release) => release())
   }
   captured(name: string | null) {
     this.captures.splice(0).forEach((resolve) => resolve(name))

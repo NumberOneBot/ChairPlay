@@ -81,6 +81,40 @@ describe('Input page', () => {
     await waitFor(() => expect(backend.controlsSaved).toEqual([{ 'key.home': 'Pad X' }]))
   })
 
+  it('asks for the next capture only after the last cancel has settled', async () => {
+    const backend = new FakeBackend()
+    backend.holdCancels = true
+    await inputPage(backend)
+    pressAdd('key.siri')
+    await screen.findByTestId('input-wait')
+    expect(backend.captureRequests).toBe(1)
+    fireEvent.click(screen.getByTestId('chip-key.home-0'))
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(backend.captureRequests).toBe(1)
+    backend.releaseCancels()
+    await waitFor(() => expect(backend.captureRequests).toBe(2))
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(screen.getByTestId('input-wait')).toBeTruthy()
+    backend.captured('Pad X')
+    await waitFor(() => expect(backend.controlsSaved).toEqual([{ 'key.home': 'Pad X' }]))
+  })
+
+  it('ends the wait and cancels the capture when the document hides', async () => {
+    const backend = new FakeBackend()
+    const cancel = vi.spyOn(backend, 'cancelCapture')
+    await inputPage(backend)
+    pressAdd('key.siri')
+    await screen.findByTestId('input-wait')
+    Object.defineProperty(document, 'hidden', { value: true, configurable: true })
+    try {
+      document.dispatchEvent(new Event('visibilitychange'))
+      await waitFor(() => expect(absent('input-wait')).toBe(true))
+      expect(cancel).toHaveBeenCalled()
+    } finally {
+      Object.defineProperty(document, 'hidden', { value: false, configurable: true })
+    }
+  })
+
   it('takes five inputs on a row and no more', async () => {
     const backend = new FakeBackend()
     backend.bindings!.actions['key.siri'].keys = ['S', 'Pad A', 'Pad B', 'Pad X', 'Pad Y']

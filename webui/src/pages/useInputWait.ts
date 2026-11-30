@@ -31,6 +31,8 @@ export function useInputWait(
   const [notice, setNotice] = useState<string | null>(null)
   const latest = useRef({ data, saveKeys })
   latest.current = { data, saveKeys }
+  // The last cancel's request: the next capture waits for it.
+  const cancelled = useRef<Promise<unknown>>(Promise.resolve())
 
   function begin(action: string, index: number | null) {
     setNotice(null)
@@ -76,16 +78,31 @@ export function useInputWait(
       if (!name) return setNotice("This key can't be used")
       take(name)
     }
+    // The settings view is hidden, not unmounted, when the user goes back to CarPlay; a reload skips cleanup.
+    const onHidden = () => {
+      if (document.hidden) stop()
+    }
     window.addEventListener('keydown', onKey, true)
-    void backend.captureInput().then((name) => {
-      if (over) return
-      if (name) take(name)
-      else stop()
-    })
+    document.addEventListener('visibilitychange', onHidden)
+    window.addEventListener('pagehide', stop)
+    // The app serves requests on a thread pool, and a cancel ends whatever wait is current: ask for this capture only
+    // once the last cancel has settled, or it could end this wait.
+    void cancelled.current
+      .then(() => (over ? null : backend.captureInput()))
+      .then((name) => {
+        if (over) return
+        if (name) take(name)
+        else stop()
+      })
+      .catch(() => {
+        if (!over) stop()
+      })
     return () => {
       over = true
       window.removeEventListener('keydown', onKey, true)
-      void backend.cancelCapture()
+      document.removeEventListener('visibilitychange', onHidden)
+      window.removeEventListener('pagehide', stop)
+      cancelled.current = backend.cancelCapture().catch(() => undefined)
     }
   }, [wait, backend])
 

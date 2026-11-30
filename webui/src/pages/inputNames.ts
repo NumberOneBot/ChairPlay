@@ -61,9 +61,16 @@ export function shortDeviceName(name: string): string {
   return rest.find((word) => /\d/.test(word)) ?? rest[rest.length - 1]
 }
 
+/** A device that is not plugged in, by its USB vendor and product IDs (little-endian in the GUID); else the GUID. */
+export function usbId(guid: string): string {
+  if (!/^[0-9a-fA-F]{32}$/.test(guid)) return guid
+  const swapped = (at: number) => (guid.slice(at + 2, at + 4) + guid.slice(at, at + 2)).toLowerCase()
+  return `${swapped(8)}:${swapped(16)}`
+}
+
 function joy(guid: string, rest: string, devices: Record<string, string>): InputLook | null {
   const full = devices[guid]
-  const short = full ? shortDeviceName(full) : guid.slice(0, 8)
+  const short = full ? shortDeviceName(full) : usbId(guid)
   const label = full ?? guid
   let match = /^Button (\d+)$/.exec(rest)
   if (match) return { device: 'wheel', text: `${short} · ${match[1]}`, title: `${label}: button ${match[1]}` }
