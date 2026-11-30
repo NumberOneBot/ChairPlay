@@ -1,0 +1,96 @@
+import type { ActionKeys } from '../api'
+import { keyLabel } from '../ControlsScreen'
+import { Row } from '../shell/controls'
+import { LockIcon } from '../shell/icons'
+import { PadIcon, WheelIcon } from '../shell/inputIcons'
+import { inputLook } from './inputNames'
+import { FIXED_REASON, type Wait } from './useInputWait'
+
+/** Up to five inputs an action, keys, buttons and axes together: the + goes at five. */
+export const MOST_KEYS = 5
+
+/**
+ * One action: its inputs as chips (a click waits for another in place of it, a right-click removes it), the wait chip,
+ * + for one more, and Reset when they differ from the defaults.
+ */
+export function InputRow(props: {
+  id: string
+  label: string
+  title?: string
+  action: ActionKeys
+  devices: Record<string, string>
+  wait: Wait | null
+  notice: string | null
+  error?: string
+  onWait: (index: number | null) => void
+  onSave: (names: string[]) => void
+}) {
+  const { id, action, wait } = props
+  const waitingHere = wait?.action === id
+  const waitChip = (
+    <span key="wait" className="kbd wait" data-testid="input-wait">
+      Press a key or button, or move an axis · Esc cancels
+    </span>
+  )
+  const differs = action.keys.join() !== action.defaults.join()
+  return (
+    <Row label={props.label} title={props.title} className="keys-row">
+      {action.keys.map((name, index) => {
+        if (action.fixed.some((fixed) => fixed.toLowerCase() === name.toLowerCase())) {
+          return (
+            <span key={name} className="kbd lock" title={FIXED_REASON[name.toLowerCase()]}>
+              {keyLabel(name)}
+              <LockIcon />
+            </span>
+          )
+        }
+        if (waitingHere && wait.index === index) return waitChip
+        const look = inputLook(name, props.devices)
+        return (
+          <button
+            key={name}
+            type="button"
+            className="kbd"
+            data-testid={`chip-${id}-${index}`}
+            title={look.title}
+            onClick={() => props.onWait(index)}
+            onContextMenu={(event) => {
+              event.preventDefault()
+              props.onSave(action.keys.filter((_, other) => other !== index))
+            }}
+          >
+            {look.device === 'pad' && <PadIcon />}
+            {look.device === 'wheel' && <WheelIcon />}
+            {look.text}
+          </button>
+        )
+      })}
+      {waitingHere && wait.index === null && waitChip}
+      {action.keys.length === 0 && !waitingHere && <span className="off">Off</span>}
+      {action.keys.length < MOST_KEYS && !waitingHere && (
+        <button
+          type="button"
+          className="add"
+          data-testid={`add-${id}`}
+          aria-label="Add a key, button, or axis"
+          title="Add a key, button, or axis"
+          onClick={() => props.onWait(null)}
+        >
+          +
+        </button>
+      )}
+      {differs && !waitingHere && (
+        <button
+          type="button"
+          className="btn small reset"
+          title={`Use the defaults: ${action.defaults.map((name) => inputLook(name, props.devices).text).join(', ') || 'none'}`}
+          onClick={() => props.onSave(action.defaults)}
+        >
+          Reset
+        </button>
+      )}
+      {waitingHere && props.notice && <span className="errtext">{props.notice}</span>}
+      {props.error && <span className="errtext">{props.error}</span>}
+    </Row>
+  )
+}

@@ -1,10 +1,10 @@
 import { t } from '../i18n/texts'
 
 /**
- * The Keyboard page's actions by group, in the page's order: each setting, the name the page gives it, and its tooltip.
+ * The Input page's actions by group, in the page's order: each setting, the name the page gives it, and its tooltip.
  * Made as the page renders, after the state named the system the texts are for.
  */
-export const keyGroups = (): [group: string, actions: [key: string, label: string, title?: string][]][] => [
+export const keyGroups = (): [group: string, actions: [key: string, label: string, title?: string][], note?: string][] => [
   [
     'CarPlay',
     [
@@ -18,6 +18,7 @@ export const keyGroups = (): [group: string, actions: [key: string, label: strin
       ['key.back', 'Back'],
       ['key.home', 'Home', 'CarPlay home screen'],
       ['key.siri', 'Siri'],
+      ['key.car.screen', 'Car screen', "Switch a game's car display between CarPlay and the car's own screen"],
     ],
   ],
   [
@@ -40,6 +41,8 @@ export const keyGroups = (): [group: string, actions: [key: string, label: strin
       ['key.altscreen.cards', 'Move cards', 'Auto, left, right, top'],
       ['key.altscreen.zoom.in', 'Zoom in', 'Zoom the AltScreen map in'],
       ['key.altscreen.zoom.out', 'Zoom out', 'Zoom the AltScreen map out'],
+      ['key.gauges.show', 'Gauges', 'Show or hide the gauges on the AltScreen'],
+      ['key.gauges', 'Gauge size', 'Switch the gauges between large and small'],
     ],
   ],
   [
@@ -49,8 +52,18 @@ export const keyGroups = (): [group: string, actions: [key: string, label: strin
       ['key.reconnect', 'Reconnect', 'End the CarPlay session gracefully and connect again'],
       ['key.screenshot', 'Screenshot', 'Save the CarPlay screen as a PNG file in the screenshots folder'],
       ['key.fullscreen', 'Full screen', 'Toggle full screen for the focused CarPlay or AltScreen window'],
-      ['key.drive', 'Drive mode', 'Drive the GPS car with the arrow keys instead of moving through CarPlay, until pressed again'],
-      ['key.gauges', 'Gauge size', "Switch the GPS car's gauges between large and small"],
+      ['key.drive', 'Drive mode', 'Drive the GPS car with the drive mode controls, until pressed again'],
     ],
+  ],
+  [
+    'Drive mode',
+    [
+      ['key.throttle', 'Throttle'],
+      ['key.brake', 'Brake'],
+      ['key.steer.left', 'Steer left'],
+      ['key.steer.right', 'Steer right'],
+      ['key.steering', 'Steering', 'An axis that steers the GPS car'],
+    ],
+    'Replace the bindings above while drive mode is on',
   ],
 ]

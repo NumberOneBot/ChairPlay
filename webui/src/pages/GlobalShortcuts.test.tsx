@@ -11,7 +11,7 @@ it('saves the global switch immediately and preserves the shared bindings', asyn
   const before = structuredClone(backend.bindings!.actions)
   render(<Shell state={appState()} backend={backend} />)
   await screen.findByRole('textbox', { name: 'Network' })
-  fireEvent.click(screen.getByRole('tab', { name: 'Keyboard' }))
+  fireEvent.click(screen.getByRole('tab', { name: 'Input' }))
   const toggle = await screen.findByRole('switch', { name: 'Global shortcuts' })
   fireEvent.click(toggle)
   await waitFor(() => expect(backend.controlsSaved).toEqual([{ 'global.enabled': 'true' }]))

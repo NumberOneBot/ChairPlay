@@ -15,7 +15,7 @@ export const SECTIONS = [
   { id: 'connection', title: 'Connection', icon: <WifiIcon /> },
   { id: 'carplay', title: 'CarPlay', icon: <CarPlayLineIcon /> },
   { id: 'altscreen', title: 'AltScreen', icon: <AltScreenLineIcon /> },
-  { id: 'keyboard', title: 'Keyboard', icon: <KeyboardIcon /> },
+  { id: 'keyboard', title: 'Input', icon: <KeyboardIcon /> },
   { id: 'audio', title: 'Audio', icon: <AudioIcon /> },
   { id: 'gps', title: 'GPS', icon: <GpsIcon /> },
   { id: 'application', title: 'Application', icon: <FlaskIcon /> },

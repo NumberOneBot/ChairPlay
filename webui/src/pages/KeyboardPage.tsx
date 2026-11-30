@@ -1,44 +1,24 @@
 import { useEffect, useState } from 'react'
 import type { AppState, Backend, ControlsData } from '../api'
-import { keyLabel } from '../ControlsScreen'
+import { InputRow } from './InputRow'
 import { Group, Message, Row, Segmented, Switch } from '../shell/controls'
 import { Field } from '../shell/fields'
-import { LockIcon } from '../shell/icons'
 import type { Settings } from '../shell/useSettings'
-import { bindingName, isModifier } from './keyNames'
+import { useInputWait } from './useInputWait'
 import { TextInputSettings } from './TextInputSettings'
 import { GlobalShortcuts } from './GlobalShortcuts'
 import { keyGroups } from './keyGroups'
 import { WhenSupported } from '../i18n/platform'
 
-/** Why a fixed key stays where it is. */
-const FIXED_REASON: Record<string, string> = {
-  escape: 'Esc always goes back',
-  enter: 'Enter always selects',
-  mediaprevious: "The keyboard's Previous track key always goes back a track",
-  mediaplaypause: "The keyboard's Play/Pause key always plays or pauses",
-  medianext: "The keyboard's Next track key always skips a track",
-}
-
-/** Up to three keys an action: the + goes at three. */
-const MOST_KEYS = 3
-
-/** A keycap waiting for the next key: in place of the one at [index], or after the last when it is null. */
-interface Wait {
-  action: string
-  index: number | null
-}
-
 /**
- * The key bindings of input.properties, the wheel, and the key repeat. Changes apply at once. A keycap clicked waits
- * for the next key and takes it; + waits for one more; a right-click removes a key. A key another action has moves
- * here; Esc cancels the wait; Escape always goes back and Enter always selects, so their keycaps are locked.
+ * The input bindings of input.properties (keys, gamepad and wheel buttons, axes), the wheel, and the key repeat.
+ * Changes apply at once. A chip clicked waits for the next input and takes it; + waits for one more; a right-click
+ * removes one. An input another action has moves here; Esc cancels the wait; Escape always goes back and Enter always
+ * selects, so their chips are locked. The route id stays "keyboard".
  */
 export function KeyboardPage({ state, backend, settings }: { state: AppState; backend: Backend; settings: Settings }) {
   const [data, setData] = useState<ControlsData | null>(null)
   const [loaded, setLoaded] = useState(false)
-  const [wait, setWait] = useState<Wait | null>(null)
-  const [notice, setNotice] = useState<string | null>(null)
   const [errors, setErrors] = useState<Record<string, string>>({})
 
   const load = () =>
@@ -64,41 +44,7 @@ export function KeyboardPage({ state, backend, settings }: { state: AppState; ba
   }
 
   const saveKeys = (action: string, keys: string[]) => save({ [action]: keys.join(', ') })
-
-  function stopWaiting() {
-    setWait(null)
-    setNotice(null)
-  }
-
-  // While a keycap waits, every key press is the page's: none reaches CarPlay, the shell, or the window's menu.
-  useEffect(() => {
-    if (!wait || !data) return
-    const onKey = (event: KeyboardEvent) => {
-      event.preventDefault()
-      event.stopPropagation()
-      const plain = !event.ctrlKey && !event.altKey && !event.shiftKey && !event.metaKey
-      if (event.code === 'Escape' && plain) return stopWaiting()
-      if (isModifier(event.code)) return
-      const name = bindingName(event)
-      if (!name) return setNotice("This key can't be used")
-      const lower = name.toLowerCase()
-      const owner = Object.entries(data.actions).find(
-        ([key, action]) => key !== wait.action && action.fixed.some((fixed) => fixed.toLowerCase() === lower),
-      )
-      if (owner) return setNotice(FIXED_REASON[lower])
-      const keys = [...data.actions[wait.action].keys]
-      if (wait.index === null) keys.push(name)
-      else keys[wait.index] = name
-      // A key the action has already is not a second one.
-      const unique = keys.filter(
-        (key, index) => keys.findIndex((other) => other.toLowerCase() === key.toLowerCase()) === index,
-      )
-      stopWaiting()
-      if (unique.join() !== data.actions[wait.action].keys.join()) void saveKeys(wait.action, unique)
-    }
-    window.addEventListener('keydown', onKey, true)
-    return () => window.removeEventListener('keydown', onKey, true)
-  }, [wait, data])
+  const input = useInputWait(data, backend, saveKeys)
 
   if (!loaded) return null
   if (!data)
@@ -116,83 +62,6 @@ export function KeyboardPage({ state, backend, settings }: { state: AppState; ba
       onCommit={(text) => save({ [key]: text })}
     />
   )
-
-  function actionRow([key, label, title]: [string, string, string?]) {
-    const action = data!.actions[key]
-    if (!action) return null
-    const waitingHere = wait?.action === key
-    const waitCap = (
-      <span key="wait" className="kbd wait">
-        Press a key · Esc cancels
-      </span>
-    )
-    const differs = action.keys.join() !== action.defaults.join()
-    return (
-      <Row key={key} label={label} title={title} className="keys-row">
-        {action.keys.map((name, index) => {
-          const fixed = action.fixed.some((key) => key.toLowerCase() === name.toLowerCase())
-          if (fixed) {
-            return (
-              <span key={name} className="kbd lock" title={FIXED_REASON[name.toLowerCase()]}>
-                {keyLabel(name)}
-                <LockIcon />
-              </span>
-            )
-          }
-          if (waitingHere && wait.index === index) return waitCap
-          return (
-            <button
-              key={name}
-              type="button"
-              className="kbd"
-              title="Click to press another key; right-click to remove it"
-              onClick={() => {
-                setNotice(null)
-                setWait({ action: key, index })
-              }}
-              onContextMenu={(event) => {
-                event.preventDefault()
-                void saveKeys(
-                  key,
-                  action.keys.filter((_, other) => other !== index),
-                )
-              }}
-            >
-              {keyLabel(name)}
-            </button>
-          )
-        })}
-        {waitingHere && wait.index === null && waitCap}
-        {action.keys.length === 0 && !waitingHere && <span className="off">Off</span>}
-        {action.keys.length < MOST_KEYS && !waitingHere && (
-          <button
-            type="button"
-            className="add"
-            aria-label="Add a key"
-            title="Add a key"
-            onClick={() => {
-              setNotice(null)
-              setWait({ action: key, index: null })
-            }}
-          >
-            +
-          </button>
-        )}
-        {differs && !waitingHere && (
-          <button
-            type="button"
-            className="btn small reset"
-            title={`Use the default keys: ${action.defaults.map(keyLabel).join(', ') || 'none'}`}
-            onClick={() => void saveKeys(key, action.defaults)}
-          >
-            Reset
-          </button>
-        )}
-        {waitingHere && notice && <span className="errtext">{notice}</span>}
-        {errors[key] && <span className="errtext">{errors[key]}</span>}
-      </Row>
-    )
-  }
 
   return (
     <div className="keyboard">
@@ -245,10 +114,29 @@ export function KeyboardPage({ state, backend, settings }: { state: AppState; ba
         {numberField('key.zoom.repeat.every', 'AltScreen zoom')}
         <span className="unit">repeats per step</span>
       </Row>
-      {keyGroups().map(([group, actions]) => (
+      {keyGroups().map(([group, actions, note]) => (
         <div key={group}>
-          <Group title={group} />
-          {actions.map(actionRow)}
+          <Group title={group} note={note} />
+          {actions.map(([key, label, title]) => {
+            const action = data.actions[key]
+            return (
+              action && (
+                <InputRow
+                  key={key}
+                  id={key}
+                  label={label}
+                  title={title}
+                  action={action}
+                  devices={data.devices ?? {}}
+                  wait={input.wait}
+                  notice={input.notice}
+                  error={errors[key]}
+                  onWait={(index) => input.begin(key, index)}
+                  onSave={(names) => void saveKeys(key, names)}
+                />
+              )
+            )
+          })}
         </div>
       ))}
       {/* Every action's keys back to the defaults in one save, as each row's Reset does for its own (owner); set apart
@@ -259,12 +147,12 @@ export function KeyboardPage({ state, backend, settings }: { state: AppState; ba
           className="btn small"
           data-testid="keys-reset-all"
           disabled={changedActions.length === 0}
-          title={changedActions.length === 0 ? 'All keys are the defaults' : 'Use the default keys for every action'}
+          title={changedActions.length === 0 ? 'All controls are the defaults' : 'Use the defaults for every action'}
           onClick={() =>
             void save(Object.fromEntries(changedActions.map(([key, action]) => [key, action.defaults.join(', ')])))
           }
         >
-          Reset all keys
+          Reset all
         </button>
       </Row>
     </div>

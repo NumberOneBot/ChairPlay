@@ -1,0 +1,93 @@
+import { useEffect, useRef, useState } from 'react'
+import type { Backend, ControlsData } from '../api'
+import { bindingName, isModifier } from './keyNames'
+
+/** Why a fixed key stays where it is. */
+export const FIXED_REASON: Record<string, string> = {
+  escape: 'Esc always goes back',
+  enter: 'Enter always selects',
+  mediaprevious: "The keyboard's Previous track key always goes back a track",
+  mediaplaypause: "The keyboard's Play/Pause key always plays or pauses",
+  medianext: "The keyboard's Next track key always skips a track",
+}
+
+/** A chip waiting for the next input: in place of the one at [index], or after the last when it is null. */
+export interface Wait {
+  action: string
+  index: number | null
+}
+
+/**
+ * The wait for an input. While it lasts, a key on the page or the next joystick input from the app, whichever comes
+ * first, fills the chip; Esc cancels both. Every way the wait ends tells the app to stop listening, so no joystick
+ * stays dead.
+ */
+export function useInputWait(
+  data: ControlsData | null,
+  backend: Backend,
+  saveKeys: (action: string, names: string[]) => Promise<boolean>,
+) {
+  const [wait, setWait] = useState<Wait | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+  const latest = useRef({ data, saveKeys })
+  latest.current = { data, saveKeys }
+
+  function begin(action: string, index: number | null) {
+    setNotice(null)
+    setWait({ action, index })
+  }
+
+  useEffect(() => {
+    if (!wait) return
+    let over = false
+    const stop = () => {
+      over = true
+      setWait(null)
+      setNotice(null)
+    }
+    // The name [name] in place of the waiting chip, or after the last.
+    const take = (name: string) => {
+      const { data: current, saveKeys: save } = latest.current
+      if (!current?.actions[wait.action]) return stop()
+      const lower = name.toLowerCase()
+      const owner = Object.entries(current.actions).find(
+        ([key, action]) => key !== wait.action && action.fixed.some((fixed) => fixed.toLowerCase() === lower),
+      )
+      if (owner) return setNotice(FIXED_REASON[lower])
+      const before = current.actions[wait.action].keys
+      const names = [...before]
+      if (wait.index === null) names.push(name)
+      else names[wait.index] = name
+      // An input the action has already is not a second one.
+      const unique = names.filter(
+        (key, index) => names.findIndex((other) => other.toLowerCase() === key.toLowerCase()) === index,
+      )
+      stop()
+      if (unique.join() !== before.join()) void save(wait.action, unique)
+    }
+    // While a chip waits, every key press is the page's: none reaches CarPlay, the shell, or the window's menu.
+    const onKey = (event: KeyboardEvent) => {
+      event.preventDefault()
+      event.stopPropagation()
+      const plain = !event.ctrlKey && !event.altKey && !event.shiftKey && !event.metaKey
+      if (event.code === 'Escape' && plain) return stop()
+      if (isModifier(event.code)) return
+      const name = bindingName(event)
+      if (!name) return setNotice("This key can't be used")
+      take(name)
+    }
+    window.addEventListener('keydown', onKey, true)
+    void backend.captureInput().then((name) => {
+      if (over) return
+      if (name) take(name)
+      else stop()
+    })
+    return () => {
+      over = true
+      window.removeEventListener('keydown', onKey, true)
+      void backend.cancelCapture()
+    }
+  }, [wait, backend])
+
+  return { wait, notice, begin }
+}

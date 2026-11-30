@@ -13,6 +13,8 @@ export interface ActionKeys {
 export interface ControlsData {
   actions: Record<string, ActionKeys>
   settings: Record<string, string>
+  /** The joysticks plugged in now, by GUID: the names a `Joy <guid> …` input is shown by. */
+  devices?: Record<string, string>
 }
 
 export interface InputBackend {

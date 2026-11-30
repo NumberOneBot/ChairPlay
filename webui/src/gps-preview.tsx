@@ -22,6 +22,9 @@ interface Scene {
   pending?: string[]
   /** The recording track playback has loaded. */
   track?: TrackState
+  /** Input page: actions' inputs other than the defaults, and the joysticks plugged in. */
+  inputs?: Record<string, string[]>
+  devices?: Record<string, string>
 }
 
 /** [state] with [track] loaded in its GPS. */
@@ -66,6 +69,15 @@ export const SCENES: Record<string, Scene> = {
   'track-playing': { output: outputs.usbOn, track: tracks.playing },
   'track-off': { output: outputs.usbOff, track: tracks.stopped },
   'track-unreadable': { output: outputs.usbTrackUnreadable, track: tracks.stopped },
+  'input-custom': {
+    output: outputs.carplayOff,
+    section: 'Input',
+    inputs: {
+      'key.car.screen': ['Joy 030000006d04000072c2000000000000 Button 5'],
+      'key.knob.left': ['Left', 'Pad Left', 'Pad LeftX-'],
+    },
+    devices: { '030000006d04000072c2000000000000': 'Logitech G29 Driving Force Racing Wheel' },
+  },
   'experiments-empty': { output: outputs.carplayOff, section: 'Experiments' },
   'experiments-cached': { output: outputs.carplayOff, section: 'Experiments', tools: 16_680_000 },
 }
@@ -89,6 +101,8 @@ function Preview() {
     fake.data = { ...fake.data, values: { ...fake.data.values, 'gps.start': '50.45010, 30.52340', 'gps.heading': '90' } }
     if (scene.tools !== undefined) fake.sizes = { logs: 2_516_582, screenshots: 19_503_000, developerTools: scene.tools }
     else fake.sizes = { logs: 2_516_582, screenshots: 19_503_000 }
+    for (const [key, keys] of Object.entries(scene.inputs ?? {})) fake.bindings!.actions[key].keys = keys
+    if (scene.devices) fake.bindings!.devices = scene.devices
     return fake
   }, [scene])
   useEffect(() => {

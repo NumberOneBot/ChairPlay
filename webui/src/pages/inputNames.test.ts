@@ -1,0 +1,11 @@
+import { describe, expect, it } from 'vitest'
+import { shortDeviceName } from './inputNames'
+
+describe('shortDeviceName', () => {
+  it('takes the word with a digit, else the last word', () => {
+    expect(shortDeviceName('Logitech G HUB PRO Racing Wheel for Xbox and PC (USB)')).toBe('Wheel')
+    expect(shortDeviceName('Logitech G29 Driving Force Racing Wheel')).toBe('G29')
+    expect(shortDeviceName('Xbox 360 Controller')).toBe('360')
+    expect(shortDeviceName('Wheel')).toBe('Wheel')
+  })
+})
