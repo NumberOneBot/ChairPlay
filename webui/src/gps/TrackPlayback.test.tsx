@@ -117,8 +117,6 @@ describe('Track playback, the car', () => {
     expect(inert(screen.getByTestId('gps-position-hold'))).toBe(true)
     expect(inert(screen.getByTestId('car-model-hold'))).toBe(true)
     expect(inert(control('drive-mode', 'switch'))).toBe(false)
-    expect(inert(control('gps-gauges-large', 'radio'))).toBe(false)
-    expect(inert(control('gps-gauges-small', 'radio'))).toBe(false)
   })
 
   // Drive mode is the keys and the gauges: a track blocks its keys (the app does), not the switch (owner, 2026-11-11).

@@ -2,6 +2,7 @@ import type { AltscreenContent, AppState, Backend } from '../api'
 import { keyLabel } from '../ControlsScreen'
 import { Group, Row, Segmented, Switch, type Choice } from '../shell/controls'
 import type { Settings } from '../shell/useSettings'
+import { AltScreenGauges } from './AltScreenGauges'
 import { AreaChooser, type AreaGroup } from './AreaChooser'
 import { CustomArea } from './CustomArea'
 import { ActualSize, Changed, parts, pendingOf, SafeArea, SizeRows } from './parts'
@@ -153,6 +154,7 @@ export function AltScreenPage({ state, backend, settings }: { state: AppState; b
             stream
           </span>
         </Row>
+        <AltScreenGauges state={state} settings={settings} />
         <Group title="Safe area" note="Pixels at each edge" />
         <SafeArea
           key={safePrefix}

@@ -217,64 +217,14 @@ describe('GPS page', () => {
     expect(screen.queryByRole('img', { name: /Heading/ })).toBeNull()
   })
 
-  // The car's handling and the gauges' size: normal and large until set.
-  it('sets the handling and the gauges', async () => {
+  // The car's handling: normal until set.
+  it('sets the handling', async () => {
     const backend = await gps()
 
     const handling = screen.getByRole('radiogroup', { name: 'Handling' })
-    const gauges = screen.getByRole('radiogroup', { name: 'Gauges' })
     expect(within(handling).getByRole('radio', { name: 'Normal' }).getAttribute('aria-checked')).toBe('true')
-    expect(within(gauges).getByRole('radio', { name: 'Large' }).getAttribute('aria-checked')).toBe('true')
     fireEvent.click(within(handling).getByRole('radio', { name: 'Sharp' }))
-    fireEvent.click(within(gauges).getByRole('radio', { name: 'Small' }))
 
-    await waitFor(() => expect(backend.saved).toEqual([{ 'gps.car.handling': 'sharp' }, { 'gps.gauges': 'small' }]))
-  })
-
-  // The gauges' style: German until set.
-  it('sets the gauges style', async () => {
-    const backend = await gps()
-
-    const style = screen.getByRole('radiogroup', { name: 'Gauge style' })
-    expect(within(style).getByRole('radio', { name: 'German' }).getAttribute('aria-checked')).toBe('true')
-    fireEvent.click(within(style).getByRole('radio', { name: 'Italian' }))
-    fireEvent.click(within(style).getByRole('radio', { name: 'British' }))
-
-    await waitFor(() => expect(backend.saved).toEqual([{ 'gps.gauges.style': 'italian' }, { 'gps.gauges.style': 'british' }]))
-  })
-
-  // The gauges can change from outside the page (Shift+F10 saves gps.gauges): the app bumps the settings version and
-  // the page re-reads the settings it does not stream, so the segmented follows.
-  it('reflects a gauges change made outside the page', async () => {
-    const backend = gpsBackend(true)
-    backend.data.values['gps.gauges'] = 'large'
-    const { rerender } = render(<Shell state={appState({ ...live, settingsVersion: 1 })} backend={backend} />)
-    await screen.findByRole('textbox', { name: 'Network' })
-    fireEvent.click(screen.getByRole('tab', { name: 'GPS' }))
-
-    const gauges = screen.getByRole('radiogroup', { name: 'Gauges' })
-    expect(within(gauges).getByRole('radio', { name: 'Large' }).getAttribute('aria-checked')).toBe('true')
-
-    backend.data = { ...backend.data, values: { ...backend.data.values, 'gps.gauges': 'small' } }
-    rerender(<Shell state={appState({ ...live, settingsVersion: 2 })} backend={backend} />)
-
-    await waitFor(() =>
-      expect(
-        within(screen.getByRole('radiogroup', { name: 'Gauges' }))
-          .getByRole('radio', { name: 'Small' })
-          .getAttribute('aria-checked'),
-      ).toBe('true'),
-    )
-  })
-
-  // Steering input is the default; a saved heading mode still works.
-  it('sets the wheel mode', async () => {
-    const backend = await gps()
-
-    const wheel = screen.getByRole('radiogroup', { name: 'Wheel' })
-    expect(within(wheel).getByRole('radio', { name: 'Steering' }).getAttribute('aria-checked')).toBe('true')
-    fireEvent.click(within(wheel).getByRole('radio', { name: 'Heading' }))
-
-    await waitFor(() => expect(backend.saved).toEqual([{ 'gps.wheel': 'heading' }]))
+    await waitFor(() => expect(backend.saved).toEqual([{ 'gps.car.handling': 'sharp' }]))
   })
 })

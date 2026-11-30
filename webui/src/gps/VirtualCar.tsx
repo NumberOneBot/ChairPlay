@@ -11,35 +11,6 @@ const HANDLING: readonly Choice[] = [
   ['sharp', 'Sharp'],
 ]
 
-/** gps.gauges: how large drive mode's gauges show. */
-const GAUGES: readonly Choice[] = [
-  ['large', 'Large'],
-  ['small', 'Small'],
-]
-
-/** gps.gauges.style: how the dials are graduated and their needles colored. */
-const GAUGE_STYLES: readonly Choice[] = [
-  ['german', 'German', 'Both dials clockwise over the top, the needles in the accent color'],
-  ['italian', 'Italian', 'Both dials from 6 o’clock to 3, with yellow needles'],
-  [
-    'british',
-    'British',
-    'The dials turn apart, the speedometer from 5 o’clock to 1 and the tachometer back from 7 to 11, with green needles',
-  ],
-]
-
-/** gps.wheel: what the gauges' steering wheel shows. */
-const WHEEL: readonly Choice[] = [
-  ['steering', 'Steering'],
-  ['heading', 'Heading'],
-]
-
-/** The hint under Wheel, for the choice made only, as GPS method's is. */
-const WHEEL_HINTS: Readonly<Record<string, string>> = {
-  steering: 'Track-up maps (Google Maps): the wheel follows input, car fixed up.',
-  heading: 'North-up maps (Apple Maps): the wheel shows the car’s course.',
-}
-
 /** How the car goes and what drives it, for the Virtual car group's note. */
 function going(state: AppState, imperial: boolean): string | undefined {
   const car = state.gps
@@ -49,9 +20,9 @@ function going(state: AppState, imperial: boolean): string | undefined {
 }
 
 /**
- * The car itself and its gauges. [held] says why it waits, or null when it does not; [modelHeld] why the car's own
+ * The car itself. [held] says why it waits, or null when it does not; [modelHeld] why the car's own
  * driving, its power, mass and handling, does (a track drives the car instead), or null. Drive mode stays free: a track
- * blocks its keys, not its gauges.
+ * blocks its keys.
  */
 export function VirtualCar({
   state,
@@ -69,8 +40,6 @@ export function VirtualCar({
   const { value, save } = settings
   const { field } = parts(settings)
   const driveKey = state.controls?.keys.drive
-  const gaugesKey = state.controls?.keys.gauges
-  const wheel = value('gps.wheel') || 'steering'
   return (
     <>
       <Group title="Virtual car" note={going(state, value('gps.units') === 'imperial')} />
@@ -107,51 +76,6 @@ export function VirtualCar({
             />
           </Row>
         </div>
-        <Row label="Speed units" title="Choose kilometers or miles per hour for the gauges and speed readings">
-          <Segmented
-            label="Speed units"
-            value={value('gps.units') || 'metric'}
-            options={[
-              ['metric', 'km/h'],
-              ['imperial', 'mph'],
-            ]}
-            onChange={(units) => save({ 'gps.units': units })}
-          />
-        </Row>
-        <Row
-          label="Wheel"
-          title="Which way the gauges' steering wheel points: the car's heading (north up) or its steering input (track up)"
-        >
-          <Segmented
-            label="Wheel"
-            value={wheel}
-            options={WHEEL}
-            onChange={(choice) => save({ 'gps.wheel': choice })}
-          />
-        </Row>
-        <Row className="hint-row">
-          <span className="hint">{WHEEL_HINTS[wheel] ?? WHEEL_HINTS.steering}</span>
-        </Row>
-        <Row
-          label="Gauges"
-          title={`The speedometer and tachometer in drive mode: as tall as the AltScreen, or small in its lower corners${gaugesKey ? ` (${keyLabel(gaugesKey)})` : ''}`}
-        >
-          <Segmented
-            label="Gauges"
-            testId="gps-gauges"
-            value={value('gps.gauges') || 'large'}
-            options={GAUGES}
-            onChange={(size) => save({ 'gps.gauges': size })}
-          />
-        </Row>
-        <Row label="Gauge style" title="How drive mode's dials are graduated and their needles colored">
-          <Segmented
-            label="Gauge style"
-            value={value('gps.gauges.style') || 'german'}
-            options={GAUGE_STYLES}
-            onChange={(style) => save({ 'gps.gauges.style': style })}
-          />
-        </Row>
       </div>
     </>
   )
