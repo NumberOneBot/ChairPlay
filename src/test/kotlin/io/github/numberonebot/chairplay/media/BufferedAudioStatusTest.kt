@@ -92,8 +92,10 @@ class BufferedAudioStatusTest : AudioRendererFixture() {
                     out.writeShort(body.size + 2); out.write(body)
                 }
                 out.flush()
-                awaitTrue("preloaded seconds") { monitor.state()?.get("seconds") == 1.3 }
-                assertEquals(2550L, monitor.state()?.get("bytes"))
+                // All 60 packets in: the seconds, rounded to 0.1, read 1.3 from the 59th already (1.258 s), the bytes only
+                // with the last, so a slow machine saw 1.3 with one packet still on its way (release run 46536874821).
+                awaitTrue("preloaded") { monitor.state()?.get("bytes") == 2550L }
+                assertEquals(1.3, monitor.state()?.get("seconds"))
                 stream.setRate(0L, 1, BigInteger.ZERO)
                 awaitTrue("prefed audio") { delivered.get() > 0 }
                 // Moving packets to the renderer must not count them twice or remove unheard audio.
