@@ -20,8 +20,9 @@ import java.nio.file.Path
 internal class WindowsWebView(private val userData: Path, private val debug: Boolean) : WebViewBackend {
     @Suppress("FunctionName")
     private interface Api : Library {
-        fun cpw_create(parent: Pointer, userData: WString, debug: Int, error: ByteArray, capacity: Int): Pointer?
+        fun cpw_create(parent: Pointer, userData: WString, debug: Int, background: Int, error: ByteArray, capacity: Int): Pointer?
         fun cpw_navigate(view: Pointer, url: WString)
+        fun cpw_set_background(view: Pointer, background: Int)
         fun cpw_set_bounds(view: Pointer, x: Int, y: Int, width: Int, height: Int)
         fun cpw_set_visible(view: Pointer, visible: Int)
         fun cpw_focus(view: Pointer)
@@ -45,15 +46,17 @@ internal class WindowsWebView(private val userData: Path, private val debug: Boo
         return Native.load(dll.absolutePath, Api::class.java)
     }
 
-    override fun create(parent: Long): Long {
+    override fun create(parent: Long, background: Int): Long {
         userData.toFile().mkdirs()
         val error = ByteArray(512)
-        val view = api.cpw_create(Pointer(parent), WString(userData.toString()), if (debug) 1 else 0, error, error.size)
+        val view = api.cpw_create(Pointer(parent), WString(userData.toString()), if (debug) 1 else 0, background, error, error.size)
             ?: throw WebViewUnavailable(Native.toString(error, "UTF-8").ifEmpty { "WebView2 could not start" })
         return Pointer.nativeValue(view)
     }
 
     override fun navigate(view: Long, url: String) = api.cpw_navigate(Pointer(view), WString(url))
+
+    override fun setBackground(view: Long, background: Int) = api.cpw_set_background(Pointer(view), background)
 
     override fun setBounds(view: Long, width: Int, height: Int) = api.cpw_set_bounds(Pointer(view), 0, 0, width, height)
 

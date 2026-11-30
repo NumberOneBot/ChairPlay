@@ -14,10 +14,17 @@ class EmbeddedUiTest {
     private var pageFocused = false
     private var mouseHeld = false
 
+    private var ground = 0xFF0D1117.toInt()
+    private val grounds = mutableListOf<Int>()
+
     private val backend = object : WebViewBackend {
-        override fun create(parent: Long): Long {
+        override fun create(parent: Long, background: Int): Long {
             calls += "create $parent"
+            grounds += background
             return 7
+        }
+        override fun setBackground(view: Long, background: Int) {
+            grounds += background
         }
         override fun navigate(view: Long, url: String) {
             calls += "navigate $url"
@@ -45,7 +52,22 @@ class EmbeddedUiTest {
     }
 
     private fun ui(make: () -> WebViewBackend = { backend }) =
-        EmbeddedUi("http://127.0.0.1:1/", { shows }, make, { opened += it }, { logged += it }, { embedded = it })
+        EmbeddedUi("http://127.0.0.1:1/", { shows }, make, { opened += it }, { logged += it }, { embedded = it }, background = { ground })
+
+    // WebView2 shows its own ground where the page has not drawn yet, as along the edges of a window that shrinks.
+    @Test
+    fun `the view takes the page's ground as it is made and whenever the theme changes it`() {
+        val ui = ui()
+        ui.attach(42)
+        ui.layout(1280, 720)
+        ui.layout(1280, 720)
+
+        ground = 0xFFF2F2F7.toInt()
+        ui.layout(1280, 720)
+        ui.layout(1280, 720)
+
+        assertEquals(listOf(0xFF0D1117.toInt(), 0xFFF2F2F7.toInt()), grounds)
+    }
 
     @Test
     fun `the page opens hidden in the window and shows on the first layout`() {

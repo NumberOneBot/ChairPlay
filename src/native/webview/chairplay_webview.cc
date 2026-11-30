@@ -27,6 +27,20 @@ struct host {
     bool com;
 };
 
+// [argb] (0xAARRGGBB, opaque) as WebView2 takes it.
+COREWEBVIEW2_COLOR color(unsigned argb) {
+    return COREWEBVIEW2_COLOR{static_cast<BYTE>(argb >> 24), static_cast<BYTE>(argb >> 16), static_cast<BYTE>(argb >> 8),
+                              static_cast<BYTE>(argb)};
+}
+
+void put_background(ICoreWebView2Controller *controller, unsigned argb) {
+    ICoreWebView2Controller2 *controller2 = nullptr;
+    if (SUCCEEDED(controller->QueryInterface(IID_Controller2, reinterpret_cast<void **>(&controller2)))) {
+        controller2->put_DefaultBackgroundColor(color(argb));
+        controller2->Release();
+    }
+}
+
 void copy_error(const std::string &message, char *error, int capacity) {
     if (!error || capacity <= 0) return;
     auto length = message.size() < static_cast<size_t>(capacity - 1) ? message.size() : static_cast<size_t>(capacity - 1);
@@ -38,9 +52,15 @@ void copy_error(const std::string &message, char *error, int capacity) {
 
 // Creates the web view as a hidden child of [parent] and returns its handle, or null with the reason in [error].
 // [user_data] is the folder WebView2 keeps its profile in; the official loader honours the variable over the
-// library's own choice (%APPDATA%\<exe name>). A missing WebView2 runtime fails here.
-CPW_API void *cpw_create(void *parent, const wchar_t *user_data, int debug, char *error, int capacity) {
+// library's own choice (%APPDATA%\<exe name>). [background] (0xAARRGGBB) is what shows where the page has not drawn
+// yet. A missing WebView2 runtime fails here.
+CPW_API void *cpw_create(void *parent, const wchar_t *user_data, int debug, unsigned background, char *error, int capacity) {
     if (user_data && *user_data) SetEnvironmentVariableW(L"WEBVIEW2_USER_DATA_FOLDER", user_data);
+    // The API's colour alone leaves WebView2's own white in places, as at the edges of a window that shrinks; the
+    // variable, read as the view is made, reaches them too (ICoreWebView2Controller2::put_DefaultBackgroundColor).
+    wchar_t hex[9];
+    swprintf(hex, 9, L"%08X", background);
+    SetEnvironmentVariableW(L"WEBVIEW2_DEFAULT_BACKGROUND_COLOR", hex);
     // The library leaves COM to the host when it embeds; WebView2 wants a single-threaded apartment.
     HRESULT init = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
     if (init == RPC_E_CHANGED_MODE) {
@@ -59,12 +79,7 @@ CPW_API void *cpw_create(void *parent, const wchar_t *user_data, int debug, char
         delete h;
         return nullptr;
     }
-    // Black like the window behind it, until the page paints.
-    ICoreWebView2Controller2 *controller2 = nullptr;
-    if (SUCCEEDED(h->controller->QueryInterface(IID_Controller2, reinterpret_cast<void **>(&controller2)))) {
-        controller2->put_DefaultBackgroundColor(COREWEBVIEW2_COLOR{255, 0, 0, 0});
-        controller2->Release();
-    }
+    put_background(h->controller, background);
     // An app screen, not a browser: no reload, find, print or zoom keys, and no context menu outside debugging.
     ICoreWebView2 *core = nullptr;
     if (SUCCEEDED(h->controller->get_CoreWebView2(&core))) {
@@ -94,6 +109,11 @@ CPW_API void cpw_navigate(void *handle, const wchar_t *url) {
     std::string narrow(size > 0 ? size - 1 : 0, '\0');
     if (size > 1) WideCharToMultiByte(CP_UTF8, 0, wide.c_str(), -1, &narrow[0], size, nullptr, nullptr);
     h->view->navigate(narrow);
+}
+
+// A theme changed: the variable is read once, so later colours go by the API.
+CPW_API void cpw_set_background(void *handle, unsigned background) {
+    put_background(static_cast<host *>(handle)->controller, background);
 }
 
 // Places the view in the parent's client area, in physical pixels.

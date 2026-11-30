@@ -20,6 +20,12 @@ class TintSettingsTest {
         assertEquals("slate", file.read()["ui.tint"])
     }
 
+    // The web view's ground, which shows while a window shrinks, so a palette added without one fails here.
+    @Test
+    fun `every palette has an opaque ground for the web view`() {
+        for (tint in TINTS) assertEquals(tint, 0xFF, tintBackground(tint) ushr 24)
+    }
+
     @Test
     fun `the tint is one of the six palettes and applies at once`() {
         // white, the light theme (owner, 2026-11-12)

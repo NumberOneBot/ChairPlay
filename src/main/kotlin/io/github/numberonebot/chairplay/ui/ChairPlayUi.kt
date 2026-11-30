@@ -8,6 +8,8 @@ import io.github.numberonebot.chairplay.config.SettingsFile
 import io.github.numberonebot.chairplay.config.SetupStore
 import io.github.numberonebot.chairplay.config.CarPlayTime
 import io.github.numberonebot.chairplay.config.SupportStore
+import io.github.numberonebot.chairplay.config.tintBackground
+import io.github.numberonebot.chairplay.config.tintOf
 import java.util.Timer
 import kotlin.concurrent.timerTask
 import io.github.numberonebot.chairplay.input.ControlsConfig
@@ -20,28 +22,6 @@ import io.github.numberonebot.chairplay.update.UpdateAnnouncement
 import io.github.numberonebot.chairplay.update.UpdateChecks
 import java.io.Closeable
 import java.nio.file.Path
-
-/**
- * What the GPS page and its experiments ask of the app through the API: see [UiApi.driveMode], [UiApi.gpsDrive] and
- * [UiApi.screenshot].
- */
-interface UiDriving {
-    fun driveMode(on: Boolean): Boolean
-
-    fun gpsDrive(throttle: Double, brake: Double, steer: Double): Boolean
-
-    fun screenshot(): Boolean
-}
-
-/** What the start screen hears of the phone's sessions: one going active, one ending, and the car button. */
-interface UiSessions {
-    fun sessionActive()
-
-    fun sessionEnded()
-
-    /** The settings screen covers the phone's. */
-    fun carButton()
-}
 
 /**
  * The start and settings screens as the app runs them: the state machine, the settings file, the HTTP bridge on
@@ -127,6 +107,10 @@ class ChairPlayUi(
         log = { appLog.log(LogLevel.WARNING, it) },
     )
 
+    /** ui.tint as the start read it and each save left it, whose ground the main window's view shows where the page lags. */
+    @Volatile
+    private var tint = tintOf(config.values["ui.tint"])
+
     private val controller = UiController(
         settingsFile,
         model,
@@ -152,7 +136,10 @@ class ChairPlayUi(
         checks = checks,
         elevate = Platforms.current.firewall::addRules,
         setupStore = SetupStore(dir, config.pairings::clear),
-        onSaved = onSaved,
+        onSaved = { saved ->
+            saved["ui.tint"]?.let { tint = tintOf(it) }
+            onSaved(saved)
+        },
         demo = demo,
         gps = gps,
         bufferedAudio = bufferedAudio,
@@ -238,6 +225,7 @@ class ChairPlayUi(
                 controller.embedded = embedded
                 if (embedded) log("UI in the main window (WebView2)")
             },
+            background = { tintBackground(tint) },
         )
         controlsView = controls?.let {
             EmbeddedUi(
