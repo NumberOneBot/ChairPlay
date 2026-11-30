@@ -64,7 +64,7 @@ See the [changelog](CHANGELOG.md) for changes between versions and the [1.1.4 re
 
 - **Audio:** music, calls, and Siri through your chosen speakers and microphone, with independent volume and buffered music playback.
 - **Apple Spatial Audio:** 5.1 from Apple Music and other supported iPhone apps on ordinary 5.1 speakers, with no Dolby Access or Atmos receiver, or an automatic stereo downmix.
-- **GPS simulation** (experimental): set a virtual location and drive with a keyboard or gamepad to test navigation, with a speedometer and tachometer in three [styles](docs/images/gauge-styles.png) on the AltScreen. **USB GPS** sets the iPhone's own location over a USB cable, with no 80 km limit, and **Track playback** drives the car along a recorded GPX or VBO trip; two sample tracks come with the app.
+- **GPS simulation** (experimental): set a virtual location and drive with a keyboard, gamepad, or wheel to test navigation, with a speedometer and tachometer in three [styles](docs/images/gauge-styles.png) on the AltScreen. **USB GPS** sets the iPhone's own location over a USB cable, with no 80 km limit, and **Track playback** drives the car along a recorded GPX or VBO trip; two sample tracks come with the app.
 
   ![Track playback on the AltScreen: George Russell's pole lap of the 2024 Las Vegas GP from the sample tracks, with the recording's speed, revs, gear, and pedals on the gauges](docs/images/track-playback.webp)
 
@@ -91,9 +91,10 @@ Click to touch, use **Arrow keys** to move the focus, **Enter** or **Space** to 
 | Home                                      | home screen                                                    |
 | Ctrl+R                                    | reconnect                                                      |
 | S                                         | Siri                                                           |
+| F2                                        | drive the GPS car with the arrows or a gamepad                 |
 | F3 / F4                                   | answer / end a call                                            |
 | F7 / F8 / F9, or the keyboard's media keys | previous track / play or pause / next track                  |
-| F10                                       | drive the GPS car with the arrows (GPS simulation on)          |
+| F10                                       | show or hide the gauges                                        |
 | Shift+F10                                 | large or small gauges for the GPS car                          |
 | F11                                       | AltScreen: switch between the HUD and the map                  |
 | Shift+F11                                 | AltScreen: move the arrival time and turn card                 |

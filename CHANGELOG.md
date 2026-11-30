@@ -8,11 +8,15 @@ New features and fixed bugs in ChairPlay.
 
 - Another app can show the car's own screen on its car display through the telemetry file, with a car button of its own (bit 15), as it shows CarPlay again with bit 14. See [Integrations](docs/INTEGRATIONS.md).
 - **Car button** on the CarPlay page: turned off, CarPlay's home screen has no ChairPlay button, and Back there stays in CarPlay, as in cars without a button of their own. Applies at the next connection.
-- F1 opens the settings, and goes back from them to CarPlay. The key can be changed on the Keyboard page, and it never acts as a global shortcut.
+- An action on the Input page takes up to five inputs: keys, and the buttons, triggers, and sticks of a gamepad or the buttons, hats, and axes of any joystick or wheel. Gamepad and wheel inputs act while a game has the focus, with **Global shortcuts** on or off. An axis bound to a button acts past half its travel.
+- **Car screen** key (no default) and the Drive mode section on the Input page: Throttle, Brake, Steer left, Steer right, and Steering, which replace the other bindings while drive mode is on. Car screen switches a game's car display between CarPlay and the car's own screen.
+- **Show gauges** switch (off by default; F10 turns it on and off): the gauges show apart from drive mode and the GPS, so another app's telemetry can fill them with the GPS off.
+- F1 opens the settings, and goes back from them to CarPlay. The key can be changed on the Input page, and it never acts as a global shortcut.
 - The CarPlay window's menu (its title bar icon) and the system tray icon's menu open the settings and show the controls and AltScreen windows. The tray icon's menu also has Exit.
 
 ### Changed
 
+- Drive mode is on F2, and F10 shows or hides the gauges. The gamepad's triggers and stick drive the GPS car only in drive mode, not whenever the GPS is on.
 - Key bindings are kept in `input.properties` and start from the defaults: the old `controls.properties` is no longer read and can be deleted.
 - `settings.properties` and `input.properties` list every setting with its default as a comment; only the settings you change are lines of their own, so new defaults reach you with updates.
 

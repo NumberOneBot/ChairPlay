@@ -5,9 +5,12 @@ This update can leave ChairPlay's button out of CarPlay, with F1 and the window 
 ## What's changed
 
 - **Car button switch.** With **Car button** off on the CarPlay page, CarPlay's home screen has no ChairPlay button, and Back there stays in CarPlay, as in cars without a button of their own. Applies at the next connection.
-- **F1 for the settings.** F1 opens the settings and goes back from them to CarPlay. The key can be changed on the Keyboard page, and it never acts as a global shortcut.
+- **Gamepad and wheel bindings.** An action on the Input page takes up to five inputs: keys, and the buttons, triggers, and sticks of a gamepad or the buttons, hats, and axes of any joystick or wheel. They act while a game has the focus, with **Global shortcuts** on or off, and an axis bound to a button acts past half its travel.
+- **Car screen and drive mode keys.** **Car screen** (no default key) switches a game's car display between CarPlay and the car's own screen. The Drive mode section has Throttle, Brake, Steer left, Steer right, and Steering, which replace the other bindings while drive mode is on.
+- **Show gauges switch.** F10 turns **Show gauges** on and off. The gauges show apart from drive mode and the GPS, so another app's telemetry can fill them with the GPS off. Drive mode moved to F2, and the gamepad drives the GPS car only in drive mode.
+- **F1 for the settings.** F1 opens the settings and goes back from them to CarPlay. The key can be changed on the Input page, and it never acts as a global shortcut.
 - **Window and tray menus.** The CarPlay window's menu (its title bar icon) and the system tray icon's menu open the settings and show the controls and AltScreen windows. The tray icon's menu also has Exit.
-- **Key bindings start over in input.properties.** Your key bindings are kept in `input.properties` now and start from the defaults; the old `controls.properties` is no longer read and can be deleted. Set your own keys again on the Keyboard page.
+- **Key bindings start over in input.properties.** Your key bindings are kept in `input.properties` now and start from the defaults; the old `controls.properties` is no longer read and can be deleted. Set your own keys again on the Input page.
 - **Settings files list the defaults as comments.** `settings.properties` and `input.properties` describe every setting with its default as a comment; only the settings you change are lines of their own, so new defaults reach you with updates. Your settings are kept.
 - **Car button for other apps.** Another app can show the car's own screen on its car display through the telemetry file, with a car button of its own (bit 15), as it shows CarPlay again with bit 14. See [Integrations](INTEGRATIONS.md).
 - **Sharing the CarPlay picture no longer closes ChairPlay.** With **Publish as a shared texture** on for **CarPlay picture** on the Experiments page, ChairPlay could close by itself during a CarPlay session.
