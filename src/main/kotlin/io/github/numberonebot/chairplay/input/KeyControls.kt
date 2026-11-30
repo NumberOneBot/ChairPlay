@@ -12,7 +12,7 @@ import org.lwjgl.glfw.GLFW.*
  */
 sealed interface Control {
     /** PhoneControl.knob: [momentary] releases at once, as a wheel step does. */
-    /** [again]: a held tilt or Back repeating, its own hold let go and taken again so CarPlay sees a new press. */
+    /** [again]: a held tilt repeating, its own hold let go and taken again so CarPlay sees a new press. */
     data class Knob(val input: KnobInput, val momentary: Boolean, val again: Boolean = false) : Control
     data class Media(val key: MediaKey) : Control
     data class Telephony(val key: CallKey) : Control
@@ -142,7 +142,7 @@ class KeyControls(private val source: () -> ControlsConfig) {
                 when (action) {
                     GLFW_PRESS -> Control.Knob(state, false)
                     GLFW_RELEASE -> Control.Knob(KnobInput(), false)
-                    // CarPlay moves the focus once a tilt: a held one presses again, as a held Back does (owner, 2026-11-30).
+                    // CarPlay moves the focus once a tilt: a held one presses again (owner, 2026-11-30).
                     else -> if (bound in PRESSED_AGAIN && steps(key, action)) Control.Knob(state, false, again = true) else null
                 }
             } ?: if (action == GLFW_PRESS) pressControl(bound) else null
@@ -190,10 +190,8 @@ class KeyControls(private val source: () -> ControlsConfig) {
 /** Full deflection of the knob descriptor's X/Y axes (logical -127..127). */
 private const val KNOB_NUDGE = 127
 
-/** The knob holds a held input presses again as it repeats: the tilts, which move the focus, and Back. */
-private val PRESSED_AGAIN = setOf(
-    ControlAction.KNOB_LEFT, ControlAction.KNOB_RIGHT, ControlAction.KNOB_UP, ControlAction.KNOB_DOWN, ControlAction.BACK,
-)
+/** The knob holds a held input presses again as it repeats: the tilts, which move the focus. Back acts once (owner, 2026-12-01). */
+private val PRESSED_AGAIN = setOf(ControlAction.KNOB_LEFT, ControlAction.KNOB_RIGHT, ControlAction.KNOB_UP, ControlAction.KNOB_DOWN)
 
 /** The most repeats one pass makes up for a joystick input. */
 private const val MAX_CATCH_UP = 10

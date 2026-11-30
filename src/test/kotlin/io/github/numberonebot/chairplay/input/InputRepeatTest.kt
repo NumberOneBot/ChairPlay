@@ -7,7 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.lwjgl.glfw.GLFW.*
 
-/** A held input repeats its action: knob tilts and Back press again, turns, zoom and volume step; nothing else repeats. */
+/** A held input repeats its action: knob tilts press again, turns, zoom and volume step; nothing else repeats. */
 class InputRepeatTest {
     private val left = Control.Knob(KnobInput(x = -127), false)
     private val leftAgain = Control.Knob(KnobInput(x = -127), false, again = true)
@@ -21,11 +21,12 @@ class InputRepeatTest {
         assertEquals(listOf(null, null, leftAgain), keys.repeats(GLFW_KEY_LEFT, 3))
     }
 
+    // Back acts once, as CarPlay takes it on its release (owner, 2026-12-01: its repeat dropped).
     @Test
-    fun `a held back key presses again`() {
+    fun `a held back does not repeat`() {
         val keys = KeyControls()
         keys.key(GLFW_KEY_BACKSPACE, GLFW_PRESS, 0)
-        assertEquals(Control.Knob(KnobInput(back = true), false, again = true), keys.repeats(GLFW_KEY_BACKSPACE, 3).last())
+        assertEquals(listOf(null, null, null), keys.repeats(GLFW_KEY_BACKSPACE, 3))
     }
 
     @Test

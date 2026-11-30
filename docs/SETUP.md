@@ -219,7 +219,7 @@ An action takes up to five inputs, and they can be gamepad buttons, triggers, an
 
 Gamepad and wheel inputs act while another app, such as a game, has the focus only with **Input > Global controllers** on (`global.joysticks` in `input.properties`, default `false`); that app still receives them. The input bound to **Global controllers** in the ChairPlay group switches it, and saves it, from any app. Settings (F1) never acts from another app.
 
-A held input repeats as a held key does: the knob's tilts and Back press again, so the focus runs along a list, and Turn, the AltScreen zoom, and the volume step. Keys repeat as Windows' keyboard settings say; a gamepad or wheel input repeats after **Input > Held inputs > Controller delay** (`joystick.repeat.delay`, default 500 ms), **Controller rate** times a second (`joystick.repeat.rate`, default 30).
+A held input repeats as a held key does: the knob's tilts press again, so the focus runs along a list, and Turn, the AltScreen zoom, and the volume step. Keys repeat as Windows' keyboard settings say; a gamepad or wheel input repeats after **Input > Held inputs > Controller delay** (`joystick.repeat.delay`, default 500 ms), **Controller rate** times a second (`joystick.repeat.rate`, default 30).
 
 The **Drive mode** section has Throttle, Brake, Steer left, Steer right, and Steering (an axis). While drive mode is on, these replace the other bindings: by default Throttle is Up and Pad RT, Brake is Down and Pad LT, Steer left and Steer right are Left and Right, and Steering is Pad LeftX. F2 turns drive mode on and off; the gamepad drives the GPS car in drive mode only.
 

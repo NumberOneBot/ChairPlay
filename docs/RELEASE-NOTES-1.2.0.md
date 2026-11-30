@@ -1,4 +1,4 @@
-<!-- highlight: Gamepads and wheels work CarPlay, held buttons repeat -->
+<!-- highlight: Your wheel and gamepad now work CarPlay -->
 # ChairPlay 1.2.0
 
 This update brings gamepads and wheels to the Input page: any of their buttons, hats, and axes can work CarPlay, in a game too with **Global controllers** on, and a held input repeats. F1 and the window and tray menus open the settings, ChairPlay's button can be left out of CarPlay, and another app can switch its car display to the car's own screen. Key bindings start over in `input.properties`. Fixes: ChairPlay no longer closes by itself while it shares the CarPlay picture, and the controls window no longer follows CarPlay's to another virtual desktop.
@@ -8,7 +8,7 @@ This update brings gamepads and wheels to the Input page: any of their buttons, 
 - **Car button switch.** With **Car button** off on the CarPlay page, CarPlay's home screen has no ChairPlay button, and Back there stays in CarPlay, as in cars without a button of their own. Applies at the next connection.
 - **Gamepad and wheel bindings.** An action on the Input page takes up to five inputs: keys, and the buttons, triggers, and sticks of a gamepad or the buttons, hats, and axes of any joystick or wheel. An axis bound to a button acts past half its travel.
 - **Global controllers.** With this switch on the Input page (off by default), gamepad and wheel inputs act while another app, such as a game, has the focus; the game still receives them. An input bound to it switches it from any app, and the choice is kept.
-- **Held inputs repeat.** A held key, button, or axis repeats: the knob's tilts and Back press again, so the focus runs along a list, and Turn, the AltScreen zoom, and the volume step. Gamepad and wheel inputs repeat by **Controller delay** and **Controller rate** under **Held inputs** on the Input page; keys as Windows says.
+- **Held inputs repeat.** A held key, button, or axis repeats: the knob's tilts press again, so the focus runs along a list, and Turn, the AltScreen zoom, and the volume step. Gamepad and wheel inputs repeat by **Controller delay** and **Controller rate** under **Held inputs** on the Input page; keys as Windows says.
 - **Removing an input.** An input on the Input page shows a × in its corner on hover or focus, which removes it, as Delete and a right-click do.
 - **Car screen and drive mode keys.** **Car screen** (no default key) switches a game's car display between CarPlay and the car's own screen. The Drive mode section has Throttle, Brake, Steer left, Steer right, and Steering, which replace the other bindings while drive mode is on.
 - **A switch for the gauges.** **Enabled** in **AltScreen > Gauges**, or F10, turns them on and off. The gauges show apart from drive mode and the GPS, so another app's telemetry can fill them with the GPS off. Shift+F10 or the gamepad's View button sets their size. Drive mode moved to F2, and the gamepad drives the GPS car only in drive mode.
