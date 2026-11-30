@@ -228,6 +228,7 @@ class ControlsConfigTest {
     fun `gamepad defaults are bindings`() {
         assertEquals(ControlAction.SELECT, ControlsConfig.DEFAULT.bindings[PadButton(GLFW_GAMEPAD_BUTTON_A)])
         assertEquals(ControlAction.ALTSCREEN_ZOOM_IN, ControlsConfig.DEFAULT.bindings[PadButton(GLFW_GAMEPAD_BUTTON_RIGHT_BUMPER)])
+        assertEquals(ControlAction.GAUGES, ControlsConfig.DEFAULT.bindings[PadButton(GLFW_GAMEPAD_BUTTON_BACK)])
         assertEquals(ControlAction.THROTTLE, ControlsConfig.DEFAULT.driveBindings[PadAxis(GLFW_GAMEPAD_AXIS_RIGHT_TRIGGER, 1)])
         assertEquals(ControlAction.STEERING, ControlsConfig.DEFAULT.driveBindings[PadAxis(GLFW_GAMEPAD_AXIS_LEFT_X, 0)])
     }

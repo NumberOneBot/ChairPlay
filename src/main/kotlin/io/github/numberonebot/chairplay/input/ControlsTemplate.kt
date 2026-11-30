@@ -17,7 +17,8 @@ internal val CONTROLS_TEMPLATE: ConfigTemplate by lazy {
             "# The keyboard's track keys, 'MediaPrevious', 'MediaPlayPause' and 'MediaNext', always do what they say.\n" +
             "# Modifiers: 'Shift+', 'Ctrl+', 'Alt+' (for example 'Ctrl+Shift+S').\n" +
             "#\n" +
-            "# Gamepad: 'Pad A', 'Pad B', 'Pad LB', 'Pad LT', 'Pad Start', 'Pad Left' (the D-pad), ...;\n" +
+            "# Gamepad: 'Pad A', 'Pad B', 'Pad LB', 'Pad LT', 'Pad Left' (the D-pad), ...; 'Pad Back' is the View\n" +
+            "# button and 'Pad Start' the Menu button.\n" +
             "# a stick's direction is 'Pad LeftX+' or 'Pad LeftY-', the whole stick 'Pad LeftX'.\n" +
             "# Wheel or other joystick, by its GUID: 'Joy <guid> Button 5', 'Joy <guid> Hat 0 Up',\n" +
             "# 'Joy <guid> Axis 3+ rest -1' (an axis's direction and where it rests: -1 for a pedal, 0 for a wheel).\n" +

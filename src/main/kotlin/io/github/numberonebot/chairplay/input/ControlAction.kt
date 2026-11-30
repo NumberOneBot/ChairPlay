@@ -39,7 +39,7 @@ enum class ControlAction(
     VOLUME_DOWN("key.volume.down", "Ctrl+Down", "turn ChairPlay's own volume down"),
     VOLUME_MUTE("key.volume.mute", "Ctrl+M", "mute or unmute ChairPlay"),
     DRIVE("key.drive", "F2", "drive the GPS car: the drive inputs then work the pedals and steer, until pressed again"),
-    GAUGES("key.gauges", "Shift+F10", "switch the GPS car's gauges between large and small, and save it"),
+    GAUGES("key.gauges", "Shift+F10, Pad Back","switch the GPS car's gauges between large and small, and save it"),
     GAUGES_SHOW("key.gauges.show", "F10", "show or hide the GPS car's gauges"),
     CAR_SCREEN("key.car.screen", "", "switch a game's car display between CarPlay and the car's own screen"),
     THROTTLE("key.throttle", "Up, Pad RT", "accelerate the GPS car, in drive mode", drive = true),
