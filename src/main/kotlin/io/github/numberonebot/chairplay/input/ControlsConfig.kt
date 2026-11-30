@@ -6,45 +6,6 @@ import java.nio.file.Path
 import java.util.Properties
 import io.github.numberonebot.chairplay.config.renderConfig
 
-/**
- * Everything a key can be bound to, with the setting that names its keys and the keys it has by default. An action the
- * file leaves out gives up a default key the file binds to another action: the user's line always wins (owner,
- * 2026-11-29). One that is not [global] acts only in ChairPlay's windows, never as a global shortcut.
- */
-enum class ControlAction(val key: String, val defaults: String, val description: String, val global: Boolean = true) {
-    KNOB_LEFT("key.knob.left", "Left", "tilt the knob left: focus moves left"),
-    KNOB_RIGHT("key.knob.right", "Right", "tilt the knob right"),
-    KNOB_UP("key.knob.up", "Up", "tilt the knob up"),
-    KNOB_DOWN("key.knob.down", "Down", "tilt the knob down"),
-    KNOB_NEXT("key.knob.next", "Tab", "turn the knob one step forward"),
-    KNOB_PREVIOUS("key.knob.previous", "Shift+Tab", "turn the knob one step back"),
-    SELECT("key.select", "Enter, Space", "knob select"),
-    BACK("key.back", "Escape, Backspace", "back"),
-    HOME("key.home", "Home", "CarPlay home screen"),
-    MEDIA_PREVIOUS("key.media.previous", "MediaPrevious, F7", "previous track"),
-    MEDIA_PLAY_PAUSE("key.media.playpause", "MediaPlayPause, F8", "play or pause"),
-    MEDIA_NEXT("key.media.next", "MediaNext, F9", "next track"),
-    CALL_ANSWER("key.call.answer", "F3", "answer a call"),
-    CALL_END("key.call.end", "F4", "end a call"),
-    SIRI("key.siri", "S", "Siri"),
-    // Not global: F1 in a game is the game's own help (owner, 2026-11-29).
-    SETTINGS("key.settings", "F1", "open the settings", global = false),
-    RECONNECT("key.reconnect", "Ctrl+R", "end the CarPlay session gracefully and connect again"),
-    SCREENSHOT("key.screenshot", "F12", "save the CarPlay screen as a PNG in the screenshots folder"),
-    FULLSCREEN("key.fullscreen", "F", "toggle the focused CarPlay or AltScreen window's full screen mode"),
-    ALTSCREEN_CONTENT("key.altscreen.content", "F11", "switch the AltScreen between the HUD and the map view picked last"),
-    ALTSCREEN_ZOOM_IN("key.altscreen.zoom.in", "Equal, Shift+Equal, KP_Add", "zoom the AltScreen map in"),
-    ALTSCREEN_ZOOM_OUT("key.altscreen.zoom.out", "Minus, KP_Subtract", "zoom the AltScreen map out"),
-    ALTSCREEN_CARDS("key.altscreen.cards", "Shift+F11", "move the AltScreen's ETA and turn card: auto, left, right, top"),
-    VOLUME_UP("key.volume.up", "Ctrl+Up", "turn ChairPlay's own volume up (Windows' volume stays)"),
-    VOLUME_DOWN("key.volume.down", "Ctrl+Down", "turn ChairPlay's own volume down"),
-    VOLUME_MUTE("key.volume.mute", "Ctrl+M", "mute or unmute ChairPlay"),
-    DRIVE(
-        "key.drive", "F10", "drive the GPS car: the arrow keys then work the pedals and steer instead of moving through CarPlay, until pressed again",
-    ),
-    GAUGES("key.gauges", "Shift+F10", "switch the GPS car's gauges between large and small, and save it"),
-}
-
 /** A GLFW key code with the Shift, Ctrl and Alt bits that must be held. */
 data class KeyBinding(val key: Int, val mods: Int) : InputBinding
 
@@ -56,7 +17,9 @@ enum class WheelAction { KNOB, NONE }
  * action off. Mistakes stop the start with the setting named, so a typo never silently loses a control.
  */
 class ControlsConfig(
-    val bindings: Map<KeyBinding, ControlAction>,
+    val bindings: Map<InputBinding, ControlAction>,
+    /** The drive actions' inputs, kept apart: the arrows tilt the knob in [bindings] and work the pedals here. */
+    val driveBindings: Map<InputBinding, ControlAction> = emptyMap(),
     val repeatEvery: Int = 3,
     /** A held AltScreen zoom key steps on every N-th repeat; 0 steps once a press. */
     val zoomRepeatEvery: Int = 10,
@@ -144,8 +107,9 @@ class ControlsConfig(
             settings.stringPropertyNames().firstOrNull { it !in known }?.let {
                 throw IllegalArgumentException("$FILE: unknown setting $it")
             }
-            val bindings = LinkedHashMap<KeyBinding, ControlAction>()
-            val names = HashMap<KeyBinding, String>()
+            val bindings = LinkedHashMap<InputBinding, ControlAction>()
+            val driveBindings = LinkedHashMap<InputBinding, ControlAction>()
+            val names = HashMap<Pair<Boolean, InputBinding>, String>()
             val boundNames = HashMap<ControlAction, MutableList<String>>()
             // The file's own keys first: a default of an action newer than the file, given to another there, stays there.
             for (action in ControlAction.entries.sortedBy { settings.getProperty(it.key) == null }) {
@@ -153,23 +117,30 @@ class ControlsConfig(
                 val value = written ?: action.defaults
                 val keys = value.split(',').map(String::trim).filter(String::isNotEmpty)
                 val bound = boundNames.getOrPut(action) { mutableListOf() }
+                val into = if (action.drive) driveBindings else bindings
                 for (text in keys) {
                     val name = bindingName(text)
-                    val binding = parseBinding(name) ?: throw IllegalArgumentException(
-                        "$FILE: ${action.key} = $value: \"$text\" is not a key; use a name such as F5, Ctrl+S or #290",
+                    val binding = InputNames.parse(name) ?: throw IllegalArgumentException(
+                        "$FILE: ${action.key} = $value: \"$text\" is not an input; use a name such as F5, Ctrl+S, #290 or Pad A",
+                    )
+                    val axis = binding is PadAxis || binding is JoyAxis
+                    val whole = (binding as? PadAxis)?.sign == 0 || (binding as? JoyAxis)?.sign == 0
+                    if (action.analog && !axis || whole && !action.analog) throw IllegalArgumentException(
+                        "$FILE: ${action.key} = $value: $text " +
+                            if (action.analog) "is not an axis; ${action.key} takes only an axis" else "is a whole axis; only an analog action takes one",
                     )
                     FIXED.firstOrNull { it.binding == binding && it.action != action }?.let { fixed ->
                         throw IllegalArgumentException("$FILE: ${action.key} = $value: ${fixed.reason}; take $text out of ${action.key}")
                     }
                     // The file's own lines came first: a default key one of them took stays theirs.
-                    if (written == null && binding in bindings) continue
+                    if (written == null && binding in into) continue
                     // The same key twice in one action, as an older file's "Enter, KP_Enter": once is enough.
-                    if (bindings[binding] == action) continue
-                    bindings[binding]?.let { other ->
-                        throw IllegalArgumentException("$FILE: $name is bound to both ${other.key} (as ${names[binding]}) and ${action.key}")
+                    if (into[binding] == action) continue
+                    into[binding]?.let { other ->
+                        throw IllegalArgumentException("$FILE: $name is bound to both ${other.key} (as ${names[action.drive to binding]}) and ${action.key}")
                     }
-                    bindings[binding] = action
-                    names[binding] = name
+                    into[binding] = action
+                    names[action.drive to binding] = name
                     bound += name
                 }
             }
@@ -183,6 +154,7 @@ class ControlsConfig(
             }
             return ControlsConfig(
                 bindings,
+                driveBindings,
                 repeatEvery = positive(settings, REPEAT, 3),
                 zoomRepeatEvery = settings.getProperty(ZOOM_REPEAT)?.trim()?.ifEmpty { null }?.let { raw ->
                     raw.toIntOrNull()?.takeIf { it >= 0 }

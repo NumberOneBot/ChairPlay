@@ -32,12 +32,12 @@ class ControlsFile(private val dir: Path) {
         val all = LinkedHashMap(changes)
         for ((key, value) in changes) {
             val action = ControlAction.entries.firstOrNull { it.key == key } ?: continue
-            val taken = names(value).mapNotNull(ControlsConfig::parseBinding).toSet()
+            val taken = names(value).mapNotNull(InputNames::parse).toSet()
             for (other in ControlAction.entries) {
                 // An action the user never wrote stays unwritten: it gives the key up by the user's line winning.
-                if (other == action || other.key in changes || (other.key !in plain && other.key !in all)) continue
+                if (other == action || other.drive != action.drive || other.key in changes || (other.key !in plain && other.key !in all)) continue
                 val keys = all[other.key]?.let(::names) ?: current.keys(other)
-                val kept = keys.filter { ControlsConfig.parseBinding(it) !in taken }
+                val kept = keys.filter { InputNames.parse(it) !in taken }
                 if (kept.size != keys.size) all[other.key] = kept.joinToString(", ")
             }
         }

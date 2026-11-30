@@ -39,6 +39,8 @@ internal class UiSettings(
     private val changed: () -> Unit,
     /** The GPS method the coordinator has in force, read without its lock (a save runs under it); null without one. */
     private val gpsApplied: () -> String? = { null },
+    /** The joysticks present now, GUID to name, for the Keyboard page (the poller supplies them). */
+    private val devices: () -> Map<String, String> = { emptyMap() },
 ) {
     /** The settings as the app started with them, against which a change waits for the next start. */
     private val startup: Map<String, String> = settings.read()
@@ -204,6 +206,7 @@ internal class UiSettings(
                     "fixed" to config.fixedKeys(action),
                 )
             },
+            "devices" to devices(),
             "settings" to linkedMapOf(
                 "global.enabled" to config.globalEnabled.toString(),
                 "wheel.action" to if (config.wheel == WheelAction.NONE) "none" else "knob",

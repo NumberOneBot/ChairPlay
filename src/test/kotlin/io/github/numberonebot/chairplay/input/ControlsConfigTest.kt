@@ -220,7 +220,57 @@ class ControlsConfigTest {
         val loaded = ControlsConfig.load(dirWith("key.siri = F10"))
 
         assertEquals(ControlAction.SIRI, loaded.bindings[KeyBinding(GLFW_KEY_F10, 0)])
-        assertTrue(ControlAction.DRIVE !in loaded.bindings.values)
-        assertEquals(emptyList<String>(), loaded.keys(ControlAction.DRIVE))
+        assertTrue(ControlAction.GAUGES_SHOW !in loaded.bindings.values)
+        assertEquals(emptyList<String>(), loaded.keys(ControlAction.GAUGES_SHOW))
+    }
+
+    @Test
+    fun `gamepad defaults are bindings`() {
+        assertEquals(ControlAction.SELECT, ControlsConfig.DEFAULT.bindings[PadButton(GLFW_GAMEPAD_BUTTON_A)])
+        assertEquals(ControlAction.ALTSCREEN_ZOOM_IN, ControlsConfig.DEFAULT.bindings[PadButton(GLFW_GAMEPAD_BUTTON_RIGHT_BUMPER)])
+        assertEquals(ControlAction.THROTTLE, ControlsConfig.DEFAULT.driveBindings[PadAxis(GLFW_GAMEPAD_AXIS_RIGHT_TRIGGER, 1)])
+        assertEquals(ControlAction.STEERING, ControlsConfig.DEFAULT.driveBindings[PadAxis(GLFW_GAMEPAD_AXIS_LEFT_X, 0)])
+    }
+
+    @Test
+    fun `a drive action shares the arrows with the knob`() {
+        val up = KeyBinding(GLFW_KEY_UP, 0)
+
+        assertEquals(ControlAction.KNOB_UP, ControlsConfig.DEFAULT.bindings[up])
+        assertEquals(ControlAction.THROTTLE, ControlsConfig.DEFAULT.driveBindings[up])
+        assertEquals(ControlAction.DRIVE, ControlsConfig.DEFAULT.bindings[KeyBinding(GLFW_KEY_F2, 0)])
+    }
+
+    @Test
+    fun `steering takes only an axis`() {
+        val error = runCatching { ControlsConfig.load(dirWith("key.steering = Space")) }.exceptionOrNull()
+
+        assertTrue(error?.message.orEmpty(), "key.steering" in error?.message.orEmpty())
+        val sign0 = runCatching { ControlsConfig.load(dirWith("key.throttle = Pad LeftX")) }.exceptionOrNull()
+        assertTrue(sign0?.message.orEmpty(), "key.throttle" in sign0?.message.orEmpty())
+    }
+
+    @Test
+    fun `a wheel's names load`() {
+        val guid = "030000006d04000072c2000000000000"
+        val loaded = ControlsConfig.load(dirWith("key.select = Joy $guid Button 5", "key.steering = Joy $guid Axis 0 rest 0"))
+
+        assertEquals(ControlAction.SELECT, loaded.bindings[JoyButton(guid, 5)])
+        assertEquals(ControlAction.STEERING, loaded.driveBindings[JoyAxis(guid, 0, 0, 0f)])
+    }
+
+    @Test
+    fun `one input twice in one map stops the start but not across the two`() {
+        assertTrue(runCatching { ControlsConfig.load(dirWith("key.throttle = Pad RT", "key.brake = Pad RT")) }.isFailure)
+        assertTrue(runCatching { ControlsConfig.load(dirWith("key.siri = Pad X", "key.home = Pad X")) }.isFailure)
+        val loaded = ControlsConfig.load(dirWith("key.siri = Pad X", "key.throttle = Pad X"))
+        assertEquals(ControlAction.THROTTLE, loaded.driveBindings[PadButton(GLFW_GAMEPAD_BUTTON_X)])
+    }
+
+    @Test
+    fun `the new actions press nothing yet`() {
+        assertNull(pressControl(ControlAction.GAUGES_SHOW))
+        assertNull(pressControl(ControlAction.CAR_SCREEN))
+        assertNull(pressControl(ControlAction.THROTTLE))
     }
 }

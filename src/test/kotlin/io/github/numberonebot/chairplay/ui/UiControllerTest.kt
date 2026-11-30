@@ -140,9 +140,10 @@ class UiControllerTest : UiControllerFixture() {
 
         val actions = controls["actions"] as Map<*, *>
         assertEquals(
-            mapOf("keys" to listOf("Escape", "Backspace"), "defaults" to listOf("Escape", "Backspace"), "fixed" to listOf("Escape")),
+            mapOf("keys" to listOf("Escape", "Backspace", "Pad B"), "defaults" to listOf("Escape", "Backspace", "Pad B"), "fixed" to listOf("Escape")),
             actions["key.back"],
         )
+        assertEquals(emptyMap<String, String>(), controls["devices"])
         assertEquals(mapOf("keys" to listOf("Home"), "defaults" to listOf("Home"), "fixed" to emptyList<String>()), actions["key.home"])
         assertEquals(ControlAction.entries.map { it.key }, actions.keys.toList())
         assertEquals(
