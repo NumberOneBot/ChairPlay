@@ -3,7 +3,7 @@ package io.github.numberonebot.chairplay
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** ModeTitle: drive mode and global controllers in one window's title, the AltScreen's while it is on, else the main window's. */
+/** ModeTitle: drive mode in the AltScreen's title while its window shows, else the main window's; global controllers in the main window's. */
 class ModeTitleTest {
     private val main = mutableListOf<String?>()
     private val alt = mutableListOf<String?>()
@@ -11,41 +11,50 @@ class ModeTitleTest {
 
     @Test
     fun `drive mode goes to the AltScreen's title while the AltScreen is on`() {
-        title.pass(drive = true, controllers = false, altscreenOn = true)
+        title.pass(drive = true, controllers = false, altscreenShown = true)
         assertEquals(listOf(null), main)
         assertEquals(listOf("D"), alt)
     }
 
     @Test
     fun `drive mode goes to the main title while the AltScreen is off`() {
-        title.pass(drive = true, controllers = false, altscreenOn = false)
+        title.pass(drive = true, controllers = false, altscreenShown = false)
         assertEquals(listOf("D"), main)
         assertEquals(listOf(null), alt)
     }
 
+    // Global controllers is the main window's business, never the AltScreen's (owner, 2026-11-30).
     @Test
-    fun `global controllers show as drive mode does`() {
-        title.pass(drive = false, controllers = true, altscreenOn = false)
+    fun `global controllers stay in the main title with the AltScreen shown`() {
+        title.pass(drive = false, controllers = true, altscreenShown = true)
         assertEquals(listOf("C"), main)
+        assertEquals(listOf(null), alt)
     }
 
     @Test
-    fun `both modes stand side by side`() {
-        title.pass(drive = true, controllers = true, altscreenOn = true)
-        assertEquals(listOf("D · C"), alt)
+    fun `both modes stand side by side in the main title without the AltScreen`() {
+        title.pass(drive = true, controllers = true, altscreenShown = false)
+        assertEquals(listOf("D · C"), main)
+    }
+
+    @Test
+    fun `with the AltScreen shown drive mode goes there and global controllers stays`() {
+        title.pass(drive = true, controllers = true, altscreenShown = true)
+        assertEquals(listOf("C"), main)
+        assertEquals(listOf("D"), alt)
     }
 
     @Test
     fun `no mode clears it`() {
-        title.pass(drive = true, controllers = false, altscreenOn = false)
-        title.pass(drive = false, controllers = false, altscreenOn = false)
+        title.pass(drive = true, controllers = false, altscreenShown = false)
+        title.pass(drive = false, controllers = false, altscreenShown = false)
         assertEquals(listOf("D", null), main)
     }
 
     @Test
     fun `the AltScreen turning on moves it there`() {
-        title.pass(drive = true, controllers = false, altscreenOn = false)
-        title.pass(drive = true, controllers = false, altscreenOn = true)
+        title.pass(drive = true, controllers = false, altscreenShown = false)
+        title.pass(drive = true, controllers = false, altscreenShown = true)
         assertEquals(listOf("D", null), main)
         assertEquals(listOf(null, "D"), alt)
     }
@@ -53,8 +62,8 @@ class ModeTitleTest {
     // Each title set wakes the window loop, whose pass calls this again: a pass with nothing changed sets nothing.
     @Test
     fun `a pass with nothing changed sets no title`() {
-        title.pass(drive = true, controllers = true, altscreenOn = true)
-        title.pass(drive = true, controllers = true, altscreenOn = true)
+        title.pass(drive = true, controllers = true, altscreenShown = true)
+        title.pass(drive = true, controllers = true, altscreenShown = true)
         assertEquals(1, main.size)
         assertEquals(1, alt.size)
     }

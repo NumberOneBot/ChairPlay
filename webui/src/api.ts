@@ -64,6 +64,8 @@ export interface ControlsState {
   /** Alt is held in one of ChairPlay's windows: the buttons show their keys. */
   altHeld: boolean
   globalKeyboard?: { enabled: boolean; error: string | null }
+  /** global.joysticks as saved: its own input switches it from any app, so the Input page follows this. */
+  globalJoysticks?: boolean
   /** The iPhone plays (its now playing says so): the play/pause button shows pause. */
   playing: boolean
 }

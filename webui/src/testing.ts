@@ -177,6 +177,8 @@ export function controlsData(): ControlsData {
       'key.repeat.every': '3',
       'global.enabled': 'false',
       'global.joysticks': 'false',
+      'joystick.repeat.delay': '500',
+      'joystick.repeat.rate': '30',
       'key.zoom.repeat.every': '10',
     },
   }

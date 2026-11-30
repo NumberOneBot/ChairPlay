@@ -276,6 +276,7 @@ internal class AppControls(
             "altHeld" to altHeld.get(),
             "playing" to playing(),
             "globalKeyboard" to global.state(),
+            "globalJoysticks" to bindings.get().globalJoysticks,
         )
     }
 }

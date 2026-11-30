@@ -23,15 +23,18 @@ export function GlobalShortcuts({ data, state, save, error }: {
 }
 
 /** The gamepad and wheel's own switch: they are read by the app itself, so it needs no system's global keyboard. */
-export function GlobalJoysticks({ data, save, error }: {
+export function GlobalJoysticks({ data, state, save, error }: {
   data: ControlsData
+  state: AppState
   save: (changes: Record<string, string>) => Promise<boolean>
   error?: string
 }) {
+  // The app's state first: its own input switches it from a game, after the page loaded the bindings.
+  const on = state.controls?.globalJoysticks ?? data.settings['global.joysticks'] === 'true'
   return (
     <>
       <Row>
-        <Switch label="Global controllers" testId="global-joysticks" checked={data.settings['global.joysticks'] === 'true'}
+        <Switch label="Global controllers" testId="global-joysticks" checked={on}
           onChange={(enabled) => void save({ 'global.joysticks': String(enabled) })} />
       </Row>
       <Row className="hint-row">

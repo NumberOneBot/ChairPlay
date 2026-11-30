@@ -23,6 +23,19 @@ it('saves the global switch immediately and preserves the shared bindings', asyn
   expect(backend.reconnects).toBe(0)
 })
 
+// Its own input switches it from a game: the page follows the app's state, not only what it loaded.
+it('moves the gamepad and wheel switch as the app switches it', async () => {
+  const backend = new FakeBackend()
+  const state = appState()
+  const { rerender } = render(<Shell state={state} backend={backend} />)
+  await waitFor(() => control('tab-keyboard', 'tab'))
+  fireEvent.click(control('tab-keyboard', 'tab'))
+  await waitFor(() => control('global-joysticks', 'switch'))
+  expect((control('global-joysticks', 'switch') as HTMLInputElement).checked).toBe(false)
+  rerender(<Shell state={{ ...state, controls: { ...state.controls!, globalJoysticks: true } }} backend={backend} />)
+  await waitFor(() => expect((control('global-joysticks', 'switch') as HTMLInputElement).checked).toBe(true))
+})
+
 it('saves the gamepad and wheel switch at once', async () => {
   const backend = new FakeBackend()
   render(<Shell state={appState()} backend={backend} />)

@@ -60,6 +60,7 @@ export function KeyboardPage({ state, backend, settings }: { state: AppState; ba
       placeholder=""
       error={errors[key]}
       onCommit={(text) => save({ [key]: text })}
+      testId={key}
     />
   )
 
@@ -70,7 +71,7 @@ export function KeyboardPage({ state, backend, settings }: { state: AppState; ba
       <WhenSupported feature="globalKeyboard">
         <GlobalShortcuts data={data} state={state} save={save} error={errors['global.enabled']} />
       </WhenSupported>
-      <GlobalJoysticks data={data} save={save} error={errors['global.joysticks']} />
+      <GlobalJoysticks data={data} state={state} save={save} error={errors['global.joysticks']} />
       <TextInputSettings state={state} settings={settings} />
       <Row title="Hold Alt to see them for a moment">
         <Switch
@@ -102,17 +103,26 @@ export function KeyboardPage({ state, backend, settings }: { state: AppState; ba
         {numberField('wheel.notches.per.step', 'Wheel step')}
         <span className="unit">notches</span>
       </Row>
-      {/* A held key repeats some 30 times a second: these steps take every Nth repeat (owner, 2026-11-11). */}
-      <Group title="Held keys" />
-      <Row label="Turn" title="Holding Turn forward or Turn back, the knob turns one step every N key repeats; more is slower">
-        {numberField('key.repeat.every', 'Turn')}
-        <span className="unit">repeats per step</span>
+      {/* A held key repeats some 30 times a second: these steps take every Nth repeat (owner, 2026-11-11). A held gamepad
+          or wheel input repeats by its own delay and rate, the keyboard as Windows says (owner, 2026-11-30). */}
+      <Group title="Held inputs" />
+      <Row label="Controller delay" title="How long a gamepad or wheel input is held before it repeats; the keyboard repeats as Windows' keyboard settings say">
+        {numberField('joystick.repeat.delay', 'Controller delay')}
+        <span className="unit">ms</span>
+      </Row>
+      <Row label="Controller rate" title="How many times a second a held gamepad or wheel input repeats">
+        {numberField('joystick.repeat.rate', 'Controller rate')}
+        <span className="unit">per second</span>
       </Row>
       <Row
         label="AltScreen zoom"
         title="Holding a zoom key, the AltScreen map zooms one step every N key repeats; more is slower, and 0 zooms once a press"
       >
         {numberField('key.zoom.repeat.every', 'AltScreen zoom')}
+        <span className="unit">repeats per step</span>
+      </Row>
+      <Row label="Turn" title="Holding Turn forward or Turn back, the knob turns one step every N key repeats; more is slower">
+        {numberField('key.repeat.every', 'Turn')}
         <span className="unit">repeats per step</span>
       </Row>
       {keyGroups().map(([group, actions, note]) => (

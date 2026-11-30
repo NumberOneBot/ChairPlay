@@ -31,6 +31,9 @@ class ControlsConfig(
     val globalEnabled: Boolean = false,
     /** global.joysticks: whether gamepad and wheel inputs act while another app has the focus. */
     val globalJoysticks: Boolean = false,
+    /** A held gamepad or wheel input repeats after this many ms, this many times a second; the keyboard repeats as Windows says. */
+    val joystickRepeatDelay: Int = 500,
+    val joystickRepeatRate: Int = 30,
 ) {
     /**
      * The first key bound to [action], as the file names it ("Escape", "Ctrl+Up"), for a button's label; null for none.
@@ -63,6 +66,8 @@ class ControlsConfig(
         internal const val NOTCHES = "wheel.notches.per.step"
         internal const val GLOBAL = "global.enabled"
         const val GLOBAL_JOYSTICKS = "global.joysticks"
+        internal const val JOY_DELAY = "joystick.repeat.delay"
+        internal const val JOY_RATE = "joystick.repeat.rate"
         private val MODIFIERS = mapOf("shift" to GLFW_MOD_SHIFT, "ctrl" to GLFW_MOD_CONTROL, "alt" to GLFW_MOD_ALT)
         internal const val MOD_MASK = GLFW_MOD_SHIFT or GLFW_MOD_CONTROL or GLFW_MOD_ALT
 
@@ -106,7 +111,7 @@ class ControlsConfig(
         internal fun parse(text: String): ControlsConfig = parse(Properties().apply { load(StringReader(text)) })
 
         private fun parse(settings: Properties): ControlsConfig {
-            val known = ControlAction.entries.map { it.key }.toSet() + setOf(REPEAT, ZOOM_REPEAT, WHEEL, INVERT, NOTCHES, GLOBAL, GLOBAL_JOYSTICKS)
+            val known = ControlAction.entries.map { it.key }.toSet() + setOf(REPEAT, ZOOM_REPEAT, WHEEL, INVERT, NOTCHES, GLOBAL, GLOBAL_JOYSTICKS, JOY_DELAY, JOY_RATE)
             settings.stringPropertyNames().firstOrNull { it !in known }?.let {
                 throw IllegalArgumentException("$FILE: unknown setting $it")
             }
@@ -177,6 +182,8 @@ class ControlsConfig(
                 keyNames = keyNames,
                 globalEnabled = flag(settings, GLOBAL),
                 globalJoysticks = flag(settings, GLOBAL_JOYSTICKS),
+                joystickRepeatDelay = positive(settings, JOY_DELAY, 500),
+                joystickRepeatRate = positive(settings, JOY_RATE, 30),
             )
         }
 

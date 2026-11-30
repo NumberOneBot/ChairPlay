@@ -288,6 +288,12 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     }, "instance-lock").apply { isDaemon = true }.start()
     // GLFW needs its windows and event loop on this, the main, thread; the bring-up runs on its own.
     val modeTitle = ModeTitle(window::titleMode, altscreen::titleMode)
-    runWindows(window, *listOfNotNull(altscreen, controlsWindow).toTypedArray(), pass = windowPass(driving, appControls, joysticks) { modeTitle.pass(it, bindings.get().globalJoysticks, altView.on) }, opened = { windowsOpen(); appControls.global.pass(); ui.checkUpdatesAtStart() })
+    // Drive mode however it came or went (F2, the GPS page, the GPS going off): the GPS page's switch follows it.
+    var driveTold = false
+    val modes = { drive: Boolean ->
+        if (drive != driveTold) ui.gpsChanged().also { driveTold = drive }
+        modeTitle.pass(drive, bindings.get().globalJoysticks, altView.on && altscreen.visible)
+    }
+    runWindows(window, *listOfNotNull(altscreen, controlsWindow).toTypedArray(), pass = windowPass(driving, appControls, joysticks, modes), opened = { windowsOpen(); appControls.global.pass(); ui.checkUpdatesAtStart() })
     exitProcess(0)
 }

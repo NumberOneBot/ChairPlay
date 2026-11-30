@@ -7,6 +7,12 @@ class KnobOwners {
     private val held = LinkedHashMap<String, KnobInput>()
     fun clear() = held.clear()
     fun apply(owner: String, control: Control.Knob): List<Control.Knob> {
+        if (control.again) {
+            // The owner's hold let go and taken again; anyone else's stays held throughout.
+            val others = merge(held.filterKeys { it != owner }.values)
+            held[owner] = control.input
+            return listOf(Control.Knob(others, false), Control.Knob(merge(held.values), false))
+        }
         if (!control.momentary) {
             if (control.input == KnobInput()) held.remove(owner) else held[owner] = control.input
             return listOf(Control.Knob(merge(held.values), false))

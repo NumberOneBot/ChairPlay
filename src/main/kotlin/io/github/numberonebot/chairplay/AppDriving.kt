@@ -47,9 +47,10 @@ internal fun windowPass(driving: Driving, controls: AppControls, joysticks: Joys
     driving.control.axes = inputs.axes
     driving.control.gamepad = joysticks.any
     routeJoystick(inputs.changes, driving.control, controls.keys) { control, owner -> controls.send(control, owner = owner) }
+    controls.keys.joystickRepeats().forEach { (binding, control) -> controls.send(control, owner = "joy:$binding") }
     val due = driving.pass()
     driveTitle(driving.control.keyboard)
-    listOfNotNull(due, globalDue, controls.volumeTitlePass(), DriveControl.GAMEPAD_POLL_SECONDS.takeIf { joysticks.any }).minOrNull()
+    listOfNotNull(due, globalDue, controls.volumeTitlePass(), controls.keys.repeatDue(), DriveControl.GAMEPAD_POLL_SECONDS.takeIf { joysticks.any }).minOrNull()
 }
 
 /**

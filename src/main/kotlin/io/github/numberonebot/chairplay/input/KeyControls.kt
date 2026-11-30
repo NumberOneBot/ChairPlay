@@ -12,7 +12,8 @@ import org.lwjgl.glfw.GLFW.*
  */
 sealed interface Control {
     /** PhoneControl.knob: [momentary] releases at once, as a wheel step does. */
-    data class Knob(val input: KnobInput, val momentary: Boolean) : Control
+    /** [again]: a held tilt or Back repeating, its own hold let go and taken again so CarPlay sees a new press. */
+    data class Knob(val input: KnobInput, val momentary: Boolean, val again: Boolean = false) : Control
     data class Media(val key: MediaKey) : Control
     data class Telephony(val key: CallKey) : Control
     data object Siri : Control
@@ -85,7 +86,41 @@ class KeyControls(private val source: () -> ControlsConfig) {
     fun input(binding: InputBinding, down: Boolean): Control? =
         handle(binding, if (down) GLFW_PRESS else GLFW_RELEASE) {
             config.bindings[binding]?.takeIf { it == ControlAction.JOYSTICKS_GLOBAL || windowFocused() || it.global && config.globalJoysticks }
+        }.also {
+            if (down && binding in held) joyRepeats[binding] = clock() + config.joystickRepeatDelay * 1_000_000L
+            if (!down) joyRepeats.remove(binding)
         }
+
+    /** Nanoseconds now, for the joysticks' repeats; a test sets its own. */
+    var clock: () -> Long = System::nanoTime
+
+    // When each held joystick input repeats next: Windows repeats only the keyboard, so the joysticks' repeats are made here.
+    private val joyRepeats = HashMap<InputBinding, Long>()
+
+    /**
+     * The repeats due of every held joystick input, each with the input that made it, as a held key's repeats do: from
+     * joystick.repeat.delay, joystick.repeat.rate a second. On the window loop's pass, which [repeatDue] says when to run.
+     */
+    fun joystickRepeats(): List<Pair<InputBinding, Control>> {
+        val now = clock()
+        val every = 1_000_000_000L / config.joystickRepeatRate
+        val out = mutableListOf<Pair<InputBinding, Control>>()
+        for ((binding, due) in joyRepeats.toList()) {
+            var next = due
+            var count = 0
+            while (next <= now && count < MAX_CATCH_UP) {
+                handle(binding, GLFW_REPEAT) { null }?.let { out += binding to it }
+                next += every
+                count++
+            }
+            // A loop held up a long time (a dialog, a drag) goes on from now, not with a burst of the repeats it missed.
+            joyRepeats[binding] = if (count == MAX_CATCH_UP) now + every else next
+        }
+        return out
+    }
+
+    /** Seconds until the next joystick repeat is due; null while none is held. */
+    fun repeatDue(): Double? = joyRepeats.values.minOrNull()?.let { maxOf(0L, it - clock()) / 1e9 }
 
     private fun handle(key: Any, action: Int, find: () -> ControlAction?): Control? {
         val bound = when (action) {
@@ -107,7 +142,8 @@ class KeyControls(private val source: () -> ControlsConfig) {
                 when (action) {
                     GLFW_PRESS -> Control.Knob(state, false)
                     GLFW_RELEASE -> Control.Knob(KnobInput(), false)
-                    else -> null
+                    // CarPlay moves the focus once a tilt: a held one presses again, as a held Back does (owner, 2026-11-30).
+                    else -> if (bound in PRESSED_AGAIN && steps(key, action)) Control.Knob(state, false, again = true) else null
                 }
             } ?: if (action == GLFW_PRESS) pressControl(bound) else null
         }
@@ -153,6 +189,14 @@ class KeyControls(private val source: () -> ControlsConfig) {
 
 /** Full deflection of the knob descriptor's X/Y axes (logical -127..127). */
 private const val KNOB_NUDGE = 127
+
+/** The knob holds a held input presses again as it repeats: the tilts, which move the focus, and Back. */
+private val PRESSED_AGAIN = setOf(
+    ControlAction.KNOB_LEFT, ControlAction.KNOB_RIGHT, ControlAction.KNOB_UP, ControlAction.KNOB_DOWN, ControlAction.BACK,
+)
+
+/** The most repeats one pass makes up for a joystick input. */
+private const val MAX_CATCH_UP = 10
 
 /** The knob state [action] holds while its key or button is down; null for actions that are no knob hold. */
 internal fun knobHold(action: ControlAction): KnobInput? = when (action) {
