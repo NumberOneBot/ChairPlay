@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { Shell } from '../shell/Shell'
 import { appState, control } from '../testing'
@@ -13,8 +13,10 @@ async function altscreen(values: Record<string, string> = {}, settingsVersion = 
   const backend = new FakeBackend()
   backend.data = { ...backend.data, values: { ...backend.data.values, ...values } }
   const view = render(<Shell state={appState({ ...live, settingsVersion })} backend={backend} />)
-  await screen.findByRole('textbox', { name: 'Network' })
-  fireEvent.click(screen.getByRole('tab', { name: 'AltScreen' }))
+  await waitFor(() => control('tab-altscreen', 'tab'))
+  fireEvent.click(control('tab-altscreen', 'tab'))
+  // A page shows once the settings are in.
+  await waitFor(() => control('gauges-show', 'switch'))
   return { backend, ...view }
 }
 

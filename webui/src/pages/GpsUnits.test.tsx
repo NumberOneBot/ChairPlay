@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, it } from 'vitest'
 import { Shell } from '../shell/Shell'
-import { appState } from '../testing'
+import { appState, control } from '../testing'
 import { FakeBackend } from '../fakeBackend'
 
 afterEach(cleanup)
@@ -15,17 +15,22 @@ it('saves speed units and converts the live speed without reconnecting', async (
     position: [50, 30], heading: 90, speed: 161, rpm: 3000, gear: 'D3', throttle: 0.2, brake: 0,
     keyboard: true, gamepad: false, listening: true, sentences: [], sent: 1,
   } })} backend={backend} />)
+  // The live readout: 161 km/h is 100 mph.
+  const speed = () => screen.getByTestId('gps-car-going').textContent ?? ''
   const units = async (unit: string) => {
-    fireEvent.click(screen.getByRole('tab', { name: 'AltScreen' }))
-    fireEvent.click(await screen.findByTestId(`gauges-units-${unit}`))
-    fireEvent.click(screen.getByRole('tab', { name: 'GPS' }))
+    fireEvent.click(control('tab-altscreen', 'tab'))
+    await waitFor(() => control(`gauges-units-${unit}`, 'radio'))
+    fireEvent.click(control(`gauges-units-${unit}`, 'radio'))
+    fireEvent.click(control('tab-gps', 'tab'))
   }
-  fireEvent.click(screen.getByRole('tab', { name: 'AltScreen' }))
-  expect((await screen.findByTestId('gauges-units-metric')).getAttribute('aria-checked')).toBe('true')
+  await waitFor(() => control('tab-altscreen', 'tab'))
+  fireEvent.click(control('tab-altscreen', 'tab'))
+  await waitFor(() => expect(control('gauges-units-metric', 'radio').getAttribute('aria-checked')).toBe('true'))
   await units('imperial')
   await waitFor(() => expect(backend.saved).toEqual([{ 'gps.units': 'imperial' }]))
-  await screen.findByText(/100 mph/)
+  await waitFor(() => expect(speed()).toContain('100'))
+  expect(speed()).not.toContain('161')
   await units('metric')
   await waitFor(() => expect(backend.saved.at(-1)).toEqual({ 'gps.units': 'metric' }))
-  await screen.findByText(/161 km\/h/)
+  await waitFor(() => expect(speed()).toContain('161'))
 })

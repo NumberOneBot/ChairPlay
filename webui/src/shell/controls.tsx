@@ -3,11 +3,11 @@
 import { useState, type CSSProperties, type ReactNode } from 'react'
 
 /** A group's header: its name in bold capitals, and a note at its right end. */
-export function Group({ title, note }: { title: string; note?: string }) {
+export function Group({ title, note, noteTestId }: { title: string; note?: string; noteTestId?: string }) {
   return (
     <h3 className="grp">
       {title}
-      {note && <span>{note}</span>}
+      {note && <span data-testid={noteTestId}>{note}</span>}
     </h3>
   )
 }
