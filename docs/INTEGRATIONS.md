@@ -250,14 +250,14 @@ With bit 13, the app touches CarPlay's picture as a click in ChairPlay's window 
 
 ### What ChairPlay does with the position
 
-These hold with bit 8 and GPS spoofing on. Without either, the app's position moves nothing, and the gamepad and keys drive the GPS car.
+These hold with bit 8 and GPS spoofing on. Without either, the app's position moves nothing, and in drive mode the gamepad and keys drive the GPS car.
 
 | Telemetry | GPS car |
 |---|---|
 | `counter` changed within the last 0.5 s, not paused | Follows it: the car is at the given position, heading, and speed. The gamepad and keys do not drive it |
 | Paused, or `counter` unchanged for 0.5 s (stale) | Speed 0, the car stays where the last update put it |
-| `counter` unchanged for 5 s (gone) | The app is treated as gone: the car stays where it is, its place is saved as the GPS start (`gps.start`, `gps.heading`), and the gamepad and keys drive it again |
-| `counter` never changed since ChairPlay opened the file | The gamepad and keys drive the car |
+| `counter` unchanged for 5 s (gone) | The app is treated as gone: the car stays where it is, its place is saved as the GPS start (`gps.start`, `gps.heading`), and in drive mode the gamepad and keys drive it again |
+| `counter` never changed since ChairPlay opened the file | In drive mode the gamepad and keys drive the car |
 
 - The pause flag counts at once, even without a new `counter`. To stop the car right away, set bit 2; to hand the car back, stop updating `counter` for 5 s.
 - ChairPlay sends the car to the iPhone as it does in its own GPS simulation: its position, course, and speed, and with `gps.wheel.speed` on (the default) its wheel speed, all of one moment, `gps.carplay.rate` times a second over CarPlay (4 by default) and `gps.usb.rate` times over USB (10 by default).
