@@ -116,6 +116,20 @@ class EmbeddedUiTest {
         assertEquals(listOf("focus view"), calls)
     }
 
+    // GLFW takes the window as unfocused once the page has the keyboard: the page says it has it, so a wheel's Settings still acts.
+    @Test
+    fun `the page says when it has the keyboard`() {
+        val ui = ui()
+        assertEquals(false, ui.hasKeyboard)
+        ui.attach(42)
+        ui.layout(1280, 720)
+
+        pageFocused = true
+        assertEquals(true, ui.hasKeyboard)
+        pageFocused = false
+        assertEquals(false, ui.hasKeyboard)
+    }
+
     private fun controlsPage() =
         EmbeddedUi("http://127.0.0.1:1/controls", { true }, { backend }, { opened += it }, { logged += it }, { embedded = it },
             takesKeyboard = false)

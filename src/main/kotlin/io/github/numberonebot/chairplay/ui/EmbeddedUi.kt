@@ -88,6 +88,8 @@ class EmbeddedUi(
 
     override val covers: Boolean get() = showsUi()
 
+    override val hasKeyboard: Boolean get() = web?.pageHasFocus(parent) == true
+
     override fun layout(width: Int, height: Int, shown: Boolean) {
         val made = web ?: return
         if (width != this.width || height != this.height) {

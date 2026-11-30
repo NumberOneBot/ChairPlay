@@ -228,7 +228,7 @@ internal class AppControls(
         track(main, textInput::release)
         track(alt)
         track(controls)
-        keys.windowFocused = { focused.isNotEmpty() }
+        keys.windowFocused = { focused.isNotEmpty() || main.child?.hasKeyboard == true }
         alt.keyHandler = windowKeys(fullscreen = alt::toggleFullscreen) { false }
         controls.keyHandler = windowKeys { false }
     }

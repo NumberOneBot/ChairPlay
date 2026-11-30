@@ -17,6 +17,9 @@ interface WindowChild {
      */
     fun layout(width: Int, height: Int, shown: Boolean = covers)
 
+    /** Whether it has the keyboard: the window then has the focus too, though GLFW says it lost it to the child. */
+    val hasKeyboard: Boolean get() = false
+
     /** The window is about to be destroyed. */
     fun detach()
 }
