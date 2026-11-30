@@ -96,7 +96,6 @@ class EmbeddedUi(
             this.width = width
             this.height = height
             made.setBounds(view, width, height)
-            io.github.numberonebot.chairplay.ResizeDiag.bounds(parent, width, height) // DIAG resize: remove after
         }
         val show = shown
         if (!takesKeyboard) {

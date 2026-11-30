@@ -42,9 +42,7 @@ internal object MediaKeyHook {
                 key(taken.first, taken.second, 0)
                 LRESULT(0)
             } else {
-                (User32.INSTANCE.CallWindowProc(next, handle, message, wParam, lParam) ?: LRESULT(0))
-                    // DIAG resize: remove after
-                    .also { io.github.numberonebot.chairplay.ResizeDiag.message(Pointer.nativeValue(handle.pointer), message, lParam.toLong()) }
+                User32.INSTANCE.CallWindowProc(next, handle, message, wParam, lParam) ?: LRESULT(0)
             }
         }
         next = User32.INSTANCE.SetWindowLongPtr(HWND(Pointer(hwnd)), WinUser.GWL_WNDPROC, CallbackReference.getFunctionPointer(proc))
