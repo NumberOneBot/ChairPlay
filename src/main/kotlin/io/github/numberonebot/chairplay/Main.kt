@@ -7,6 +7,7 @@ import io.github.numberonebot.chairplay.carplay.CarPlayConfig
 import io.github.numberonebot.chairplay.carplay.CarPlayProtocol
 import io.github.numberonebot.chairplay.input.Control
 import io.github.numberonebot.chairplay.input.ControlsConfig
+import io.github.numberonebot.chairplay.input.GlfwJoysticks
 import io.github.numberonebot.chairplay.input.JoystickInputs
 import io.github.numberonebot.chairplay.input.Size
 import io.github.numberonebot.chairplay.input.TouchQueue
@@ -106,6 +107,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     val bindings = AtomicReference(controlsConfig)
     // Every joystick, polled on the window loop; the Keyboard page lists its devices.
     val joysticks = JoystickInputs(used = { bindings.get().let { it.bindings.keys + it.driveBindings.keys } })
+    GlfwJoysticks.realButtons = { guid -> Platforms.current.joystickButtons(guid).also { log("joystick $guid: ${it ?: "all"} real buttons") } }
     // The spoofed GPS's car (gps.*): driven on the window loop by a gamepad, or by the arrows in drive mode (F10); each
     // connection with gps.enabled sends it to the iPhone.
     val driving = Driving(config.gps, ::log, controls = bindings::get)
@@ -183,6 +185,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     appControls.controlsPass = { controlsWindow.repaint() }
     appControls.gaugeSize = { ui.saveSettings(mapOf("gps.gauges" to driving.settings.gauges.other().key)) }
     appControls.gaugesShow = { ui.saveSettings(mapOf("gps.gauges.show" to (!driving.settings.gaugesShown).toString())) }
+    appControls.globalJoysticks = { ui.saveControls(mapOf(ControlsConfig.GLOBAL_JOYSTICKS to (!bindings.get().globalJoysticks).toString())) }
     windowMenus(ui, appControls, windows, uiWindows)
     altscreen.onVisibility = {
         ui.windowsChanged()

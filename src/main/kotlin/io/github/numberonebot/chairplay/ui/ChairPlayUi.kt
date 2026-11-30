@@ -179,6 +179,7 @@ class ChairPlayUi(
 
     /** Saves [changes] from one of the app's own keys, as a page saves them: the app and an open page hear of it alike. */
     fun saveSettings(changes: Map<String, String>) = controller.saveSettings(changes)
+    fun saveControls(changes: Map<String, String>) = controller.saveControls(changes)
 
     /** The GPS output coordinator's own save of gps.method, gps.enabled and gps.usb.device. */
     fun saveGps(changes: Map<String, String>) = controller.saveGps(changes)

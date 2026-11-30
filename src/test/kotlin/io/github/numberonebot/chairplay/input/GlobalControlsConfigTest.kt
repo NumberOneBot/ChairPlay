@@ -17,6 +17,16 @@ class GlobalControlsConfigTest {
         }
     }
 
+    @Test fun `global joysticks start off and save on and off`() {
+        val file = ControlsFile(Files.createTempDirectory("global-joysticks"))
+        assertFalse(file.read().globalJoysticks)
+        for (enabled in listOf("true", "false")) {
+            assertTrue(file.save(mapOf("global.joysticks" to enabled)) is ControlsSave.Saved)
+            assertEquals(enabled == "true", file.read().globalJoysticks)
+        }
+        assertTrue(file.save(mapOf("global.joysticks" to "yes")) is ControlsSave.Refused)
+    }
+
     @Test fun `invalid global mode is refused without writing the file`() {
         val dir = Files.createTempDirectory("global-controls-invalid")
         val file = ControlsFile(dir)

@@ -43,6 +43,8 @@ sealed interface Control {
     data object GaugesShow : Control
     /** Switches a game's car display between CarPlay and the car's own screen (BridgeScreen.toggle); nothing goes to the iPhone. */
     data object CarScreenToggle : Control
+    /** Switches global.joysticks and saves it; nothing goes to the iPhone. */
+    data object GlobalJoysticks : Control
     /** A game's CarPlay button: its car display shows CarPlay again (BridgeScreen); nothing goes to the iPhone. */
     data object CarPlayScreen : Control
     /** A game's car button: its car display shows the car's own screen (BridgeScreen); nothing goes to the iPhone. */
@@ -69,7 +71,10 @@ class KeyControls(private val source: () -> ControlsConfig) {
     private var scrolled = 0.0
     private var zoomScrolled = 0.0
 
-    /** Whether a ChairPlay window has the focus: an action that is not global acts from a joystick only then. */
+    /**
+     * Whether a ChairPlay window has the focus. A joystick acts over another app only with global.joysticks on, and
+     * then not for an action that is not global; the input that switches global.joysticks acts either way.
+     */
     var windowFocused: () -> Boolean = { true }
 
     /** [action] is GLFW_PRESS, GLFW_REPEAT or GLFW_RELEASE; [mods] GLFW's modifier bits. */
@@ -78,7 +83,9 @@ class KeyControls(private val source: () -> ControlsConfig) {
 
     /** A joystick's input going [down] or up, held by [binding] as a key is held by its code. */
     fun input(binding: InputBinding, down: Boolean): Control? =
-        handle(binding, if (down) GLFW_PRESS else GLFW_RELEASE) { config.bindings[binding]?.takeIf { it.global || windowFocused() } }
+        handle(binding, if (down) GLFW_PRESS else GLFW_RELEASE) {
+            config.bindings[binding]?.takeIf { it == ControlAction.JOYSTICKS_GLOBAL || windowFocused() || it.global && config.globalJoysticks }
+        }
 
     private fun handle(key: Any, action: Int, find: () -> ControlAction?): Control? {
         val bound = when (action) {
@@ -178,5 +185,6 @@ internal fun pressControl(action: ControlAction): Control? = when (action) {
     ControlAction.GAUGES -> Control.GaugeSize
     ControlAction.GAUGES_SHOW -> Control.GaugesShow
     ControlAction.CAR_SCREEN -> Control.CarScreenToggle
+    ControlAction.JOYSTICKS_GLOBAL -> Control.GlobalJoysticks
     else -> null
 }

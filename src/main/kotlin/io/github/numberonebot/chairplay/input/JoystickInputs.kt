@@ -16,11 +16,18 @@ fun interface JoystickSource {
 object GlfwJoysticks : JoystickSource {
     private val state by lazy { org.lwjgl.glfw.GLFWGamepadState.create() }
 
+    /** How many of a device's raw buttons are real, by its GUID ([realButtons]); null keeps them all. Set at start. */
+    var realButtons: (String) -> Int? = { null }
+    // Read once a device, as its descriptor doesn't change while it is plugged in.
+    private val buttonCounts = HashMap<String, Int?>()
+
     override fun present(): List<Joystick> = (GLFW_JOYSTICK_1..GLFW_JOYSTICK_LAST).filter(::glfwJoystickPresent).flatMap { jid ->
         val guid = glfwGetJoystickGUID(jid) ?: return@flatMap emptyList()
         val name = glfwGetJoystickName(jid) ?: guid
         // GLFW's buffers are its own memory, freed when a later call finds the device gone: copy each at once, and a null is a device gone.
-        val buttons = glfwGetJoystickButtons(jid)?.let { b -> BooleanArray(b.remaining()) { b.get(it).toInt() == GLFW_PRESS } }
+        // A button past the real ones is the device's own, never the user's: it is left out (owner, 2026-11-30).
+        val real = buttonCounts.getOrPut(guid) { realButtons(guid) }
+        val buttons = glfwGetJoystickButtons(jid)?.let { b -> BooleanArray(minOf(b.remaining(), real ?: Int.MAX_VALUE)) { b.get(it).toInt() == GLFW_PRESS } }
             ?: return@flatMap emptyList()
         val hats = glfwGetJoystickHats(jid)?.let { h -> IntArray(h.remaining()) { h.get(it).toInt() } } ?: return@flatMap emptyList()
         val axes = glfwGetJoystickAxes(jid)?.let { a -> FloatArray(a.remaining()) { a.get(it) } } ?: return@flatMap emptyList()

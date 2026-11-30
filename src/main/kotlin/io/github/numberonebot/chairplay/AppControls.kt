@@ -105,6 +105,8 @@ internal class AppControls(
     var gaugeSize: () -> Unit = {}
     /** Shows or hides the gauges and saves it; set once the UI exists. */
     var gaugesShow: () -> Unit = {}
+    /** Switches global.joysticks and saves it, as the Input page does; set once the UI exists. */
+    var globalJoysticks: () -> Unit = {}
     /** The car-screen key: a game's car display switches; set once the audio exists. */
     var carScreenToggle: () -> Unit = {}
     var fullscreen: () -> Unit = {}
@@ -138,6 +140,10 @@ internal class AppControls(
         }
         if (control == Control.CarScreenToggle) {
             carScreenToggle()
+            return
+        }
+        if (control == Control.GlobalJoysticks) {
+            globalJoysticks()
             return
         }
         if (control == Control.Screenshot) {
@@ -191,7 +197,7 @@ internal class AppControls(
                 is Control.MapZoom -> target.mapZoom(control.steps)
                 Control.NextAltscreenContent, Control.NextAltscreenCards, is Control.ShowAltscreenContent ->
                     altView.step(control, session)
-                Control.Fullscreen, Control.Screenshot, Control.Reconnect, is Control.VolumeStep, Control.MuteToggle, Control.DriveMode, Control.GaugeSize, Control.GaugesShow, Control.CarScreenToggle,
+                Control.Fullscreen, Control.Screenshot, Control.Reconnect, is Control.VolumeStep, Control.MuteToggle, Control.DriveMode, Control.GaugeSize, Control.GaugesShow, Control.CarScreenToggle, Control.GlobalJoysticks,
                 Control.CarPlayScreen, Control.CarScreen, Control.Settings -> Unit
             }
         }

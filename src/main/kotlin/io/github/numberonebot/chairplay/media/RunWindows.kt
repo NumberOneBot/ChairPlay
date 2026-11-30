@@ -33,6 +33,8 @@ private const val FADE_FRAME_SECONDS = 0.008
  */
 fun runWindows(main: VideoWindow, vararg others: VideoWindow, pass: () -> Double? = { null }, opened: () -> Unit = {}) {
     glfwErrorCallback(appLog).set()
+    // A joystick's hats are hats alone, not four more buttons each: a D-pad was bound as a button.
+    glfwInitHint(GLFW_JOYSTICK_HAT_BUTTONS, GLFW_FALSE)
     check(glfwInit()) { "cannot initialise GLFW" }
     val open = mutableListOf(main)
     try {

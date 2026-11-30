@@ -217,7 +217,7 @@ See the table in the README for the defaults, and the Input page to change them.
 
 An action takes up to five inputs, and they can be gamepad buttons, triggers, and sticks (`Pad A`, `Pad RT`, `Pad LeftX`) and the buttons, hats, and axes of any joystick or wheel (`Joy <guid> Button 5`), stored by name in the same line (`key.siri=S, Pad Y`). To bind one, click a row's + (or an input, to replace it) on the Input page, then press the key or button or move the axis; Esc cancels. An axis bound to a button action acts once it passes half its travel.
 
-Gamepad and wheel inputs act while another app, such as a game, has the focus, whatever **Global keyboard shortcuts** says. Settings (F1) never acts from another app.
+Gamepad and wheel inputs act while another app, such as a game, has the focus only with **Input > Global controllers** on (`global.joysticks` in `input.properties`, default `false`); that app still receives them. The input bound to **Global controllers** in the ChairPlay group switches it, and saves it, from any app. Settings (F1) never acts from another app.
 
 The **Drive mode** section has Throttle, Brake, Steer left, Steer right, and Steering (an axis). While drive mode is on, these replace the other bindings: by default Throttle is Up and Pad RT, Brake is Down and Pad LT, Steer left and Steer right are Left and Right, and Steering is Pad LeftX. F2 turns drive mode on and off; the gamepad drives the GPS car in drive mode only.
 

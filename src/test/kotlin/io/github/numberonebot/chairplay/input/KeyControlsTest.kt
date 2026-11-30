@@ -32,4 +32,32 @@ class KeyControlsTest {
         focused = true
         assertEquals(Control.Settings, keys.input(start, true))
     }
+
+    private val a = PadButton(GLFW_GAMEPAD_BUTTON_A)
+    private val wheelButton = JoyButton("g", 5)
+
+    private fun unfocused(globalJoysticks: Boolean) =
+        KeyControls(ControlsConfig(config.bindings + (wheelButton to ControlAction.JOYSTICKS_GLOBAL), globalJoysticks = globalJoysticks))
+            .apply { windowFocused = { false } }
+
+    @Test
+    fun `a joystick does nothing over another app while global joysticks is off`() {
+        assertNull(unfocused(false).input(a, true))
+    }
+
+    @Test
+    fun `a joystick acts over another app while global joysticks is on`() {
+        assertEquals(Control.Knob(KnobInput(select = true), false), unfocused(true).input(a, true))
+    }
+
+    @Test
+    fun `the input that switches global joysticks acts over another app either way`() {
+        assertEquals(Control.GlobalJoysticks, unfocused(false).input(wheelButton, true))
+        assertEquals(Control.GlobalJoysticks, unfocused(true).input(wheelButton, true))
+    }
+
+    @Test
+    fun `the settings' action stays out of other apps with global joysticks on`() {
+        assertNull(unfocused(true).input(start, true))
+    }
 }

@@ -140,6 +140,7 @@ const DEFAULT_KEYS: [string, string[]][] = [
   ['key.gauges', ['Shift+F10']],
   ['key.gauges.show', ['F10']],
   ['key.car.screen', []],
+  ['key.global.joysticks', []],
   ['key.throttle', ['Up', 'Pad RT']],
   ['key.brake', ['Down', 'Pad LT']],
   ['key.steer.left', ['Left']],
@@ -175,6 +176,7 @@ export function controlsData(): ControlsData {
       'wheel.notches.per.step': '1',
       'key.repeat.every': '3',
       'global.enabled': 'false',
+      'global.joysticks': 'false',
       'key.zoom.repeat.every': '10',
     },
   }

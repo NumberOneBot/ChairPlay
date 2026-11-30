@@ -22,3 +22,16 @@ it('saves the global switch immediately and preserves the shared bindings', asyn
   expect(backend.bindings!.actions).toEqual(before)
   expect(backend.reconnects).toBe(0)
 })
+
+it('saves the gamepad and wheel switch at once', async () => {
+  const backend = new FakeBackend()
+  render(<Shell state={appState()} backend={backend} />)
+  await waitFor(() => control('tab-keyboard', 'tab'))
+  fireEvent.click(control('tab-keyboard', 'tab'))
+  await waitFor(() => control('global-joysticks', 'switch'))
+  const toggle = control('global-joysticks', 'switch')
+  fireEvent.click(toggle)
+  await waitFor(() => expect(backend.controlsSaved).toEqual([{ 'global.joysticks': 'true' }]))
+  fireEvent.click(toggle)
+  await waitFor(() => expect(backend.controlsSaved.at(-1)).toEqual({ 'global.joysticks': 'false' }))
+})

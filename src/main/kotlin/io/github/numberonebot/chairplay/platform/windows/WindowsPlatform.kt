@@ -52,6 +52,8 @@ internal class WindowsPlatform : Platform {
 
     override fun updateToast(toast: UpdateToast) = WindowsToast.show(toast)
 
+    override fun joystickButtons(guid: String): Int? = windowsJoystickButtons(guid)
+
     override fun openFile(title: String, filterName: String, patterns: List<String>, folder: Path): Path? =
         WindowsOpenFile.show(title, filterName, patterns, folder)
 }

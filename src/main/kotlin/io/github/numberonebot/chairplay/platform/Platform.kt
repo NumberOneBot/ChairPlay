@@ -74,6 +74,9 @@ internal interface Platform {
      * opened a file elsewhere; null when the user cancelled.
      */
     fun openFile(title: String, filterName: String, patterns: List<String>, folder: Path): Path?
+
+    /** How many of the buttons of the joystick a GLFW [guid] names are real, by its descriptor; null for all of them. */
+    fun joystickButtons(guid: String): Int? = null
 }
 
 /** A part of the app only some systems have, by the [key] the settings page knows it by. */

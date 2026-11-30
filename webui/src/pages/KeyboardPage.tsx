@@ -6,7 +6,7 @@ import { Field } from '../shell/fields'
 import type { Settings } from '../shell/useSettings'
 import { useInputWait } from './useInputWait'
 import { TextInputSettings } from './TextInputSettings'
-import { GlobalShortcuts } from './GlobalShortcuts'
+import { GlobalJoysticks, GlobalShortcuts } from './GlobalShortcuts'
 import { keyGroups } from './keyGroups'
 import { WhenSupported } from '../i18n/platform'
 
@@ -70,6 +70,7 @@ export function KeyboardPage({ state, backend, settings }: { state: AppState; ba
       <WhenSupported feature="globalKeyboard">
         <GlobalShortcuts data={data} state={state} save={save} error={errors['global.enabled']} />
       </WhenSupported>
+      <GlobalJoysticks data={data} save={save} error={errors['global.joysticks']} />
       <TextInputSettings state={state} settings={settings} />
       <Row title="Hold Alt to see them for a moment">
         <Switch

@@ -29,6 +29,8 @@ class ControlsConfig(
     /** Each action's keys as the file names them, in its order. */
     private val keyNames: Map<ControlAction, List<String>> = emptyMap(),
     val globalEnabled: Boolean = false,
+    /** global.joysticks: whether gamepad and wheel inputs act while another app has the focus. */
+    val globalJoysticks: Boolean = false,
 ) {
     /**
      * The first key bound to [action], as the file names it ("Escape", "Ctrl+Up"), for a button's label; null for none.
@@ -60,6 +62,7 @@ class ControlsConfig(
         internal const val INVERT = "wheel.invert"
         internal const val NOTCHES = "wheel.notches.per.step"
         internal const val GLOBAL = "global.enabled"
+        const val GLOBAL_JOYSTICKS = "global.joysticks"
         private val MODIFIERS = mapOf("shift" to GLFW_MOD_SHIFT, "ctrl" to GLFW_MOD_CONTROL, "alt" to GLFW_MOD_ALT)
         internal const val MOD_MASK = GLFW_MOD_SHIFT or GLFW_MOD_CONTROL or GLFW_MOD_ALT
 
@@ -103,7 +106,7 @@ class ControlsConfig(
         internal fun parse(text: String): ControlsConfig = parse(Properties().apply { load(StringReader(text)) })
 
         private fun parse(settings: Properties): ControlsConfig {
-            val known = ControlAction.entries.map { it.key }.toSet() + setOf(REPEAT, ZOOM_REPEAT, WHEEL, INVERT, NOTCHES, GLOBAL)
+            val known = ControlAction.entries.map { it.key }.toSet() + setOf(REPEAT, ZOOM_REPEAT, WHEEL, INVERT, NOTCHES, GLOBAL, GLOBAL_JOYSTICKS)
             settings.stringPropertyNames().firstOrNull { it !in known }?.let {
                 throw IllegalArgumentException("$FILE: unknown setting $it")
             }
@@ -172,12 +175,15 @@ class ControlsConfig(
                 },
                 notchesPerStep = positive(settings, NOTCHES, 1),
                 keyNames = keyNames,
-                globalEnabled = when (val raw = settings.getProperty(GLOBAL)?.trim()?.lowercase() ?: "false") {
-                    "true" -> true
-                    "false" -> false
-                    else -> throw IllegalArgumentException("$FILE: $GLOBAL must be true or false, not $raw")
-                },
+                globalEnabled = flag(settings, GLOBAL),
+                globalJoysticks = flag(settings, GLOBAL_JOYSTICKS),
             )
+        }
+
+        private fun flag(settings: Properties, key: String): Boolean = when (val raw = settings.getProperty(key)?.trim()?.lowercase() ?: "false") {
+            "true" -> true
+            "false" -> false
+            else -> throw IllegalArgumentException("$FILE: $key must be true or false, not $raw")
         }
 
         private fun positive(settings: Properties, key: String, default: Int): Int {

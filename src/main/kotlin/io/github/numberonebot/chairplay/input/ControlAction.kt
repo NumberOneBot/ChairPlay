@@ -42,6 +42,8 @@ enum class ControlAction(
     GAUGES("key.gauges", "Shift+F10, Pad Back","switch the GPS car's gauges between large and small, and save it"),
     GAUGES_SHOW("key.gauges.show", "F10", "show or hide the GPS car's gauges"),
     CAR_SCREEN("key.car.screen", "", "switch a game's car display between CarPlay and the car's own screen"),
+    // Its own input acts over another app either way, or it could never be switched back on from a game.
+    JOYSTICKS_GLOBAL("key.global.joysticks", "", "let gamepad and wheel inputs act while another app has the focus, or not, and save it"),
     THROTTLE("key.throttle", "Up, Pad RT", "accelerate the GPS car, in drive mode", drive = true),
     BRAKE("key.brake", "Down, Pad LT", "brake the GPS car, in drive mode", drive = true),
     STEER_LEFT("key.steer.left", "Left", "steer the GPS car left, in drive mode", drive = true),

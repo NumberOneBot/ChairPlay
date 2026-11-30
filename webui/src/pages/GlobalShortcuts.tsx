@@ -21,3 +21,23 @@ export function GlobalShortcuts({ data, state, save, error }: {
     </>
   )
 }
+
+/** The gamepad and wheel's own switch: they are read by the app itself, so it needs no system's global keyboard. */
+export function GlobalJoysticks({ data, save, error }: {
+  data: ControlsData
+  save: (changes: Record<string, string>) => Promise<boolean>
+  error?: string
+}) {
+  return (
+    <>
+      <Row>
+        <Switch label="Global controllers" testId="global-joysticks" checked={data.settings['global.joysticks'] === 'true'}
+          onChange={(enabled) => void save({ 'global.joysticks': String(enabled) })} />
+      </Row>
+      <Row className="hint-row">
+        <span className="hint">Use the gamepad and wheel inputs while another app has focus, except Settings; that app also receives them</span>
+      </Row>
+      {error && <Row><span className="errtext" role="alert">{error}</span></Row>}
+    </>
+  )
+}

@@ -8,7 +8,8 @@ New features and fixed bugs in ChairPlay.
 
 - Another app can show the car's own screen on its car display through the telemetry file, with a car button of its own (bit 15), as it shows CarPlay again with bit 14. See [Integrations](docs/INTEGRATIONS.md).
 - **Car button** on the CarPlay page: turned off, CarPlay's home screen has no ChairPlay button, and Back there stays in CarPlay, as in cars without a button of their own. Applies at the next connection.
-- An action on the Input page takes up to five inputs: keys, and the buttons, triggers, and sticks of a gamepad or the buttons, hats, and axes of any joystick or wheel. Gamepad and wheel inputs act while a game has the focus, with **Global keyboard shortcuts** on or off. An axis bound to a button acts past half its travel.
+- An action on the Input page takes up to five inputs: keys, and the buttons, triggers, and sticks of a gamepad or the buttons, hats, and axes of any joystick or wheel. An axis bound to a button acts past half its travel.
+- **Global controllers** on the Input page (off by default): gamepad and wheel inputs act while another app, such as a game, has the focus, and the game still receives them. An input bound to it switches it from any app, and the choice is kept.
 - An input on the Input page shows a × in its corner on hover or focus, which removes it, as Delete and a right-click do.
 - **Car screen** key (no default) and the Drive mode section on the Input page: Throttle, Brake, Steer left, Steer right, and Steering, which replace the other bindings while drive mode is on. Car screen switches a game's car display between CarPlay and the car's own screen.
 - The gauges have a switch of their own, **Enabled** in **AltScreen > Gauges** (off by default; F10 turns it on and off): they show apart from drive mode and the GPS, so another app's telemetry can fill them with the GPS off. Shift+F10 or the gamepad's View button sets their size.
