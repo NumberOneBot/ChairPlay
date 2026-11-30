@@ -221,6 +221,6 @@ Gamepad and wheel inputs act while another app, such as a game, has the focus, w
 
 The **Drive mode** section has Throttle, Brake, Steer left, Steer right, and Steering (an axis). While drive mode is on, these replace the other bindings: by default Throttle is Up and Pad RT, Brake is Down and Pad LT, Steer left and Steer right are Left and Right, and Steering is Pad LeftX. F2 turns drive mode on and off; the gamepad drives the GPS car in drive mode only.
 
-F10 shows or hides the gauges and Shift+F10 sets their size (large or small). **Car screen**, with no key by default, switches a game's car display between CarPlay and the car's own screen (see [Integrations](INTEGRATIONS.md)).
+F10 shows or hides the gauges, and Shift+F10 or the gamepad's View button sets their size (large or small). **Car screen**, with no key by default, switches a game's car display between CarPlay and the car's own screen (see [Integrations](INTEGRATIONS.md)).
 
-The gauges' settings (**Show gauges**, units, wheel, size, and style) are in **AltScreen > Gauges**. The gauges show whenever **Show gauges** is on, with or without drive mode or the GPS, so another app's telemetry can fill them with the GPS off. Drive mode, power and mass, and handling are in **GPS > Virtual car**.
+The gauges' settings (**Enabled**, units, wheel, size, and style) are in **AltScreen > Gauges**. The gauges show whenever **Enabled** is on there, with or without drive mode or the GPS, so another app's telemetry can fill them with the GPS off. Drive mode, power and mass, and handling are in **GPS > Virtual car**.

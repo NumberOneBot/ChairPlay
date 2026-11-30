@@ -266,7 +266,7 @@ These hold with bit 8 and GPS spoofing on. Without either, the app's position mo
 
 ### Gauges
 
-With **Show gauges** on (F10, or **AltScreen > Gauges**), with or without drive mode or the GPS, ChairPlay shows the GPS car's speedometer and tachometer on the AltScreen. While an app drives, they show its speed, and its rpm and gear when given: rpm as is, also past the red line; the gear as R, N, D1, and so on, also past the GPS car's own gears. Without bit 1 the gear shows D1.
+With the gauges on (F10, or **Enabled** in **AltScreen > Gauges**), with or without drive mode or the GPS, ChairPlay shows the GPS car's speedometer and tachometer on the AltScreen. While an app drives, they show its speed, and its rpm and gear when given: rpm as is, also past the red line; the gear as R, N, D1, and so on, also past the GPS car's own gears. Without bit 1 the gear shows D1.
 
 With `redline` given, the tachometer is red from it, with a dashed mark 500 rpm below, and its scale runs in thousands up to the next whole thousand at or above `redline` + 500 (7000 → 8, 7500 → 8, 7600 → 9). An update without bit 3 brings back the GPS car's own scale.
 

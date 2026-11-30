@@ -43,7 +43,7 @@ export function AltScreenGauges({ state, settings }: { state: AppState; settings
       <Group title="Gauges" />
       <Row title={`Show the speedometer and tachometer on the AltScreen${keyHint(keys?.['gauges.show'])}`}>
         <Switch
-          label="Show gauges"
+          label="Enabled"
           checked={value('gps.gauges.show') === 'true'}
           onChange={(on) => save({ 'gps.gauges.show': String(on) })}
           testId="gauges-show"
