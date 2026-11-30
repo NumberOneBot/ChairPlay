@@ -6,7 +6,6 @@ import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
 import java.nio.file.Files
 import java.nio.file.Path
-import java.nio.file.StandardCopyOption.ATOMIC_MOVE
 import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 import java.nio.file.StandardOpenOption.WRITE
 import java.util.HexFormat
@@ -72,7 +71,7 @@ private fun savePairing(dir: Path, identifier: String, key: ByteArray) {
             while (bytes.hasRemaining()) channel.write(bytes)
             channel.force(true)
         }
-        Files.move(temporary, file, REPLACE_EXISTING, ATOMIC_MOVE)
+        replaceAtomically(temporary, file)
     } finally {
         Files.deleteIfExists(temporary)
     }

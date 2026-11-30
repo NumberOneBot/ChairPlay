@@ -1,5 +1,6 @@
 package io.github.numberonebot.chairplay.config
 
+import java.nio.file.AccessDeniedException
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
@@ -53,10 +54,26 @@ internal fun writeConfigText(file: Path, text: String) {
     val temporary = file.resolveSibling("${file.fileName}.saving")
     Files.writeString(temporary, text)
     try {
-        Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
+        replaceAtomically(temporary, file)
     } finally {
         Files.deleteIfExists(temporary)
     }
+}
+
+/**
+ * Moves [temporary] over [file] in one step. Defender or the search indexer may hold [file] for a moment without letting it be
+ * replaced: the move is tried again for about half a second, never replaced by a copy a reader could see half written.
+ */
+internal fun replaceAtomically(temporary: Path, file: Path) {
+    repeat(9) {
+        try {
+            Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
+            return
+        } catch (_: AccessDeniedException) {
+            Thread.sleep(50)
+        }
+    }
+    Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
 }
 
 /** Writes [template]'s text for [file]'s plain lines when the file is missing or says something else; returns that text. */
