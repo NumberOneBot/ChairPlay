@@ -1,6 +1,7 @@
-# ChairPlay 1.1.5
+<!-- highlight: Gamepads and wheels work CarPlay, held buttons repeat -->
+# ChairPlay 1.2.0
 
-This update can leave ChairPlay's button out of CarPlay, with F1 and the window and tray menus as the ways to the settings. Another app can now switch its car display to the car's own screen. Two fixes: ChairPlay no longer closes by itself while it shares the CarPlay picture, and the controls window no longer follows CarPlay's to another virtual desktop.
+This update brings gamepads and wheels to the Input page: any of their buttons, hats, and axes can work CarPlay, in a game too with **Global controllers** on, and a held input repeats. F1 and the window and tray menus open the settings, ChairPlay's button can be left out of CarPlay, and another app can switch its car display to the car's own screen. Key bindings start over in `input.properties`. Fixes: ChairPlay no longer closes by itself while it shares the CarPlay picture, and the controls window no longer follows CarPlay's to another virtual desktop.
 
 ## What's changed
 
@@ -27,8 +28,8 @@ This update can leave ChairPlay's button out of CarPlay, with F1 and the window 
 
 ## Install or update
 
-Download **ChairPlay-1.1.5-setup.exe** from the [Releases page](https://github.com/NumberOneBot/ChairPlay/releases) and run it. Installation does not require administrator rights. Updates preserve settings, iPhone pairing, and MFi files. For the portable build, download **ChairPlay-1.1.5-portable.zip**: close ChairPlay, delete the **app**, **runtime**, and **helper** folders, and unpack the new zip over the old one.
+Download **ChairPlay-1.2.0-setup.exe** from the [Releases page](https://github.com/NumberOneBot/ChairPlay/releases) and run it. Installation does not require administrator rights. Updates preserve settings, iPhone pairing, and MFi files. For the portable build, download **ChairPlay-1.2.0-portable.zip**: close ChairPlay, delete the **app**, **runtime**, and **helper** folders, and unpack the new zip over the old one.
 
 For problems, use **About > Report a problem** to include the app version in a new issue.
 
-[Full changelog](https://github.com/NumberOneBot/ChairPlay/blob/v1.1.5/CHANGELOG.md) · [Changes since v1.1.4](https://github.com/NumberOneBot/ChairPlay/compare/v1.1.4...v1.1.5)
+[Full changelog](https://github.com/NumberOneBot/ChairPlay/blob/v1.2.0/CHANGELOG.md) · [Changes since v1.1.4](https://github.com/NumberOneBot/ChairPlay/compare/v1.1.4...v1.2.0)
