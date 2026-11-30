@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Backend, ControlsData } from '../api'
+import { wholeAxis } from './inputNames'
 import { bindingName, isModifier } from './keyNames'
 
 /** Why a fixed key stays where it is. */
@@ -48,7 +49,8 @@ export function useInputWait(
       setNotice(null)
     }
     // The name [name] in place of the waiting chip, or after the last.
-    const take = (name: string) => {
+    const take = (input: string) => {
+      const name = wait.action === 'key.steering' ? wholeAxis(input) : input
       const { data: current, saveKeys: save } = latest.current
       if (!current?.actions[wait.action]) return stop()
       const lower = name.toLowerCase()

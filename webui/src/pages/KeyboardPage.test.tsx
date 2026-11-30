@@ -115,6 +115,22 @@ describe('Input page', () => {
     }
   })
 
+  // Ruling T4-a: a signed axis on Steering steers toward its side only, so a wheel resting in the middle is bound whole.
+  const wheel = '030000006d04000072c2000000000000'
+  it.each([
+    ['key.steering', 'Pad RightX-', 'Pad LeftX, Pad RightX'],
+    ['key.steering', `Joy ${wheel} Axis 0+ rest 0`, `Pad LeftX, Joy ${wheel} Axis 0 rest 0`],
+    ['key.steering', `Joy ${wheel} Axis 2+ rest -1`, `Pad LeftX, Joy ${wheel} Axis 2+ rest -1`],
+    ['key.siri', 'Pad LeftX+', 'S, Pad LeftX+'],
+  ])('binds %s to %s as a whole axis only when it steers from the middle', async (action, captured, saved) => {
+    const backend = new FakeBackend()
+    await inputPage(backend)
+    pressAdd(action)
+    await screen.findByTestId('input-wait')
+    backend.captured(captured)
+    await waitFor(() => expect(backend.controlsSaved).toEqual([{ [action]: saved }]))
+  })
+
   it('takes five inputs on a row and no more', async () => {
     const backend = new FakeBackend()
     backend.bindings!.actions['key.siri'].keys = ['S', 'Pad A', 'Pad B', 'Pad X', 'Pad Y']

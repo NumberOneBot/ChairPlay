@@ -84,6 +84,14 @@ function joy(guid: string, rest: string, devices: Record<string, string>): Input
   return null
 }
 
+/**
+ * [name] as the whole axis when it is one side of an axis resting in the middle (a stick, a wheel): on Steering a side
+ * steers toward itself only. Anything else, a pedal resting at an end among them, stays as it is.
+ */
+export function wholeAxis(name: string): string {
+  return name.replace(/^(Pad (?:Left|Right)[XY])[+-]$/, '$1').replace(/^(Joy \S+ Axis \d+)[+-]( rest 0)$/, '$1$2')
+}
+
 /** How the page shows [name]: a keyboard key gets no device; a name the page cannot read shows as it is. */
 export function inputLook(name: string, devices: Record<string, string> = {}): InputLook {
   const gamepad = /^Pad (\S+)$/.exec(name)
