@@ -46,7 +46,7 @@ enum class ControlAction(val key: String, val defaults: String, val description:
 }
 
 /** A GLFW key code with the Shift, Ctrl and Alt bits that must be held. */
-data class KeyBinding(val key: Int, val mods: Int)
+data class KeyBinding(val key: Int, val mods: Int) : InputBinding
 
 enum class WheelAction { KNOB, NONE }
 
