@@ -119,6 +119,14 @@ export class Api implements Backend {
     return status === 200 ? (data as ControlsData) : null
   }
 
+  async captureInput(): Promise<string | null> {
+    return (await this.request('POST', 'input/capture', {})).data.name ?? null
+  }
+
+  async cancelCapture(): Promise<void> {
+    await this.request('POST', 'input/capture/cancel', {})
+  }
+
   async saveKeyBindings(changes: Record<string, string>): Promise<SaveOutcome> {
     return this.saveTo('controls', changes)
   }

@@ -52,10 +52,18 @@ class JoystickInputs(private val source: JoystickSource = GlfwJoysticks, private
     /** The joysticks present at the last pass, GUID to name; read from any thread. */
     fun devices(): Map<String, String> = names
 
+    private val capture = JoystickCapture()
+
+    /** Waits for the next fresh press of any joystick and gives its name (null when cancelled); completed by [pass]. */
+    fun capture(): java.util.concurrent.CompletableFuture<String?> = capture.request()
+
+    fun cancel() = capture.cancel()
+
     fun pass(): Inputs {
         val present = source.present()
         names = present.associate { it.guid to it.name }
         any = present.isNotEmpty()
+        val capturing = capture.pass(present)
         val now = HashSet<InputBinding>()
         for (joy in present) {
             joy.buttons.forEachIndexed { i, on -> if (on) now += if (joy.gamepad) PadButton(i) else JoyButton(joy.guid, i) }
@@ -80,6 +88,10 @@ class JoystickInputs(private val source: JoystickSource = GlfwJoysticks, private
         axisButtons.keys.retainAll(live)
         axisDown.retainAll(live)
         now += axisDown
+        if (capturing) {
+            // Nothing acts while a press is waited for: only what the actions held is let go, and what is held now is not a press later.
+            return Inputs((down - now).map { it to false }, emptyMap()).also { down = now }
+        }
         val changes = (now - down).map { it to true } + (down - now).map { it to false }
         down = now
         return Inputs(changes, axes)

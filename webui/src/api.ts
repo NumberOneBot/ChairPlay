@@ -2,6 +2,7 @@
 import type { TrackAction, TrackState } from './gps/trackApi'
 import type { GpsBackend, GpsOutput, UsbSetupView } from './gpsApi'
 import type { PlatformState } from './i18n/platform'
+import type { InputBackend } from './inputApi'
 import type { SupportBackend, SupportState } from './supportApi'
 
 export type Phase = 'setup' | 'idle' | 'starting' | 'calling' | 'joining' | 'active' | 'retrying'
@@ -216,19 +217,7 @@ export interface SettingsData {
   audio: { outputs: string[]; inputs: string[]; defaultOutput?: string | null; defaultInput?: string | null }
 }
 
-/** One action of input.properties, by its setting ("key.home"): its keys as the file names them, in order. */
-export interface ActionKeys {
-  keys: string[]
-  defaults: string[]
-  /** The keys it has whatever the file says: Escape for Back, Enter for Select. */
-  fixed: string[]
-}
-
-/** The Keyboard page's data (GET /api/controls): the actions in the file's order, then the wheel and repeat. */
-export interface ControlsData {
-  actions: Record<string, ActionKeys>
-  settings: Record<string, string>
-}
+export type { ActionKeys, ControlsData } from './inputApi'
 
 export type SaveOutcome = { ok: true; applies: Record<string, Applies> } | { ok: false; errors: Record<string, string> }
 
@@ -239,7 +228,7 @@ export type WindowsLocation = { latitude: number; longitude: number } | { error:
 export type FolderSizes = Partial<Record<'logs' | 'screenshots' | 'developerTools', number>>
 
 /** What the screens need from the app; tests pass a fake. */
-export interface Backend extends GpsBackend, SupportBackend {
+export interface Backend extends GpsBackend, SupportBackend, InputBackend {
   settings(): Promise<SettingsData>
   save(changes: Record<string, string>): Promise<SaveOutcome>
   /** The saved Wi-Fi password, for the eye beside it; null when none is saved. Nothing else carries it. */
@@ -288,10 +277,6 @@ export interface Backend extends GpsBackend, SupportBackend {
   forget(): Promise<boolean>
   /** Draws the AltScreen's safe area for a moment, or [view]'s, inside its part of the frame. */
   showAltscreenFrame(view?: string): Promise<boolean>
-  /** The key bindings; null when the app has none to change. */
-  keyBindings(): Promise<ControlsData | null>
-  /** Saves input.properties changes; the actions a key moved from are among those saved. */
-  saveKeyBindings(changes: Record<string, string>): Promise<SaveOutcome>
   /**
    * Opens the settings in the PC's default browser, at their address on this PC or at [url], one of uiServer.urls;
    * false when none opened.

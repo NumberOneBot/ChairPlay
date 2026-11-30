@@ -234,6 +234,18 @@ export class FakeBackend implements Backend {
     return this.bindings && structuredClone(this.bindings)
   }
 
+  /** Waiting captureInput calls; a test resolves one with `captured('Pad A')`, or null as a cancel or timeout does. */
+  private captures: ((name: string | null) => void)[] = []
+  async captureInput(): Promise<string | null> {
+    return new Promise((resolve) => this.captures.push(resolve))
+  }
+  async cancelCapture() {
+    this.captured(null)
+  }
+  captured(name: string | null) {
+    this.captures.splice(0).forEach((resolve) => resolve(name))
+  }
+
   /** Saves as the app does: a key taken from another action leaves it. */
   async saveKeyBindings(changes: Record<string, string>): Promise<SaveOutcome> {
     this.controlsSaved.push(changes)

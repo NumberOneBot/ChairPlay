@@ -92,6 +92,8 @@ class ChairPlayUi(
     carPlayShown: () -> Unit = {},
     /** The joysticks present, GUID to name, for the Keyboard page. */
     devices: () -> Map<String, String> = { emptyMap() },
+    /** The Keyboard page's learning of a joystick input. */
+    inputCapture: UiInputCapture? = null,
 ) : Closeable, UiSessions {
     val model = UiModel(config.wifi != null, config.autoconnect, config.autoshow, setupDone = SetupStore(dir).done())
         .apply { onCarPlayShown(carPlayShown) }
@@ -196,7 +198,7 @@ class ChairPlayUi(
         if (support.due() != due) controller.changed()
     }.onFailure { log("CarPlay time not saved: $it") }
 
-    private val api = AppUiApi(controller, { updates.check() }, checks, gpsCommands, trackCommands, support) { driving }
+    private val api = AppUiApi(controller, { updates.check() }, checks, gpsCommands, trackCommands, support, inputCapture) { driving }
 
     private val server = UiServer(
         api,

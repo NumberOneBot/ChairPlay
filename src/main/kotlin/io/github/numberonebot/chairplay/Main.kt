@@ -26,6 +26,7 @@ import io.github.numberonebot.chairplay.ui.BuildInfo
 import io.github.numberonebot.chairplay.ui.ChairPlayUi
 import io.github.numberonebot.chairplay.ui.startLine
 import io.github.numberonebot.chairplay.ui.UiActions
+import io.github.numberonebot.chairplay.ui.asUiCapture
 import io.github.numberonebot.chairplay.ui.UiSafeAreaFrame
 import java.nio.file.Path
 import java.util.concurrent.CountDownLatch
@@ -167,7 +168,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
         },
         demo = altView.demos, gps = { gps.get()?.state() ?: driving.state() }, driving = uiDriving(driving, window, ::screenshots, ::log),
         bufferedAudio = audio::bufferedAudio, gpsCommands = { gps.get()?.coordinator }, trackCommands = { gps.get()?.track?.act(it) ?: false },
-        gpsApplied = { gps.get()?.coordinator?.appliedMethod?.key }, carPlayShown = audio.bridgeScreen::carPlay, devices = joysticks::devices)
+        gpsApplied = { gps.get()?.coordinator?.appliedMethod?.key }, carPlayShown = audio.bridgeScreen::carPlay, devices = joysticks::devices, inputCapture = joysticks.asUiCapture())
     // The GPS output: CarPlay's and USB's channels for the car, and their one coordinator (gps/).
     val appGps = AppGps(driving, { ui.saveGps(it) }, { active.get() != null }, ::log,
         appUsbHelper(dir, Platforms.current.shell.usbGpsHelper(), ::log))

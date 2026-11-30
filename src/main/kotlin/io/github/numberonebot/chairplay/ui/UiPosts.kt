@@ -109,6 +109,11 @@ internal fun postRoute(api: UiApi, route: String, body: Map<*, *>): Pair<Int, Ma
                 else -> json(404, mapOf("error" to "no volume"))
             }
         }
+        "input/capture" -> json(200, mapOf("name" to api.captureInput()))
+        "input/capture/cancel" -> {
+            api.cancelCapture()
+            json(200, mapOf("ok" to true))
+        }
         "windows-location" -> json(200, api.windowsLocation())
         "check-updates" ->
             if (api.checkUpdates()) json(200, mapOf("ok" to true))

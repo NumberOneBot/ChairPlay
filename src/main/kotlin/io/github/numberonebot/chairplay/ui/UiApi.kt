@@ -264,6 +264,12 @@ interface UiApi {
     /** Saves input.properties [changes] and puts them in force at once, or says why the start would refuse them. */
     fun saveControls(changes: Map<String, String>): SaveResult
 
+    /** Waits for the next fresh joystick press and gives its name as input.properties writes it; null when cancelled or none came. */
+    fun captureInput(): String? = null
+
+    /** Ends a [captureInput] that waits. */
+    fun cancelCapture() {}
+
     /** Waits up to [timeoutMillis] for [version] to differ from [seen], and returns it. */
     fun awaitChange(seen: Long, timeoutMillis: Long): Long
 }

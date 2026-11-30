@@ -15,8 +15,13 @@ internal class AppUiApi(
     private val gps: () -> GpsCommands? = { null },
     private val track: (String) -> Boolean = { false },
     private val support: SupportStore? = null,
+    private val input: UiInputCapture? = null,
     private val driving: () -> UiDriving?,
 ) : UiApi by controller {
+    override fun captureInput(): String? = input?.capture()
+
+    override fun cancelCapture() { input?.cancel() }
+
     // The card's state lives beside the controller's, whose file has no room for it.
     override fun state(): Map<String, Any?> = controller.state() + ("supportDue" to (support?.due() == true))
 
