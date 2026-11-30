@@ -216,7 +216,7 @@ class VideoWindow(
     /** Receives GLFW key codes, actions (press, repeat, release) and modifier bits on the GL thread. */
     @Volatile var keyHandler: (key: Int, action: Int, mods: Int) -> Unit = { _, _, _ -> }
     @Volatile var characterHandler: (Int) -> Unit = {}
-    @Volatile var inputFocusLost: () -> Unit = {}
+    @Volatile var focusChanged: (Boolean) -> Unit = {}
 
     /** Receives the vertical scroll offset GLFW reports, on the GL thread. */
     @Volatile
@@ -257,9 +257,6 @@ class VideoWindow(
 
     // GL-thread state of an open window.
     private var handle = 0L
-
-    /** True while this window is the active one, as the settings page in it counts (GetActiveWindow); main thread. */
-    val focused get() = handle != 0L && glfwGetWindowAttrib(handle, GLFW_FOCUSED) == GLFW_TRUE
     private var capabilities: GLCapabilities? = null
     private var tracker: PlacementTracker? = null
     // The picture's programs and textures, made once the window's context is current.
@@ -319,7 +316,7 @@ class VideoWindow(
         glfwSwapInterval(0)
         capabilities = GL.createCapabilities()
         installWindowInput(window, hooks, { event, size -> framebufferSize = size; inputHandler(event) },
-            { key, action, mods -> keyHandler(key, action, mods) }, { scrollHandler(it) }, { characterHandler(it) }, { inputFocusLost() })
+            { key, action, mods -> keyHandler(key, action, mods) }, { scrollHandler(it) }, { characterHandler(it) }, { focusChanged(it) })
         val gl = PictureGl().also { gl = it }
         // Black from the start, like the title bar, instead of the system's white until the first frame.
         glfwGetFramebufferSize(window, w, h)

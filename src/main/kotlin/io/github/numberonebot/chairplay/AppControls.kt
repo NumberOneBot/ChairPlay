@@ -208,10 +208,17 @@ internal class AppControls(
         }, mainVolumeTitle)
         main.keyHandler = windowKeys(text = true, covered = covered)
         main.characterHandler = { if (!covered()) textInput.character(it) }
-        main.inputFocusLost = textInput::release
+        // The windows with the focus (GLFW's callbacks, on the main thread); the settings page in the main window counts as it.
+        val focused = HashSet<VideoWindow>()
+        fun track(window: VideoWindow, lost: () -> Unit = {}) {
+            window.focusChanged = { on -> if (on) focused += window else { focused -= window; lost() } }
+        }
+        track(main, textInput::release)
+        track(alt)
+        track(controls)
+        keys.windowFocused = { focused.isNotEmpty() }
         alt.keyHandler = windowKeys(fullscreen = alt::toggleFullscreen) { false }
         controls.keyHandler = windowKeys { false }
-        keys.windowFocused = { main.focused || alt.focused || controls.focused }
     }
 
     /** What the settings screen's pages and the controls window's buttons do. */

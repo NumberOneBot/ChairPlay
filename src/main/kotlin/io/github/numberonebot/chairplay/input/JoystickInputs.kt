@@ -19,13 +19,12 @@ object GlfwJoysticks : JoystickSource {
     override fun present(): List<Joystick> = (GLFW_JOYSTICK_1..GLFW_JOYSTICK_LAST).filter(::glfwJoystickPresent).flatMap { jid ->
         val guid = glfwGetJoystickGUID(jid) ?: return@flatMap emptyList()
         val name = glfwGetJoystickName(jid) ?: guid
-        val buttons = glfwGetJoystickButtons(jid)
-        val hats = glfwGetJoystickHats(jid)
-        val axes = glfwGetJoystickAxes(jid)
-        val raw = Joystick(guid, name, false,
-            BooleanArray(buttons?.remaining() ?: 0) { buttons!!.get(it).toInt() == GLFW_PRESS },
-            IntArray(hats?.remaining() ?: 0) { hats!!.get(it).toInt() },
-            FloatArray(axes?.remaining() ?: 0) { axes!!.get(it) })
+        // GLFW's buffers are its own memory, freed when a later call finds the device gone: copy each at once, and a null is a device gone.
+        val buttons = glfwGetJoystickButtons(jid)?.let { b -> BooleanArray(b.remaining()) { b.get(it).toInt() == GLFW_PRESS } }
+            ?: return@flatMap emptyList()
+        val hats = glfwGetJoystickHats(jid)?.let { h -> IntArray(h.remaining()) { h.get(it).toInt() } } ?: return@flatMap emptyList()
+        val axes = glfwGetJoystickAxes(jid)?.let { a -> FloatArray(a.remaining()) { a.get(it) } } ?: return@flatMap emptyList()
+        val raw = Joystick(guid, name, false, buttons, hats, axes)
         if (glfwJoystickIsGamepad(jid) && glfwGetGamepadState(jid, state)) {
             listOf(Joystick(guid, name, true,
                 BooleanArray(GLFW_GAMEPAD_BUTTON_LAST + 1) { state.buttons(it).toInt() == GLFW_PRESS },

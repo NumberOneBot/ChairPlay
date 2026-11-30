@@ -18,7 +18,7 @@ internal fun installWindowInput(
     key: (Int, Int, Int) -> Unit,
     scroll: (Double) -> Unit,
     character: (Int) -> Unit = {},
-    focusLost: () -> Unit = {},
+    focusChanged: (Boolean) -> Unit = {},
 ) {
     var held = false
     fun emit(x: Double, y: Double) {
@@ -45,7 +45,7 @@ internal fun installWindowInput(
     glfwSetKeyCallback(window) { _, code, _, action, mods -> key(ControlsConfig.bindingKey(code), action, mods) }
     hooks.mediaKeys(window, key)
     glfwSetCharCallback(window) { _, codePoint -> character(codePoint) }
-    glfwSetWindowFocusCallback(window) { _, focused -> if (!focused) focusLost() }
+    glfwSetWindowFocusCallback(window) { _, focused -> focusChanged(focused) }
     glfwSetScrollCallback(window) { _, _, dy -> scroll(dy) }
 }
 

@@ -49,10 +49,17 @@ class JoystickInputsTest {
     @Test
     fun `a mapped wheel acts once`() {
         // GLFW lists a mapped device as its gamepad state and as its raw buttons: each binding fires once.
-        val source = Fake(listOf(pad(wheel, GLFW_GAMEPAD_BUTTON_A), raw(wheel, 0)))
+        // Pad A selects, Joy button 0 goes back, Joy button 1 is bound to nothing.
+        val bindings = ControlsConfig.DEFAULT.bindings.filterKeys { it !is PadButton || it.button != GLFW_GAMEPAD_BUTTON_A } +
+            (PadButton(GLFW_GAMEPAD_BUTTON_A) to ControlAction.SELECT) + (JoyButton(wheel, 0) to ControlAction.BACK)
+        val keys = KeyControls(ControlsConfig(bindings))
+        val source = Fake(listOf(pad(wheel, GLFW_GAMEPAD_BUTTON_A), raw(wheel, 0, 1)))
         val inputs = JoystickInputs(source)
-        assertEquals(setOf(PadButton(GLFW_GAMEPAD_BUTTON_A) to true, JoyButton(wheel, 0) to true), inputs.pass().changes.toSet())
-        assertEquals(emptyList<Any>(), inputs.pass().changes)
+        fun send() = inputs.pass().changes.mapNotNull { (binding, down) -> keys.input(binding, down) }
+        val first = send()
+        assertEquals(2, first.size)
+        assertEquals(setOf(Control.Knob(KnobInput(select = true), false), Control.Knob(KnobInput(back = true), false)), first.toSet())
+        assertEquals(emptyList<Any>(), send())
     }
 
     @Test
