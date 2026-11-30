@@ -7,6 +7,7 @@ import io.github.numberonebot.chairplay.input.JoyAxis
 import io.github.numberonebot.chairplay.input.KeyBinding
 import io.github.numberonebot.chairplay.input.PadAxis
 import org.lwjgl.glfw.GLFW.GLFW_RELEASE
+import org.lwjgl.glfw.GLFW.GLFW_REPEAT
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.abs
 import kotlin.math.sign
@@ -148,8 +149,11 @@ class DriveControl(
     }
 
     /** Takes a key in drive mode when a drive action holds it; false leaves it to the app. */
-    fun key(key: Int, action: Int, mods: Int = 0): Boolean =
-        take(key, KeyBinding(key, mods and ControlsConfig.MOD_MASK), action != GLFW_RELEASE)
+    fun key(key: Int, action: Int, mods: Int = 0): Boolean = when (action) {
+        // A repeat is drive mode's only if it took the press: an arrow held as the knob before drive mode keeps repeating there.
+        GLFW_REPEAT -> keyboard && held.containsKey(key)
+        else -> take(key, KeyBinding(key, mods and ControlsConfig.MOD_MASK), action != GLFW_RELEASE)
+    }
 
     /** Takes a joystick input in drive mode when a drive action holds it; false leaves it to its other action. */
     fun input(binding: InputBinding, down: Boolean): Boolean = take(binding, binding, down)

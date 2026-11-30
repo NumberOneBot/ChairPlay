@@ -157,6 +157,18 @@ class DriveControlTest {
         assertFalse(control.key(GLFW_KEY_DOWN, GLFW_RELEASE))
     }
 
+    // An arrow held as the knob when drive mode begins: its repeats and its release go on to the knob, and nothing drives.
+    @Test
+    fun `a key held before drive mode keeps its repeats on the knob`() {
+        val control = control()
+        assertFalse(control.key(GLFW_KEY_UP, GLFW_PRESS))
+        control.toggleKeyboard()
+        assertFalse(control.key(GLFW_KEY_UP, GLFW_REPEAT))
+        control.frames(30)
+        assertEquals(CarInput(), drive.input)
+        assertFalse(control.key(GLFW_KEY_UP, GLFW_RELEASE))
+    }
+
     @Test
     fun `the triggers do not drive outside drive mode`() {
         val control = DriveControl(drive, { defaults }, nanoTime = { now })
