@@ -78,14 +78,15 @@ internal class JoystickCapture {
     }
 
     /**
-     * A raw axis's rest, known once it has settled (within 0.02 of the previous poll, 3 polls in a row) near -1 or 0, as the
-     * owner's pedals and sticks rest; one settled farther off (a pedal held down, or near +1) is not at rest: null, keep waiting.
+     * A raw axis's rest, known once it has settled (within 0.02 of the previous poll, 3 polls in a row) near -1, 0 or +1:
+     * pedals rest at -1, or at +1 as a Logitech G29's, sticks at 0. One settled farther off (a pedal held part way) is not
+     * at rest: null, keep waiting. A pedal held down to its end as the wait starts takes that end for its rest.
      */
     private fun settledRest(key: String, value: Float): Float? {
         calm[key] = if (abs(value - (last[key] ?: Float.NaN)) <= 0.02f) (calm[key] ?: 0) + 1 else 0
         last[key] = value
         rests[key]?.let { return it }
         if ((calm[key] ?: 0) < 3) return null
-        return listOf(-1f, 0f).minBy { abs(it - value) }.takeIf { abs(it - value) <= 0.25f }?.also { rests[key] = it }
+        return listOf(-1f, 0f, 1f).minBy { abs(it - value) }.takeIf { abs(it - value) <= 0.25f }?.also { rests[key] = it }
     }
 }
