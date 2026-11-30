@@ -98,6 +98,18 @@ class WindowsWindowHooksTest {
         assertEquals(0, User32.INSTANCE.GetWindowLong(hwnd, WinUser.GWL_STYLE) and (WS_MINIMIZEBOX or WS_MAXIMIZEBOX))
     }
 
+    // The frame's ground is blackened after the window's own WM_NCPAINT; every message still reaches GLFW's procedure.
+    @Test
+    fun `a painted window paints its frame and still answers its messages`() = withWindow { window ->
+        hooks.paintTitleBar(window, dialog = false)
+
+        val hwnd = HWND(Pointer(hooks.nativeHandle(window)))
+        val frame = RECT().also { User32.INSTANCE.GetWindowRect(hwnd, it) }
+        val point = (((frame.top + frame.bottom) / 2).toLong() and 0xFFFF shl 16) or (((frame.left + frame.right) / 2).toLong() and 0xFFFF)
+        send(window, WM_NCPAINT, 1, 0)
+        assertEquals(ClientDrag.HTCLIENT, send(window, WM_NCHITTEST, 0, point))
+    }
+
     private interface Dwm : Library {
         fun DwmGetWindowAttribute(hwnd: Pointer, attribute: Int, value: IntByReference, size: Int): Int
 
@@ -141,6 +153,7 @@ class WindowsWindowHooksTest {
         const val RELEASED = 1L shl 31
         const val WM_CLOSE = 0x0010
         const val WM_NCHITTEST = 0x0084
+        const val WM_NCPAINT = 0x0085
         const val WM_SYSCOMMAND = 0x0112
         const val DWMWA_USE_IMMERSIVE_DARK_MODE = 20
         const val WS_MINIMIZEBOX = 0x00020000
