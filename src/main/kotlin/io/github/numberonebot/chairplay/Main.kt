@@ -7,6 +7,7 @@ import io.github.numberonebot.chairplay.carplay.CarPlayConfig
 import io.github.numberonebot.chairplay.carplay.CarPlayProtocol
 import io.github.numberonebot.chairplay.input.Control
 import io.github.numberonebot.chairplay.input.ControlsConfig
+import io.github.numberonebot.chairplay.input.JoystickInputs
 import io.github.numberonebot.chairplay.input.Size
 import io.github.numberonebot.chairplay.input.TouchQueue
 import io.github.numberonebot.chairplay.input.TouchTracker
@@ -101,6 +102,8 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     }
     // The key bindings in force, which the Keyboard page's saves replace.
     val bindings = AtomicReference(controlsConfig)
+    // Every joystick, polled on the window loop; the Keyboard page lists its devices.
+    val joysticks = JoystickInputs(used = { bindings.get().let { it.bindings.keys + it.driveBindings.keys } })
     // The spoofed GPS's car (gps.*): driven on the window loop by a gamepad, or by the arrows in drive mode (F10); each
     // connection with gps.enabled sends it to the iPhone.
     val driving = Driving(config.gps, ::log)
@@ -164,7 +167,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
         },
         demo = altView.demos, gps = { gps.get()?.state() ?: driving.state() }, driving = uiDriving(driving, window, ::screenshots, ::log),
         bufferedAudio = audio::bufferedAudio, gpsCommands = { gps.get()?.coordinator }, trackCommands = { gps.get()?.track?.act(it) ?: false },
-        gpsApplied = { gps.get()?.coordinator?.appliedMethod?.key }, carPlayShown = audio.bridgeScreen::carPlay)
+        gpsApplied = { gps.get()?.coordinator?.appliedMethod?.key }, carPlayShown = audio.bridgeScreen::carPlay, devices = joysticks::devices)
     // The GPS output: CarPlay's and USB's channels for the car, and their one coordinator (gps/).
     val appGps = AppGps(driving, { ui.saveGps(it) }, { active.get() != null }, ::log,
         appUsbHelper(dir, Platforms.current.shell.usbGpsHelper(), ::log))
@@ -278,6 +281,6 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
         }
     }, "instance-lock").apply { isDaemon = true }.start()
     // GLFW needs its windows and event loop on this, the main, thread; the bring-up runs on its own.
-    runWindows(window, *listOfNotNull(altscreen, controlsWindow).toTypedArray(), pass = windowPass(driving, appControls), opened = { windowsOpen(); appControls.global.pass(); ui.checkUpdatesAtStart() })
+    runWindows(window, *listOfNotNull(altscreen, controlsWindow).toTypedArray(), pass = windowPass(driving, appControls, joysticks), opened = { windowsOpen(); appControls.global.pass(); ui.checkUpdatesAtStart() })
     exitProcess(0)
 }

@@ -90,6 +90,8 @@ class ChairPlayUi(
     gpsApplied: () -> String? = { null },
     /** The screen turned back to CarPlay, as a car's CarPlay button turns it: a game's car display shows CarPlay too. */
     carPlayShown: () -> Unit = {},
+    /** The joysticks present, GUID to name, for the Keyboard page. */
+    devices: () -> Map<String, String> = { emptyMap() },
 ) : Closeable, UiSessions {
     val model = UiModel(config.wifi != null, config.autoconnect, config.autoshow, setupDone = SetupStore(dir).done())
         .apply { onCarPlayShown(carPlayShown) }
@@ -153,6 +155,7 @@ class ChairPlayUi(
         gps = gps,
         bufferedAudio = bufferedAudio,
         gpsApplied = gpsApplied,
+        devices = devices,
     )
 
     // The firewall's rules take about a second to walk: Get started shows Not checked until they are read. A read that

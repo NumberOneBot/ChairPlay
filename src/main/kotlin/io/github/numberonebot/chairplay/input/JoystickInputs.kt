@@ -1,0 +1,103 @@
+package io.github.numberonebot.chairplay.input
+
+import org.lwjgl.glfw.GLFW.*
+
+/**
+ * One joystick as GLFW reports it. A [gamepad] entry is GLFW's mapped state ([buttons] by GLFW_GAMEPAD_BUTTON_*, [axes] by
+ * GLFW_GAMEPAD_AXIS_*, no hats); any other entry is the device's raw buttons, hats and axes. A mapped device is listed as both.
+ */
+class Joystick(val guid: String, val name: String, val gamepad: Boolean, val buttons: BooleanArray, val hats: IntArray, val axes: FloatArray)
+
+fun interface JoystickSource {
+    fun present(): List<Joystick>
+}
+
+/** What GLFW sees now, read on the main thread while GLFW runs. */
+object GlfwJoysticks : JoystickSource {
+    private val state by lazy { org.lwjgl.glfw.GLFWGamepadState.create() }
+
+    override fun present(): List<Joystick> = (GLFW_JOYSTICK_1..GLFW_JOYSTICK_LAST).filter(::glfwJoystickPresent).flatMap { jid ->
+        val guid = glfwGetJoystickGUID(jid) ?: return@flatMap emptyList()
+        val name = glfwGetJoystickName(jid) ?: guid
+        val buttons = glfwGetJoystickButtons(jid)
+        val hats = glfwGetJoystickHats(jid)
+        val axes = glfwGetJoystickAxes(jid)
+        val raw = Joystick(guid, name, false,
+            BooleanArray(buttons?.remaining() ?: 0) { buttons!!.get(it).toInt() == GLFW_PRESS },
+            IntArray(hats?.remaining() ?: 0) { hats!!.get(it).toInt() },
+            FloatArray(axes?.remaining() ?: 0) { axes!!.get(it) })
+        if (glfwJoystickIsGamepad(jid) && glfwGetGamepadState(jid, state)) {
+            listOf(Joystick(guid, name, true,
+                BooleanArray(GLFW_GAMEPAD_BUTTON_LAST + 1) { state.buttons(it).toInt() == GLFW_PRESS },
+                IntArray(0), FloatArray(GLFW_GAMEPAD_AXIS_LAST + 1) { state.axes(it) }), raw)
+        } else listOf(raw)
+    }
+}
+
+/**
+ * Every joystick's inputs as the bindings name them: `Pad …` from each mapped gamepad's state, `Joy <guid> …` from each
+ * device's raw buttons, hats and axes. An input is down when any device holds it, so two gamepads pressing A are one press
+ * until both let go. Each [pass] gives what changed since the last, a joystick that went away letting go of what it held;
+ * on the main thread. An axis acts as a button only for the bindings [used] names (a raw axis's rest is part of its binding).
+ */
+class JoystickInputs(private val source: JoystickSource = GlfwJoysticks, private val used: () -> Collection<InputBinding> = { emptyList() }) {
+    data class Inputs(val changes: List<Pair<InputBinding, Boolean>>, val axes: Map<InputBinding, Float>)
+
+    private var down = emptySet<InputBinding>()
+    private val axisButtons = HashMap<InputBinding, AxisButton>()
+    private val axisDown = HashSet<InputBinding>()
+    @Volatile private var names = emptyMap<String, String>()
+    @Volatile var any = false
+        private set
+
+    /** The joysticks present at the last pass, GUID to name; read from any thread. */
+    fun devices(): Map<String, String> = names
+
+    fun pass(): Inputs {
+        val present = source.present()
+        names = present.associate { it.guid to it.name }
+        any = present.isNotEmpty()
+        val now = HashSet<InputBinding>()
+        for (joy in present) {
+            joy.buttons.forEachIndexed { i, on -> if (on) now += if (joy.gamepad) PadButton(i) else JoyButton(joy.guid, i) }
+            joy.hats.forEachIndexed { h, mask ->
+                for (direction in listOf(GLFW_HAT_UP, GLFW_HAT_RIGHT, GLFW_HAT_DOWN, GLFW_HAT_LEFT)) if (mask and direction != 0) now += JoyHat(joy.guid, h, direction)
+            }
+        }
+        val axes = HashMap<InputBinding, Float>()
+        val live = HashSet<InputBinding>()
+        for (binding in used()) {
+            val value = axisValue(present, binding) ?: continue
+            axes[binding] = value
+            val sign = (binding as? PadAxis)?.sign ?: (binding as JoyAxis).sign
+            if (sign == 0) continue
+            live += binding
+            when (axisButtons.getOrPut(binding, ::AxisButton).update(value)) {
+                true -> axisDown += binding
+                false -> axisDown -= binding
+                null -> {}
+            }
+        }
+        axisButtons.keys.retainAll(live)
+        axisDown.retainAll(live)
+        now += axisDown
+        val changes = (now - down).map { it to true } + (down - now).map { it to false }
+        down = now
+        return Inputs(changes, axes)
+    }
+
+    /** The axis binding's value (progress for a direction, -1..1 for the whole axis) on the device that moved it most; null when no device has it. */
+    private fun axisValue(present: List<Joystick>, binding: InputBinding): Float? {
+        val values = present.mapNotNull { joy ->
+            when {
+                binding is PadAxis && joy.gamepad -> joy.axes.getOrNull(binding.axis)?.let { axisProgress(it, padRest(binding.axis), binding.sign) }
+                binding is JoyAxis && !joy.gamepad && joy.guid == binding.guid -> joy.axes.getOrNull(binding.axis)?.let { axisProgress(it, binding.rest, binding.sign) }
+                else -> null
+            }
+        }
+        return values.maxByOrNull { kotlin.math.abs(it) }
+    }
+
+    /** The triggers rest at -1 in GLFW's gamepad state, the sticks at 0. */
+    private fun padRest(axis: Int) = if (axis == GLFW_GAMEPAD_AXIS_LEFT_TRIGGER || axis == GLFW_GAMEPAD_AXIS_RIGHT_TRIGGER) -1f else 0f
+}

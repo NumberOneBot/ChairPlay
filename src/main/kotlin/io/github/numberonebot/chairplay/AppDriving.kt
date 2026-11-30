@@ -3,8 +3,7 @@ package io.github.numberonebot.chairplay
 import io.github.numberonebot.chairplay.drive.CarInput
 import io.github.numberonebot.chairplay.drive.DriveControl
 import io.github.numberonebot.chairplay.drive.Driving
-import io.github.numberonebot.chairplay.drive.GlfwGamepad
-import io.github.numberonebot.chairplay.input.GamepadControls
+import io.github.numberonebot.chairplay.input.JoystickInputs
 import io.github.numberonebot.chairplay.media.VideoWindow
 import io.github.numberonebot.chairplay.ui.UiDriving
 
@@ -35,13 +34,12 @@ internal fun uiDriving(driving: Driving, window: VideoWindow, screenshots: () ->
 }
 
 /**
- * The window loop's pass, on the main thread: the GPS car's, then a gamepad's buttons as the knob and the AltScreen's
- * zoom ([GamepadControls]) sent to [controls], the GPS on or off; a gamepad there is looked at now and then.
+ * The window loop's pass, on the main thread: the GPS car's, then every joystick's changes as the bindings map them
+ * ([KeyControls.input]) sent to [controls]; joysticks are looked at now and then while any is present.
  */
-internal fun windowPass(driving: Driving, controls: AppControls, buttons: GamepadControls = GamepadControls()): () -> Double? = {
+internal fun windowPass(driving: Driving, controls: AppControls, joysticks: JoystickInputs): () -> Double? = {
     val globalDue = controls.global.pass()
     val due = driving.pass()
-    val pad = GlfwGamepad.buttons()
-    buttons.pass(pad).forEach(controls::send)
-    listOfNotNull(due, globalDue, controls.volumeTitlePass(), pad?.let { DriveControl.GAMEPAD_POLL_SECONDS }).minOrNull()
+    joysticks.pass().changes.forEach { (binding, down) -> controls.send(controls.keys.input(binding, down)) }
+    listOfNotNull(due, globalDue, controls.volumeTitlePass(), DriveControl.GAMEPAD_POLL_SECONDS.takeIf { joysticks.any }).minOrNull()
 }

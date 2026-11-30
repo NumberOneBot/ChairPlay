@@ -211,6 +211,7 @@ internal class AppControls(
         main.inputFocusLost = textInput::release
         alt.keyHandler = windowKeys(fullscreen = alt::toggleFullscreen) { false }
         controls.keyHandler = windowKeys { false }
+        keys.windowFocused = { main.focused || alt.focused || controls.focused }
     }
 
     /** What the settings screen's pages and the controls window's buttons do. */

@@ -257,6 +257,9 @@ class VideoWindow(
 
     // GL-thread state of an open window.
     private var handle = 0L
+
+    /** True while this window is the active one, as the settings page in it counts (GetActiveWindow); main thread. */
+    val focused get() = handle != 0L && glfwGetWindowAttrib(handle, GLFW_FOCUSED) == GLFW_TRUE
     private var capabilities: GLCapabilities? = null
     private var tracker: PlacementTracker? = null
     // The picture's programs and textures, made once the window's context is current.

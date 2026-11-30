@@ -60,13 +60,13 @@ class UiController(
     private val bufferedAudio: () -> Map<String, Any>? = { null },
     /** The GPS method the coordinator has in force ("carplay", "usb"), read without its lock; null without one. */
     gpsApplied: () -> String? = { null },
+    devices: () -> Map<String, String> = { emptyMap() },
     private val platform: UiPlatform = Platforms.current.forPage(),
 ) : UiApi {
     private val places = UiPlaces(setup, launch, log, about, systemVersion)
-
     private val settingsApi = UiSettings(
         settings, model, setup, log, audioDevices, bindings, onBindings, onSaved,
-        connects = { autoconnect && setupDone }, connect = ::connectNow, changed = ::changed, gpsApplied = gpsApplied,
+        connects = { autoconnect && setupDone }, connect = ::connectNow, changed = ::changed, gpsApplied = gpsApplied, devices = devices,
     )
 
     /** True while the page is in the main window; false when it opened in a browser instead. */

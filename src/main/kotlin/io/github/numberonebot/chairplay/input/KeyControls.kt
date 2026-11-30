@@ -60,15 +60,25 @@ class KeyControls(private val source: () -> ControlsConfig) {
     private val config get() = source()
 
     /** The action each held key started, and how many repeats it has had. */
-    private val held = HashMap<Int, ControlAction>()
-    private val repeats = HashMap<Int, Int>()
+    private val held = HashMap<Any, ControlAction>()
+    private val repeats = HashMap<Any, Int>()
     private var scrolled = 0.0
     private var zoomScrolled = 0.0
 
+    /** Whether a ChairPlay window has the focus: an action that is not global acts from a joystick only then. */
+    var windowFocused: () -> Boolean = { true }
+
     /** [action] is GLFW_PRESS, GLFW_REPEAT or GLFW_RELEASE; [mods] GLFW's modifier bits. */
-    fun key(key: Int, action: Int, mods: Int): Control? {
+    fun key(key: Int, action: Int, mods: Int): Control? =
+        handle(key, action) { config.bindings[KeyBinding(key, mods and ControlsConfig.MOD_MASK)] }
+
+    /** A joystick's input going [down] or up, held by [binding] as a key is held by its code. */
+    fun input(binding: InputBinding, down: Boolean): Control? =
+        handle(binding, if (down) GLFW_PRESS else GLFW_RELEASE) { config.bindings[binding]?.takeIf { it.global || windowFocused() } }
+
+    private fun handle(key: Any, action: Int, find: () -> ControlAction?): Control? {
         val bound = when (action) {
-            GLFW_PRESS -> config.bindings[KeyBinding(key, mods and ControlsConfig.MOD_MASK)]?.also {
+            GLFW_PRESS -> find()?.also {
                 held[key] = it
                 repeats[key] = 0
             }
@@ -111,11 +121,11 @@ class KeyControls(private val source: () -> ControlsConfig) {
         return Control.MapZoom(steps)
     }
 
-    private fun turn(key: Int, action: Int, step: Int): Control? =
+    private fun turn(key: Any, action: Int, step: Int): Control? =
         if (steps(key, action)) Control.Knob(KnobInput(wheel = step), true) else null
 
     /** A step on the press and on every [every]-th repeat of a held key (none when 0); none on release. */
-    private fun steps(key: Int, action: Int, every: Int = config.repeatEvery): Boolean =
+    private fun steps(key: Any, action: Int, every: Int = config.repeatEvery): Boolean =
         when (action) {
             GLFW_PRESS -> true
             GLFW_REPEAT -> {

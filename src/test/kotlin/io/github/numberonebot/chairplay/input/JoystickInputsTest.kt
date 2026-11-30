@@ -1,0 +1,91 @@
+package io.github.numberonebot.chairplay.input
+
+import io.github.numberonebot.chairplay.phone.KnobInput
+import org.lwjgl.glfw.GLFW.*
+import org.junit.Test
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+
+class JoystickInputsTest {
+    private val wheel = "030000006d04000072c2000000000000"
+    private val padGuid = "0300000045e0000000000000"
+
+    private class Fake(var present: List<Joystick> = emptyList()) : JoystickSource {
+        override fun present() = present
+    }
+
+    private fun pad(guid: String, vararg down: Int, axes: FloatArray = FloatArray(6)) =
+        Joystick(guid, "Pad", true, BooleanArray(15) { it in down }, IntArray(0), axes)
+
+    private fun raw(guid: String, vararg down: Int, axes: FloatArray = FloatArray(0), hats: IntArray = IntArray(0)) =
+        Joystick(guid, "Wheel", false, BooleanArray(96) { it in down }, hats, axes)
+
+    @Test
+    fun `a gamepad's A selects and lets go`() {
+        val source = Fake()
+        val inputs = JoystickInputs(source)
+        val keys = KeyControls(ControlsConfig.DEFAULT)
+        fun send() = inputs.pass().changes.mapNotNull { (binding, down) -> keys.input(binding, down) }
+        source.present = listOf(pad(padGuid))
+        assertEquals(emptyList<Any>(), send())
+        source.present = listOf(pad(padGuid, GLFW_GAMEPAD_BUTTON_A))
+        assertEquals(listOf(Control.Knob(KnobInput(select = true), false)), send())
+        assertEquals(emptyList<Any>(), send())
+        source.present = listOf(pad(padGuid))
+        assertEquals(listOf(Control.Knob(KnobInput(), false)), send())
+    }
+
+    @Test
+    fun `an unplugged joystick lets go of what it held`() {
+        val source = Fake(listOf(pad(padGuid, GLFW_GAMEPAD_BUTTON_A)))
+        val inputs = JoystickInputs(source)
+        assertEquals(listOf(PadButton(GLFW_GAMEPAD_BUTTON_A) to true), inputs.pass().changes)
+        source.present = emptyList()
+        assertEquals(listOf(PadButton(GLFW_GAMEPAD_BUTTON_A) to false), inputs.pass().changes)
+        assertFalse(inputs.any)
+    }
+
+    @Test
+    fun `a mapped wheel acts once`() {
+        // GLFW lists a mapped device as its gamepad state and as its raw buttons: each binding fires once.
+        val source = Fake(listOf(pad(wheel, GLFW_GAMEPAD_BUTTON_A), raw(wheel, 0)))
+        val inputs = JoystickInputs(source)
+        assertEquals(setOf(PadButton(GLFW_GAMEPAD_BUTTON_A) to true, JoyButton(wheel, 0) to true), inputs.pass().changes.toSet())
+        assertEquals(emptyList<Any>(), inputs.pass().changes)
+    }
+
+    @Test
+    fun `two gamepads pressing A are one press until both let go`() {
+        val source = Fake(listOf(pad("a", GLFW_GAMEPAD_BUTTON_A), pad("b", GLFW_GAMEPAD_BUTTON_A)))
+        val inputs = JoystickInputs(source)
+        assertEquals(listOf(PadButton(GLFW_GAMEPAD_BUTTON_A) to true), inputs.pass().changes)
+        source.present = listOf(pad("a"), pad("b", GLFW_GAMEPAD_BUTTON_A))
+        assertEquals(emptyList<Any>(), inputs.pass().changes)
+        source.present = listOf(pad("a"), pad("b"))
+        assertEquals(listOf(PadButton(GLFW_GAMEPAD_BUTTON_A) to false), inputs.pass().changes)
+    }
+
+    @Test
+    fun `a pedal at rest minus one presses past half and the devices are listed`() {
+        val pedal = JoyAxis(wheel, 2, 1, -1f)
+        val source = Fake(listOf(raw(wheel, axes = floatArrayOf(0f, -1f, -1f))))
+        val inputs = JoystickInputs(source, { listOf(pedal) })
+        val rest = inputs.pass()
+        assertEquals(emptyList<Any>(), rest.changes)
+        assertEquals(0f, rest.axes.getValue(pedal))
+        source.present = listOf(raw(wheel, axes = floatArrayOf(0f, -1f, 0.2f)))
+        val pressed = inputs.pass()
+        assertEquals(listOf(pedal to true), pressed.changes)
+        assertTrue(pressed.axes.getValue(pedal) > 0.5f)
+        assertEquals(mapOf(wheel to "Wheel"), inputs.devices())
+        assertTrue(inputs.any)
+    }
+
+    @Test
+    fun `a hat direction is a press of its own`() {
+        val source = Fake(listOf(raw(wheel, hats = intArrayOf(GLFW_HAT_UP or GLFW_HAT_RIGHT))))
+        val inputs = JoystickInputs(source)
+        assertEquals(setOf(JoyHat(wheel, 0, GLFW_HAT_UP) to true, JoyHat(wheel, 0, GLFW_HAT_RIGHT) to true), inputs.pass().changes.toSet())
+    }
+}
