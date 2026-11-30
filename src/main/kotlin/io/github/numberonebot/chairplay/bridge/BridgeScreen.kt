@@ -16,6 +16,9 @@ class BridgeScreen(private val publish: (Int) -> Unit) {
 
     @Synchronized fun carPlay() = update { car = false }
 
+    /** The car-screen key: the player's choice flips, shown once Siri or a call ends if one lasts. */
+    @Synchronized fun toggle() = update { car = !car }
+
     @Synchronized fun voice(active: Boolean) = update { voice = active }
 
     private fun update(change: () -> Unit) {

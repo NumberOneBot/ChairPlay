@@ -125,6 +125,7 @@ object EditableSettings {
         "gps.car.mass.kg" to Setting(Applies.NOW) { checkNumber(it, GpsSettings.MASS_KG, "a mass", "kg") },
         "gps.car.handling" to choice("gentle", "normal", "sharp", applies = Applies.NOW),
         "gps.gauges" to choice("large", "small", applies = Applies.NOW),
+        "gps.gauges.show" to switch(Applies.NOW),
         "gps.gauges.style" to choice("german", "italian", "british", applies = Applies.NOW),
         "gps.wheel" to choice("heading", "steering", applies = Applies.NOW),
         "gps.units" to choice("metric", "imperial", applies = Applies.NOW),

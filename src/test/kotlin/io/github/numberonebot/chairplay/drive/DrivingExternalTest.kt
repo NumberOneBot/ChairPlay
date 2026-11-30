@@ -208,15 +208,14 @@ class DrivingExternalTest {
         assertEquals(paris, driving.drive.snapshot().position)
     }
 
-    // With the GPS off a game's position moves nothing: the car stays where the settings put it.
+    // With the GPS off a game still drives the car for the gauges; the outputs send only with the GPS on.
     @Test
-    fun `the GPS off leaves the car where it is`() {
+    fun `the GPS off lets the game drive the car for the gauges`() {
         val driving = driving(on.copy(enabled = false)).found()
         source.record = record(1)
         driving.step()
 
-        assertEquals(kyiv, driving.drive.snapshot().position)
-        assertFalse(driving.drive.moving)
+        assertEquals(paris, driving.drive.snapshot().position)
     }
 
     // A record without flag bit 8 has no position: the gamepad keeps driving the car.

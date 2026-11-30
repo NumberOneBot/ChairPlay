@@ -26,7 +26,7 @@ class DrivingExternalGaugesTest {
     // Drive mode on, and a game found and driving.
     private fun driving(): Driving {
         val driving = Driving(
-            GpsSettings(true, start = GeoPoint(50.45, 30.52), external = true),
+            GpsSettings(true, gaugesShown = true, start = GeoPoint(50.45, 30.52), external = true),
             nanoTime = { now },
             lookup = { it.run() },
             telemetry = { TelemetryInput(source, {}, { now }) },
@@ -118,7 +118,7 @@ class DrivingExternalGaugesTest {
 
     // The GPS page's drive mode switch puts the gauges up while a game drives, not only once it is gone.
     @Test
-    fun `drive mode turned on while a game drives shows the gauges`() {
+    fun `a game driving shows the gauges whatever drive mode does`() {
         val driving = driving()
         driving.toggleKeyboard()
         assertTrue(driving.driveMode(true))

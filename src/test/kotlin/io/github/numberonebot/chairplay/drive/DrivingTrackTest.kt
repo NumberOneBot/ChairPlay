@@ -15,7 +15,7 @@ import java.util.Locale
 class DrivingTrackTest {
     private var now = 0L
     private val kyiv = GeoPoint(50.4501, 30.5234)
-    private val driving = Driving(GpsSettings(true, start = kyiv), nanoTime = { now },
+    private val driving = Driving(GpsSettings(true, gaugesShown = true, start = kyiv), nanoTime = { now },
         locate = { LocationResult.Unknown }, lookup = { it.run() })
     private val saved = mutableListOf<Map<String, String>>()
     // Ten seconds north at about 11 m/s.
@@ -92,7 +92,6 @@ class DrivingTrackTest {
         driving.driveMode(false)
         drive(0.5)
         assertTrue(!driving.control.keyboard)
-        assertNull(driving.gauges())
     }
 
     @Test

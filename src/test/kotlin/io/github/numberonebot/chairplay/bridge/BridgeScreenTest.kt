@@ -51,4 +51,14 @@ class BridgeScreenTest {
         screen.voice(false)
         assertEquals(listOf(BridgeScreen.CAR), published)
     }
+
+    @Test
+    fun `the car screen key flips the choice, and a call defers it`() {
+        screen.toggle()
+        screen.voice(true)
+        assertEquals(listOf(BridgeScreen.CAR, BridgeScreen.CARPLAY), published)
+        screen.voice(false)
+        screen.toggle()
+        assertEquals(listOf(BridgeScreen.CAR, BridgeScreen.CARPLAY, BridgeScreen.CAR, BridgeScreen.CARPLAY), published)
+    }
 }

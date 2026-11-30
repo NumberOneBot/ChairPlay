@@ -11,7 +11,7 @@ class TrackGaugePlaybackTest {
     private var now = 0L
     private val source = FakeTelemetrySource()
     private val driving = Driving(
-        GpsSettings(true, start = GeoPoint(50.0, 6.0), external = true),
+        GpsSettings(true, gaugesShown = true, start = GeoPoint(50.0, 6.0), external = true),
         nanoTime = { now },
         telemetry = { TelemetryInput(source, {}, { now }) },
     )

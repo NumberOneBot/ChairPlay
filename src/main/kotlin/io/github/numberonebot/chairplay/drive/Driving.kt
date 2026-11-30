@@ -84,8 +84,7 @@ class Driving(
     var carTheme by game::theme
     // Whether the last pass had a game driving or halting the car; the window loop's thread only.
     private var following = false
-    // The game's last limits, kept until the gamepad or keys drive again ([ownControls]).
-    @Volatile private var gameGauges = GaugeLimits.DEFAULT
+    private val dials = DrivingGauges(drive, tracks) { this.settings }
 
     /**
      * A pass of the window loop: a game's telemetry read with bridge.telemetry on (closed off), its controls sent, then
@@ -107,8 +106,10 @@ class Driving(
         if (on && held()) return hold()
         tracks.driver(on)?.let { control.takeKeyboardRequest(); return tracks.pass(it) }
         if (on && settings.external) return external(said)
+        // The GPS off, a game still drives the car for the gauges: nothing is sent, the outputs go only with gps.enabled.
+        if (settings.external) follow(said)?.let { return it }
         handBack()
-        if (on) return control.pass().also { ownControls() }
+        if (on) return control.pass().also { dials.ownControls() }
         if (!control.keyboard && !drive.moving) return null
         if (control.keyboard) control.toggleKeyboard()
         drive.stop()
@@ -139,6 +140,13 @@ class Driving(
     private fun external(said: External): Double? {
         // The GPS page's drive mode switch shows or hides the gauges while the game drives, too.
         control.takeKeyboardRequest()
+        follow(said)?.let { return it }
+        handBack()
+        return control.pass().also { dials.ownControls() }
+    }
+
+    // The game's place put on the car, or the car stopped where the game halted it; null when the game gives none.
+    private fun follow(said: External): Double? {
         when (said) {
             is External.Drives -> if (said.record.position) {
                 val record = said.record
@@ -147,7 +155,7 @@ class Driving(
                     // The game's wheel angle as a share of the gauges' lock, which turns their wheel as far.
                     CarInput(record.throttle ?: 0.0, record.brake ?: 0.0, (record.steerDegrees ?: 0.0) / STEER_LOCK_DEGREES),
                 )
-                gameGauges = GaugeLimits(redlineRpm = record.redline, topSpeed = record.topSpeed)
+                dials.game = GaugeLimits(redlineRpm = record.redline, topSpeed = record.topSpeed)
                 tracks.releaseGauges()
                 placed = true
                 following = true
@@ -160,8 +168,7 @@ class Driving(
             }
             External.Absent -> {}
         }
-        handBack()
-        return control.pass().also { ownControls() }
+        return null
     }
 
     /** The status tick's look for a game, four times a second while bridge.telemetry is on and none is there. */
@@ -176,14 +183,6 @@ class Driving(
         following = false
         drive.stop()
         remember(drive.snapshot())
-    }
-
-    // The gamepad or keys driving the car again put a game's dials away: from their first press, the gauges are the GPS
-    // car's. A game sending again brings its own back.
-    private fun ownControls() {
-        if (drive.snapshot().input == CarInput()) return
-        gameGauges = GaugeLimits.DEFAULT
-        tracks.releaseGauges()
     }
 
     /** Turns drive mode on or off and says which; it stays off while the GPS is off. */
@@ -266,12 +265,8 @@ class Driving(
         changed()
     }
 
-    /** What the gauges show while drive mode is on; null when they are gone. */
-    fun gauges(): GaugeView? {
-        if (!settings.enabled || !control.keyboard) return null
-        val snapshot = drive.snapshot()
-        return gaugeView(settings, snapshot, snapshot, drive.spec.redlineRpm, settings.gauges, tracks.gaugeLimits ?: gameGauges)
-    }
+    /** What the gauges show while gps.gauges.show is on, whatever the GPS and drive mode do; null when they are gone. */
+    fun gauges(): GaugeView? = dials.view()
 
     /** Saves where the car is for the next start; the app calls it as it closes. */
     fun close() = remember(drive.snapshot())

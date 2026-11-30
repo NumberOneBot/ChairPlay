@@ -103,6 +103,10 @@ internal class AppControls(
 
     /** Switches the gauges between large and small and saves it, as the GPS page does; set once the UI exists. */
     var gaugeSize: () -> Unit = {}
+    /** Shows or hides the gauges and saves it; set once the UI exists. */
+    var gaugesShow: () -> Unit = {}
+    /** The car-screen key: a game's car display switches; set once the audio exists. */
+    var carScreenToggle: () -> Unit = {}
     var fullscreen: () -> Unit = {}
     /** A game's CarPlay button: its car display shows CarPlay again; set once the audio exists. */
     var carPlayScreen: () -> Unit = {}
@@ -126,6 +130,14 @@ internal class AppControls(
         }
         if (control == Control.GaugeSize) {
             gaugeSize()
+            return
+        }
+        if (control == Control.GaugesShow) {
+            gaugesShow()
+            return
+        }
+        if (control == Control.CarScreenToggle) {
+            carScreenToggle()
             return
         }
         if (control == Control.Screenshot) {
@@ -179,7 +191,7 @@ internal class AppControls(
                 is Control.MapZoom -> target.mapZoom(control.steps)
                 Control.NextAltscreenContent, Control.NextAltscreenCards, is Control.ShowAltscreenContent ->
                     altView.step(control, session)
-                Control.Fullscreen, Control.Screenshot, Control.Reconnect, is Control.VolumeStep, Control.MuteToggle, Control.DriveMode, Control.GaugeSize,
+                Control.Fullscreen, Control.Screenshot, Control.Reconnect, is Control.VolumeStep, Control.MuteToggle, Control.DriveMode, Control.GaugeSize, Control.GaugesShow, Control.CarScreenToggle,
                 Control.CarPlayScreen, Control.CarScreen, Control.Settings -> Unit
             }
         }

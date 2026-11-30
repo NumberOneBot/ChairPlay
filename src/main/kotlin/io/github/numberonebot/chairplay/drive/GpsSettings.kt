@@ -25,6 +25,8 @@ data class GpsSettings(
     val framing: NmeaFraming = NmeaFraming.PARAMETERS,
     /** How large drive mode's gauges show, gps.gauges. */
     val gauges: GaugeSize = GaugeSize.LARGE,
+    /** gps.gauges.show: whether the gauges show, apart from the GPS and drive mode. */
+    val gaugesShown: Boolean = false,
     /** How the gauges are graduated and their needles coloured, gps.gauges.style. */
     val design: GaugeDesign = GaugeDesign.GERMAN,
     /** What the gauges' steering wheel shows, gps.wheel: the car's heading, or its steering input. */

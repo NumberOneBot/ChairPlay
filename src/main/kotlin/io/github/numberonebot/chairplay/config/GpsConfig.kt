@@ -33,6 +33,7 @@ internal fun Properties.gpsSettings() = GpsSettings(
     nmea = choiceSetting("gps.nmea", NmeaDialect.CLASSIC, NmeaDialect.entries.associateBy { it.key }),
     framing = choiceSetting("gps.framing", NmeaFraming.PARAMETERS, NmeaFraming.entries.associateBy { it.key }),
     gauges = choiceSetting("gps.gauges", GaugeSize.LARGE, GaugeSize.entries.associateBy { it.key }),
+    gaugesShown = booleanSetting("gps.gauges.show", false),
     design = choiceSetting("gps.gauges.style", GaugeDesign.GERMAN, GaugeDesign.entries.associateBy { it.key }),
     wheel = choiceSetting("gps.wheel", WheelMode.STEERING, WheelMode.entries.associateBy { it.key }),
     units = choiceSetting("gps.units", SpeedUnits.METRIC, SpeedUnits.entries.associateBy { it.key }),

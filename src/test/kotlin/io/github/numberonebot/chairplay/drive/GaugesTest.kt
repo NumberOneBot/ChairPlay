@@ -61,14 +61,11 @@ class GaugesTest {
         assertEquals(GaugeScale.tachometer(CarSpec()), GaugeScale.tachometer(CarSpec().redlineRpm))
     }
 
-    // The gauges are drive mode's: on with it (F10 or the GPS page), gone with it, and never while the GPS is off.
+    // The gauges show by gps.gauges.show, not by drive mode or the GPS (the switch test covers that).
     @Test
-    fun `the gauges show exactly while drive mode is on`() {
-        val settings = GpsSettings(true, start = GeoPoint(50.0, 30.0), headingDegrees = 135.0)
+    fun `the gauges show their view and follow the size`() {
+        val settings = GpsSettings(true, gaugesShown = true, start = GeoPoint(50.0, 30.0), headingDegrees = 135.0)
         val driving = Driving(settings, nanoTime = { 0L })
-        assertNull(driving.gauges())
-        assertTrue(driving.driveMode(true))
-        driving.pass()
         val view = driving.gauges()!!
         assertEquals(0.0, view.speedKmh, 0.0)
         // The car starts parked, its engine off.
@@ -81,14 +78,6 @@ class GaugesTest {
         assertEquals(GaugeSize.LARGE, view.size)
         driving.saved(settings.copy(gauges = GaugeSize.SMALL), setOf("gps.gauges"))
         assertEquals(GaugeSize.SMALL, driving.gauges()!!.size)
-        assertTrue(driving.driveMode(false))
-        driving.pass()
-        assertNull(driving.gauges())
-
-        val off = Driving(GpsSettings(false, start = GeoPoint(50.0, 30.0)), nanoTime = { 0L })
-        assertFalse(off.driveMode(true))
-        off.pass()
-        assertNull(off.gauges())
     }
 
     // A game's top speed: the speedometer's numbers run on as ours do (by 40 km/h or 20 mph past the dense start) up to

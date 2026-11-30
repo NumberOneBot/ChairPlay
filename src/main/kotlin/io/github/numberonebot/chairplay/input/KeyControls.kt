@@ -39,6 +39,10 @@ sealed interface Control {
     data object DriveMode : Control
     /** Switches the GPS car's gauges between large and small, saved as gps.gauges; nothing goes to the iPhone. */
     data object GaugeSize : Control
+    /** Shows or hides the gauges, saved as gps.gauges.show; nothing goes to the iPhone. */
+    data object GaugesShow : Control
+    /** Switches a game's car display between CarPlay and the car's own screen (BridgeScreen.toggle); nothing goes to the iPhone. */
+    data object CarScreenToggle : Control
     /** A game's CarPlay button: its car display shows CarPlay again (BridgeScreen); nothing goes to the iPhone. */
     data object CarPlayScreen : Control
     /** A game's car button: its car display shows the car's own screen (BridgeScreen); nothing goes to the iPhone. */
@@ -172,5 +176,7 @@ internal fun pressControl(action: ControlAction): Control? = when (action) {
     ControlAction.VOLUME_MUTE -> Control.MuteToggle
     ControlAction.DRIVE -> Control.DriveMode
     ControlAction.GAUGES -> Control.GaugeSize
+    ControlAction.GAUGES_SHOW -> Control.GaugesShow
+    ControlAction.CAR_SCREEN -> Control.CarScreenToggle
     else -> null
 }

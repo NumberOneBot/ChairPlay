@@ -268,9 +268,9 @@ class ControlsConfigTest {
     }
 
     @Test
-    fun `the new actions press nothing yet`() {
-        assertNull(pressControl(ControlAction.GAUGES_SHOW))
-        assertNull(pressControl(ControlAction.CAR_SCREEN))
+    fun `the gauges and car screen actions press their controls, the drive inputs none`() {
+        assertEquals(Control.GaugesShow, pressControl(ControlAction.GAUGES_SHOW))
+        assertEquals(Control.CarScreenToggle, pressControl(ControlAction.CAR_SCREEN))
         assertNull(pressControl(ControlAction.THROTTLE))
     }
 }

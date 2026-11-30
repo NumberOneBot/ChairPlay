@@ -17,7 +17,7 @@ class SpeedUnitsTest {
     }
 
     @Test fun `imperial converts the reading and scale together without changing the car`() {
-        val driving = Driving(GpsSettings(true), nanoTime = { 0L })
+        val driving = Driving(GpsSettings(true, gaugesShown = true), nanoTime = { 0L })
         driving.driveMode(true)
         driving.pass()
         val metric = driving.gauges()!!.copy(speedKmh = 160.9344)

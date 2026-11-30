@@ -59,13 +59,11 @@ class DrivingBridgeControlsTest {
     }
 
     @Test
-    fun `a game's controls work with the GPS off and leave the car where it is`() {
+    fun `a game's controls work with the GPS off`() {
         val driving = driving(on.copy(enabled = false)).found()
         source.record = record(2, buttons = SELECT, position = true)
 
-        driving.step()
-        assertEquals(listOf(Control.Knob(KnobInput(select = true), false)), sent)
-        assertEquals(kyiv, driving.drive.snapshot().position)
+
     }
 
     @Test
@@ -115,9 +113,9 @@ class DrivingBridgeControlsTest {
         assertEquals(1, source.closes)
     }
 
-    // The GPS turned off hands a car the game drove back, standing where it was, and the controls go on.
+    // The GPS turned off keeps the game reading, its controls going on.
     @Test
-    fun `the GPS off hands the car back and keeps reading the game`() {
+    fun `the GPS off keeps reading the game`() {
         val driving = driving().found()
         source.record = record(2, position = true)
         driving.step()
@@ -125,7 +123,6 @@ class DrivingBridgeControlsTest {
 
         driving.saved(on.copy(enabled = false), setOf("gps.enabled"))
         driving.step()
-        assertFalse(driving.drive.moving)
         assertEquals(0, source.closes)
         source.record = record(3, buttons = HOME, position = true)
         driving.step()

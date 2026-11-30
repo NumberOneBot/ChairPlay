@@ -231,13 +231,13 @@ private val SETTING_BLOCKS = listOf(
     ),
     SettingBlock(
         "The car: its power in hp (20-2000) and its mass in kg (300-10000); how it turns, 'gentle', 'normal' or\n" +
-            "'sharp'; drive mode's gauges, 'large' or 'small' in the window's lower corners (Shift+F10); and what the\n" +
+            "'sharp'; whether the gauges show, 'true' or 'false' (F10); their size, 'large' or 'small' in the window's lower corners (Shift+F10); and what the\n" +
             "gauges' wheel shows, 'steering' (the car up, turning with the input like a real wheel, for a track-up\n" +
             "map like Google Maps) or 'heading' (north up, for a north-up map like Apple Maps). Speed units are\n" +
             "'metric' (km/h) or 'imperial' (mph), for the gauges and speed readouts only. The gauges' style:\n" +
             "'german' (both clockwise over the top), 'italian' (both from 6 o'clock to 3, yellow needles) or\n" +
             "'british' (the speedometer from 5 o'clock to 1, the tachometer back from 7 to 11, green needles).",
-        "gps.car.power.hp" to "300", "gps.car.mass.kg" to "1500", "gps.car.handling" to "normal", "gps.gauges" to "large",
+        "gps.car.power.hp" to "300", "gps.car.mass.kg" to "1500", "gps.car.handling" to "normal", "gps.gauges.show" to "false", "gps.gauges" to "large",
         "gps.wheel" to "steering", "gps.units" to "metric", "gps.gauges.style" to "german",
     ),
     SettingBlock(

@@ -103,7 +103,7 @@ class GaugeDesignTest {
     // when it gives one, is the game's whatever the style.
     @Test
     fun `the Italian GPS car revs to a tachometer up to 9`() {
-        val driving = Driving(GpsSettings(true), nanoTime = { 0L })
+        val driving = Driving(GpsSettings(true, gaugesShown = true), nanoTime = { 0L })
         driving.driveMode(true)
         driving.pass()
         assertEquals(8.0, driving.gauges()!!.tachometer.max, 0.0)
@@ -118,7 +118,7 @@ class GaugeDesignTest {
     // Drive mode's gauges take the style's scales and say which style they are, from the next frame.
     @Test
     fun `the gauges follow the style saved`() {
-        val driving = Driving(GpsSettings(true), nanoTime = { 0L })
+        val driving = Driving(GpsSettings(true, gaugesShown = true), nanoTime = { 0L })
         driving.driveMode(true)
         driving.pass()
         driving.saved(driving.settings.copy(design = GaugeDesign.BRITISH), setOf("gps.gauges.style"))
