@@ -172,8 +172,7 @@ class UiServer(
                     out.write(": keep-alive\n\n".toByteArray())
                 } else {
                     seen = version
-                    val now = state().also { io.github.numberonebot.chairplay.media.BlinkDiag.told(it["screen"]) } // DIAG blink: remove after
-                    out.write("data: ${Json.write(now)}\n\n".toByteArray(Charsets.UTF_8))
+                    out.write("data: ${Json.write(state())}\n\n".toByteArray(Charsets.UTF_8))
                 }
                 out.flush()
             }

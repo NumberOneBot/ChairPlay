@@ -106,7 +106,6 @@ class UiModel(
             if (next == previous) return
             state = next
         }
-        if (next.screen != previous.screen) io.github.numberonebot.chairplay.media.BlinkDiag.screen(previous.screen, next.screen) // DIAG blink: remove after
         listeners.forEach { it(next) }
         if (next.screen == Screen.CARPLAY && previous.screen != Screen.CARPLAY) carPlayShown.forEach { it() }
     }
@@ -154,7 +153,6 @@ class UiModel(
 
     /** Shows [screen]; CarPlay only with a session. Returns whether it is shown. */
     fun show(screen: Screen): Boolean {
-        io.github.numberonebot.chairplay.media.BlinkDiag.request(screen, state.screen) // DIAG blink: remove after
         var shown = false
         update { state ->
             shown = screen != Screen.CARPLAY || state.phase == Phase.ACTIVE

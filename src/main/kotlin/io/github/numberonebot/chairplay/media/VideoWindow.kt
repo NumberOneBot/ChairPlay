@@ -325,7 +325,7 @@ class VideoWindow(
         // While an edge is dragged Windows runs its own message loop, and runWindows' passes wait for it to end: the
         // window draws, and lays out the web view, from the repaints Windows asks for meanwhile, or the part it grows
         // by stays white until the mouse lets go.
-        glfwSetWindowRefreshCallback(window) { _ -> io.github.numberonebot.chairplay.ResizeDiag.refresh(window, resizable && child != null, stepping); BlinkDiag.refresh(resizable && child != null, !stepping); step() } // DIAG resize, DIAG blink: remove after
+        glfwSetWindowRefreshCallback(window) { _ -> io.github.numberonebot.chairplay.ResizeDiag.refresh(window, resizable && child != null, stepping); step() } // DIAG resize: remove after
         running.set(true)
         child?.attach(hooks.nativeHandle(window))
     }
@@ -414,7 +414,6 @@ class VideoWindow(
             glfwSetWindowSize(window, size.width, size.height)
         }
         if (clearRequest.getAndSet(false)) {
-            BlinkDiag.cleared(resizable && child != null) // DIAG blink: remove after
             latest.getAndSet(null)?.release()
             picture = null
             pictureSize = Size(0, 0)
@@ -424,7 +423,6 @@ class VideoWindow(
             // glTexImage2D and glTexSubImage2D have read client memory by the time they return.
             gl.upload(fresh)
             reveal.picture(meanLuma(fresh))
-            BlinkDiag.picture(resizable && child != null, fresh) // DIAG blink: remove after
             fresh.release()
             val size = Size(fresh.width, fresh.height)
             picture = size
@@ -472,7 +470,6 @@ class VideoWindow(
             else -> gl.draw(shown, w[0], h[0])
         }
         gl.dim(1f - minOf(cover?.brightness ?: 1f, content.brightness), w[0], h[0])
-        BlinkDiag.frame(resizable && child != null, child?.covers, cover, content.brightness, shown != null) // DIAG blink: remove after
         topLayer?.let { top ->
             if (!topLayerOpen) {
                 top.open()
