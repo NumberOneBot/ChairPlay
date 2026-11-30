@@ -135,21 +135,34 @@ begin
     Result := SuppressibleMsgBox(RunningMessage, mbError, MB_RETRYCANCEL, IDCANCEL) = IDRETRY;
 end;
 
-// Closes the ChairPlay running from {app} as its own exit does: taskkill without /F sends its windows WM_CLOSE, and the
-// app ends the CarPlay session and lets go of ChairPlay.lock before it exits. Only one copy runs at a time. Started from
-// Explorer, jpackage's launcher runs that copy as two ChairPlay.exe: itself, waiting, and the app as its child. Only the
-// app is closed, the ChairPlay.exe that is no other's parent: a WM_CLOSE to the launcher breaks its message loop
-// ("GetMessage() failed", error 1400), and its message box then holds ChairPlay.exe. The launcher ends with the app.
-// Waits up to CloseWaitMillis for both to exit; Exec keeps the window answering meanwhile. A copy still running is left
-// to WaitUntilClosed.
+// Closes the ChairPlay running from {app} as its own exit does: a WM_CLOSE to one of its windows (class GLFW30: CarPlay's,
+// the AltScreen's or the controls', each ends the app), and the app ends the CarPlay session and lets go of
+// ChairPlay.lock before it exits. The window is found by its class and process, shown or hidden: taskkill without /F
+// picks the window itself, and with ChairPlay in the system tray, every window of it hidden, its WM_CLOSE went to a
+// hidden window of the graphics driver and did nothing (2026-11-30). taskkill stays for a copy that has no window yet.
+// Only one copy runs at a time. Started from Explorer, jpackage's launcher runs that copy as two ChairPlay.exe: itself,
+// waiting, and the app as its child. Only the app is closed, the ChairPlay.exe that is no other's parent: a WM_CLOSE to
+// the launcher breaks its message loop ("GetMessage() failed", error 1400), and its message box then holds
+// ChairPlay.exe. The launcher ends with the app. Waits up to CloseWaitMillis for both to exit; Exec keeps the window
+// answering meanwhile. A copy still running is left to WaitUntilClosed.
 procedure StopRunning();
 var
   ResultCode: Integer;
 begin
   Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'), Format('-NoProfile -NonInteractive -Command ' +
     '"$all = @(Get-CimInstance Win32_Process | Where-Object Name -eq ''ChairPlay.exe''); ' +
-    '$all | Where-Object { $all.ParentProcessId -notcontains $_.ProcessId } | ' +
-    'ForEach-Object { taskkill.exe /PID $_.ProcessId }; ' +
+    '$apps = @($all | Where-Object { $all.ParentProcessId -notcontains $_.ProcessId }); ' +
+    'Add-Type -TypeDefinition ''using System; using System.Text; using System.Runtime.InteropServices; ' +
+    'namespace ChairPlaySetup { public static class Closer { delegate bool Each(IntPtr window, IntPtr data); ' +
+    '[DllImport(\"user32.dll\")] static extern bool EnumWindows(Each each, IntPtr data); ' +
+    '[DllImport(\"user32.dll\")] static extern uint GetWindowThreadProcessId(IntPtr window, out uint process); ' +
+    '[DllImport(\"user32.dll\", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr window, StringBuilder name, int size); ' +
+    '[DllImport(\"user32.dll\")] static extern bool PostMessage(IntPtr window, uint message, IntPtr w, IntPtr l); ' +
+    'public static bool Close(uint process) { IntPtr found = IntPtr.Zero; EnumWindows((window, data) => { uint owner; ' +
+    'GetWindowThreadProcessId(window, out owner); StringBuilder name = new StringBuilder(64); GetClassName(window, name, 64); ' +
+    'if (owner == process && name.ToString() == \"GLFW30\") { found = window; return false; } return true; }, IntPtr.Zero); ' +
+    'return found != IntPtr.Zero && PostMessage(found, 16, IntPtr.Zero, IntPtr.Zero); } } }''; ' +
+    'foreach ($app in $apps) { if (-not [ChairPlaySetup.Closer]::Close($app.ProcessId)) { taskkill.exe /PID $app.ProcessId } }; ' +
     'Wait-Process -Name ChairPlay -Timeout %d -ErrorAction SilentlyContinue"', [CloseWaitMillis div 1000]),
     '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 end;

@@ -20,6 +20,7 @@ New features and fixed bugs in ChairPlay.
 
 - With **Publish as a shared texture** on for **CarPlay picture** on the Experiments page, ChairPlay could close by itself during a CarPlay session.
 - Since 1.1.4, moving the controls window to another virtual desktop moved CarPlay's window with it. The controls window is a window of its own again, with its own taskbar button, as before 1.1.4.
+- With ChairPlay in the system tray, Setup and the uninstaller could not close it, so an update could not replace it. They now close it from the tray too, ending the CarPlay session as its own exit does.
 - ChairPlay closed abruptly, or the PC losing power, while it saved its windows' places could leave `window.properties` damaged, so window places, the volume, and the like were lost. The file is now replaced in one step.
 - With **Global shortcuts** on, Num Enter pressed in another app also pressed Select in CarPlay. Num Enter now works as Enter: it always selects in ChairPlay's windows and never acts as a global shortcut.
 
