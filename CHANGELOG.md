@@ -17,6 +17,7 @@ New features and fixed bugs in ChairPlay.
 ### Changed
 
 - Drive mode is on F2, and F10 shows or hides the gauges. The gamepad's triggers and stick drive the GPS car only in drive mode, not whenever the GPS is on.
+- Drive mode no longer shows the gauges: they show with **Show gauges** (off by default), turned on with F10 or on the AltScreen page.
 - Key bindings are kept in `input.properties` and start from the defaults: the old `controls.properties` is no longer read and can be deleted.
 - `settings.properties` and `input.properties` list every setting with its default as a comment; only the settings you change are lines of their own, so new defaults reach you with updates.
 

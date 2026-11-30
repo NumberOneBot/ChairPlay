@@ -45,7 +45,7 @@ export function VirtualCar({
       <Group title="Virtual car" note={going(state, value('gps.units') === 'imperial')} noteTestId="gps-car-going" />
       <div className={held ? 'held' : undefined} inert={held !== null} title={held ?? undefined}>
         <Row
-          title={`Drive the GPS car with the arrow keys and show its speedometer and tachometer on the AltScreen${driveKey ? ` (${keyLabel(driveKey)})` : ''}. Up and Down are the pedals, Left and Right steer, and the arrows stop moving through CarPlay until drive mode is off.`}
+          title={`Drive the GPS car with the Drive mode bindings on the Input page${driveKey ? ` (${keyLabel(driveKey)})` : ''}`}
         >
           <Switch
             label="Drive mode"

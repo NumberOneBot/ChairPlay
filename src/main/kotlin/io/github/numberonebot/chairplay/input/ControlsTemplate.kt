@@ -15,7 +15,15 @@ internal val CONTROLS_TEMPLATE: ConfigTemplate by lazy {
             "# 'KP_Add', 'KP_Subtract', 'Minus', 'Equal', 'Comma', 'Period', 'Slash', ... named after their place on\n" +
             "# a US keyboard, so letters work in any layout. A raw GLFW key code is written '#290'.\n" +
             "# The keyboard's track keys, 'MediaPrevious', 'MediaPlayPause' and 'MediaNext', always do what they say.\n" +
-            "# Modifiers: 'Shift+', 'Ctrl+', 'Alt+' (for example 'Ctrl+Shift+S').\n\n",
+            "# Modifiers: 'Shift+', 'Ctrl+', 'Alt+' (for example 'Ctrl+Shift+S').\n" +
+            "#\n" +
+            "# Gamepad: 'Pad A', 'Pad B', 'Pad LB', 'Pad LT', 'Pad Start', 'Pad Left' (the D-pad), ...;\n" +
+            "# a stick's direction is 'Pad LeftX+' or 'Pad LeftY-', the whole stick 'Pad LeftX'.\n" +
+            "# Wheel or other joystick, by its GUID: 'Joy <guid> Button 5', 'Joy <guid> Hat 0 Up',\n" +
+            "# 'Joy <guid> Axis 3+ rest -1' (an axis's direction and where it rests: -1 for a pedal, 0 for a wheel).\n" +
+            "# A whole axis, without + or -, is for 'key.steering' only. An axis on 'key.throttle' or 'key.brake'\n" +
+            "# presses the pedal as far as it is pushed; on any other action it presses past half its travel.\n" +
+            "# The Input page in the settings writes these names for you.\n\n",
         ControlAction.entries.map { SettingBlock(it.description, it.key to it.defaults) } + listOf(
             SettingBlock("A held key-bound knob turn steps on every N-th key repeat.", ControlsConfig.REPEAT to "3"),
             SettingBlock("A held AltScreen zoom key steps on every N-th key repeat; '0' steps once a press.", ControlsConfig.ZOOM_REPEAT to "10"),
