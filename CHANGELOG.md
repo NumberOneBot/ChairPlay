@@ -8,9 +8,11 @@ New features and fixed bugs in ChairPlay.
 
 - Another app can show the car's own screen on its car display through the telemetry file, with a car button of its own (bit 15), as it shows CarPlay again with bit 14. See [Integrations](docs/INTEGRATIONS.md).
 - **Car button** on the CarPlay page: turned off, CarPlay's home screen has no ChairPlay button, and Back there stays in CarPlay, as in cars without a button of their own. Applies at the next connection.
-- An action on the Input page takes up to five inputs: keys, and the buttons, triggers, and sticks of a gamepad or the buttons, hats, and axes of any joystick or wheel. Gamepad and wheel inputs act while a game has the focus, with **Global shortcuts** on or off. An axis bound to a button acts past half its travel.
+- An action on the Input page takes up to five inputs: keys, and the buttons, triggers, and sticks of a gamepad or the buttons, hats, and axes of any joystick or wheel. Gamepad and wheel inputs act while a game has the focus, with **Global keyboard shortcuts** on or off. An axis bound to a button acts past half its travel.
+- An input on the Input page shows a × in its corner on hover or focus, which removes it, as Delete and a right-click do.
 - **Car screen** key (no default) and the Drive mode section on the Input page: Throttle, Brake, Steer left, Steer right, and Steering, which replace the other bindings while drive mode is on. Car screen switches a game's car display between CarPlay and the car's own screen.
-- The gauges have a switch of their own, **Enabled** in **AltScreen > Gauges** (off by default; F10 turns it on and off): they show apart from drive mode and the GPS, so another app's telemetry can fill them with the GPS off.
+- The gauges have a switch of their own, **Enabled** in **AltScreen > Gauges** (off by default; F10 turns it on and off): they show apart from drive mode and the GPS, so another app's telemetry can fill them with the GPS off. Shift+F10 or the gamepad's View button sets their size.
+- While drive mode is on, the AltScreen's title says **drive mode**, or the main window's title while the AltScreen is off.
 - F1 opens the settings, and goes back from them to CarPlay. The key can be changed on the Input page, and it never acts as a global shortcut.
 - The CarPlay window's menu (its title bar icon) and the system tray icon's menu open the settings and show the controls and AltScreen windows. The tray icon's menu also has Exit.
 
@@ -27,7 +29,8 @@ New features and fixed bugs in ChairPlay.
 - Since 1.1.4, moving the controls window to another virtual desktop moved CarPlay's window with it. The controls window is a window of its own again, with its own taskbar button, as before 1.1.4.
 - With ChairPlay in the system tray, Setup and the uninstaller could not close it, so an update could not replace it. They now close it from the tray too, ending the CarPlay session as its own exit does.
 - ChairPlay closed abruptly, or the PC losing power, while it saved its windows' places could leave `window.properties` damaged, so window places, the volume, and the like were lost. The file is now replaced in one step.
-- With **Global shortcuts** on, Num Enter pressed in another app also pressed Select in CarPlay. Num Enter now works as Enter: it always selects in ChairPlay's windows and never acts as a global shortcut.
+- With **Global keyboard shortcuts** on, Num Enter pressed in another app also pressed Select in CarPlay. Num Enter now works as Enter: it always selects in ChairPlay's windows and never acts as a global shortcut.
+- Shrinking CarPlay's window to its smallest size, or growing it from there, flashed white strips along its bottom and right edges.
 
 ## 1.1.4 - 2026-11-26
 
