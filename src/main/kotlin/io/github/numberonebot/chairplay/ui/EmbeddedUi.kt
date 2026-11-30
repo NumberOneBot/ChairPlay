@@ -109,6 +109,7 @@ class EmbeddedUi(
         }
         if (show != visible) {
             visible = show
+            io.github.numberonebot.chairplay.media.BlinkDiag.web(show, width, height) // DIAG blink: remove after
             made.setVisible(view, show)
             if (show) made.focus(view) else made.focusParent(parent)
         } else if (show && made.parentHasFocus(parent)) {
