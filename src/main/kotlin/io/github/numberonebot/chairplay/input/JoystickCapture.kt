@@ -16,6 +16,8 @@ internal class JoystickCapture {
     private var armed: CompletableFuture<String?>? = null
     private var held = emptySet<String>()
     private val rests = HashMap<String, Float>()
+    private val last = HashMap<String, Float>()
+    private val calm = HashMap<String, Int>()
 
     /** Starts a wait, ending a wait there was with no name; completed by [pass]. */
     fun request(): CompletableFuture<String?> = CompletableFuture<String?>().also { current.getAndSet(it)?.complete(null) }
@@ -46,7 +48,11 @@ internal class JoystickCapture {
 
     /** Every input's name with how far it is pressed, 0..1. [fresh] reads the rests anew. */
     private fun progress(present: List<Joystick>, fresh: Boolean): Map<String, Float> {
-        if (fresh) rests.clear()
+        if (fresh) {
+            rests.clear()
+            last.clear()
+            calm.clear()
+        }
         val mapped = present.filter { it.gamepad }.map { it.guid }.toSet()
         val result = HashMap<String, Float>()
         fun put(binding: InputBinding, value: Float) {
@@ -62,14 +68,24 @@ internal class JoystickCapture {
             }
             joy.axes.forEachIndexed { a, value ->
                 val rest = if (joy.gamepad) (if (a == GLFW_GAMEPAD_AXIS_LEFT_TRIGGER || a == GLFW_GAMEPAD_AXIS_RIGHT_TRIGGER) -1f else 0f)
-                // A pedal held when the wait starts is not at rest: its rest is read once it settles near -1, 0 or 1.
-                else rests["${joy.guid}/$a"] ?: listOf(-1f, 0f, 1f).minBy { abs(it - value) }.takeIf { abs(it - value) <= 0.1f }
-                    ?.also { rests["${joy.guid}/$a"] = it } ?: return@forEachIndexed
+                else settledRest("${joy.guid}/$a", value) ?: return@forEachIndexed
                 // A trigger rests at one end and has one direction; the rest's other end has none.
                 val signs = if (rest == 0f) listOf(1, -1) else listOf(if (rest < 0f) 1 else -1)
                 for (sign in signs) put(if (joy.gamepad) PadAxis(a, sign) else JoyAxis(joy.guid, a, sign, rest), axisProgress(value, rest, sign))
             }
         }
         return result
+    }
+
+    /**
+     * A raw axis's rest, known once it has settled (within 0.02 of the previous poll, 3 polls in a row) near -1 or 0, as the
+     * owner's pedals and sticks rest; one settled farther off (a pedal held down, or near +1) is not at rest: null, keep waiting.
+     */
+    private fun settledRest(key: String, value: Float): Float? {
+        calm[key] = if (abs(value - (last[key] ?: Float.NaN)) <= 0.02f) (calm[key] ?: 0) + 1 else 0
+        last[key] = value
+        rests[key]?.let { return it }
+        if ((calm[key] ?: 0) < 3) return null
+        return listOf(-1f, 0f).minBy { abs(it - value) }.takeIf { abs(it - value) <= 0.25f }?.also { rests[key] = it }
     }
 }

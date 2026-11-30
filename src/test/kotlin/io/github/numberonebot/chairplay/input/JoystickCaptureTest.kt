@@ -50,44 +50,61 @@ class JoystickCaptureTest {
         assertEquals("Joy $wheel Button 4", future.getNow("none"))
     }
 
+    private fun axis(vararg value: Float) = raw(wheel, axes = floatArrayOf(0f, 0f, 0f, *value))
+
+    /** One poll per value, the way the window loop reads a device. */
+    private fun JoystickInputs.polls(source: Fake, vararg values: Float) = values.forEach { source.present = listOf(axis(it)); pass() }
+
+    private fun Fake.armed(value: Float): Pair<JoystickInputs, java.util.concurrent.CompletableFuture<String?>> {
+        present = listOf(axis(value))
+        val inputs = JoystickInputs(this)
+        return inputs to inputs.capture().also { inputs.pass() }
+    }
+
     @Test
-    fun `a pedal is named with its rest`() {
-        val source = Fake(listOf(raw(wheel, axes = floatArrayOf(0f, 0f, 0f, -1f))))
-        val inputs = JoystickInputs(source)
-        val future = inputs.capture()
-        inputs.pass()
-        source.present = listOf(raw(wheel, axes = floatArrayOf(0f, 0f, 0f, 0.2f)))
-        inputs.pass()
+    fun `a pedal is named with its rest once it has settled`() {
+        val source = Fake()
+        val (inputs, future) = source.armed(-1f)
+        inputs.polls(source, -1f, -1f, -1f)
+        assertFalse(future.isDone)
+        inputs.polls(source, 0.2f)
         assertEquals("Joy $wheel Axis 3+ rest -1", future.getNow("none"))
     }
 
     @Test
-    fun `a pedal held when the wait starts is not taken when let go, but a fresh press then is`() {
-        for (held in listOf(0.8f, -0.6f)) {
-            // 0.8 and -0.6 are far from -1, 0 and 1: the pedal is not at rest, so it gives no rest to name until it settles.
-            val source = Fake(listOf(raw(wheel, axes = floatArrayOf(0f, 0f, 0f, held))))
-            val inputs = JoystickInputs(source)
-            val future = inputs.capture()
-            inputs.pass()
-            source.present = listOf(raw(wheel, axes = floatArrayOf(0f, 0f, 0f, -1f)))
-            inputs.pass()
-            assertFalse("held at $held", future.isDone)
-            source.present = listOf(raw(wheel, axes = floatArrayOf(0f, 0f, 0f, 0.2f)))
-            inputs.pass()
-            assertEquals("Joy $wheel Axis 3+ rest -1", future.getNow("none"))
-        }
+    fun `a pedal released from held is not taken on the way, and a fresh press after it settled is`() {
+        val source = Fake()
+        val (inputs, future) = source.armed(0.8f)
+        inputs.polls(source, 0.8f, 0.4f, 0f, -0.5f, -1f)
+        assertFalse(future.isDone)
+        inputs.polls(source, -1f, -1f, -1f)
+        assertFalse(future.isDone)
+        inputs.polls(source, 0.2f)
+        assertEquals("Joy $wheel Axis 3+ rest -1", future.getNow("none"))
     }
 
     @Test
-    fun `a stick axis pushed down is named by its direction`() {
-        val source = Fake(listOf(raw(wheel, axes = floatArrayOf(0f, 0f))))
-        val inputs = JoystickInputs(source)
-        val future = inputs.capture()
-        inputs.pass()
-        source.present = listOf(raw(wheel, axes = floatArrayOf(0f, -0.9f)))
-        inputs.pass()
-        assertEquals("Joy $wheel Axis 1- rest 0", future.getNow("none"))
+    fun `a pedal held near its far end never latches a rest`() {
+        val source = Fake()
+        val (inputs, future) = source.armed(0.95f)
+        inputs.polls(source, 0.95f, 0.95f, 0.95f, 0.95f, 0.95f)
+        assertFalse(future.isDone)
+        inputs.polls(source, -1f, -1f, -1f, -1f, 0.2f)
+        assertEquals("Joy $wheel Axis 3+ rest -1", future.getNow("none"))
     }
+
+    @Test
+    fun `a stick resting off centre and a pedal resting short of its end settle to their rests`() {
+        val stick = Fake()
+        val (stickInputs, stickFuture) = stick.armed(0.11f)
+        stickInputs.polls(stick, 0.11f, 0.11f, 0.11f, 0.9f)
+        assertEquals("Joy $wheel Axis 3+ rest 0", stickFuture.getNow("none"))
+        val pedal = Fake()
+        val (pedalInputs, pedalFuture) = pedal.armed(-0.85f)
+        pedalInputs.polls(pedal, -0.85f, -0.85f, -0.85f, 0.3f)
+        assertEquals("Joy $wheel Axis 3+ rest -1", pedalFuture.getNow("none"))
+    }
+
 
     @Test
     fun `a mapped gamepad is named as a pad alone`() {
