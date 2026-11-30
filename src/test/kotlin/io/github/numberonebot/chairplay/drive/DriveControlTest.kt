@@ -4,7 +4,6 @@ import io.github.numberonebot.chairplay.input.ControlAction
 import io.github.numberonebot.chairplay.input.ControlsConfig
 import io.github.numberonebot.chairplay.input.JoyAxis
 import io.github.numberonebot.chairplay.input.JoyButton
-import io.github.numberonebot.chairplay.input.KeyControls
 import io.github.numberonebot.chairplay.input.PadAxis
 import io.github.numberonebot.chairplay.input.axisProgress
 import org.junit.Assert.assertEquals
@@ -145,8 +144,10 @@ class DriveControlTest {
         assertEquals(CarInput(), drive.input)
         // The release drive mode did not take reaches the knob as nothing, and drive mode on again finds no key down.
         assertFalse(control.key(GLFW_KEY_UP, GLFW_RELEASE))
-        assertNull(KeyControls(defaults).key(GLFW_KEY_UP, GLFW_RELEASE, 0))
         control.toggleKeyboard()
+        // At once, with no time passed: the ramp let go with drive mode, not a frame later.
+        control.pass()
+        assertEquals(CarInput(), drive.input)
         control.frames(30)
         assertEquals(CarInput(), drive.input)
         control.toggleKeyboard()
