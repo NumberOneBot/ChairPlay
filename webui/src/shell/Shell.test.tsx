@@ -206,7 +206,7 @@ describe('Shell', () => {
       fireEvent.click(control('tab-carplay', 'tab'))
       expect(inert(screen.getByRole('radiogroup', { name: 'Frame rate' })), `${phase} CarPlay`).toBe(false)
       fireEvent.click(control('tab-altscreen', 'tab'))
-      expect(inert(screen.getByRole('switch', { name: 'Enabled' })), `${phase} AltScreen`).toBe(false)
+      expect(inert(control('altscreen-enabled', 'switch')), `${phase} AltScreen`).toBe(false)
       cleanup()
     }
   })

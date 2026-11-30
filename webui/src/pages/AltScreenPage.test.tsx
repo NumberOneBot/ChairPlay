@@ -1,7 +1,7 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { Shell } from '../shell/Shell'
-import { appState } from '../testing'
+import { absent, appState, control } from '../testing'
 import { FakeBackend } from '../fakeBackend'
 
 afterEach(cleanup)
@@ -9,8 +9,10 @@ afterEach(cleanup)
 /** The shell on the AltScreen page, once the settings are in. */
 async function altscreen(backend = new FakeBackend(), state = appState({ phase: 'active', canShowCarPlay: true })) {
   render(<Shell state={state} backend={backend} />)
-  await screen.findByRole('textbox', { name: 'Network' })
-  fireEvent.click(screen.getByRole('tab', { name: 'AltScreen' }))
+  await waitFor(() => control('tab-altscreen', 'tab'))
+  fireEvent.click(control('tab-altscreen', 'tab'))
+  // A page shows once the settings are in.
+  await waitFor(() => control('altscreen-enabled', 'switch'))
   return backend
 }
 
@@ -20,23 +22,21 @@ function onMapCard() {
   return { ...state, controls: { ...state.controls!, altscreen: 'map-card' as const } }
 }
 
-/** The row labelled [label], for its own fields where two rows have fields of the same names. */
-const row = (label: string) => screen.getByText(label, { selector: 'label' }).closest('.row') as HTMLElement
-const inRow = (label: string, name: string) => within(row(label)).getByRole('textbox', { name }) as HTMLInputElement
+const textbox = (testId: string) => control(testId, 'textbox') as HTMLInputElement
+const radio = (group: string, value: string) => control(`${group}-${value}`, 'radio') as HTMLButtonElement
+/** The values of the group's choices that are lit; [values] are all its choices. */
+const chosen = (group: string, values: string[]) =>
+  values.filter((value) => radio(group, value).getAttribute('aria-checked') === 'true')
 
-const textbox = (name: string) => screen.getByRole('textbox', { name }) as HTMLInputElement
-const radio = (group: string, name: string) =>
-  within(screen.getByRole('radiogroup', { name: group })).getByRole('radio', { name })
-const chosen = (group: string) =>
-  within(screen.getByRole('radiogroup', { name: group }))
-    .getAllByRole('radio')
-    .filter((button) => button.getAttribute('aria-checked') === 'true')
-    .map((button) => button.textContent)
+const SIZES = ['1280x480', '1440x540', '1600x600', '1920x720']
+const VIEWS = ['hud', 'map', 'map-card', 'card']
+const AREAS = ['full', 'preset', 'custom']
+const EDGES = ['top', 'bottom', 'left', 'right']
 
 describe('AltScreen page', () => {
   it('turns the AltScreen on', async () => {
     const backend = await altscreen()
-    const enabled = screen.getByRole('switch', { name: 'Enabled' }) as HTMLInputElement
+    const enabled = control('altscreen-enabled', 'switch') as HTMLInputElement
     expect(enabled.checked).toBe(false)
 
     fireEvent.click(enabled)
@@ -47,11 +47,11 @@ describe('AltScreen page', () => {
   // Off, the AltScreen has nothing to set: everything but Enabled waits for it.
   it('holds every other setting while the AltScreen is off', async () => {
     await altscreen()
-    const held = screen.getByRole('radiogroup', { name: 'Size' }).closest('[inert]') as HTMLElement
+    const held = radio('altscreen-size', '1440x540').closest('[inert]') as HTMLElement
 
     expect(held).not.toBeNull()
-    expect(held.contains(screen.getByRole('radiogroup', { name: 'Area' }))).toBe(true)
-    expect(held.contains(screen.getByRole('switch', { name: 'Enabled' }))).toBe(false)
+    expect(held.contains(radio('altscreen-area', 'full'))).toBe(true)
+    expect(held.contains(control('altscreen-enabled', 'switch'))).toBe(false)
     cleanup()
 
     const backend = new FakeBackend()
@@ -62,9 +62,9 @@ describe('AltScreen page', () => {
 
   it('saves a preset as both numbers', async () => {
     const backend = await altscreen()
-    expect(chosen('Size')).toEqual(['1440×540'])
+    expect(chosen('altscreen-size', SIZES)).toEqual(['1440x540'])
 
-    fireEvent.click(radio('Size', '1920×720'))
+    fireEvent.click(radio('altscreen-size', '1920x720'))
 
     await waitFor(() => expect(backend.saved).toEqual([{ 'altscreen.width': '1920', 'altscreen.height': '720' }]))
   })
@@ -74,11 +74,11 @@ describe('AltScreen page', () => {
     backend.nextOutcome = { ok: false, errors: { 'altscreen.width': 'Enter an even number of pixels' } }
     await altscreen(backend)
 
-    fireEvent.change(textbox('Width'), { target: { value: '1441' } })
-    fireEvent.keyDown(textbox('Width'), { key: 'Enter' })
+    fireEvent.change(textbox('altscreen.width'), { target: { value: '1441' } })
+    fireEvent.keyDown(textbox('altscreen.width'), { key: 'Enter' })
 
-    await waitFor(() => expect(textbox('Width').getAttribute('aria-invalid')).toBe('true'))
-    expect(chosen('Size')).toEqual([])
+    await waitFor(() => expect(textbox('altscreen.width').getAttribute('aria-invalid')).toBe('true'))
+    expect(chosen('altscreen-size', SIZES)).toEqual([])
   })
 
   // The AltScreen's window dragged to another size: Actual size brings it back to one screen pixel per picture pixel.
@@ -96,7 +96,7 @@ describe('AltScreen page', () => {
       appState({ phase: 'active', canShowCarPlay: true, altscreenWindow }),
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Actual size' }))
+    fireEvent.click(control('altscreen-actual-size', 'button'))
 
     expect(backend.actualSized).toEqual(['altscreen'])
   })
@@ -116,20 +116,20 @@ describe('AltScreen page', () => {
       appState({ phase: 'active', canShowCarPlay: true, altscreenWindow }),
     )
 
-    fireEvent.click(within(row('Insets')).getByRole('button', { name: 'Show frame' }))
+    fireEvent.click(control('altscreen-show-frame', 'button'))
 
     expect(backend.viewFrames).toEqual(['map'])
     cleanup()
     await altscreen()
-    expect(screen.queryByRole('button', { name: 'Show frame' })).toBeNull()
+    expect(absent('altscreen-show-frame')).toBe(true)
   })
 
   // The view as the controls window switches it: what the AltScreen shows now, changed at once.
   it('switches what the AltScreen shows, as the controls window does', async () => {
     const backend = await altscreen()
-    expect(chosen('View')).toEqual(['Map'])
+    expect(chosen('altscreen-view', VIEWS)).toEqual(['map'])
 
-    fireEvent.click(radio('View', 'Map + card'))
+    fireEvent.click(radio('altscreen-view', 'map-card'))
 
     expect(backend.altscreens).toEqual(['map-card'])
     expect(backend.saved).toEqual([])
@@ -139,8 +139,8 @@ describe('AltScreen page', () => {
   it('keeps the view off without a session', async () => {
     const backend = await altscreen(new FakeBackend(), appState({ phase: 'calling', canShowCarPlay: false }))
 
-    expect(chosen('View')).toEqual([])
-    fireEvent.click(radio('View', 'HUD'))
+    expect(chosen('altscreen-view', VIEWS)).toEqual([])
+    fireEvent.click(radio('altscreen-view', 'hud'))
     expect(backend.altscreens).toEqual([])
   })
 
@@ -150,23 +150,23 @@ describe('AltScreen page', () => {
     const state = appState({ phase: 'active', canShowCarPlay: true })
     for (const view of ['card', 'hud', 'map'] as const) {
       await altscreen(new FakeBackend(), { ...state, controls: { ...state.controls!, altscreen: view } })
-      expect(screen.queryByRole('radiogroup', { name: 'Card position' })).toBeNull()
+      expect(absent('altscreen-cards-auto')).toBe(true)
       cleanup()
     }
     await altscreen(new FakeBackend(), { ...state, controls: { ...state.controls!, altscreen: 'map-card' } })
-    expect(screen.getByRole('radiogroup', { name: 'Card position' })).toBeTruthy()
+    expect(absent('altscreen-cards-auto')).toBe(false)
     cleanup()
 
     const saved = new FakeBackend()
     saved.data = { ...saved.data, values: { ...saved.data.values, 'altscreen.content': 'map-card' } }
     const waiting = appState({ phase: 'calling', canShowCarPlay: false })
     await altscreen(saved, { ...waiting, controls: { ...waiting.controls!, altscreen: null } })
-    expect(screen.getByRole('radiogroup', { name: 'Card position' })).toBeTruthy()
+    expect(absent('altscreen-cards-auto')).toBe(false)
   })
 
   it('keeps the map stream under the HUD when asked, off until set', async () => {
     const backend = await altscreen()
-    const keep = screen.getByRole('switch', { name: 'Keep map stream behind HUD' }) as HTMLInputElement
+    const keep = control('altscreen-keep-map', 'switch') as HTMLInputElement
     expect(keep.checked).toBe(false)
 
     fireEvent.click(keep)
@@ -176,9 +176,9 @@ describe('AltScreen page', () => {
 
   it('saves where the turn card starts, Auto until set', async () => {
     const backend = await altscreen(new FakeBackend(), onMapCard())
-    expect(chosen('Card position')).toEqual(['Auto'])
+    expect(chosen('altscreen-cards', ['auto', 'left', 'right', 'top'])).toEqual(['auto'])
 
-    fireEvent.click(radio('Card position', 'Top'))
+    fireEvent.click(radio('altscreen-cards', 'top'))
 
     await waitFor(() => expect(backend.saved).toEqual([{ 'altscreen.cards': 'top' }]))
   })
@@ -186,8 +186,8 @@ describe('AltScreen page', () => {
   // The margins are the view's the AltScreen shows, inside its part of the frame: Map's here.
   it('saves the safe area of the view shown', async () => {
     const backend = await altscreen()
-    fireEvent.change(inRow('Insets', 'Bottom'), { target: { value: '60' } })
-    fireEvent.blur(inRow('Insets', 'Bottom'))
+    fireEvent.change(textbox('altscreen.map.safe.bottom'), { target: { value: '60' } })
+    fireEvent.blur(textbox('altscreen.map.safe.bottom'))
 
     await waitFor(() => expect(backend.saved).toEqual([{ 'altscreen.map.safe.bottom': '60' }]))
   })
@@ -198,13 +198,12 @@ describe('AltScreen page', () => {
     backend.data = { ...backend.data, values: { ...backend.data.values, 'altscreen.card.area': 'right5' } }
     const state = appState({ phase: 'active', canShowCarPlay: true })
     await altscreen(backend, { ...state, controls: { ...state.controls!, altscreen: 'card' } })
-    const parts = screen.getByRole('radiogroup', { name: 'Area preset' })
 
-    expect(chosen('Area')).toEqual(['Preset'])
-    expect(chosen('Area preset')).toEqual(['Right 5/8'])
-    fireEvent.click(within(parts).getByRole('radio', { name: 'Center 3/8' }))
-    fireEvent.change(inRow('Insets', 'Top'), { target: { value: '10' } })
-    fireEvent.blur(inRow('Insets', 'Top'))
+    expect(chosen('altscreen-area', AREAS)).toEqual(['preset'])
+    expect(radio('altscreen-area-preset', 'right5').getAttribute('aria-checked')).toBe('true')
+    fireEvent.click(radio('altscreen-area-preset', 'center3'))
+    fireEvent.change(textbox('altscreen.card.safe.top'), { target: { value: '10' } })
+    fireEvent.blur(textbox('altscreen.card.safe.top'))
 
     await waitFor(() =>
       expect(backend.saved).toEqual([{ 'altscreen.card.area': 'center3' }, { 'altscreen.card.safe.top': '10' }]),
@@ -224,15 +223,10 @@ describe('AltScreen page', () => {
     }
     const state = appState({ phase: 'active', canShowCarPlay: true, altscreenWindow })
     await altscreen(backend, { ...state, controls: { ...state.controls!, altscreen: 'hud' } })
-    const parts = screen.getByRole('radiogroup', { name: 'Area' })
 
-    expect(chosen('Area')).toEqual([])
-    expect(
-      within(parts)
-        .getAllByRole('radio')
-        .every((radio) => (radio as HTMLButtonElement).disabled),
-    ).toBe(true)
-    expect(['Top', 'Bottom', 'Left', 'Right'].every((edge) => inRow('Insets', edge).disabled)).toBe(true)
-    expect(within(row('Insets')).queryByRole('button', { name: 'Show frame' })).toBeNull()
+    expect(chosen('altscreen-area', AREAS)).toEqual([])
+    expect(AREAS.every((value) => radio('altscreen-area', value).disabled)).toBe(true)
+    expect(EDGES.every((edge) => textbox(`altscreen.safe.${edge}`).disabled)).toBe(true)
+    expect(absent('altscreen-show-frame')).toBe(true)
   })
 })

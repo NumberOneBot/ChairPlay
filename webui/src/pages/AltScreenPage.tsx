@@ -70,6 +70,7 @@ export function AltScreenPage({ state, backend, settings }: { state: AppState; b
       <Row>
         <Switch
           label="Enabled"
+          testId="altscreen-enabled"
           checked={settings.value('altscreen.enabled') === 'true'}
           onChange={(checked) => settings.save({ 'altscreen.enabled': String(checked) })}
         />
@@ -99,6 +100,7 @@ export function AltScreenPage({ state, backend, settings }: { state: AppState; b
           {/* Without a session the AltScreen has no map to show: off, with nothing chosen, as on the controls window. */}
           <Segmented
             label="View"
+            testId="altscreen-view"
             value={state.controls?.altscreen ?? ''}
             options={VIEWS}
             disabled={!viewOn}
@@ -113,6 +115,7 @@ export function AltScreenPage({ state, backend, settings }: { state: AppState; b
           >
             <Segmented
               label="Card position"
+              testId="altscreen-cards"
               value={settings.value('altscreen.cards') || 'auto'}
               options={CARDS}
               onChange={(cards) => settings.save({ 'altscreen.cards': cards })}
@@ -143,6 +146,7 @@ export function AltScreenPage({ state, backend, settings }: { state: AppState; b
         <Row title="Keep the iPhone drawing the map view picked last while the HUD shows, so the map comes back at once; the iPhone works harder">
           <Switch
             label="Keep map stream behind HUD"
+            testId="altscreen-keep-map"
             checked={settings.value('altscreen.hud.stream') === 'true'}
             onChange={(checked) => settings.save({ 'altscreen.hud.stream': String(checked) })}
           />
@@ -170,6 +174,7 @@ export function AltScreenPage({ state, backend, settings }: { state: AppState; b
               <button
                 type="button"
                 className="btn small show-frame"
+                data-testid="altscreen-show-frame"
                 title="Show the safe area on the AltScreen for a second"
                 onClick={() => backend.showAltscreenFrame(areaView)}
               >

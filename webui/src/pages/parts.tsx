@@ -41,6 +41,7 @@ export function parts(settings: Settings, pending: Pending = NOTHING_PENDING) {
         value={value(key)}
         placeholder={placeholder}
         error={error(key)}
+        testId={key}
         onCommit={(text) => save({ [key]: text })}
       />
     ),
@@ -106,6 +107,7 @@ export function SizeRows(props: {
       <Row label="Size">
         <Segmented
           label="Size"
+          testId={`${prefix}-size`}
           columns={props.columns}
           value={refused ? '' : `${width}x${height}`}
           options={props.presets.map(([w, h]) => [`${w}x${h}`, `${w}×${h}`])}
@@ -141,6 +143,7 @@ export function ActualSize(props: { sizes: WindowSizes | null; window: PictureWi
     <button
       type="button"
       className="btn small actual"
+      data-testid={`${props.window}-actual-size`}
       title={`Resize the window to ${sizes.pictureWidth}×${sizes.pictureHeight}, one screen pixel per picture pixel`}
       onClick={() => void props.backend.actualSize(props.window)}
     >
@@ -183,6 +186,7 @@ export function SafeArea(props: {
         // A blank edge is no margin: it reads 0 as a saved 0 does, and stays blank in the file until it is changed.
         value={settings.value(key) || '0'}
         error={settings.error(key)}
+        testId={key}
         showReason={false}
         disabled={props.disabled}
         onCommit={(text) => settings.save({ [key]: text })}

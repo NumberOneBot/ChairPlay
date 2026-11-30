@@ -64,13 +64,14 @@ export function AreaChooser(props: {
             : 'The part of the frame this view shows in; the iPhone leaves the rest black'
         }
       >
-        <Segmented label="Area" value={mode} options={MODES} disabled={disabled} onChange={choose} />
+        <Segmented label="Area" testId="altscreen-area" value={mode} options={MODES} disabled={disabled} onChange={choose} />
         <Changed keys={[key]} pending={pending} />
       </Row>
       {!disabled && mode === 'preset' && (
         <Row>
           <Segmented
             label="Area preset"
+            testId="altscreen-area-preset"
             value={value}
             options={AREA_CHOICES}
             className="rows view-areas"
