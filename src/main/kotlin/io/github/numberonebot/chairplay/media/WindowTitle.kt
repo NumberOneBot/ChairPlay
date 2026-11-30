@@ -26,6 +26,11 @@ internal class WindowTitle {
 
     private val notice = AtomicReference<String?>()
 
+    /** A mode the app is in, as drive mode, before the notice, until null clears it; safe from any thread. */
+    fun mode(text: String?) = mode.set(text)
+
+    private val mode = AtomicReference<String?>()
+
     fun next(framebuffer: Size, picture: Size): String? {
         val base = wanted.get() ?: return null
         val codec = selectedCodec.get()?.let { if (it == VideoCodecKind.H265) "H.265" else "H.264" }
@@ -34,7 +39,7 @@ internal class WindowTitle {
             // Right after the resolution ("1280×720"), or last when the title has none.
             RESOLUTION.find(base)?.let { base.replaceRange(it.range, "${it.value} · $scale") } ?: "$base · $scale"
         } ?: base
-        val title = notice.get()?.let { "$scaled · $it" } ?: scaled
+        val title = listOfNotNull(scaled, mode.get(), notice.get()).joinToString(" · ")
         if (title == shown) return null
         shown = title
         return title
@@ -55,5 +60,11 @@ internal class WindowTitle {
 /** A [WindowTitle.notice] on this window's title, or null to clear it; safe from any thread. */
 internal fun VideoWindow.titleNotice(text: String?) {
     titles.notice(text)
+    repaint()
+}
+
+/** A [WindowTitle.mode] on this window's title, or null to clear it; safe from any thread. */
+internal fun VideoWindow.titleMode(text: String?) {
+    titles.mode(text)
     repaint()
 }

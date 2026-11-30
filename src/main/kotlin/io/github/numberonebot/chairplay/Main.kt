@@ -19,6 +19,7 @@ import io.github.numberonebot.chairplay.media.runWindows
 import io.github.numberonebot.chairplay.drive.Driving
 import io.github.numberonebot.chairplay.gps.usb.appUsbHelper
 import io.github.numberonebot.chairplay.media.saveScreenshot
+import io.github.numberonebot.chairplay.media.titleMode
 import io.github.numberonebot.chairplay.media.titleNotice
 import io.github.numberonebot.chairplay.phone.PhoneLink
 import io.github.numberonebot.chairplay.platform.Platforms
@@ -283,6 +284,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
         }
     }, "instance-lock").apply { isDaemon = true }.start()
     // GLFW needs its windows and event loop on this, the main, thread; the bring-up runs on its own.
-    runWindows(window, *listOfNotNull(altscreen, controlsWindow).toTypedArray(), pass = windowPass(driving, appControls, joysticks), opened = { windowsOpen(); appControls.global.pass(); ui.checkUpdatesAtStart() })
+    val driveTitle = DriveModeTitle(window::titleMode, altscreen::titleMode)
+    runWindows(window, *listOfNotNull(altscreen, controlsWindow).toTypedArray(), pass = windowPass(driving, appControls, joysticks) { driveTitle.pass(it, altView.on) }, opened = { windowsOpen(); appControls.global.pass(); ui.checkUpdatesAtStart() })
     exitProcess(0)
 }

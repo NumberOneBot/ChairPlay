@@ -80,4 +80,18 @@ class WindowTitleTest {
         title.notice(null)
         assertEquals("B", title.next(picture, picture))
     }
+
+    // A mode, drive mode, is a state of its own beside the notice: each comes and goes without the other.
+    @Test
+    fun `a mode stands before the notice and clears apart from it`() {
+        val title = WindowTitle()
+        title.base("A")
+        title.mode("M")
+        title.notice("N")
+        assertEquals("A · M · N", title.next(picture, picture))
+        title.notice(null)
+        assertEquals("A · M", title.next(picture, picture))
+        title.mode(null)
+        assertEquals("A", title.next(picture, picture))
+    }
 }
