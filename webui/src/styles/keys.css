@@ -47,8 +47,11 @@
   width: 13px;
   height: 13px;
   border-radius: 50%;
-  background: var(--fill);
-  color: var(--text);
+  /* Coloured by what it does: removing red, adding green, resetting orange, on the glyph (owner, 2026-12-01) */
+  /* Dark under the red, which a light ground washed out (owner, 2026-12-01) */
+  background: var(--bg);
+  box-shadow: 0 0 0 1px var(--line);
+  color: var(--red);
   font-size: 11px;
   line-height: 12px;
   text-align: center;
@@ -72,6 +75,44 @@
 .shell .kbd.wait {
   background-color: color-mix(in srgb, var(--accent) 20%, transparent);
   color: var(--accent-text);
+}
+
+/* While an input is awaited, the page dims and what to do stands in the middle of the window (owner, 2026-12-01) */
+.shell .input-wait-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgb(0 0 0 / 60%);
+}
+
+.shell .input-wait-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 480px;
+  padding: 26px 40px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--raised);
+  color: var(--text);
+  font-size: 16px;
+  text-align: center;
+  box-shadow: 0 4px 24px rgb(0 0 0 / 40%);
+}
+
+/* The action's name as large as the waiting screen's status (shell.css) */
+.shell .input-wait-action {
+  font: 700 22px/30px var(--ui);
+}
+
+.shell .input-wait-hint {
+  color: var(--muted);
+  font-size: 14px;
 }
 
 /* A fixed key: no fill and no shadow, as it cannot be pressed; a small lock after its name */
@@ -98,7 +139,7 @@
   border: 0;
   border-radius: 6px;
   background: color-mix(in srgb, var(--fill) 24%, transparent);
-  color: var(--muted);
+  color: var(--green);
   cursor: default;
 }
 
@@ -109,15 +150,56 @@
 
 .shell .add:hover {
   background: color-mix(in srgb, var(--fill) 32%, transparent);
-  color: var(--text);
 }
 
 .shell .off {
   color: var(--dim);
 }
 
+/* A changed action's way back to its defaults: an arrow round over the row's right end, on the hovered row only,
+   on a ground of its own over whatever is there (owner, 2026-12-01), taking no room from the keys */
+.shell .keys-row {
+  position: relative;
+}
+
 .shell .reset {
-  margin-left: 6px;
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--fill) 24%, var(--bg));
+  color: var(--orange);
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.shell .keys-row:hover .reset,
+.shell .keys-row:focus-within .reset {
+  display: inline-flex;
+}
+
+.shell .reset:hover {
+  background: color-mix(in srgb, var(--fill) 32%, var(--bg));
+}
+
+.shell .reset svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Reset all carries the same arrow round */
+.shell .keys-all .btn svg {
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  color: var(--orange);
 }
 
 .shell .gap {

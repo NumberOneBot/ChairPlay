@@ -3,6 +3,7 @@ import type { AppState, Backend, ControlsData } from '../api'
 import { InputRow } from './InputRow'
 import { Group, Message, Row, Segmented, Switch } from '../shell/controls'
 import { Field } from '../shell/fields'
+import { ReconnectIcon } from '../shell/icons'
 import type { Settings } from '../shell/useSettings'
 import { useInputWait } from './useInputWait'
 import { TextInputSettings } from './TextInputSettings'
@@ -163,6 +164,7 @@ export function KeyboardPage({ state, backend, settings }: { state: AppState; ba
             void save(Object.fromEntries(changedActions.map(([key, action]) => [key, action.defaults.join(', ')])))
           }
         >
+          <ReconnectIcon />
           Reset all
         </button>
       </Row>

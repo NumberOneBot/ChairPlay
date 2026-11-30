@@ -1,7 +1,7 @@
 import type { ActionKeys } from '../api'
 import { keyLabel } from '../ControlsScreen'
 import { Row } from '../shell/controls'
-import { LockIcon } from '../shell/icons'
+import { LockIcon, ReconnectIcon } from '../shell/icons'
 import { PadIcon, WheelIcon } from '../shell/inputIcons'
 import { inputLook } from './inputNames'
 import { FIXED_REASON, type Wait } from './useInputWait'
@@ -27,10 +27,21 @@ export function InputRow(props: {
 }) {
   const { id, action, wait } = props
   const waitingHere = wait?.action === id
+  // The row keeps a mark where the input goes; what to do shows in the middle of the window, over the page dimmed.
   const waitChip = (
     <span key="wait" className="kbd wait" data-testid="input-wait">
-      Press a key or button, or move an axis · Esc cancels
+      …
     </span>
+  )
+  const waitPanel = waitingHere && (
+    <div className="input-wait-veil">
+      <div className="input-wait-panel" role="dialog" aria-label={props.label}>
+        <div className="input-wait-action">{props.label}</div>
+        <div>Press a key or button, or move an axis</div>
+        <div className="input-wait-hint">Esc cancels</div>
+        {props.notice && <div className="errtext">{props.notice}</div>}
+      </div>
+    </div>
   )
   const remove = (index: number) => props.onSave(action.keys.filter((_, other) => other !== index))
   const differs =action.keys.join() !== action.defaults.join()
@@ -97,14 +108,16 @@ export function InputRow(props: {
       {differs && !waitingHere && (
         <button
           type="button"
-          className="btn small reset"
+          className="reset"
+          aria-label="Reset"
+          data-testid={`reset-${id}`}
           title={`Use the defaults: ${action.defaults.map((name) => inputLook(name, props.devices).text).join(', ') || 'none'}`}
           onClick={() => props.onSave(action.defaults)}
         >
-          Reset
+          <ReconnectIcon />
         </button>
       )}
-      {waitingHere && props.notice && <span className="errtext">{props.notice}</span>}
+      {waitPanel}
       {props.error && <span className="errtext">{props.error}</span>}
     </Row>
   )
