@@ -2,7 +2,7 @@
 
 New features and fixed bugs in ChairPlay.
 
-## Unreleased
+## 1.2.0 - 2026-12-01
 
 ### Added
 
@@ -33,6 +33,8 @@ New features and fixed bugs in ChairPlay.
 - ChairPlay closed abruptly, or the PC losing power, while it saved its windows' places could leave `window.properties` damaged, so window places, the volume, and the like were lost. The file is now replaced in one step.
 - With **Global keyboard shortcuts** on, Num Enter pressed in another app also pressed Select in CarPlay. Num Enter now works as Enter: it always selects in ChairPlay's windows and never acts as a global shortcut.
 - Shrinking CarPlay's window to its smallest size, or growing it from there, flashed white strips along its bottom and right edges.
+
+[Release notes](docs/RELEASE-NOTES-1.2.0.md) · [Changes since v1.1.4](https://github.com/NumberOneBot/ChairPlay/compare/v1.1.4...v1.2.0)
 
 ## 1.1.4 - 2026-11-26
 
