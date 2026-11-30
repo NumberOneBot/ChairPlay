@@ -244,6 +244,7 @@ class Driving(
                     is LocationResult.Found -> if (!placed) {
                         drive.place(found.place, drive.snapshot().car.headingDegrees)
                         placed = true
+                        guest.rebase()
                         log("GPS car placed where Windows locates this PC: ${found.place.latitude}, ${found.place.longitude}")
                         remember(drive.snapshot())
                     }

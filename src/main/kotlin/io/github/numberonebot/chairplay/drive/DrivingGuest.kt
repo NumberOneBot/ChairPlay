@@ -5,11 +5,14 @@ package io.github.numberonebot.chairplay.drive
  * ([giveBack]) as the game leaves, and [active] holds back saving the game's place as the user's start.
  */
 internal class DrivingGuest(private val drive: Drive) {
-    private var before: DriveSnapshot? = null
+    @Volatile private var before: DriveSnapshot? = null
 
     val active get() = before != null
 
     fun begin() { if (before == null) before = drive.snapshot() }
+
+    /** A start found while a game drives: the car goes back to it, not to where it stood unplaced. */
+    fun rebase() { if (before != null) before = drive.snapshot() }
 
     fun giveBack() {
         val was = before ?: return

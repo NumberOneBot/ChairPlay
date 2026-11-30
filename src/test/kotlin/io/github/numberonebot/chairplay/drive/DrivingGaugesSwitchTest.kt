@@ -90,4 +90,36 @@ class DrivingGaugesSwitchTest {
         none.saved(none.settings.copy(enabled = true), setOf("gps.enabled"))
         assertEquals(located, none.drive.snapshot().position)
     }
+
+    // The GPS on but not live, no start, a game driving: the PC's location found meanwhile is the start, never 0, 0.
+    @Test
+    fun `a start found while a game drives with the GPS not live is what the car goes back to`() {
+        val located = GeoPoint(10.0, 20.0)
+        val saved = mutableListOf<Map<String, String>>()
+        var lookup: Runnable? = null
+        val driving = Driving(
+            GpsSettings(true, external = true), nanoTime = { now }, lookup = { lookup = it },
+            locate = { LocationResult.Found(located) }, telemetry = { TelemetryInput(source, {}, { now }) },
+        )
+        driving.live = { false }
+        driving.savePlace = { saved += it }
+        fun step(n: Int) {
+            now += 16_666_667L
+            source.record = TelemetryRecord(
+                counter = n, paused = false, gear = 3, speed = 20.0, headingDegrees = 135.0,
+                latitude = 48.85, longitude = 2.29, rpm = 4200.0, source = "AC",
+            )
+            driving.lookForGame()
+            driving.pass()
+        }
+        driving.saveTo { saved += it }
+        step(0)
+        step(1)
+        lookup!!.run()
+        driving.saved(driving.settings.copy(external = false), setOf("bridge.telemetry"))
+        driving.pass()
+        driving.close()
+        assertEquals(located, driving.drive.snapshot().position)
+        assertTrue(saved.none { it["gps.start"]!!.startsWith("0.00000") })
+    }
 }
