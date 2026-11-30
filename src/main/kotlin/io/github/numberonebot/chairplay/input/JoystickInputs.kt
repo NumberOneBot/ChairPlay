@@ -92,7 +92,8 @@ class JoystickInputs(private val source: JoystickSource = GlfwJoysticks, private
             // Nothing acts while a press is waited for: only what the actions held is let go, and what is held now is not a press later.
             return Inputs((down - now).map { it to false }, emptyMap()).also { down = now }
         }
-        val changes = (now - down).map { it to true } + (down - now).map { it to false }
+        // Releases first: a D-pad rolled from one side to the next in one poll never tilts the knob both ways.
+        val changes = (down - now).map { it to false } + (now - down).map { it to true }
         down = now
         return Inputs(changes, axes)
     }

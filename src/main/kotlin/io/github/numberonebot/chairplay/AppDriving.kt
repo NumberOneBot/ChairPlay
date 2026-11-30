@@ -3,7 +3,10 @@ package io.github.numberonebot.chairplay
 import io.github.numberonebot.chairplay.drive.CarInput
 import io.github.numberonebot.chairplay.drive.DriveControl
 import io.github.numberonebot.chairplay.drive.Driving
+import io.github.numberonebot.chairplay.input.Control
+import io.github.numberonebot.chairplay.input.InputBinding
 import io.github.numberonebot.chairplay.input.JoystickInputs
+import io.github.numberonebot.chairplay.input.KeyControls
 import io.github.numberonebot.chairplay.media.VideoWindow
 import io.github.numberonebot.chairplay.ui.UiDriving
 
@@ -43,7 +46,14 @@ internal fun windowPass(driving: Driving, controls: AppControls, joysticks: Joys
     val inputs = joysticks.pass()
     driving.control.axes = inputs.axes
     driving.control.gamepad = joysticks.any
-    inputs.changes.forEach { (binding, down) -> if (!driving.control.input(binding, down)) controls.send(controls.keys.input(binding, down)) }
+    routeJoystick(inputs.changes, driving.control, controls.keys) { control, owner -> controls.send(control, owner = owner) }
     val due = driving.pass()
     listOfNotNull(due, globalDue, controls.volumeTitlePass(), DriveControl.GAMEPAD_POLL_SECONDS.takeIf { joysticks.any }).minOrNull()
 }
+
+/**
+ * Each joystick change to drive mode when a drive action holds it, else to [send] as what the bindings make of it, each input
+ * the knob owner of its own hold, so its release lets go of nothing a key or another input holds.
+ */
+internal fun routeJoystick(changes: List<Pair<InputBinding, Boolean>>, drive: DriveControl, keys: KeyControls, send: (Control?, String) -> Unit) =
+    changes.forEach { (binding, down) -> if (!drive.input(binding, down)) send(keys.input(binding, down), "joy:$binding") }
