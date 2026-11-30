@@ -23,15 +23,22 @@ export function CarPlayIcon() {
 }
 
 /**
- * An instrument cluster: a long panel in outline, as the section list drew it before, with the speedometer and the rev
- * counter filled and a pixel in from its ends (owner, 2026-11-12)
+ * An instrument cluster: a long panel filled, with the speedometer and the rev counter cut out of it as evenly in from
+ * its edges as apart, each with a mark at 6 o'clock, where the Italian dials' needles rest (owner, 2026-11-30)
  */
 export function AltScreenIcon() {
+  const mask = useMaskId('cluster')
   return (
     <svg className="wide" viewBox="0 0 26 16" aria-hidden="true">
-      <rect x="0.8" y="2.2" width="24.4" height="11.6" rx="3.6" fill="none" stroke="currentColor" strokeWidth="1.2" />
-      <circle cx="6.7" cy="8" r="3.9" fill="currentColor" />
-      <circle cx="19.3" cy="8" r="3.9" fill="currentColor" />
+      <defs>
+        <mask id={mask}>
+          <rect width="26" height="16" fill="#fff" />
+          <circle cx="6.6" cy="8" r="5" fill="#000" />
+          <circle cx="19.4" cy="8" r="5" fill="#000" />
+        </mask>
+      </defs>
+      <rect x="0.2" y="1.6" width="25.6" height="12.8" rx="4.2" fill="currentColor" mask={`url(#${mask})`} />
+      <path d="M6.6 9.4v2.2M19.4 9.4v2.2" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
     </svg>
   )
 }
@@ -113,7 +120,7 @@ export function CarPlayLineIcon() {
 
 /**
  * The AltScreen in the section list: a gauge, the speed glyph of the track playback mock
- * (desktop-docs/mockups/usb-gps/track-playback.js) as it is; the toolbar's is the cluster with filled gauges.
+ * (desktop-docs/mockups/usb-gps/track-playback.js) as it is; the toolbar's is the filled cluster.
  */
 export function AltScreenLineIcon() {
   return (
