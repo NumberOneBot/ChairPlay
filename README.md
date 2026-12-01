@@ -111,8 +111,8 @@ Click to touch, use **Arrow keys** to move the focus, **Enter** or **Space** to 
 ## What's next
 
 - **Game bridge:** CarPlay on a screen in the game's car, with the iPhone navigating your drive in Assetto Corsa, Assetto Corsa EVO, Euro Truck Simulator 2, and American Truck Simulator.
-- **1.3 to 1.4:** first versions for Linux and macOS, and **CouchPlay** for Android TV.
-- **1.5+:** USB CarPlay and Android Auto.
+- **1.3 to 1.5:** first versions for Linux and macOS, and **CouchPlay** for Android TV.
+- **2.0+:** USB CarPlay and Android Auto.
 
 The order can change, and there are no dates. See the [roadmap](ROADMAP.md) for details.
 
