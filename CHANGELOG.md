@@ -6,8 +6,7 @@ New features and fixed bugs in ChairPlay.
 
 ### Added
 
-- Each incoming call leaves one notification in Windows' notification center, with the caller's name and number: incoming, then answered, missed, or declined. It pops up on screen, with **Answer** and **Decline**, only while the CarPlay window isn't in front and **Bring to front on a call** is off. A call through an app, such as Slack, shows the caller's name alone.
-- While the iPhone ducks the music to speak (a navigation prompt), the CarPlay window's taskbar button flashes.
+- Each incoming call leaves one notification in Windows' notification center, with the caller's name and number: incoming, then answered, missed, or declined. It pops up on screen, with **Answer** and **Decline**, only while the CarPlay window isn't in front and **Bring to front on a call** is off.- While the iPhone ducks the music to speak (a navigation prompt), the CarPlay window's taskbar button flashes.
 - Experimental: a notification's sound, or Siri reading a message out, flashes the taskbar button meanwhile, and **Bring to front on a notification** brings the window to the front. ChairPlay tells a notification by its sound or by Siri alone, which CarPlay gives with its message announcements on (in CarPlay, Settings > Announce Messages).
 
 ## 1.2.0 - 2026-12-01

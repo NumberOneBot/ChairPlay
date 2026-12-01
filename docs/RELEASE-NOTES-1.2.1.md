@@ -4,8 +4,7 @@ This update tells you on the desktop when a call comes in, when the iPhone speak
 
 ## What's changed
 
-- **Calls in Windows' notifications.** Each incoming call leaves one notification in Windows' notification center, with the caller's name and number: incoming, then answered, missed, or declined. It pops up on screen, with **Answer** and **Decline**, only while the CarPlay window isn't in front and **Bring to front on a call** is off; otherwise CarPlay shows the call already. A call through an app, such as Slack, shows the caller's name alone.
-- **Navigation prompts.** While the iPhone ducks the music to speak a navigation prompt, the CarPlay window's taskbar button flashes.
+- **Calls in Windows' notifications.** Each incoming call leaves one notification in Windows' notification center, with the caller's name and number: incoming, then answered, missed, or declined. It pops up on screen, with **Answer** and **Decline**, only while the CarPlay window isn't in front and **Bring to front on a call** is off; otherwise CarPlay shows the call already.- **Navigation prompts.** While the iPhone ducks the music to speak a navigation prompt, the CarPlay window's taskbar button flashes.
 - **Notifications (experimental).** A notification's sound, or Siri reading a message out, flashes the taskbar button meanwhile, and **Bring to front on a notification** brings the window to the front. ChairPlay tells a notification by its sound or by Siri alone, so CarPlay must sound it: in CarPlay, open Settings > Announce Messages and turn on Announce Messages; select Turn on Announcements there for Siri to read them.
 
 ## Install or update
