@@ -1,12 +1,15 @@
 /* Fluent's groups: their headers, rows, and labels, and the card each group's rows stand on */
 
-/* Fluent's BodyStrong, sentence case as written, no rule under it; 30 px from the card above (11 px of it the card's) */
+/*
+ * Fluent's BodyStrong, sentence case as written, no rule under it; 24 px from the card above (owner, 2026-12-01), the
+ * padding 11 px more, which the card's bottom edge takes
+ */
 :where(:root[data-skin='fluent']) .shell .grp {
   border-bottom: 0;
   /* Out to the cards' edges, which stand 15 px out of the column (below), as the Settings app lines them up */
   margin-inline: -15px;
   margin-bottom: 15px;
-  padding: 41px 0 6px;
+  padding: 35px 0 6px;
   color: var(--text);
   font: 600 14px/20px var(--ui);
   letter-spacing: 0;
@@ -15,7 +18,7 @@
 
 /* Track playback's header, first in its section, keeps the gap above every other group's (track.css) */
 :where(:root[data-skin='fluent']) .shell .track-playback > .grp:first-child {
-  padding-top: 41px;
+  padding-top: 35px;
 }
 
 :where(:root[data-skin='fluent']) .shell .grp span {
