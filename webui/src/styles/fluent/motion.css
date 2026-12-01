@@ -1,0 +1,37 @@
+/*
+ * Fluent's motion on its accent marks (owner, 2026-12-01): a choice folds the old mark to nothing where it stands,
+ * then opens the new one where it goes, the section list's pill and a segmented group's bar alike; the switch's knob
+ * eases as it grows, stretches, and moves. Fluent's fast duration, 167 ms, decelerating; the new mark opens once the
+ * old one has folded. With Windows' animation effects off, nothing moves.
+ */
+
+/* Folding: the mark that loses the choice, at once, speeding up as it goes */
+:where(:root[data-skin='fluent']) .shell .nav button::before,
+:where(:root[data-skin='fluent']) .shell .seg button::after {
+  transition: transform 167ms cubic-bezier(1, 0, 1, 1);
+}
+
+/* Opening: the mark that takes it, after the fold, slowing as it lands */
+:where(:root[data-skin='fluent']) .shell .nav button.sel::before,
+:where(:root[data-skin='fluent']) .shell .seg button.on::after {
+  transition: transform 167ms cubic-bezier(0, 0, 0, 1) 167ms;
+}
+
+/* The knob: its size as the pointer comes and presses, its place as it switches */
+:where(:root[data-skin='fluent']) .shell .chk input::after {
+  transition:
+    top 167ms cubic-bezier(0, 0, 0, 1),
+    left 167ms cubic-bezier(0, 0, 0, 1),
+    width 167ms cubic-bezier(0, 0, 0, 1),
+    height 167ms cubic-bezier(0, 0, 0, 1),
+    transform 167ms cubic-bezier(0, 0, 0, 1),
+    background-color 83ms linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(:root[data-skin='fluent']) .shell .nav button::before,
+  :where(:root[data-skin='fluent']) .shell .seg button::after,
+  :where(:root[data-skin='fluent']) .shell .chk input::after {
+    transition: none;
+  }
+}

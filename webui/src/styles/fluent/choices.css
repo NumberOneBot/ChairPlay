@@ -75,7 +75,8 @@
   color: var(--text);
 }
 
-:where(:root[data-skin='fluent']) .shell .seg button.on::after {
+/* Every plate has the bar, folded to nothing but under the chosen one, so a choice folds one and opens the other (motion.css) */
+:where(:root[data-skin='fluent']) .shell .seg button::after {
   content: '';
   position: absolute;
   /* Under the 20 px plate, in the track's 3 px margin: inside it the bar crossed the name's descenders */
@@ -86,4 +87,30 @@
   margin-left: -8px;
   border-radius: 2px;
   background: var(--f-accent);
+  transform: scaleX(0);
+}
+
+:where(:root[data-skin='fluent']) .shell .seg button.on::after {
+  transform: scaleX(1);
+}
+
+/* The switch's knob grows under the pointer and stretches toward its way while pressed, as Windows' does */
+:where(:root[data-skin='fluent']) .shell .chk input:not(:disabled):hover::after {
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+}
+
+:where(:root[data-skin='fluent']) .shell .chk input:not(:disabled):active::after {
+  top: 2px;
+  left: 2px;
+  width: 17px;
+  height: 14px;
+  border-radius: 7px;
+}
+
+/* On, the knob keeps 2 px from the right end whatever its width (the track's inside is 38 px) */
+:where(:root[data-skin='fluent']) .shell .chk input:checked:not(:disabled):active::after {
+  transform: translateX(17px);
 }

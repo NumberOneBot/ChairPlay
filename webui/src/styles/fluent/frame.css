@@ -68,7 +68,8 @@
   color: var(--text);
 }
 
-:where(:root[data-skin='fluent']) .shell .nav button.sel::before {
+/* Every item has the pill, folded to nothing but at the chosen one, so a choice folds one and opens the other (motion.css) */
+:where(:root[data-skin='fluent']) .shell .nav button::before {
   content: '';
   position: absolute;
   top: 50%;
@@ -78,6 +79,11 @@
   margin-top: -8px;
   border-radius: 2px;
   background: var(--f-accent);
+  transform: scaleY(0);
+}
+
+:where(:root[data-skin='fluent']) .shell .nav button.sel::before {
+  transform: scaleY(1);
 }
 
 :where(:root[data-skin='fluent']) .shell .nav button:not(.sel):hover {
