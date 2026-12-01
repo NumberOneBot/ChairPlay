@@ -15,7 +15,7 @@ Other apps can use the same interface: see [Integrations](docs/INTEGRATIONS.md).
 
 A website for ChairPlay with step-by-step guides to connecting the iPhone, troubleshooting by symptom, and an FAQ.
 
-## 1.2 to 1.4: early versions for new platforms
+## 1.3 to 1.4: early versions for new platforms
 
 - **ChairPlay for macOS:** a first working version for Macs with Apple silicon.
 - **ChairPlay for Linux:** a first working version for Ubuntu 22.04+, Debian 12+, Linux Mint, and other systems built on them.

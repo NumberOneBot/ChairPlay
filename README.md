@@ -45,12 +45,12 @@ A newer installer updates ChairPlay and keeps your settings, pairing and MFi fil
 
 **Portable.** `ChairPlay-…-portable.zip` runs without installing: unpack it to a folder you can write to and open `ChairPlay.exe`. Its settings, pairing and logs stay in that folder. To update, close ChairPlay, delete the `app` and `runtime` folders, and unpack the new zip over the old one. After moving the folder, Get started asks for the firewall rule again. The iPhone sees the installed copy and a portable one as two different cars and pairs with each, and only one copy runs at a time.
 
-See the [changelog](CHANGELOG.md) for changes between versions and the [1.1.4 release notes](docs/RELEASE-NOTES-1.1.4.md) for this update.
+See the [changelog](CHANGELOG.md) for changes between versions and the [1.2.1 release notes](docs/RELEASE-NOTES-1.2.1.md) for this update.
 
 ## Features
 
 - **Connection:** wireless CarPlay with the PC connected over Wi-Fi or Ethernet.
-- **Controls:** mouse, keyboard, and on-screen car controls. Type in CarPlay fields and use global shortcuts while another app has focus. See [Controls](#controls).
+- **Controls:** mouse, keyboard, gamepad, wheel, and on-screen car controls. Type in CarPlay fields and use global shortcuts while another app has focus. Bind any key, button, or axis to CarPlay's controls on the Input page; with **Global controllers** on, the gamepad and wheel work CarPlay while a game has the focus. See [Controls](#controls).
 
   ![CarPlay in the ChairPlay window driven by the mouse: the home pages swiped left and right, Google Maps opened, McDonald's searched on CarPlay's keyboard, and a route to one of them](docs/images/carplay-use.webp)
 
@@ -63,6 +63,7 @@ See the [changelog](CHANGELOG.md) for changes between versions and the [1.1.4 re
   [Watch it at full frame rate (MP4)](docs/images/altscreen-hud.mp4)
 
 - **Audio:** music, calls, and Siri through your chosen speakers and microphone, with independent volume and buffered music playback.
+- **Calls and notifications:** each incoming call leaves a Windows notification, with **Answer** and **Decline** while it rings. The CarPlay window's taskbar button flashes on a call, a navigation prompt, or a notification, and the window can come to the front.
 - **Apple Spatial Audio:** 5.1 from Apple Music and other supported iPhone apps on ordinary 5.1 speakers, with no Dolby Access or Atmos receiver, or an automatic stereo downmix.
 - **GPS simulation** (experimental): set a virtual location and drive with a keyboard, gamepad, or wheel to test navigation, with a speedometer and tachometer in three [styles](docs/images/gauge-styles.png) on the AltScreen. **USB GPS** sets the iPhone's own location over a USB cable, with no 80 km limit, and **Track playback** drives the car along a recorded GPX or VBO trip; two sample tracks come with the app.
 
@@ -70,13 +71,13 @@ See the [changelog](CHANGELOG.md) for changes between versions and the [1.1.4 re
 
   [Watch it at full frame rate (MP4)](docs/images/track-playback.mp4)
 
-- **Integrations** (experimental): another app on this PC can show the CarPlay picture from a shared texture, work CarPlay's controls, and drive the GPS car with its own position, speed, pedals, and steering wheel. See [Integrations](docs/INTEGRATIONS.md).
+- **Integrations** (experimental): another app on this PC can show the CarPlay picture from a shared texture, work CarPlay's controls, switch its car display between CarPlay and the car's own screen, drive the GPS car with its own position, speed, pedals, and steering wheel, and fill the gauges with its telemetry. See [Integrations](docs/INTEGRATIONS.md).
 
 Settings are in the app and in any browser on the PC at http://localhost:7529 (or from the local network when allowed), and save as you change them. Tested on Windows 11 with an iPhone 15 on iOS 18.6 and iOS 27.2.
 
 ## Controls
 
-Click to touch, use **Arrow keys** to move the focus, **Enter** or **Space** to select, and **Backspace** or **Esc** to go back. Press **Home** for the home screen, **F** for full screen, or **Ctrl+R** to reconnect.
+Click to touch, use **Arrow keys** to move the focus, **Enter** or **Space** to select, and **Backspace** or **Esc** to go back. Press **Home** for the home screen, **F** for full screen, **F1** for the settings, or **Ctrl+R** to reconnect. Gamepad and wheel buttons are bound on the Input page.
 
 <details>
 <summary>All keyboard shortcuts</summary>
@@ -84,6 +85,7 @@ Click to touch, use **Arrow keys** to move the focus, **Enter** or **Space** to 
 | Key                                       | Does                                                           |
 | ----------------------------------------- | -------------------------------------------------------------- |
 | Mouse                                     | touch                                                          |
+| F1                                        | open the settings; F1 again returns to CarPlay                 |
 | Arrows                                    | tilt the knob: move the focus                                  |
 | Tab / Shift+Tab, mouse wheel              | turn the knob                                                  |
 | Enter, Space                              | select                                                         |
@@ -91,11 +93,11 @@ Click to touch, use **Arrow keys** to move the focus, **Enter** or **Space** to 
 | Home                                      | home screen                                                    |
 | Ctrl+R                                    | reconnect                                                      |
 | S                                         | Siri                                                           |
-| F2                                        | drive the GPS car with the arrows or a gamepad                 |
+| F2                                        | drive mode: drive the GPS car with the arrows or a gamepad     |
 | F3 / F4                                   | answer / end a call                                            |
 | F7 / F8 / F9, or the keyboard's media keys | previous track / play or pause / next track                  |
 | F10                                       | show or hide the gauges                                        |
-| Shift+F10                                 | large or small gauges for the GPS car                          |
+| Shift+F10                                 | large or small gauges                                          |
 | F11                                       | AltScreen: switch between the HUD and the map                  |
 | Shift+F11                                 | AltScreen: move the arrival time and turn card                 |
 | F12                                       | save screenshots of CarPlay and the AltScreen                  |
@@ -109,7 +111,7 @@ Click to touch, use **Arrow keys** to move the focus, **Enter** or **Space** to 
 ## What's next
 
 - **Game bridge:** CarPlay on a screen in the game's car, with the iPhone navigating your drive in Assetto Corsa, Assetto Corsa EVO, Euro Truck Simulator 2, and American Truck Simulator.
-- **1.2 to 1.4:** first versions for macOS and Linux, and **CouchPlay** for Android TV.
+- **1.3 to 1.4:** first versions for Linux and macOS, and **CouchPlay** for Android TV.
 - **1.5+:** USB CarPlay and Android Auto.
 
 The order can change, and there are no dates. See the [roadmap](ROADMAP.md) for details.
@@ -126,7 +128,7 @@ ChairPlay is a hobby project I build and test on real hardware in my spare time.
 
 - Music uses AAC or, in Buffered mode, APAC for supported spatial content. The **Buffer** row shows **5.1** or **5.1 → stereo** during APAC playback. [Playback settings](docs/SETUP.md#music-playback).
 - USB CarPlay and hotspots shared by the PC are not supported.
-- Close ChairPlay through its window; force-closing an active session may require restarting the iPhone.
+- Close ChairPlay through its window: after a force-close, the iPhone may ignore new sessions until you turn its Bluetooth off and on.
 - Calls work best with headphones. Speaker echo cancellation is experimental and off by default.
 - Adjust volume in ChairPlay or Windows; the iPhone's volume buttons do not control CarPlay.
 
