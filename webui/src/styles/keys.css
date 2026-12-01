@@ -57,8 +57,8 @@
 
 /*
  * Remove's cross and Add's plus drawn as two strokes, centred on their box: a font's × and + sit by its own metrics,
- * off the middle, and are too thin to read at this size (owner, 2026-12-01). All three signs, Reset's arrow too, are
- * one size, about 10 px across, and one weight, 2 px (owner, 2026-12-01)
+ * off the middle (owner, 2026-12-01). They are as large as Reset's arrow beside them, about 10 px across, and as heavy:
+ * its 1.4 px line (ReconnectIcon) is the weight all three share (owner, 2026-12-01)
  */
 .shell .kbd-x::before,
 .shell .kbd-x::after,
@@ -69,8 +69,8 @@
   top: 50%;
   left: 50%;
   width: 12px;
-  height: 2px;
-  border-radius: 1px;
+  height: 1.4px;
+  border-radius: 0.7px;
   background: currentColor;
   transform: translate(-50%, -50%) rotate(45deg);
 }
@@ -225,11 +225,6 @@
 .shell .reset svg {
   width: 14px;
   height: 14px;
-}
-
-/* The arrow's line as heavy as the cross and the plus beside it (above); the toolbar's Reconnect keeps its own */
-.shell .reset svg path[stroke] {
-  stroke-width: 2px;
 }
 
 /* Reset all carries the same arrow round */
