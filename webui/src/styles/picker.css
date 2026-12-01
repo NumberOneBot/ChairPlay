@@ -1,0 +1,64 @@
+/*
+ * The open drop-down list, drawn by the page rather than Windows (the customizable select, appearance: base-select,
+ * WebView2 135 and later; owner, 2026-12-01). Classic's is a pop-up menu as macOS draws one: a raised panel rounded
+ * 10 px with a soft shadow, the item under the pointer filled with the accent and lettered white, a check before the
+ * chosen one. The field itself keeps its look (fields.css); Fluent's list is fluent/picker.css.
+ */
+.shell select.t,
+.shell select.t::picker(select) {
+  appearance: base-select;
+}
+
+/* The chosen item's name in the middle of the field's height, as the native list set it; base-select put it at the top */
+.shell select.t {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* The field's caret is its wrapper's (fields.css), not the select's own arrow */
+.shell select.t::picker-icon {
+  display: none;
+}
+
+.shell select.t::picker(select) {
+  min-width: anchor-size(width);
+  margin: 4px 0;
+  padding: 4px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--raised);
+  box-shadow:
+    0 0 0 1px var(--hair),
+    0 8px 24px rgb(0 0 0 / 40%);
+  color: var(--text);
+}
+
+.shell select.t option {
+  gap: 4px;
+  min-height: 24px;
+  padding: 0 12px 0 6px;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: 12px var(--ui);
+  white-space: nowrap;
+}
+
+.shell select.t option:hover,
+.shell select.t option:focus-visible {
+  outline: 0;
+  background: var(--accent-fill);
+  color: #fff;
+}
+
+/* The check before the chosen item, in the accent, white on the hovered one */
+.shell select.t option::checkmark {
+  width: 12px;
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+.shell select.t option:hover::checkmark,
+.shell select.t option:focus-visible::checkmark {
+  color: inherit;
+}

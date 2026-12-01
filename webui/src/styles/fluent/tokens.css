@@ -33,6 +33,9 @@
   --f-knob: #cecece;
   --f-nav-sel: rgb(255 255 255 / 6%);
   --f-nav-hover: rgb(255 255 255 / 4%);
+  /* The flyouts' panel and edge (picker.css), dark */
+  --f-flyout: #2c2c2c;
+  --f-flyout-edge: rgb(0 0 0 / 20%);
   --f-bar-line: rgb(0 0 0 / 35%);
   --well: var(--f-fill);
   --well-edge: var(--f-stroke);
@@ -93,6 +96,8 @@
   --f-knob: rgb(0 0 0 / 60%);
   --f-nav-sel: rgb(0 0 0 / 4%);
   --f-nav-hover: rgb(0 0 0 / 2.5%);
+  --f-flyout: #f9f9f9;
+  --f-flyout-edge: rgb(0 0 0 / 6%);
   --f-bar-line: rgb(0 0 0 / 8%);
   --track: rgb(0 0 0 / 3%);
   --hair: rgb(0 0 0 / 8%);

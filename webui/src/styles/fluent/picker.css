@@ -1,0 +1,59 @@
+/*
+ * Fluent's drop-down list (picker.css makes it the page's to draw): the ComboBox's flyout, a panel on the flyout's
+ * grey rounded 8 px with an edge and a shadow, items rounded 4 px a little in from it, a faint fill under the pointer,
+ * and the chosen one marked as the section list marks its item, a faint plate and the accent's pill at its left. The
+ * field's caret is the ComboBox's chevron.
+ */
+:where(:root[data-skin='fluent']) .shell select.t::picker(select) {
+  margin: 4px 0;
+  padding: 2px 0;
+  border: 1px solid var(--f-flyout-edge);
+  border-radius: 8px;
+  background: var(--f-flyout);
+  box-shadow: 0 8px 16px rgb(0 0 0 / 26%);
+}
+
+:where(:root[data-skin='fluent']) .shell select.t option {
+  position: relative;
+  min-height: 28px;
+  margin: 2px 4px;
+  padding: 0 12px;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+:where(:root[data-skin='fluent']) .shell select.t option:hover,
+:where(:root[data-skin='fluent']) .shell select.t option:focus-visible {
+  background: var(--f-fill-hover);
+  color: var(--text);
+}
+
+:where(:root[data-skin='fluent']) .shell select.t option:checked {
+  background: var(--f-nav-sel);
+}
+
+:where(:root[data-skin='fluent']) .shell select.t option::checkmark {
+  display: none;
+}
+
+:where(:root[data-skin='fluent']) .shell select.t option:checked::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 3px;
+  height: 16px;
+  margin-top: -8px;
+  border-radius: 2px;
+  background: var(--f-accent);
+}
+
+/* The chevron, as the ComboBox's, for the triangle */
+:where(:root[data-skin='fluent']) .shell .caret::after {
+  top: 10px;
+  right: 10px;
+  width: 10px;
+  height: 6px;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    no-repeat;
+}

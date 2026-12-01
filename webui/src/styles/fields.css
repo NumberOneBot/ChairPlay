@@ -118,12 +118,6 @@
   pointer-events: none;
 }
 
-/* The open list: WebView2 draws it light under a translucent field, so its choices get the dark of iOS's menus */
-.shell select.t option {
-  background-color: rgb(from var(--line) calc(r + 2) calc(g + 2) b);
-  color: var(--text);
-}
-
 .shell select.t:hover:not(:disabled, :focus-visible) {
   border-color: color-mix(in srgb, var(--text) 26%, transparent);
 }
