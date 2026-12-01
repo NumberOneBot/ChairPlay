@@ -48,6 +48,8 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
+  /* Over the next chip, which came after it and covered half of it with its translucent fill (owner, 2026-12-01) */
+  z-index: 2;
   /* Coloured by what it does: removing red, adding green, resetting orange, on the glyph (owner, 2026-12-01) */
   /* Dark under the red, which a light ground washed out (owner, 2026-12-01) */
   background: var(--bg);
@@ -166,12 +168,14 @@
   display: none;
   align-items: center;
   justify-content: center;
-  width: 21px;
-  height: 21px;
+  /* A keycap as the chips beside it are, their size and the dark line under them, so the frames line up (owner, 2026-12-01) */
+  width: 22px;
+  height: 22px;
   padding: 0;
   border: 0;
   border-radius: 6px;
   background: color-mix(in srgb, var(--fill) 24%, transparent);
+  box-shadow: inset 0 -1px 0 rgb(0 0 0 / 45%);
   color: var(--green);
   cursor: default;
 }
@@ -189,16 +193,26 @@
   color: var(--dim);
 }
 
-/* A changed action's way back to its defaults: an arrow round over the row's right end, on the hovered row only,
-   on a ground of its own over whatever is there (owner, 2026-12-01), taking no room from the keys */
+/* A changed action's way back to its defaults: an arrow round at the row's left end, over the label column's empty
+   left (the labels stand right), on the hovered row only, on a ground of its own (owner, 2026-12-01), taking no room
+   from the keys */
 .shell .keys-row {
   position: relative;
+}
+
+/*
+ * Each row cuts its keys off at its right end, where long gamepad names ran out of it (owner, 2026-12-01); above,
+ * below, and to the left, where Remove's badge and Reset stand out of the keys, nothing is cut. Not while the row awaits
+ * an input: the veil it dims the window with would be cut with it
+ */
+.shell .keys-row:not(:has(.input-wait-veil)) > .ctl {
+  clip-path: inset(-12px 0 -12px -100vw);
 }
 
 .shell .reset {
   position: absolute;
   top: 50%;
-  right: 4px;
+  left: 4px;
   display: none;
   align-items: center;
   justify-content: center;
