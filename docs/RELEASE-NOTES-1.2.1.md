@@ -1,12 +1,14 @@
 # ChairPlay 1.2.1
 
-This update tells you on the desktop when a call comes in, when the iPhone speaks a navigation prompt, and when it sounds or reads out a notification: calls go to Windows' notifications, the CarPlay window's taskbar button flashes, and with a switch on, the window comes to the front.
+This update tells you on the desktop when a call comes in, when the iPhone speaks a navigation prompt, and when it sounds or reads out a notification: calls go to Windows' notifications, the CarPlay window's taskbar button flashes, and with a switch on, the window comes to the front. The settings can also take Windows 11's look, and an accent color of your choice.
 
 ## What's changed
 
 - **Calls in Windows' notifications.** Each incoming call leaves one notification in Windows' notification center, with the caller's name and number: incoming, then answered, missed, or declined. It pops up on screen, with **Answer** and **Decline**, only while the CarPlay window isn't in front and **Bring to front on a call** is off; otherwise CarPlay shows the call already.
 - **Navigation prompts.** While the iPhone ducks the music to speak a navigation prompt, the CarPlay window's taskbar button flashes.
 - **Notifications (experimental).** A notification's sound, or Siri reading a message out, flashes the taskbar button meanwhile, and **Bring to front on a notification** brings the window to the front. ChairPlay tells a notification by its sound or by Siri alone, so CarPlay must sound it: in CarPlay, open Settings > Announce Messages and turn on Announce Messages; select Turn on Announcements there for Siri to read them.
+- **Fluent skin.** Under **Application > Skin**, Fluent gives the settings Windows 11's look, light, dark, or following Windows with **System**; Classic keeps ChairPlay's look and its six themes. The controls window stays dark in both.
+- **Accent color.** **Application > Accent** offers eight colors for chosen items and switches in the settings and the controls window.
 
 ## Install or update
 
