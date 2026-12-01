@@ -4,7 +4,7 @@ This update tells you on the desktop when a call comes in, when the iPhone speak
 
 ## What's changed
 
-- **Calls in Windows' notifications.** Each incoming call leaves one notification in Windows' notification center, with the caller's name and number: incoming, then answered, missed, or declined. It pops up on screen only while the CarPlay window isn't in front, where CarPlay shows the call already.
+- **Calls in Windows' notifications.** Each incoming call leaves one notification in Windows' notification center, with the caller's name and number: incoming, then answered, missed, or declined. It pops up on screen, with **Answer** and **Decline**, only while the CarPlay window isn't in front and **Bring to front on a call** is off; otherwise CarPlay shows the call already.
 
 - **Voice prompts.** While the iPhone ducks the music to speak, for a navigation prompt or Siri, the CarPlay window's taskbar button flashes. Turn on **Bring to front on a voice prompt** in the Windows group of the Application page to bring the window to the front as well.
 - **Notifications (experimental).** A notification's sound on the iPhone flashes the taskbar button while it plays, and **Bring to front on a notification** brings the window to the front. ChairPlay tells a notification by its sound alone, so CarPlay must sound it: in CarPlay, open Settings > Announce Messages, turn on Announce Messages, and select Turn on Announcements.

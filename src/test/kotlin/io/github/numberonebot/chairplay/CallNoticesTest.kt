@@ -15,7 +15,15 @@ import org.junit.Test
 class CallNoticesTest {
     private val shown = mutableListOf<CallNotice>()
     private var inFront = false
-    private val notices = CallNotices(show = { shown += it }, inFront = { inFront })
+    private var frontOnCall = false
+    private val notices = CallNotices(show = { shown += it }, inFront = { inFront }, frontOnCall = { frontOnCall })
+
+    // The window coming forward for the call shows CarPlay's own call screen: no pop-up beside it (owner, 2026-12-01).
+    @Test fun `with Bring to front on a call a ringing call goes to the notification center without popping up`() {
+        frontOnCall = true
+        notices.calls(listOf(call(CallStatus.RINGING)))
+        assertEquals(listOf(Triple("a", CallNotice.Kind.INCOMING, false)), kinds())
+    }
 
     private fun call(status: CallStatus, direction: CallDirection? = CallDirection.INCOMING, reason: DisconnectReason? = null) =
         Call("a", remoteId = "+380501234567", displayName = "Anna", status = status, direction = direction, disconnectReason = reason)
@@ -36,6 +44,15 @@ class CallNoticesTest {
         assertEquals(listOf(Triple("a", CallNotice.Kind.INCOMING, false)), kinds())
     }
 
+    // Answer and Decline only where nothing else offers them: the ringing call's pop-up, never a record (owner, 2026-12-01).
+    @Test fun `only the ringing call's pop-up has the call buttons`() {
+        notices.calls(listOf(call(CallStatus.RINGING)))
+        notices.calls(listOf(call(CallStatus.ACTIVE)))
+        inFront = true
+        notices.calls(listOf(call(CallStatus.RINGING).copy(id = "b")))
+        assertEquals(listOf(true, false, false), shown.map { it.buttons })
+    }
+
     @Test fun `a call that stops ringing unanswered is missed`() {
         notices.calls(listOf(call(CallStatus.RINGING)))
         notices.calls(emptyList())
@@ -54,6 +71,13 @@ class CallNoticesTest {
         notices.calls(listOf(call(CallStatus.ACTIVE, CallDirection.OUTGOING)))
         notices.calls(emptyList())
         assertEquals(emptyList<CallNotice>(), shown)
+    }
+
+    // An unknown caller's name is the iPhone's own spelling of the number: it is the number, shown once (owner, 2026-12-01).
+    @Test fun `a name that is the number spelled out is the number, not a name`() {
+        notices.calls(listOf(Call("a", remoteId = "+380732437234", displayName = "+380 (73) 243 72 34", status = CallStatus.RINGING)))
+        assertEquals(null, shown.last().name)
+        assertEquals("+380 (73) 243 72 34", shown.last().number)
     }
 
     // A session gone takes its calls along: one still ringing is missed.

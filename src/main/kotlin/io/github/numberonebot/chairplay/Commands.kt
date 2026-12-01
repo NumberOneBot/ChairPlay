@@ -30,14 +30,18 @@ internal fun runCommand(
     route: (AppLog) -> Unit = ::routeAllOutput,
 ): Int {
     route(appLog)
-    val prefix = when (args.firstOrNull()) {
-        "devices", "probe-bt" -> args[0]
+    val link = args.firstOrNull()?.takeIf { it.startsWith(LINK_SCHEME) }
+    val prefix = when {
+        link != null -> "link"
+        args.firstOrNull() in setOf("devices", "probe-bt") -> args[0]
         else -> "chairplay"
     }
     appLog.open(appDir.resolve("logs"), prefix)
-    return when (args.firstOrNull()) {
-        "devices" -> 0.also { listDevices() }
-        "probe-bt" -> if (probeBluetooth(args.getOrNull(1))) 0 else 1
+    return when {
+        // A call's notification's button: handed to the running ChairPlay, which goes on undisturbed.
+        link != null -> if (openLink(link, appDir)) 0 else 1
+        args.firstOrNull() == "devices" -> 0.also { listDevices() }
+        args.firstOrNull() == "probe-bt" -> if (probeBluetooth(args.getOrNull(1))) 0 else 1
         else -> 0.also { log("usage: devices | probe-bt [iphone-address] | run") }
     }
 }

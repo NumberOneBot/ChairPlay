@@ -12,6 +12,9 @@ import io.github.numberonebot.chairplay.data.DisconnectReason
 data class CallNotice(val tag: String, val kind: Kind, val name: String?, val number: String?, val popup: Boolean) {
     enum class Kind { INCOMING, ANSWERED, MISSED, DECLINED }
 
+    /** Answer and Decline: on the incoming call's notice that pops up, where the CarPlay window shows no call screen. */
+    val buttons: Boolean get() = popup && kind == Kind.INCOMING
+
     /** The notice's title and its lines, as Windows shows them. */
     fun texts(): List<String> {
         val title = when (kind) {
@@ -33,7 +36,12 @@ private val ENDING = setOf(CallStatus.DISCONNECTED, CallStatus.DISCONNECTING)
  * screen shows it already, and is replaced without a pop-up as the call is answered, then as it ends unanswered:
  * missed, or declined. An outgoing call has none. [show] hears each notice.
  */
-class CallNotices(private val show: (CallNotice) -> Unit, private val inFront: () -> Boolean) {
+class CallNotices(
+    private val show: (CallNotice) -> Unit,
+    private val inFront: () -> Boolean,
+    // Bring to front on a call: the window comes forward with CarPlay's call screen, so no pop-up beside it.
+    private val frontOnCall: () -> Boolean = { false },
+) {
     private enum class Stage { RINGING, ANSWERED }
 
     private val stages = HashMap<String, Stage>()
@@ -49,7 +57,8 @@ class CallNotices(private val show: (CallNotice) -> Unit, private val inFront: (
             when {
                 stage == null && call.status == CallStatus.RINGING -> {
                     stages[call.id] = Stage.RINGING
-                    show(notice(call, CallNotice.Kind.INCOMING, popup = !runCatching(inFront).getOrDefault(false)))
+                    val quiet = runCatching { inFront() || frontOnCall() }.getOrDefault(false)
+                    show(notice(call, CallNotice.Kind.INCOMING, popup = !quiet))
                 }
                 stage == Stage.RINGING && call.status in TALKING -> {
                     stages[call.id] = Stage.ANSWERED
@@ -75,6 +84,14 @@ class CallNotices(private val show: (CallNotice) -> Unit, private val inFront: (
         show(notice(call, kind, popup = false))
     }
 
-    private fun notice(call: Call, kind: CallNotice.Kind, popup: Boolean) =
-        CallNotice(call.id, kind, call.displayName?.takeIf(String::isNotBlank), call.remoteId?.takeIf(String::isNotBlank), popup)
+    private fun notice(call: Call, kind: CallNotice.Kind, popup: Boolean): CallNotice {
+        val name = call.displayName?.takeIf(String::isNotBlank)
+        val number = call.remoteId?.takeIf(String::isNotBlank)
+        // An unknown caller's name is the iPhone's spelling of the number ("+380 (73) 243 72 34"): the number, once.
+        val digits = { text: String -> text.filter(Char::isDigit) }
+        if (name != null && number != null && digits(name).isNotEmpty() && digits(name) == digits(number)) {
+            return CallNotice(call.id, kind, null, name, popup)
+        }
+        return CallNotice(call.id, kind, name, number, popup)
+    }
 }

@@ -80,7 +80,7 @@ internal fun watchPhoneData(
     // Each incoming call's notice in Windows' notifications, shown off the data's thread.
     val calls = CallNotices({ notice ->
         later.execute { runCatching { Platforms.current.callNotice(notice) }.onFailure { log("call notice not shown: $it") } }
-    }, inFront)
+    }, inFront, { behavior().frontOnCall })
     carPlay.bus.addListener { event ->
         val now = playing()
         if (wasPlaying.getAndSet(now) != now) controlsChanged()

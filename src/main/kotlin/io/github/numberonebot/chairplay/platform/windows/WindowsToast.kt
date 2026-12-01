@@ -3,6 +3,8 @@ package io.github.numberonebot.chairplay.platform.windows
 import com.sun.jna.Library
 import com.sun.jna.Native
 import com.sun.jna.WString
+import com.sun.jna.platform.win32.Advapi32Util
+import com.sun.jna.platform.win32.WinReg
 import io.github.numberonebot.chairplay.CallNotice
 import io.github.numberonebot.chairplay.update.UpdateToast
 import java.nio.file.Files
@@ -37,20 +39,49 @@ internal object WindowsToast {
     fun show(toast: UpdateToast) =
         checked(api.cpw_toast(WString(APP_ID), WString("ChairPlay"), icon(), WString(toastXml(toast))))
 
+    /**
+     * chairplay: links open ChairPlay.exe with the link, which hands it on to the running copy: the call buttons'. Once a
+     * run, under HKCU, which the uninstaller removes; a run through java.exe (a development run) has no exe to name.
+     */
+    private val links: Unit by lazy {
+        val exe = ProcessHandle.current().info().command().orElse("")
+        if (!exe.endsWith("ChairPlay.exe", ignoreCase = true)) return@lazy
+        val key = "Software\\Classes\\chairplay"
+        Advapi32Util.registryCreateKey(WinReg.HKEY_CURRENT_USER, "$key\\shell\\open\\command")
+        Advapi32Util.registrySetStringValue(WinReg.HKEY_CURRENT_USER, key, "", "URL:ChairPlay")
+        Advapi32Util.registrySetStringValue(WinReg.HKEY_CURRENT_USER, key, "URL Protocol", "")
+        Advapi32Util.registrySetStringValue(WinReg.HKEY_CURRENT_USER, "$key\\shell\\open\\command", "", "\"$exe\" \"%1\"")
+    }
+
     /** [notice] by its call's tag, replacing the one before for that call; shown on screen only with its popup. */
-    fun show(notice: CallNotice) = checked(api.cpw_toast_tagged(
-        WString(APP_ID), WString("ChairPlay"), icon(), WString(callXml(notice)), WString(notice.tag.take(64)), WString(CALLS),
-        if (notice.popup) 1 else 0,
-    ))
+    fun show(notice: CallNotice) {
+        // A registry refusal leaves the buttons dead, not the notice.
+        runCatching { links }
+        checked(api.cpw_toast_tagged(
+            WString(APP_ID), WString("ChairPlay"), icon(), WString(callXml(notice)), WString(notice.tag.take(64)), WString(CALLS),
+            if (notice.popup) 1 else 0,
+        ))
+    }
 
     private fun checked(result: Int) = check(result >= 0) { "Windows toast failed (HRESULT 0x${result.toUInt().toString(16)})" }
 }
 
-/** A call's notice in Windows' toast schema: its title and lines, nothing to click. */
+/**
+ * A call's notice in Windows' toast schema: its title and lines. The ringing call's pop-up carries Answer and Decline,
+ * opening chairplay: links, as a call scenario that stays on screen until one is chosen or the call goes on, silent:
+ * the iPhone rings already.
+ */
 internal fun callXml(notice: CallNotice): String {
     fun esc(text: String) = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
     val texts = notice.texts().joinToString("") { "<text>${esc(it)}</text>" }
-    return """<toast><visual><binding template="ToastGeneric">$texts</binding></visual></toast>"""
+    if (!notice.buttons) return """<toast><visual><binding template="ToastGeneric">$texts</binding></visual></toast>"""
+    // Coloured as a phone's: Answer green, Decline red (Windows 11; an older Windows draws them plain).
+    val actions = listOf(Triple("Answer", "call/answer", "Success"), Triple("Decline", "call/decline", "Critical"))
+        .joinToString("") { (label, path, style) ->
+            """<action content="$label" activationType="protocol" arguments="chairplay:$path" hint-buttonStyle="$style"/>"""
+        }
+    return """<toast scenario="incomingCall" useButtonStyle="true"><visual><binding template="ToastGeneric">$texts</binding></visual>""" +
+        """<actions>$actions</actions><audio silent="true"/></toast>"""
 }
 
 /** [toast] in Windows' toast schema (ToastGeneric), its buttons and body opening their pages by protocol. */

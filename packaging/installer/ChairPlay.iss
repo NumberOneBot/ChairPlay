@@ -78,6 +78,8 @@ Name: "{autodesktop}\ChairPlay"; Filename: "{app}\ChairPlay.exe"; Tasks: desktop
 [Registry]
 ; The app registers its ID for the update toast itself (WindowsToast.kt); uninstalling removes it.
 Root: HKCU; Subkey: "Software\Classes\AppUserModelId\NumberOneBot.ChairPlay"; Flags: uninsdeletekey dontcreatekey
+; So does it the chairplay: links of a call's notification's buttons (WindowsToast.kt).
+Root: HKCU; Subkey: "Software\Classes\chairplay"; Flags: uninsdeletekey dontcreatekey
 
 [Run]
 Filename: "{app}\ChairPlay.exe"; Description: "{cm:LaunchProgram,ChairPlay}"; Flags: postinstall nowait skipifsilent
