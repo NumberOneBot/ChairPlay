@@ -6,6 +6,7 @@ import com.sun.jna.platform.win32.WinDef.HWND
 import com.sun.jna.platform.win32.WinUser
 import io.github.numberonebot.chairplay.platform.CloseWatch
 import io.github.numberonebot.chairplay.platform.MenuItem
+import io.github.numberonebot.chairplay.platform.TitleBarLook
 import io.github.numberonebot.chairplay.platform.WindowHooks
 import org.lwjgl.glfw.GLFWNativeWin32.glfwGetWin32Window
 
@@ -14,6 +15,8 @@ internal class WindowsWindowHooks : WindowHooks {
     override fun nativeHandle(window: Long): Long = glfwGetWin32Window(window)
 
     override fun paintTitleBar(window: Long, dialog: Boolean) = TitleBar.paint(nativeHandle(window), dialog)
+
+    override fun titleBarLook(window: Long, look: TitleBarLook) = TitleBar.look(nativeHandle(window), look)
 
     override fun watchClose(window: Long): CloseWatch {
         val source = CloseSource().apply { watch(nativeHandle(window)) }

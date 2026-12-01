@@ -92,6 +92,10 @@ internal class FakeWindowHooks(var closedByUser: Boolean = false) : WindowHooks 
         calls += "paintTitleBar($window, $dialog)"
     }
 
+    override fun titleBarLook(window: Long, look: TitleBarLook) {
+        calls += "titleBarLook($window, $look)"
+    }
+
     override fun watchClose(window: Long): CloseWatch {
         calls += "watchClose($window)"
         return CloseWatch { closedByUser }

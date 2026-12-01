@@ -10,6 +10,7 @@ import io.github.numberonebot.chairplay.config.WindowPlacementStore
 import io.github.numberonebot.chairplay.config.WindowSize
 import io.github.numberonebot.chairplay.config.altscreenTitle
 import io.github.numberonebot.chairplay.config.fittedTo
+import io.github.numberonebot.chairplay.config.titleBarLook
 import io.github.numberonebot.chairplay.media.VideoWindow
 import java.nio.file.Path
 
@@ -32,6 +33,9 @@ internal class AppWindows(dir: Path, config: DesktopConfig, mainTitle: String) {
      * another virtual desktop (a user's report on 1.1.4).
      */
     val tray: AppTray
+
+    /** The settings as the start read them and the saves changed them, for the main window's title bar (ui.*). */
+    private var look = config.values
 
     init {
         val placements = WindowPlacementStore(dir)
@@ -81,9 +85,14 @@ internal class AppWindows(dir: Path, config: DesktopConfig, mainTitle: String) {
             }
         }
         tray = AppTray(main, listOf(altscreen, controls)).also { it.enabled(config.windowBehavior.tray) }
+        main.commands.titleBar(titleBarLook(look))
     }
 
     fun saved(changes: Map<String, String>) {
+        if (changes.keys.any { it.startsWith("ui.") }) {
+            look = look + changes
+            main.commands.titleBar(titleBarLook(look))
+        }
         changes["window.tray"]?.let { tray.enabled(it == "true") }
         changes["window.always.on.top"]?.let { main.commands.setAlwaysOnTop(it == "true") }
         changes["altscreen.always.on.top"]?.let { altscreen.commands.setAlwaysOnTop(it == "true") }

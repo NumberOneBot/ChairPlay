@@ -7,6 +7,16 @@ fun interface CloseWatch {
 }
 
 /**
+ * A title bar's look: dark, or light on [ground] (0xRRGGBB) with dark text; with [followsSystem], light only while
+ * Windows' apps are.
+ */
+data class TitleBarLook(val ground: Int? = null, val followsSystem: Boolean = false) {
+    companion object {
+        val DARK = TitleBarLook()
+    }
+}
+
+/**
  * What the system adds to the app's GLFW windows beyond GLFW, each [window] a GLFW handle. Every call runs on the GL
  * thread, which pumps the window's messages.
  */
@@ -14,8 +24,11 @@ interface WindowHooks {
     /** The system's own handle of [window], for a native view to attach to. */
     fun nativeHandle(window: Long): Long
 
-    /** Paints the title bar dark; a [dialog] window, of a fixed size, keeps only its close button. */
+    /** Paints the title bar in its [titleBarLook], dark until given one; a [dialog] window, of a fixed size, keeps only its close button. */
     fun paintTitleBar(window: Long, dialog: Boolean)
+
+    /** Gives the title bar [look], at once or as [paintTitleBar] first paints it. */
+    fun titleBarLook(window: Long, look: TitleBarLook)
 
     /** Follows the window's messages from now on, to tell its close button from a close asked from outside. */
     fun watchClose(window: Long): CloseWatch

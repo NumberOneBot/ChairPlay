@@ -30,6 +30,7 @@ import io.github.numberonebot.chairplay.platform.RfcommLink
 import io.github.numberonebot.chairplay.platform.SpatialOutputs
 import io.github.numberonebot.chairplay.platform.SystemAudio
 import io.github.numberonebot.chairplay.platform.SystemPage
+import io.github.numberonebot.chairplay.platform.TitleBarLook
 import io.github.numberonebot.chairplay.platform.WindowHooks
 import io.github.numberonebot.chairplay.ui.FirewallStatus
 import io.github.numberonebot.chairplay.ui.WebViewBackend
@@ -75,6 +76,7 @@ private object MacWindows : WindowHooks {
     override fun nativeHandle(window: Long): Long = notReady()
 
     override fun paintTitleBar(window: Long, dialog: Boolean) = notReady()
+    override fun titleBarLook(window: Long, look: TitleBarLook) = notReady()
 
     override fun watchClose(window: Long): CloseWatch = notReady()
 

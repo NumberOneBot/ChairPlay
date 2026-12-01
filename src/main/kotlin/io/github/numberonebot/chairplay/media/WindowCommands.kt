@@ -1,6 +1,7 @@
 package io.github.numberonebot.chairplay.media
 
 import io.github.numberonebot.chairplay.platform.MenuItem
+import io.github.numberonebot.chairplay.platform.TitleBarLook
 import io.github.numberonebot.chairplay.platform.WindowHooks
 import org.lwjgl.glfw.GLFW.*
 import java.util.concurrent.atomic.AtomicReference
@@ -11,6 +12,7 @@ class WindowCommands internal constructor(private val wake: () -> Unit, private 
     private val topmost = AtomicReference<Boolean?>()
     private val flashing = AtomicReference<Boolean?>()
     private val tray = AtomicReference<Boolean?>()
+    private val titleBar = AtomicReference<TitleBarLook?>()
 
     /** Runs on the GL thread as the window is minimized (true) or comes back from minimized (false). */
     @Volatile
@@ -28,6 +30,9 @@ class WindowCommands internal constructor(private val wake: () -> Unit, private 
     /** Hides the window, minimized and off the taskbar, for the system tray ([on]), or brings it back. */
     fun tray(on: Boolean) { tray.set(on); wake() }
 
+    /** Gives the title bar [look], from the window's opening if asked before it. */
+    fun titleBar(look: TitleBarLook) { titleBar.set(look); wake() }
+
     /** Items for the window's own menu (its title bar icon's), set before it opens; none adds nothing. */
     internal var menu: List<MenuItem> = emptyList()
 
@@ -35,6 +40,7 @@ class WindowCommands internal constructor(private val wake: () -> Unit, private 
     internal fun open(window: Long) {
         glfwSetWindowIconifyCallback(window) { _, minimized -> onMinimized(minimized) }
         applyTopmost(window)
+        applyTitleBar(window)
         if (menu.isNotEmpty()) runCatching { hooks.menu(window, menu) }
     }
 
@@ -44,6 +50,11 @@ class WindowCommands internal constructor(private val wake: () -> Unit, private 
         applyTopmost(window)
         flashing.getAndSet(null)?.let { on -> runCatching { hooks.flash(window, on) } }
         tray.getAndSet(null)?.let { on -> applyTray(window, on) }
+        applyTitleBar(window)
+    }
+
+    private fun applyTitleBar(window: Long) {
+        titleBar.getAndSet(null)?.let { look -> runCatching { hooks.titleBarLook(window, look) } }
     }
 
     private fun applyTopmost(window: Long) {

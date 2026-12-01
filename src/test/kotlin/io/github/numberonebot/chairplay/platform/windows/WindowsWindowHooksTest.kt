@@ -1,6 +1,7 @@
 package io.github.numberonebot.chairplay.platform.windows
 
 import io.github.numberonebot.chairplay.input.MediaKeys
+import io.github.numberonebot.chairplay.platform.TitleBarLook
 import com.sun.jna.Library
 import com.sun.jna.Native
 import com.sun.jna.Pointer
@@ -98,6 +99,18 @@ class WindowsWindowHooksTest {
         assertEquals(0, User32.INSTANCE.GetWindowLong(hwnd, WinUser.GWL_STYLE) and (WS_MINIMIZEBOX or WS_MAXIMIZEBOX))
     }
 
+    // Under a light settings page the title bar leaves dark mode, before or after the window is painted, and comes back.
+    @Test
+    fun `a light title bar leaves dark mode and a dark one takes it again`() = withWindow { window ->
+        hooks.titleBarLook(window, TitleBarLook(ground = 0xF2F2F7))
+        hooks.paintTitleBar(window, dialog = false)
+        assertEquals(0, darkMode(window))
+        send(window, WM_NCPAINT, 1, 0)
+
+        hooks.titleBarLook(window, TitleBarLook.DARK)
+        assertEquals(1, darkMode(window))
+    }
+
     // The frame's ground is blackened after the window's own WM_NCPAINT; every message still reaches GLFW's procedure.
     @Test
     fun `a painted window paints its frame and still answers its messages`() = withWindow { window ->
@@ -116,6 +129,12 @@ class WindowsWindowHooksTest {
         companion object {
             val INSTANCE: Dwm = Native.load("dwmapi", Dwm::class.java)
         }
+    }
+
+    private fun darkMode(window: Long): Int {
+        val dark = IntByReference()
+        assertEquals(0, Dwm.INSTANCE.DwmGetWindowAttribute(Pointer(hooks.nativeHandle(window)), DWMWA_USE_IMMERSIVE_DARK_MODE, dark, Int.SIZE_BYTES))
+        return dark.value
     }
 
     private fun send(window: Long, message: Int, wParam: Long, lParam: Long): Long =
