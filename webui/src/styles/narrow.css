@@ -1,11 +1,11 @@
 /* A narrow settings window: rows that stack and wrap */
 
 /*
- * In a window as narrow as the toolbar's icons-only form, the page is one column: each label over its controls, which
- * take the page's width, wrap rather than run past its edge, and keep the longer segmented groups within it. Last in
- * the file, so it outweighs the rows', steps', and groups' own rules.
+ * In a window under 640 px (owner, 2026-12-01), as narrow as the toolbar's icons-only form, the page is one column:
+ * each label over its controls, which take the page's width, wrap rather than run past its edge, and keep the longer
+ * segmented groups within it. Last in the file, so it outweighs the rows', steps', and groups' own rules.
  */
-@container shell (max-width: 529px) {
+@container shell (max-width: 639px) {
   .shell .row,
   .shell .step .row {
     grid-template-columns: minmax(0, 1fr);
@@ -13,9 +13,10 @@
     padding: 4px 0;
   }
 
+  /* 8 px between a label and the controls under it, which 4 px left too close (owner, 2026-12-01) */
   .shell .row > label,
   .shell .step .row > label {
-    padding: 0 0 4px;
+    padding: 0 0 8px;
     text-align: left;
   }
 

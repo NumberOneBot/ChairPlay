@@ -146,7 +146,7 @@
  * Beside its label, such a row grows downwards: its controls (24 px, keys 22 px) and its label keep the places they
  * have centred in a row without the reason (34 px, keys 32 px).
  */
-@container shell (min-width: 530px) {
+@container shell (min-width: 640px) {
   .shell .row:has(> .ctl > .errtext) {
     align-items: start;
   }

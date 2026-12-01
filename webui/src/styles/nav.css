@@ -106,7 +106,7 @@
  * named when hovered: 30 px squares 2 px apart in 2 px of padding, the panel as far from the edges as the narrow bar's
  * buttons are from its own; the icons smaller to keep clear of the squares' edges.
  */
-@container shell (max-width: 529px) {
+@container shell (max-width: 639px) {
   .shell .body {
     --bar-height: 40px;
     --nav-gap: 3px;
