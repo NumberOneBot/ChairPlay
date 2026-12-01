@@ -22,12 +22,20 @@ class SkinSettingsTest {
         assertEquals(Applies.NOW, EditableSettings.applies("ui.theme"))
     }
 
-    // The HUD and the gauges take the accent as they start (Main.kt), so a new one waits for a restart.
+    // The accent colours the settings and the controls window only, which recolour at once; the HUD keeps its blue
+    // (owner, 2026-12-01).
     @Test
-    fun `the accent is a colour written #rrggbb and applies after restart`() {
+    fun `the accent is a colour written #rrggbb and applies at once`() {
         for (accent in listOf("#ff9f0a", "#52C4FF")) assertTrue(accent, accepted("ui.accent", accent))
         for (bad in listOf("blue", "#0a84f", "0a84ff", "#ff9f0a0")) assertTrue(bad, !accepted("ui.accent", bad))
-        assertEquals(Applies.RESTART, EditableSettings.applies("ui.accent"))
+        assertEquals(Applies.NOW, EditableSettings.applies("ui.accent"))
+    }
+
+    @Test
+    fun `an accent typed by hand falls back to the palette's blue`() {
+        assertEquals("#30d158", accentOf(" #30D158 "))
+        assertEquals("#52c4ff", accentOf("blue"))
+        assertEquals("#52c4ff", accentOf(null))
     }
 
     @Test

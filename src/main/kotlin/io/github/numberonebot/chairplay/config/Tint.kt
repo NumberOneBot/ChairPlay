@@ -30,3 +30,10 @@ fun skinOf(value: String?): String = value?.trim()?.lowercase()?.takeIf { it in 
 
 /** [value] as one of [THEMES]; [DEFAULT_THEME] for anything else. */
 fun themeOf(value: String?): String = value?.trim()?.lowercase()?.takeIf { it in THEMES } ?: DEFAULT_THEME
+
+/**
+ * ui.accent, the settings' and the controls window's, as #rrggbb in lower case; the palette's blue for anything else.
+ * The HUD keeps that blue whatever this is (owner, 2026-12-01).
+ */
+fun accentOf(value: String?): String =
+    value?.trim()?.lowercase()?.takeIf { Regex("#[0-9a-f]{6}").matches(it) } ?: DesktopConfig.DEFAULT_ACCENT

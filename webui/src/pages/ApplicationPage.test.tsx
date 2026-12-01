@@ -54,12 +54,12 @@ describe('Application page: skin and accent', () => {
     await waitFor(() => expect(backend.saved).toEqual([{ 'ui.accent': '#ff9f0a' }]))
   })
 
-  // The HUD and the gauges take the accent as the app starts.
-  it('marks a new accent as waiting for a restart', async () => {
+  // The accent colours the pages only and applies at once; the HUD keeps its blue (owner, 2026-12-01).
+  it('marks no restart beside the accent', async () => {
     await application(new FakeBackend(), { restartPending: ['ui.accent'] })
 
     const row = control('app-accent-ff9f0a', 'radio').closest('.row')!
-    expect(row.querySelector('[data-testid="restart-mark"]')).not.toBeNull()
+    expect(row.querySelector('[data-testid="restart-mark"]')).toBeNull()
   })
 })
 

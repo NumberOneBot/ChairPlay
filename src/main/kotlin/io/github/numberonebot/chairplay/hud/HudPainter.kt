@@ -44,7 +44,7 @@ class HudPainter(
     private val view: () -> HudView,
     private val log: (String) -> Unit = {},
     repaint: (() -> Unit)? = null,
-    /** ui.accent as 0xRRGGBB: the route's colour. */
+    /** The route's 0xRRGGBB: the palette's blue, whatever accent the settings take (owner, 2026-12-01). */
     accent: Int = 0x52C4FF,
 ) : WindowOverlay {
     internal val accentColor = 0xFF000000.toInt() or accent

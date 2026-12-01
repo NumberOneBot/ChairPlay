@@ -191,17 +191,6 @@ class DesktopConfig private constructor(private val dir: Path, startedWith: Desk
     /** system follows the system's dark mode, as windows, its old name, does; phone sends nothing and leaves it to the iPhone. */
     val theme: Theme = settings.choiceSetting("display.theme", Theme.SYSTEM, Theme.entries.associateBy { it.name.lowercase() })
 
-    /**
-     * ui.accent: the accent colour of the screens, the controls window, and the HUD, written #rrggbb; every lighter or
-     * fainter shade of it is made from it.
-     */
-    val accentText: String = (settings.getProperty("ui.accent")?.trim()?.ifEmpty { null } ?: DEFAULT_ACCENT).lowercase().also {
-        require(Regex("#[0-9a-f]{6}").matches(it)) { "ui.accent must be a colour written #rrggbb, such as $DEFAULT_ACCENT, not $it" }
-    }
-
-    /** [accentText] as 0xRRGGBB. */
-    val accent: Int = accentText.drop(1).toInt(16)
-
     /** ui.port: where the settings' page is served. */
     val uiServer: UiServerSettings = settings.uiServerSettings()
 

@@ -48,8 +48,8 @@ object EditableSettings {
         "ui.tint" to choice(*TINTS.toTypedArray(), applies = Applies.NOW),
         "ui.skin" to choice(*SKINS.toTypedArray(), applies = Applies.NOW),
         "ui.theme" to choice(*THEMES.toTypedArray(), applies = Applies.NOW),
-        // The HUD and the gauges take it as they start (Main.kt).
-        "ui.accent" to Setting(Applies.RESTART, caseless = true) {
+        // The settings' and the controls window's only: the HUD keeps its blue (owner, 2026-12-01).
+        "ui.accent" to Setting(Applies.NOW, caseless = true) {
             if (Regex("#[0-9a-fA-F]{6}").matches(it.trim())) null else "Enter a color written #rrggbb, such as ${DesktopConfig.DEFAULT_ACCENT}"
         },
         "ui.network" to switch(Applies.RESTART),

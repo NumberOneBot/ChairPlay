@@ -3,7 +3,6 @@ import type { AppState } from '../api'
 import { Group, Row, Segmented, type Choice } from '../shell/controls'
 import { Swatches } from '../shell/Swatches'
 import type { Settings } from '../shell/useSettings'
-import { Changed, pendingOf } from './parts'
 
 /** ui.skin: ChairPlay's own look, or Windows 11's Fluent (owner, 2026-12-01). */
 const SKINS: readonly Choice[] = [
@@ -41,8 +40,8 @@ const ACCENTS: readonly Choice[] = [
 ]
 
 /**
- * The look: the skin, its theme (Classic's tints or Fluent's light and dark), and the accent, which the HUD takes too
- * and which therefore applies after a restart.
+ * The look: the skin, its theme (Classic's tints or Fluent's light and dark), and the accent of the settings and the
+ * controls window, all at once; the HUD keeps its blue whatever the accent (owner, 2026-12-01).
  */
 export function AppearanceSettings({ state, settings }: { state: AppState; settings: Settings }) {
   const save = (key: string) => (value: string) => settings.save({ [key]: value })
@@ -72,7 +71,7 @@ export function AppearanceSettings({ state, settings }: { state: AppState; setti
           />
         )}
       </Row>
-      <Row label="Accent" title="The color of chosen items, switches, and the HUD's route; applies after restart">
+      <Row label="Accent" title="The color of chosen items and switches in the settings and the controls window">
         <Swatches
           label="Accent"
           value={settings.value('ui.accent') || state.accent}
@@ -80,7 +79,6 @@ export function AppearanceSettings({ state, settings }: { state: AppState; setti
           onChange={save('ui.accent')}
           testId="app-accent"
         />
-        <Changed keys={['ui.accent']} pending={pendingOf(state)} />
       </Row>
     </>
   )

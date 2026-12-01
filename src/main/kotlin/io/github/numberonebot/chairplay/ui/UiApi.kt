@@ -1,6 +1,5 @@
 package io.github.numberonebot.chairplay.ui
 
-import io.github.numberonebot.chairplay.config.DesktopConfig
 import io.github.numberonebot.chairplay.config.WindowSize
 import io.github.numberonebot.chairplay.gps.GpsCommands
 import io.github.numberonebot.chairplay.platform.LocationResult
@@ -134,8 +133,6 @@ data class SetupInfo(
     val settingsFile: Path,
     val displayWidth: Int,
     val displayHeight: Int,
-    /** ui.accent, #rrggbb, which the pages colour themselves from. */
-    val accent: String = DesktopConfig.DEFAULT_ACCENT,
 )
 
 /** The sound devices by the names audio.output and audio.input match against. */

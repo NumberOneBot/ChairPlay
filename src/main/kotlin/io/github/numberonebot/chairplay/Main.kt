@@ -236,7 +236,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     // call flashes the CarPlay window's taskbar button, and brings the window forward with window.front.on.call.
     appControls.playing = { active.get() != null && carPlay.bus.snapshot().nowPlaying?.playing == true }
     watchPhoneData(carPlay, appControls.playing, { controlsChanged.get()() }, window, { appControls.inFront(window) }) { config.now().windowBehavior }
-    altView.paint(carPlay.bus, driving, config.accent)
+    altView.paint(carPlay.bus, driving)
     val connection = carPlay.connection
     restartBootstrap.set(connection::restart)
     sessionDropped.set {

@@ -31,7 +31,7 @@ import kotlin.math.roundToInt
 class GaugePainter(
     private val view: () -> GaugeView?,
     private val log: (String) -> Unit = {},
-    /** ui.accent as 0xRRGGBB: the needles and their sweep. */
+    /** The needles' and their sweep's 0xRRGGBB: the palette's blue, whatever accent the settings take (owner, 2026-12-01). */
     accent: Int = 0x52C4FF,
     private val motion: GaugeMotion = GaugeMotion(),
     /** How small the small wells are in a window of the given width and height, in the large ones' size. */

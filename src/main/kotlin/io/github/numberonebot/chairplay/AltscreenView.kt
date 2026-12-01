@@ -248,12 +248,12 @@ internal class AltscreenView(
     }
 
     /**
-     * The AltScreen's HUD shows [bus]'s route, song and call, drawn again when it changes, in the [accent] (ui.accent),
+     * The AltScreen's HUD shows [bus]'s route, song and call, drawn again when it changes, in its own blue,
      * with the GPS car's speedometer and tachometer over whatever the AltScreen shows while [driving] drives it.
      * CHAIRPLAY_HUD_DEMO plays a made-up route in place of the iPhone's guidance, beside its song, for watching the
      * maneuvers (HudDemo).
      */
-    fun paint(bus: PhoneDataBus, driving: Driving, accent: Int) {
+    fun paint(bus: PhoneDataBus, driving: Driving) {
         HudDemo.fromEnvironment()?.let { demo ->
             hudDemo.set((if (demo.lanes) "lanes" else "maneuvers") to demo.start(window::repaint) { name ->
                 window.screenshot { image -> saveScreenshot(image, dir, ::log, "altscreen-demo-$name") }
@@ -266,11 +266,11 @@ internal class AltscreenView(
             val snapshot = bus.snapshot().let { live -> demo?.over(live) ?: live }
             val state = if (hudShowsSession(content, active() != null, demo != null)) hudState(snapshot) else HudState()
             HudView(demo != null || active() != null, state, snapshot.artwork, gaugeMotion.there, gaugeMotion.smallness)
-        }, ::log, window::repaint, accent)
+        }, ::log, window::repaint)
         bus.addListener { if (window.hud) window.repaint() }
         // The gauges' demo in place of drive mode's gauges while it plays.
         val gaugeDemo = GaugeDemo(driving).also { demos.gauges = it }
-        window.topLayer = GaugePainter({ gaugeDemo.view() ?: driving.gauges() }, ::log, accent, gaugeMotion, ::smallWellScale)
+        window.topLayer = GaugePainter({ gaugeDemo.view() ?: driving.gauges() }, ::log, motion = gaugeMotion, smallScale = ::smallWellScale)
     }
 
     /** The Experiments page's demos: the HUD's and the gauges'. */

@@ -98,10 +98,14 @@ class UiControllerTest : UiControllerFixture() {
         assertEquals(false, controller(autoconnect = false).state()["waiting"])
     }
 
-    // The pages colour themselves from it.
+    // The pages colour themselves from it, at once (owner, 2026-12-01).
     @Test
-    fun `the state carries the accent colour`() {
-        assertEquals("#52c4ff", controller().state()["accent"])
+    fun `the state carries the accent colour as last saved`() {
+        val ui = controller()
+        assertEquals("#52c4ff", ui.state()["accent"])
+
+        ui.saveSettings(mapOf("ui.accent" to "#FF9F0A"))
+        assertEquals("#ff9f0a", ui.state()["accent"])
     }
 
     // The About page's Version group.

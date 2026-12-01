@@ -9,7 +9,6 @@ import io.github.numberonebot.chairplay.media.decibelGain
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.nio.file.Files
@@ -60,18 +59,6 @@ class DesktopConfigTest {
         assertEquals(first.publicKeyHex, second.publicKeyHex)
     }
 
-    // One accent colour for the screens, the controls window, and the HUD; everything lighter or fainter is made from it.
-    @Test
-    fun `the accent colour is the maneuvers' blue unless set`() {
-        assertEquals(0x52C4FF, configWith().accent)
-        assertEquals(0x30D158, configWith("ui.accent=#30d158").accent)
-        assertEquals("#30d158", configWith("ui.accent=#30d158").accentText)
-        assertEquals("#52c4ff", configWith().accentText)
-        for (bad in listOf("ui.accent=blue", "ui.accent=#0a84f", "ui.accent=0a84ff")) {
-            val error = assertThrows(IllegalArgumentException::class.java) { configWith(bad).accent }
-            assertTrue(error.message, "ui.accent" in error.message.orEmpty())
-        }
-    }
 
     // A file written by an older version gains the settings it lacks, after its own lines, which stay as they were.
     @Test

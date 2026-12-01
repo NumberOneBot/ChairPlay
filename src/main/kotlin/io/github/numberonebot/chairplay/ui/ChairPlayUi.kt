@@ -137,7 +137,6 @@ class ChairPlayUi(
             settingsFile = dir.resolve(DesktopConfig.SETTINGS_FILE),
             displayWidth = config.displayWidth,
             displayHeight = config.displayHeight,
-            accent = config.accentText,
         ),
         actions,
         log,

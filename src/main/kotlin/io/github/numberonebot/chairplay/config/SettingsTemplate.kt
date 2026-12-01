@@ -34,8 +34,8 @@ private val SETTING_BLOCKS = listOf(
     ),
     SettingBlock("Use the keyboard to type in CarPlay when the iPhone requests text input; reconnect to apply.", "keyboard.text.input" to "true"),
     SettingBlock(
-        "The accent colour of the screens, the controls window, and the HUD, written #rrggbb; its lighter and\n" +
-            "fainter shades are made from it.",
+        "The accent color of the settings and the controls window (Accent), written #rrggbb; its lighter and fainter\n" +
+            "shades are made from it. The HUD keeps its own blue.",
         "ui.accent" to DEFAULT_ACCENT,
     ),
     SettingBlock(

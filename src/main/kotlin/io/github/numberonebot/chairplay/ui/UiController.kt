@@ -245,7 +245,7 @@ class UiController(
             "controls" to controls?.state(),
             "controlsKeys" to (values["ui.controls.keys"]?.trim() == "true"),
             "setupDone" to setupDone,
-            *settingsApi.appearance(setup.accent),
+            *settingsApi.appearance(),
             "about" to places.aboutPage,
             "updateAvailable" to newerRelease(values[LATEST_RELEASE], about.version, values[LATEST_RELEASE_DATE], about.app?.date),
             "reconnectPending" to state.reconnectPending.sorted(),
