@@ -52,11 +52,15 @@
   line-height: 20px;
 }
 
-:where(:root[data-skin='fluent']) .shell input.t,
-:where(:root[data-skin='fluent']) .shell select.t,
-:where(:root[data-skin='fluent']) .shell .pre,
 :where(:root[data-skin='fluent']) .shell .btn {
   font-size: 14px;
+}
+
+/* What is typed or chosen in a field, a size under the page's (owner, 2026-12-01) */
+:where(:root[data-skin='fluent']) .shell input.t,
+:where(:root[data-skin='fluent']) .shell select.t,
+:where(:root[data-skin='fluent']) .shell .pre {
+  font-size: 13px;
 }
 
 /* Hints in Fluent's Caption, 12/16: the body's 20 px line spread them apart */
