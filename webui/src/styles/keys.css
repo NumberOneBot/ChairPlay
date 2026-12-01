@@ -200,15 +200,6 @@
   position: relative;
 }
 
-/*
- * Each row cuts its keys off at its right end, where long gamepad names ran out of it (owner, 2026-12-01); above,
- * below, and to the left, where Remove's badge and Reset stand out of the keys, nothing is cut. Not while the row awaits
- * an input: the veil it dims the window with would be cut with it
- */
-.shell .keys-row:not(:has(.input-wait-veil)) > .ctl {
-  clip-path: inset(-12px 0 -12px -100vw);
-}
-
 .shell .reset {
   position: absolute;
   top: 50%;

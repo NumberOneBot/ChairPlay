@@ -235,3 +235,13 @@
   width: 12px;
   height: 14px;
 }
+
+/*
+ * Every section cuts what runs past the column's right end, as long gamepad names and Folders' third button did in
+ * a narrow window (owner, 2026-12-01): each piece after a group's header (the pieces of Fluent's cards, fluent/cards.css)
+ * clips its content across, never its own shadows nor up and down, where badges stand out; a window-wide veil, fixed,
+ * is not its to clip. What is cut no longer widens the page
+ */
+.shell .page-inner :is(.grp ~ :not(.grp, :has(.grp)), .grp ~ :has(> .grp) > :not(.grp, :has(.grp))) {
+  overflow-x: clip;
+}
