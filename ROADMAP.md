@@ -24,6 +24,7 @@ A website for ChairPlay with step-by-step guides to connecting the iPhone, troub
 
 ## Later: 2.0+
 
+- **AirPlay receiver:** a separate mode in which the PC is an AirPlay speaker and screen for the iPhone. First music over AirPlay 2, lossless up to 24-bit/48 kHz and in 5.1 and 7.1; then the iPhone's screen mirrored into ChairPlay's window.
 - **USB CarPlay:** CarPlay over a USB cable, besides wireless.
 - **Android Auto:** Android phones in the same ChairPlay app.
 
