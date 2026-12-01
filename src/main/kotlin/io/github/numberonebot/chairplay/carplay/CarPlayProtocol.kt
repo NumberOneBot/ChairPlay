@@ -48,6 +48,11 @@ internal class CarPlayProtocol(
         get() = sink.onAltSound
         set(value) { sink.onAltSound = value }
 
+    /** Hears Siri's stream open (true) and close (false): an announced message among what she says. */
+    var onSiri: (Boolean) -> Unit
+        get() = sink.onSiri
+        set(value) { sink.onSiri = value }
+
     /** The iPhone's data for the HUD, the AltScreen and the controls window, while a session runs. */
     val bus: PhoneDataBus get() = data.bus
 

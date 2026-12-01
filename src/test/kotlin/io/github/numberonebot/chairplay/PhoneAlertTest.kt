@@ -10,12 +10,24 @@ class PhoneAlertTest {
     private val flashes = mutableListOf<Boolean>()
     private var forwards = 0
     private var front = false
-    private var frontOnDuck = false
     private var frontOnNotification = false
     private val alert = PhoneAlert(
-        flash = { flashes += it }, bringForward = { forwards++ }, frontOnCall = { front }, frontOnDuck = { frontOnDuck },
+        flash = { flashes += it }, bringForward = { forwards++ }, frontOnCall = { front },
         frontOnNotification = { frontOnNotification },
     )
+
+    // Siri speaking is an announced message: a notification, by its switch (owner, 2026-12-01).
+    @Test fun `Siri speaking flashes, and the notification switch, brings the window forward`() {
+        alert.speaking(true)
+        alert.ducked(true)
+        alert.speaking(false)
+        assertEquals(listOf(true), flashes)
+        alert.ducked(false)
+        assertEquals(listOf(true, false), flashes)
+        frontOnNotification = true
+        alert.speaking(true)
+        assertEquals(1, forwards)
+    }
 
     // A notification's sound flashes the button while it plays; its own switch brings the window forward (owner, 2026-12-01).
     @Test fun `a notification flashes while its sound plays and its own switch brings the window forward`() {
@@ -23,10 +35,6 @@ class PhoneAlertTest {
         alert.notified(false)
         assertEquals(listOf(true, false), flashes)
         assertEquals(0, forwards)
-        frontOnDuck = true
-        alert.notified(true)
-        assertEquals(0, forwards)
-        alert.notified(false)
         frontOnNotification = true
         alert.notified(true)
         assertEquals(1, forwards)
@@ -66,7 +74,7 @@ class PhoneAlertTest {
         assertEquals(listOf(true), flashes)
     }
 
-    // While the iPhone ducks the music to speak (navigation, Siri), the button flashes; unducked, it stops (owner, 2026-12-01).
+    // While the iPhone ducks the music to speak (a navigation prompt), the button flashes; unducked, it stops (owner, 2026-12-01).
     @Test fun `a duck flashes the button until the iPhone unducks`() {
         alert.ducked(true)
         alert.ducked(true)
@@ -75,16 +83,13 @@ class PhoneAlertTest {
         assertEquals(0, forwards)
     }
 
-    @Test fun `the voice prompt switch brings the window forward as the iPhone ducks`() {
-        frontOnDuck = true
-        alert.ducked(true)
-        assertEquals(1, forwards)
-        // The call's switch is not the prompt's.
-        alert.ducked(false)
-        frontOnDuck = false
+    // A navigation prompt has no switch to bring the window forward: every few minutes it would take the focus (owner,
+    // 2026-12-01). The other switches are not its either.
+    @Test fun `a duck never brings the window forward`() {
         front = true
+        frontOnNotification = true
         alert.ducked(true)
-        assertEquals(1, forwards)
+        assertEquals(0, forwards)
     }
 
     // One flash for both: a prompt ending while a call rings, or the other way round, leaves the other's flash on.

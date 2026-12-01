@@ -1,13 +1,12 @@
 # ChairPlay 1.2.1
 
-This update tells you on the desktop when a call comes in, when the iPhone speaks, and when it sounds a notification: calls go to Windows' notifications, the CarPlay window's taskbar button flashes, and with a switch on, the window comes to the front.
+This update tells you on the desktop when a call comes in, when the iPhone speaks a navigation prompt, and when it sounds or reads out a notification: calls go to Windows' notifications, the CarPlay window's taskbar button flashes, and with a switch on, the window comes to the front.
 
 ## What's changed
 
-- **Calls in Windows' notifications.** Each incoming call leaves one notification in Windows' notification center, with the caller's name and number: incoming, then answered, missed, or declined. It pops up on screen, with **Answer** and **Decline**, only while the CarPlay window isn't in front and **Bring to front on a call** is off; otherwise CarPlay shows the call already.
-
-- **Voice prompts.** While the iPhone ducks the music to speak, for a navigation prompt or Siri, the CarPlay window's taskbar button flashes. Turn on **Bring to front on a voice prompt** in the Windows group of the Application page to bring the window to the front as well.
-- **Notifications (experimental).** A notification's sound on the iPhone flashes the taskbar button while it plays, and **Bring to front on a notification** brings the window to the front. ChairPlay tells a notification by its sound alone, so CarPlay must sound it: in CarPlay, open Settings > Announce Messages, turn on Announce Messages, and select Turn on Announcements.
+- **Calls in Windows' notifications.** Each incoming call leaves one notification in Windows' notification center, with the caller's name and number: incoming, then answered, missed, or declined. It pops up on screen, with **Answer** and **Decline**, only while the CarPlay window isn't in front and **Bring to front on a call** is off; otherwise CarPlay shows the call already. A call through an app, such as Slack, shows the caller's name alone.
+- **Navigation prompts.** While the iPhone ducks the music to speak a navigation prompt, the CarPlay window's taskbar button flashes.
+- **Notifications (experimental).** A notification's sound, or Siri reading a message out, flashes the taskbar button meanwhile, and **Bring to front on a notification** brings the window to the front. ChairPlay tells a notification by its sound or by Siri alone, so CarPlay must sound it: in CarPlay, open Settings > Announce Messages and turn on Announce Messages; select Turn on Announcements there for Siri to read them.
 
 ## Install or update
 

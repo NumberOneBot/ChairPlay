@@ -80,6 +80,14 @@ class CallNoticesTest {
         assertEquals("+380 (73) 243 72 34", shown.last().number)
     }
 
+    // An app's call (Slack) carries the app's CallKit handle where the number goes: no number to show.
+    @Test fun `an app's call shows its caller's name without the app's handle`() {
+        val handle = "callkit|U9BAQQ3HA|D06PEJ70GJ0|T9BB9KHHQ|D06PEJ70GJ0"
+        notices.calls(listOf(Call("a", remoteId = handle, displayName = "Kostiantyn", status = CallStatus.RINGING)))
+        assertEquals("Kostiantyn", shown.last().name)
+        assertEquals(null, shown.last().number)
+    }
+
     // A session gone takes its calls along: one still ringing is missed.
     @Test fun `a call ringing as the session goes is missed`() {
         notices.calls(listOf(call(CallStatus.RINGING)))

@@ -86,7 +86,8 @@ class CallNotices(
 
     private fun notice(call: Call, kind: CallNotice.Kind, popup: Boolean): CallNotice {
         val name = call.displayName?.takeIf(String::isNotBlank)
-        val number = call.remoteId?.takeIf(String::isNotBlank)
+        // An app's call (Slack, WhatsApp) has the app's CallKit handle there, "callkit|U9BAQQ3HA|…": no number.
+        val number = call.remoteId?.takeIf { it.isNotBlank() && !it.startsWith("callkit|") }
         // An unknown caller's name is the iPhone's spelling of the number ("+380 (73) 243 72 34"): the number, once.
         val digits = { text: String -> text.filter(Char::isDigit) }
         if (name != null && number != null && digits(name).isNotEmpty() && digits(name) == digits(number)) {

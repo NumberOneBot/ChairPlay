@@ -133,13 +133,8 @@ private val SETTING_BLOCKS = listOf(
         "window.front.on.call" to "false",
     ),
     SettingBlock(
-        "'true' brings the CarPlay window to the front when the iPhone lowers the music to speak (a navigation\n" +
-            "prompt, Siri). Its taskbar button flashes while it speaks either way. Changes apply immediately.",
-        "window.front.on.duck" to "false",
-    ),
-    SettingBlock(
-        "'true' brings the CarPlay window to the front when the iPhone plays a notification's sound. Its taskbar\n" +
-            "button flashes while the sound plays either way. Changes apply immediately.",
+        "'true' brings the CarPlay window to the front when the iPhone sounds a notification or Siri reads one\n" +
+            "out. Its taskbar button flashes meanwhile either way. Changes apply immediately.",
         "window.front.on.notification" to "false",
     ),
     SettingBlock(

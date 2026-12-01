@@ -40,6 +40,16 @@ class NotificationSoundTest {
         assertEquals(emptyList<Boolean>(), told)
     }
 
+    // Siri's own sounds come while she speaks, with no music to duck: not a notification.
+    @Test fun `a sound while Siri speaks is hers, not a notification`() {
+        sound.speaking(true)
+        sound.sound(true)
+        halfASecondLater()
+        sound.sound(false)
+        sound.speaking(false)
+        assertEquals(emptyList<Boolean>(), told)
+    }
+
     // A tap's sound stopped, and the next one a moment later: the first one's half second is not the second's.
     @Test fun `a check due for an earlier sound does not count a later one`() {
         sound.sound(true)

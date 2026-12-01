@@ -17,6 +17,7 @@ class NotificationSound(
     private var sounds = 0L
     private var playing = 0L
     private var ducked = false
+    private var speaking = false
     private var on = false
 
     /** The alternate audio stream started playing (true) or stopped (false). */
@@ -41,9 +42,15 @@ class NotificationSound(
         ducked = on
     }
 
+    /** Siri's stream open (true) or closed (false): a sound while she speaks is hers, with no music to duck. */
+    @Synchronized
+    fun speaking(on: Boolean) {
+        speaking = on
+    }
+
     @Synchronized
     private fun check(each: Long) {
-        if (playing != each || ducked || on) return
+        if (playing != each || ducked || speaking || on) return
         on = true
         notified(true)
     }
