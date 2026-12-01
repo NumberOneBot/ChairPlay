@@ -69,8 +69,14 @@
   --text: #1b1b1b;
   --muted: #5d5d5d;
   --dim: #8a8a8a;
-  --f-accent: color-mix(in srgb, var(--accent), black 38%);
-  --f-accent-hover: color-mix(in srgb, var(--accent), black 30%);
+  /*
+   * The accent as Windows' light theme has it, its darker shade (AccentDark1): lightness fixed at 0.49, so every accent
+   * reads alike on white; chroma up a fifth, where mixing in black lost a third; and the hue turned 20° toward blue
+   * near blue only, as Windows' ramp turns it. Our blue, #52c4ff, which is Windows' dark-theme blue, gives Windows'
+   * light-theme blue, #005fb8, exactly (owner, 2026-12-01). Hover is it at 90 % over white, as Fluent's
+   */
+  --f-accent: oklch(from var(--accent) 0.491 calc(c * 1.212) calc(h + 19.8 * pow(max(0, cos((h - 235) * 1deg)), 4)));
+  --f-accent-hover: color-mix(in srgb, var(--f-accent) 90%, white);
   --f-on-accent: #fff;
   --f-card: #fbfbfb;
   /* Fluent's 8 % black over the light ground, opaque (above) */

@@ -50,10 +50,12 @@
   box-shadow: none;
 }
 
+/* 13 px, a size under the page's 14 (owner, 2026-12-01) */
 :where(:root[data-skin='fluent']) .shell .nav button {
   position: relative;
   border-radius: 4px;
   color: var(--text);
+  font-size: 13px;
 }
 
 :where(:root[data-skin='fluent']) .shell .nav button svg,

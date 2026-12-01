@@ -77,6 +77,7 @@ export function InputRow(props: {
             {look.device === 'pad' && <PadIcon />}
             {look.device === 'wheel' && <WheelIcon />}
             {look.text}
+            {/* Remove's cross, drawn by the stylesheet (keys.css) */}
             <span
               aria-hidden
               className="kbd-x"
@@ -85,9 +86,7 @@ export function InputRow(props: {
                 event.stopPropagation()
                 remove(index)
               }}
-            >
-              ×
-            </span>
+            />
           </button>
         )
       })}
@@ -101,9 +100,7 @@ export function InputRow(props: {
           aria-label="Add a key, button, or axis"
           title="Add a key, button, or axis"
           onClick={() => props.onWait(null)}
-        >
-          +
-        </button>
+        />
       )}
       {differs && !waitingHere && (
         <button

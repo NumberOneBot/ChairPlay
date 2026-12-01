@@ -52,9 +52,39 @@
   background: var(--bg);
   box-shadow: 0 0 0 1px var(--line);
   color: var(--red);
-  font-size: 11px;
-  line-height: 12px;
-  text-align: center;
+}
+
+/*
+ * Remove's cross and Add's plus drawn as two strokes, centred on their box: a font's × and + sit by its own metrics,
+ * off the middle, and are too thin to read at this size (owner, 2026-12-01)
+ */
+.shell .kbd-x::before,
+.shell .kbd-x::after,
+.shell .add::before,
+.shell .add::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 7px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.shell .kbd-x::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+.shell .add::before,
+.shell .add::after {
+  width: 11px;
+  transform: translate(-50%, -50%);
+}
+
+.shell .add::after {
+  transform: translate(-50%, -50%) rotate(90deg);
 }
 
 .shell button.kbd:hover .kbd-x,
@@ -130,6 +160,7 @@
 }
 
 .shell .add {
+  position: relative;
   display: none;
   align-items: center;
   justify-content: center;
