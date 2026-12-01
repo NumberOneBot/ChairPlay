@@ -62,6 +62,17 @@ class UiControllerStateTest : UiControllerFixture() {
         assertEquals("slate", controller(settings = "wifi.ssid=Home\nui.tint=pink\n").state()["tint"])
     }
 
+    @Test
+    fun `the state carries the skin and fluent's theme as last saved`() {
+        val ui = controller()
+        assertEquals("classic", ui.state()["skin"])
+        assertEquals("system", ui.state()["theme"])
+
+        ui.saveSettings(mapOf("ui.skin" to "fluent", "ui.theme" to "light"))
+        assertEquals("fluent", ui.state()["skin"])
+        assertEquals("light", ui.state()["theme"])
+    }
+
     // The controls window keeps black unless ui.tint.controls, a hand edit only, lets the tint reach it (owner).
     @Test
     fun `the controls window takes the tint only when ui tint controls says so`() {

@@ -49,6 +49,8 @@ export function appState(overrides: Partial<AppState> = {}): AppState {
     accent: '#52c4ff',
     tint: 'black',
     controlsTint: 'black',
+    skin: 'classic',
+    theme: 'system',
     updateAvailable: null,
     supportDue: false,
     about: {

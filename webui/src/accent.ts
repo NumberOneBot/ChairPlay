@@ -16,3 +16,28 @@ export const DEFAULT_TINT = 'slate'
 export function applyTint(tint: string | undefined) {
   document.documentElement.dataset.tint = tint && TINTS.includes(tint) ? tint : DEFAULT_TINT
 }
+
+/** ui.skin: Classic, or Fluent, whose stylesheets apply under data-skin="fluent" (styles/fluent/). */
+export function applySkin(skin: string | undefined) {
+  document.documentElement.dataset.skin = skin === 'fluent' ? 'fluent' : 'classic'
+}
+
+/** What a page's look is chosen from: the state's skin, Fluent's theme, and the two tints. */
+export interface Look {
+  skin: string
+  theme: string
+  tint: string
+  controlsTint: string
+}
+
+/**
+ * The palette of greys a page takes. Classic: ui.tint, or the controls window's own. Fluent is light or dark, the white
+ * palette or the black one, by its theme or, with system, by Windows' app mode ([systemDark]); its controls window is
+ * dark in every theme (owner, 2026-12-01).
+ */
+export function tintFor(look: Look, controlsPage: boolean, systemDark: boolean): string {
+  if (look.skin !== 'fluent') return controlsPage ? look.controlsTint : look.tint
+  if (controlsPage) return 'black'
+  const dark = look.theme === 'dark' || (look.theme !== 'light' && systemDark)
+  return dark ? 'black' : 'white'
+}

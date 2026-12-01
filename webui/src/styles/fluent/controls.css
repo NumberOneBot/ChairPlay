@@ -1,0 +1,119 @@
+/* Fluent's controls window (tokens.css): dark on black in every theme, flat keys, the knob a plain ring and pad */
+
+/* Dark on black in every theme, as the controls window is by design (owner, 2026-12-01) */
+:where(:root[data-skin='fluent']) .controls-screen {
+  --bg: #000;
+  /*
+   * As bright as the Classic skin's keys, measured: their gradient averages 28 (owner, 2026-12-01). Opaque, since
+   * Fluent's translucent white over black left them near black; the knob's pad a shade over them, Select about
+   * Classic's 43 (6 % white over the pad, the rule below)
+   */
+  --f-fill: #1c1c1c;
+  --f-fill-hover: #242424;
+  --f-card: #202020;
+  background: var(--bg);
+}
+
+:where(:root[data-skin='fluent']) .controls-screen button {
+  font-family: var(--ui);
+}
+
+/* ---------- Keys ---------- */
+:where(:root[data-skin='fluent']) .controls-screen .key {
+  border: 1px solid var(--f-stroke);
+  border-bottom-color: var(--f-stroke-bottom);
+  border-radius: 6px;
+  background: var(--f-fill);
+  box-shadow: none;
+}
+
+:where(:root[data-skin='fluent']) .controls-screen .key:hover:not(:disabled):not(.down):not([aria-pressed='true']):not(.tilt):not(.wing):not(.select) {
+  border-color: var(--f-stroke);
+  border-bottom-color: var(--f-stroke-bottom);
+  background: var(--f-fill-hover);
+}
+
+:where(:root[data-skin='fluent']) .controls-screen .key.down,
+:where(:root[data-skin='fluent']) .controls-screen .key[aria-pressed='true'] {
+  border-color: var(--f-accent);
+  background: var(--f-accent);
+  color: var(--f-on-accent);
+}
+
+/* ---------- Knob ---------- */
+/* The bezel a plain ring, the pad a card inside it, both edged by a hairline */
+:where(:root[data-skin='fluent']) .controls-screen .knob .ring {
+  background: var(--f-fill);
+  box-shadow: inset 0 0 0 1px var(--f-stroke);
+}
+
+:where(:root[data-skin='fluent']) .controls-screen .knob .ring::before {
+  background: var(--f-card);
+  box-shadow: 0 0 0 1px var(--f-stroke);
+}
+
+:where(:root[data-skin='fluent']) .controls-screen .knob .ring::after {
+  background:
+    linear-gradient(45deg, transparent calc(50% - 0.5px), var(--f-stroke) 50%, transparent calc(50% + 0.5px)),
+    linear-gradient(-45deg, transparent calc(50% - 0.5px), var(--f-stroke) 50%, transparent calc(50% + 0.5px));
+}
+
+:where(:root[data-skin='fluent']) .controls-screen .knob .kb {
+  background: var(--bg);
+}
+
+:where(:root[data-skin='fluent']) .controls-screen .key.tilt:hover {
+  background: var(--f-fill-hover);
+}
+
+:where(:root[data-skin='fluent']) .controls-screen .key.tilt.down {
+  background: color-mix(in srgb, var(--f-accent) 18%, transparent);
+  color: var(--f-accent);
+}
+
+:where(:root[data-skin='fluent']) .controls-screen .key.select {
+  border: 1px solid var(--f-stroke);
+  border-bottom-color: var(--f-stroke-bottom);
+  /* Opaque: the pad's diagonals pass under it */
+  background: color-mix(in srgb, var(--text) 6%, var(--f-card));
+  box-shadow: 0 0 0 8px var(--f-card), 0 0 0 9px var(--f-stroke);
+}
+
+:where(:root[data-skin='fluent']) .controls-screen .key.select:hover {
+  border-color: var(--f-stroke);
+  background: color-mix(in srgb, var(--text) 10%, var(--f-card));
+}
+
+:where(:root[data-skin='fluent']) .controls-screen .key.select.down {
+  border-color: var(--f-accent);
+  background: var(--f-accent);
+  color: var(--f-on-accent);
+}
+
+/* ---------- Wings ---------- */
+:where(:root[data-skin='fluent']) .controls-screen .key.wing,
+:where(:root[data-skin='fluent']) .controls-screen .key.wing:hover {
+  border: 0;
+  background: transparent;
+}
+
+:where(:root[data-skin='fluent']) .controls-screen .key.wing::before {
+  background: var(--f-fill);
+}
+
+:where(:root[data-skin='fluent']) .controls-screen .key.wing:not(:disabled):not(.down):hover::before {
+  background: var(--f-fill-hover);
+}
+
+:where(:root[data-skin='fluent']) .controls-screen .key.wing.down::before {
+  background: color-mix(in srgb, var(--f-accent) 18%, transparent);
+}
+
+:where(:root[data-skin='fluent']) .controls-screen .key.wing.down {
+  color: var(--f-accent);
+}
+
+/* Fluent's disabled text: the tint's --line vanished on the Fluent greys */
+:where(:root[data-skin='fluent']) .controls-screen .key.wing:disabled {
+  color: color-mix(in srgb, var(--text) 36%, transparent);
+}

@@ -1,10 +1,22 @@
-import { useEffect, useMemo, useState } from 'react'
-import { applyAccent, applyTint } from './accent'
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { applyAccent, applySkin, applyTint, tintFor } from './accent'
 import type { AppState } from './api'
 import { Api } from './apiClient'
 import { ControlsScreen } from './ControlsScreen'
 import { setPlatform } from './i18n/platform'
 import { Shell } from './shell/Shell'
+
+/** Windows' app mode, which WebView2 gives the page as prefers-color-scheme, followed as it changes; dark without it. */
+function useSystemDark(): boolean {
+  const query = useMemo(() => window.matchMedia?.('(prefers-color-scheme: dark)'), [])
+  return useSyncExternalStore(
+    (changed) => {
+      query?.addEventListener('change', changed)
+      return () => query?.removeEventListener('change', changed)
+    },
+    () => query?.matches ?? true,
+  )
+}
 
 export function App() {
   const api = useMemo(() => new Api(), [])
@@ -21,9 +33,11 @@ export function App() {
   useEffect(() => applyAccent(state?.accent), [state?.accent])
   // The controls window opens /controls; everything else is the main window's settings.
   const controlsPage = window.location.pathname === '/controls'
-  // The settings take ui.tint; the controls window its own, black unless ui.tint.controls lets the tint reach it.
-  const tint = controlsPage ? state?.controlsTint : state?.tint
+  // Classic's settings take ui.tint, its controls window its own; Fluent is light or dark, its controls window dark.
+  const systemDark = useSystemDark()
+  const tint = state ? tintFor(state, controlsPage, systemDark) : undefined
   useEffect(() => applyTint(tint), [tint])
+  useEffect(() => applySkin(state?.skin), [state?.skin])
   // Before the pages render: they pick their texts and parts by it.
   if (state) setPlatform(state)
   if (controlsPage) {

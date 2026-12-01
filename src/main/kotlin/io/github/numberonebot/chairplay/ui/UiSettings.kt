@@ -5,6 +5,8 @@ import io.github.numberonebot.chairplay.config.CONTROLS_TINT
 import io.github.numberonebot.chairplay.config.EditableSettings
 import io.github.numberonebot.chairplay.config.GpsOwnedSettings
 import io.github.numberonebot.chairplay.config.SettingsFile
+import io.github.numberonebot.chairplay.config.skinOf
+import io.github.numberonebot.chairplay.config.themeOf
 import io.github.numberonebot.chairplay.config.tintOf
 import io.github.numberonebot.chairplay.input.ControlAction
 import io.github.numberonebot.chairplay.input.ControlsConfig
@@ -53,13 +55,15 @@ internal class UiSettings(
     /**
      * The state's colours of the pages: ui.accent as the app started with it ([accent]), and ui.tint as [values] have
      * it, which applies at once: black for a value no palette has. The controls window keeps black unless
-     * ui.tint.controls, a hand edit, is true (owner, 2026-11-11).
+     * ui.tint.controls, a hand edit, is true (owner, 2026-11-11). ui.skin and Fluent's ui.theme apply at once too.
      */
     fun appearance(accent: String): Array<Pair<String, Any?>> {
         val tint = tintOf(values["ui.tint"])
         return arrayOf(
             "accent" to accent,
             "tint" to tint,
+            "skin" to skinOf(values["ui.skin"]),
+            "theme" to themeOf(values["ui.theme"]),
             "controlsTint" to if (values["ui.tint.controls"]?.trim() == "true") tint else CONTROLS_TINT,
         )
     }

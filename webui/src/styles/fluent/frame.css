@@ -1,0 +1,108 @@
+/* Fluent's frame of the settings (tokens.css): the bar, the section list, the buttons, and the volume sliders */
+
+/* ---------- Buttons ---------- */
+/* 4 px corners, a faint fill and edge, a darker edge at the bottom; the main one filled with the accent */
+:where(:root[data-skin='fluent']) .shell .btn {
+  border: 1px solid var(--f-stroke);
+  border-bottom-color: var(--f-stroke-bottom);
+  border-radius: 4px;
+  background-color: var(--f-fill);
+}
+
+:where(:root[data-skin='fluent']) .shell .btn:not(:disabled):hover {
+  background-image: none;
+  background-color: var(--f-fill-hover);
+}
+
+:where(:root[data-skin='fluent']) .shell .btn.on {
+  background-color: var(--f-chosen);
+  color: var(--text);
+}
+
+:where(:root[data-skin='fluent']) .shell .btn.primary {
+  border-color: var(--f-accent);
+  background-color: var(--f-accent);
+  color: var(--f-on-accent);
+}
+
+:where(:root[data-skin='fluent']) .shell .btn.primary:not(:disabled):hover {
+  background-color: var(--f-accent-hover);
+}
+
+/* ---------- The bar ---------- */
+/* Flat, the window's own grey, a hairline under it */
+:where(:root[data-skin='fluent']) .shell .tb {
+  background: var(--bg);
+  box-shadow: 0 1px 0 var(--f-bar-line);
+  backdrop-filter: none;
+}
+
+:where(:root[data-skin='fluent']) .shell .tb .btn,
+:where(:root[data-skin='fluent']) .shell .tb .btn.icon {
+  border-radius: 4px;
+}
+
+/* ---------- NavigationView ---------- */
+/* No panel; the selected item a faint plate with an accent pill at its left */
+:where(:root[data-skin='fluent']) .shell .nav {
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+:where(:root[data-skin='fluent']) .shell .nav button {
+  position: relative;
+  border-radius: 4px;
+  color: var(--text);
+}
+
+:where(:root[data-skin='fluent']) .shell .nav button svg,
+:where(:root[data-skin='fluent']) .shell .nav button.sel svg {
+  color: var(--text);
+}
+
+:where(:root[data-skin='fluent']) .shell .nav button.sel {
+  background: var(--f-nav-sel);
+  color: var(--text);
+}
+
+:where(:root[data-skin='fluent']) .shell .nav button.sel::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 3px;
+  height: 16px;
+  margin-top: -8px;
+  border-radius: 2px;
+  background: var(--f-accent);
+}
+
+:where(:root[data-skin='fluent']) .shell .nav button:not(.sel):hover {
+  background: var(--f-nav-hover);
+}
+
+/* ---------- Slider ---------- */
+/* The accent up to the level, the strong grey after; the thumb a ring in the card's colour round an accent dot */
+:where(:root[data-skin='fluent']) .shell .slider::-webkit-slider-runnable-track {
+  background: linear-gradient(to right in srgb, var(--f-accent) var(--level), var(--f-strong) var(--level));
+}
+
+:where(:root[data-skin='fluent']) .shell .slider::-webkit-slider-thumb {
+  width: 20px;
+  height: 20px;
+  margin-top: -8px;
+  border: 1px solid var(--f-stroke);
+  background: radial-gradient(circle, var(--f-accent) 0 5px, var(--f-card) 5.5px);
+  box-shadow: none;
+}
+
+:where(:root[data-skin='fluent']) .shell .slider:hover::-webkit-slider-thumb {
+  background: radial-gradient(circle, var(--f-accent) 0 6px, var(--f-card) 6.5px);
+  box-shadow: none;
+}
+
+:where(:root[data-skin='fluent']) .shell .slider:active::-webkit-slider-thumb {
+  background: radial-gradient(circle, var(--f-accent) 0 4px, var(--f-card) 4.5px);
+  box-shadow: none;
+}

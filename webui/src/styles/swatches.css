@@ -1,0 +1,29 @@
+/* The accent's swatches (Swatches.tsx): round dots, as macOS draws them; Fluent's are square (fluent/choices.css) */
+
+.shell .swatches {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.shell .swatch {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--swatch);
+  cursor: default;
+}
+
+/* The chosen one ringed in its own color, clear of it by the page's ground */
+.shell .swatch.on {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--swatch);
+}
+
+.shell .swatch:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  outline-offset: 4px;
+}

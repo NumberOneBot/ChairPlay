@@ -46,6 +46,12 @@ object EditableSettings {
         "ui.autoshow" to switch(Applies.NOW),
         "ui.controls.keys" to switch(Applies.NOW),
         "ui.tint" to choice(*TINTS.toTypedArray(), applies = Applies.NOW),
+        "ui.skin" to choice(*SKINS.toTypedArray(), applies = Applies.NOW),
+        "ui.theme" to choice(*THEMES.toTypedArray(), applies = Applies.NOW),
+        // The HUD and the gauges take it as they start (Main.kt).
+        "ui.accent" to Setting(Applies.RESTART, caseless = true) {
+            if (Regex("#[0-9a-fA-F]{6}").matches(it.trim())) null else "Enter a color written #rrggbb, such as ${DesktopConfig.DEFAULT_ACCENT}"
+        },
         "ui.network" to switch(Applies.RESTART),
         "ui.port" to Setting(Applies.RESTART) { if (it.trim().toIntOrNull() in 1..65535) null else "Enter a port from 1 to 65535" },
         "keyboard.text.input" to switch(Applies.RECONNECT),

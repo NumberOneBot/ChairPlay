@@ -25,5 +25,13 @@
 @import './slider.css';
 @import './states.css';
 @import './checkbox.css';
+@import './swatches.css';
 @import './alerts.css';
 @import './narrow.css';
+/* The Fluent skin, last: its rules carry Classic's weight and win by coming after (fluent/tokens.css) */
+@import './fluent/tokens.css';
+@import './fluent/cards.css';
+@import './fluent/fields.css';
+@import './fluent/choices.css';
+@import './fluent/frame.css';
+@import './fluent/controls.css';

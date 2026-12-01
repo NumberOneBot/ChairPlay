@@ -1,0 +1,93 @@
+/*
+ * Fluent, the second skin (ui.skin = fluent, data-skin on the root; owner, 2026-12-01): Windows 11's Fluent
+ * over the same pages, light or dark (the white or the black tint, accent.ts). Its rules carry Classic's weight:
+ * :where() keeps the skin's condition out of their specificity, so they override exactly what they name and nothing
+ * else. Mock: desktop-docs/mockups/fluent-2026-12-01.
+ */
+
+/* ---------- Dark, over Fluent's Mica fallback grey ---------- */
+:where(:root[data-skin='fluent']) .shell,
+:where(:root[data-skin='fluent']) .controls-screen {
+  --ui: 'Segoe UI Variable Text', 'Segoe UI', sans-serif;
+  --bg: #202020;
+  --panel: #202020;
+  --bar: #202020;
+  --text: #ffffff;
+  --muted: #c5c5c5;
+  --dim: #9d9d9d;
+  --f-accent: var(--accent);
+  --f-accent-hover: color-mix(in srgb, var(--accent), black 10%);
+  --f-on-accent: #000;
+  --f-card: #2b2b2b;
+  /* Opaque, as Fluent's 25 % black looks over the ground: the card's edge is drawn by overlapping shadows (cards.css) */
+  --f-card-edge: #181818;
+  --f-fill: rgb(255 255 255 / 6%);
+  --f-fill-hover: rgb(255 255 255 / 8.4%);
+  --f-stroke: rgb(255 255 255 / 7%);
+  --f-stroke-bottom: rgb(255 255 255 / 3%);
+  --f-strong: rgb(255 255 255 / 54%);
+  --f-input-focus: #1c1c1c;
+  --f-track: rgb(0 0 0 / 10%);
+  --f-chosen: rgb(255 255 255 / 9%);
+  --f-switch-edge: rgb(255 255 255 / 60%);
+  --f-knob: #cecece;
+  --f-nav-sel: rgb(255 255 255 / 6%);
+  --f-nav-hover: rgb(255 255 255 / 4%);
+  --f-bar-line: rgb(0 0 0 / 35%);
+  --well: var(--f-fill);
+  --well-edge: var(--f-stroke);
+  --track: var(--f-fill);
+  --hair: rgb(255 255 255 / 8%);
+  --accent-ink: var(--f-accent);
+  font-family: var(--ui);
+  background: var(--bg);
+}
+
+/* Fluent's body text, 14/20 in both its densities (owner, 2026-12-01: up to Compact where Classic was below it) */
+:where(:root[data-skin='fluent']) .shell {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+:where(:root[data-skin='fluent']) .shell input.t,
+:where(:root[data-skin='fluent']) .shell select.t,
+:where(:root[data-skin='fluent']) .shell .pre,
+:where(:root[data-skin='fluent']) .shell .btn {
+  font-size: 14px;
+}
+
+/* Hints in Fluent's Caption, 12/16: the body's 20 px line spread them apart */
+:where(:root[data-skin='fluent']) .shell .hint {
+  line-height: 16px;
+}
+
+/* ---------- Light (the white tint); the controls window stays dark in every theme (owner, 2026-12-01) ---------- */
+:root:where([data-skin='fluent'])[data-tint='white'] .shell {
+  --bg: #f3f3f3;
+  --panel: #f3f3f3;
+  --bar: #f3f3f3;
+  --text: #1b1b1b;
+  --muted: #5d5d5d;
+  --dim: #8a8a8a;
+  --f-accent: color-mix(in srgb, var(--accent), black 38%);
+  --f-accent-hover: color-mix(in srgb, var(--accent), black 30%);
+  --f-on-accent: #fff;
+  --f-card: #fbfbfb;
+  /* Fluent's 8 % black over the light ground, opaque (above) */
+  --f-card-edge: #e0e0e0;
+  --f-fill: rgb(255 255 255 / 70%);
+  --f-fill-hover: rgb(249 249 249 / 50%);
+  --f-stroke: rgb(0 0 0 / 6%);
+  --f-stroke-bottom: rgb(0 0 0 / 16%);
+  --f-strong: rgb(0 0 0 / 45%);
+  --f-input-focus: #fff;
+  --f-track: rgb(0 0 0 / 2.4%);
+  --f-chosen: #fff;
+  --f-switch-edge: rgb(0 0 0 / 45%);
+  --f-knob: rgb(0 0 0 / 60%);
+  --f-nav-sel: rgb(0 0 0 / 4%);
+  --f-nav-hover: rgb(0 0 0 / 2.5%);
+  --f-bar-line: rgb(0 0 0 / 8%);
+  --track: rgb(0 0 0 / 3%);
+  --hair: rgb(0 0 0 / 8%);
+}

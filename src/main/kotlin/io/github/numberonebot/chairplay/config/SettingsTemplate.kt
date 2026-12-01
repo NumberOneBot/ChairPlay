@@ -39,8 +39,16 @@ private val SETTING_BLOCKS = listOf(
         "ui.accent" to DEFAULT_ACCENT,
     ),
     SettingBlock(
-        "The settings' theme (Theme): 'white', the light one, or 'black', 'graphite', 'slate', 'teal' or 'dracula'.",
+        "The settings' look (Skin): 'classic', ChairPlay's own, or 'fluent', Windows 11's Fluent.",
+        "ui.skin" to DEFAULT_SKIN,
+    ),
+    SettingBlock(
+        "Classic's theme (Theme): 'white', the light one, or 'black', 'graphite', 'slate', 'teal' or 'dracula'.",
         "ui.tint" to DEFAULT_TINT,
+    ),
+    SettingBlock(
+        "Fluent's theme (Theme): 'system' follows Windows' app mode, 'light' or 'dark' keep one.",
+        "ui.theme" to DEFAULT_THEME,
     ),
     SettingBlock(
         "Whether the controls window takes ui.tint too; with false it keeps black.",

@@ -177,6 +177,10 @@ export interface AppState extends SupportState, PlatformState {
   tint: string
   /** The controls window's palette: ui.tint when ui.tint.controls (a hand edit) is true, black otherwise. */
   controlsTint: string
+  /** ui.skin: classic, or fluent (Windows 11's Fluent); classic for any other value. */
+  skin: string
+  /** ui.theme, Fluent's: system (Windows' app mode), light, or dark; system for any other value. */
+  theme: string
   /** The release the last update check found (updates.latest), while it is newer than this build; null otherwise. */
   updateAvailable: string | null
   /** Which build this is: this repository's commit and the DiPlay core's; null for one the build did not record. */

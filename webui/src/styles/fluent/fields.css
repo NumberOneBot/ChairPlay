@@ -1,0 +1,52 @@
+/* Fluent's text boxes and drop-downs (tokens.css): 4 px corners, a faint fill, a darker line along the bottom */
+
+/* ---------- Text boxes and drop-downs ---------- */
+/* 4 px corners, a faint fill, a darker line along the bottom; the accent there with focus */
+:where(:root[data-skin='fluent']) .shell input.t,
+:where(:root[data-skin='fluent']) .shell select.t {
+  height: 26px;
+  border: 1px solid var(--f-stroke);
+  border-bottom-color: var(--f-strong);
+  border-radius: 4px;
+  background: var(--f-fill);
+  box-shadow: none;
+}
+
+:where(:root[data-skin='fluent']) .shell input.t:hover:not(:disabled, .err, :focus),
+:where(:root[data-skin='fluent']) .shell select.t:hover:not(:disabled, :focus-visible) {
+  border-color: var(--f-stroke);
+  border-bottom-color: var(--f-strong);
+  background: var(--f-fill-hover);
+}
+
+:where(:root[data-skin='fluent']) .shell input.t:focus {
+  border-color: var(--f-stroke);
+  border-bottom: 2px solid var(--f-accent);
+  background: var(--f-input-focus);
+}
+
+/* A field with a fixed start (the settings browser's address): the same box */
+:where(:root[data-skin='fluent']) .shell .pre {
+  height: 26px;
+  border: 1px solid var(--f-stroke);
+  border-bottom-color: var(--f-strong);
+  border-radius: 4px;
+  background: var(--f-fill);
+  box-shadow: none;
+}
+
+:where(:root[data-skin='fluent']) .shell .pre:hover:not(:has(input.err), :focus-within) {
+  border-color: var(--f-stroke);
+  border-bottom-color: var(--f-strong);
+  background: var(--f-fill-hover);
+}
+
+:where(:root[data-skin='fluent']) .shell .pre:focus-within {
+  border-color: var(--f-stroke);
+  border-bottom: 2px solid var(--f-accent);
+  background: var(--f-input-focus);
+}
+
+:where(:root[data-skin='fluent']) .shell .caret::after {
+  top: 11px;
+}

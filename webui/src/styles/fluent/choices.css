@@ -1,0 +1,89 @@
+/* Fluent's switches, accent swatches, and segmented groups (tokens.css) */
+
+/* ---------- Toggle switch ---------- */
+/* 40 × 20: off an outline with a grey knob, on the accent with a knob in the accent's text colour */
+:where(:root[data-skin='fluent']) .shell .chk input {
+  width: 40px;
+  height: 20px;
+  border: 1px solid var(--f-switch-edge);
+  border-radius: 10px;
+  background: var(--f-track);
+  box-shadow: none;
+}
+
+:where(:root[data-skin='fluent']) .shell .chk input::after {
+  top: 3px;
+  left: 3px;
+  width: 12px;
+  height: 12px;
+  background: var(--f-knob);
+  box-shadow: none;
+}
+
+:where(:root[data-skin='fluent']) .shell .chk input:not(:disabled):hover {
+  background: var(--f-fill-hover);
+}
+
+:where(:root[data-skin='fluent']) .shell .chk input:checked {
+  border-color: var(--f-accent);
+  background: var(--f-accent);
+}
+
+:where(:root[data-skin='fluent']) .shell .chk input:checked:not(:disabled):hover {
+  background: var(--f-accent-hover);
+}
+
+:where(:root[data-skin='fluent']) .shell .chk input:checked::after {
+  background: var(--f-on-accent);
+  transform: translateX(20px);
+}
+
+/* ---------- Accent swatches (swatches.css) ---------- */
+/* Square tiles with 4 px corners, as Windows' Personalization draws its accent colors; the chosen one framed */
+:where(:root[data-skin='fluent']) .shell .swatches {
+  gap: 6px;
+}
+
+:where(:root[data-skin='fluent']) .shell .swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+}
+
+:where(:root[data-skin='fluent']) .shell .swatch.on {
+  box-shadow:
+    0 0 0 2px var(--f-card),
+    0 0 0 4px var(--text);
+}
+
+/* ---------- Segmented ---------- */
+/* Community Toolkit's: a framed box, the chosen item a lighter plate with a short accent bar under it */
+:where(:root[data-skin='fluent']) .shell .seg {
+  border-radius: 5px;
+  background: var(--track);
+  box-shadow: inset 0 0 0 1px var(--f-stroke);
+}
+
+:where(:root[data-skin='fluent']) .shell .seg button {
+  border-radius: 3px;
+  color: var(--muted);
+}
+
+:where(:root[data-skin='fluent']) .shell .seg button.on {
+  background: var(--f-chosen);
+  box-shadow: 0 0 0 1px var(--f-stroke);
+  color: var(--text);
+}
+
+:where(:root[data-skin='fluent']) .shell .seg button.on::after {
+  content: '';
+  position: absolute;
+  /* Under the 20 px plate, in the track's 3 px margin: inside it the bar crossed the name's descenders */
+  bottom: -3px;
+  left: 50%;
+  width: 16px;
+  height: 3px;
+  margin-left: -8px;
+  border-radius: 2px;
+  background: var(--f-accent);
+}

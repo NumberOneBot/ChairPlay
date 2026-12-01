@@ -1,9 +1,48 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { applyAccent, applyTint } from './accent'
+import { applyAccent, applySkin, applyTint, tintFor } from './accent'
 
 afterEach(() => {
   document.documentElement.style.removeProperty('--accent')
   document.documentElement.removeAttribute('data-tint')
+  document.documentElement.removeAttribute('data-skin')
+})
+
+describe('applySkin', () => {
+  // Fluent's stylesheets apply under data-skin="fluent" (styles/fluent/).
+  it('names the skin where the stylesheet reads it, classic for anything else', () => {
+    applySkin('fluent')
+    expect(document.documentElement.dataset.skin).toBe('fluent')
+
+    applySkin('aqua')
+    expect(document.documentElement.dataset.skin).toBe('classic')
+  })
+})
+
+describe('tintFor', () => {
+  const look = { skin: 'classic', theme: 'system', tint: 'teal', controlsTint: 'black' }
+
+  it('gives Classic its tint, and the controls window its own', () => {
+    expect(tintFor(look, false, true)).toBe('teal')
+    expect(tintFor(look, true, true)).toBe('black')
+  })
+
+  // Fluent is light or dark: the white palette or the black one, whatever tint Classic keeps.
+  it('gives Fluent the white palette when light and the black one when dark', () => {
+    const fluent = { ...look, skin: 'fluent' }
+    expect(tintFor({ ...fluent, theme: 'light' }, false, true)).toBe('white')
+    expect(tintFor({ ...fluent, theme: 'dark' }, false, false)).toBe('black')
+  })
+
+  it('follows Windows app mode with system', () => {
+    const fluent = { ...look, skin: 'fluent', theme: 'system' }
+    expect(tintFor(fluent, false, true)).toBe('black')
+    expect(tintFor(fluent, false, false)).toBe('white')
+  })
+
+  // The controls window is dark in every skin and theme (owner, 2026-12-01).
+  it('keeps the controls window dark in Fluent, even when light', () => {
+    expect(tintFor({ ...look, skin: 'fluent', theme: 'light', controlsTint: 'white' }, true, false)).toBe('black')
+  })
 })
 
 describe('applyTint', () => {
