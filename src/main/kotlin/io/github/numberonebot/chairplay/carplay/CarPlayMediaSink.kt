@@ -89,7 +89,12 @@ class CarPlayMediaSink(
     /** Asks the iPhone for a keyframe of [screen], as a decoder that rejected a packet does: at most once a second. */
     fun keyframe(screen: ScreenKind) = screens.requestKeyframe(screen)
 
+    /** Hears the alternate audio stream (type 101) start and stop: the notification's sound (NotificationSound). */
+    @Volatile
+    var onAltSound: (Boolean) -> Unit = {}
+
     override fun onAudioStarted(id: AudioStreamId, format: AudioFormat, firstSample: Int) {
+        if (id.type == ALT_AUDIO) runCatching { onAltSound(true) }.onFailure { log("notification sound failed: $it") }
         voices.started(id, format.audioType)
         // A restarted stream gets a fresh reference, as AndroidMediaSink gives each renderer its own ring.
         val echoReference = if (echoCancellation && format.audioType == TELEPHONY_AUDIO_TYPE && format.sampleRate > 0) {
@@ -105,6 +110,7 @@ class CarPlayMediaSink(
         audio.push(id, rtp, sample)
 
     override fun onAudioStopped(id: AudioStreamId) {
+        if (id.type == ALT_AUDIO) runCatching { onAltSound(false) }.onFailure { log("notification sound failed: $it") }
         voices.stopped(id)
         audio.stop(id)
         callEchoReferences.remove(id)
@@ -129,10 +135,15 @@ class CarPlayMediaSink(
     // A microphone stream shares its id with the sound stream of its type: kept apart in [voices].
     private data class MicStream(val id: AudioStreamId)
 
+    /** Hears each duck and unduck after the music has made way: the window's flash and coming forward (PhoneAlert). */
+    @Volatile
+    var onDucked: (Boolean) -> Unit = {}
+
     /** duckAudio and unduckAudio: the music makes way for a navigation prompt, as long as the prompt lasts. */
     override fun onAudioDuck(ducked: Boolean, params: Map<String, Any?>) {
         val request = duckRequest(params, duckSetting())
         if (ducked) audio.duck(request.level, request.rampMillis) else audio.unduck(request.rampMillis)
+        runCatching { onDucked(ducked) }.onFailure { log("duck alert failed: $it") }
     }
 
     /**
@@ -154,6 +165,8 @@ class CarPlayMediaSink(
         const val MAIN_SCREEN = 110
         const val ALT_SCREEN = 111
         const val TELEPHONY_AUDIO_TYPE = "telephony"
+        // The alternate audio stream: the iPhone's short sounds over the music (AirPlaySession.STREAM_TYPE_ALT_AUDIO).
+        const val ALT_AUDIO = 101
 
         fun screen(type: Int): ScreenKind? = when (type) {
             MAIN_SCREEN -> ScreenKind.MAIN

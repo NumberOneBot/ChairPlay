@@ -18,6 +18,15 @@ struct IToastNotifier : IInspectable {
 struct IToastNotificationFactory : IInspectable {
     virtual HRESULT STDMETHODCALLTYPE CreateToastNotification(IInspectable *content, IInspectable **notification) = 0;
 };
+// A toast's tag and group, by which a later one replaces it in the notification center, and its pop-up left out.
+struct IToastNotification2 : IInspectable {
+    virtual HRESULT STDMETHODCALLTYPE put_Tag(HSTRING value) = 0;
+    virtual HRESULT STDMETHODCALLTYPE get_Tag(HSTRING *value) = 0;
+    virtual HRESULT STDMETHODCALLTYPE put_Group(HSTRING value) = 0;
+    virtual HRESULT STDMETHODCALLTYPE get_Group(HSTRING *value) = 0;
+    virtual HRESULT STDMETHODCALLTYPE put_SuppressPopup(unsigned char value) = 0;
+    virtual HRESULT STDMETHODCALLTYPE get_SuppressPopup(unsigned char *value) = 0;
+};
 struct IToastNotificationManagerStatics : IInspectable {
     virtual HRESULT STDMETHODCALLTYPE CreateToastNotifier(IToastNotifier **notifier) = 0;
     virtual HRESULT STDMETHODCALLTYPE CreateToastNotifierWithId(HSTRING id, IToastNotifier **notifier) = 0;
@@ -27,6 +36,7 @@ const IID IID_XmlDocumentIO = {0x6cd0e74e, 0xee65, 0x4489, {0x9e, 0xbf, 0xca, 0x
 const IID IID_XmlDocument = {0xf7f3a506, 0x1e87, 0x42d6, {0xbc, 0xfb, 0xb8, 0xc8, 0x09, 0xfa, 0x54, 0x94}};
 const IID IID_ToastFactory = {0x04124b20, 0x82c6, 0x4229, {0xb1, 0x09, 0xfd, 0x9e, 0xd4, 0x66, 0x2b, 0x53}};
 const IID IID_ToastManager = {0x50ac103f, 0xd235, 0x4598, {0xbb, 0xef, 0x98, 0xfe, 0x4d, 0x1a, 0x3a, 0xd4}};
+const IID IID_ToastNotification2 = {0x9dfb9fd1, 0x143a, 0x490e, {0x90, 0xbf, 0xb9, 0xfb, 0xa7, 0x13, 0x2d, 0xe7}};
 
 using Initialize = HRESULT(WINAPI *)(RO_INIT_TYPE);
 using Uninitialize = void(WINAPI *)();
@@ -49,8 +59,23 @@ void registerApp(const wchar_t *id, const wchar_t *name, const wchar_t *icon) {
 
 } // namespace
 
+static int show(const wchar_t *app_id, const wchar_t *name, const wchar_t *icon, const wchar_t *xml, const wchar_t *tag,
+        const wchar_t *group, bool popup);
+
 extern "C" __declspec(dllexport) int cpw_toast(const wchar_t *app_id, const wchar_t *name, const wchar_t *icon,
         const wchar_t *xml) {
+    return show(app_id, name, icon, xml, nullptr, nullptr, true);
+}
+
+// A toast with [tag] in [group]: one shown later with both replaces it in the notification center. [popup] false
+// puts it there without showing it on screen.
+extern "C" __declspec(dllexport) int cpw_toast_tagged(const wchar_t *app_id, const wchar_t *name, const wchar_t *icon,
+        const wchar_t *xml, const wchar_t *tag, const wchar_t *group, int popup) {
+    return show(app_id, name, icon, xml, tag, group, popup != 0);
+}
+
+static int show(const wchar_t *app_id, const wchar_t *name, const wchar_t *icon, const wchar_t *xml, const wchar_t *tag,
+        const wchar_t *group, bool popup) {
     if (lstrlenW(app_id) > 128) return E_INVALIDARG;
     registerApp(app_id, name, icon);
     HMODULE combase = LoadLibraryW(L"combase.dll");
@@ -88,6 +113,16 @@ extern "C" __declspec(dllexport) int cpw_toast(const wchar_t *app_id, const wcha
     if (SUCCEEDED(result)) result = document->QueryInterface(IID_XmlDocument, reinterpret_cast<void **>(&documentXml));
     if (SUCCEEDED(result)) result = factory(toastClass, IID_ToastFactory, reinterpret_cast<void **>(&toasts));
     if (SUCCEEDED(result)) result = toasts->CreateToastNotification(documentXml, &toast);
+    if (SUCCEEDED(result) && (tag || group || !popup)) {
+        IToastNotification2 *tagged = nullptr;
+        result = toast->QueryInterface(IID_ToastNotification2, reinterpret_cast<void **>(&tagged));
+        HSTRING tagString = tag ? string(tag) : nullptr, groupString = group ? string(group) : nullptr;
+        if (SUCCEEDED(result) && tag) result = tagged->put_Tag(tagString);
+        if (SUCCEEDED(result) && group) result = tagged->put_Group(groupString);
+        if (SUCCEEDED(result) && !popup) result = tagged->put_SuppressPopup(1);
+        release(tagged);
+        for (HSTRING s : {tagString, groupString}) if (s) drop(s);
+    }
     if (SUCCEEDED(result)) result = factory(managerClass, IID_ToastManager, reinterpret_cast<void **>(&manager));
     if (SUCCEEDED(result)) result = manager->CreateToastNotifierWithId(id, &notifier);
     if (SUCCEEDED(result)) result = notifier->Show(toast);

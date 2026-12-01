@@ -31,6 +31,8 @@ const APPLICATION_KEYS = new Set([
   'ui.network',
   'window.always.on.top',
   'window.front.on.call',
+  'window.front.on.duck',
+  'window.front.on.notification',
   'window.tray',
   'altscreen.always.on.top',
 ])

@@ -3,6 +3,7 @@ package io.github.numberonebot.chairplay.platform.windows
 import com.sun.jna.Library
 import com.sun.jna.Native
 import com.sun.jna.WString
+import io.github.numberonebot.chairplay.CallNotice
 import io.github.numberonebot.chairplay.update.UpdateToast
 import java.nio.file.Files
 import java.nio.file.Path
@@ -18,20 +19,38 @@ internal object WindowsToast {
 
     private interface Api : Library {
         fun cpw_toast(appId: WString, name: WString, icon: WString?, xml: WString): Int
+        fun cpw_toast_tagged(appId: WString, name: WString, icon: WString?, xml: WString, tag: WString, group: WString, popup: Int): Int
     }
+
+    // The calls' notices share a group, each by its call's tag.
+    private const val CALLS = "calls"
 
     private val api: Api by lazy {
         val dll = WindowsWebView.library() ?: error("chairplay_webview.dll was not found")
         Native.load(dll.absolutePath, Api::class.java)
     }
 
-    fun show(toast: UpdateToast) {
-        // The icon beside ChairPlay.exe; a run through java.exe has none, and Windows draws its own.
-        val icon = ProcessHandle.current().info().command().map { Path.of(it).resolveSibling("ChairPlay.ico") }
-            .filter(Files::isRegularFile).map { it.toString() }.orElse(null)
-        val result = api.cpw_toast(WString(APP_ID), WString("ChairPlay"), icon?.let(::WString), WString(toastXml(toast)))
-        check(result >= 0) { "Windows toast failed (HRESULT 0x${result.toUInt().toString(16)})" }
-    }
+    // The icon beside ChairPlay.exe; a run through java.exe has none, and Windows draws its own.
+    private fun icon(): WString? = ProcessHandle.current().info().command().map { Path.of(it).resolveSibling("ChairPlay.ico") }
+        .filter(Files::isRegularFile).map { WString(it.toString()) }.orElse(null)
+
+    fun show(toast: UpdateToast) =
+        checked(api.cpw_toast(WString(APP_ID), WString("ChairPlay"), icon(), WString(toastXml(toast))))
+
+    /** [notice] by its call's tag, replacing the one before for that call; shown on screen only with its popup. */
+    fun show(notice: CallNotice) = checked(api.cpw_toast_tagged(
+        WString(APP_ID), WString("ChairPlay"), icon(), WString(callXml(notice)), WString(notice.tag.take(64)), WString(CALLS),
+        if (notice.popup) 1 else 0,
+    ))
+
+    private fun checked(result: Int) = check(result >= 0) { "Windows toast failed (HRESULT 0x${result.toUInt().toString(16)})" }
+}
+
+/** A call's notice in Windows' toast schema: its title and lines, nothing to click. */
+internal fun callXml(notice: CallNotice): String {
+    fun esc(text: String) = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
+    val texts = notice.texts().joinToString("") { "<text>${esc(it)}</text>" }
+    return """<toast><visual><binding template="ToastGeneric">$texts</binding></visual></toast>"""
 }
 
 /** [toast] in Windows' toast schema (ToastGeneric), its buttons and body opening their pages by protocol. */

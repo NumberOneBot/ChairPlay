@@ -54,6 +54,8 @@ internal class WindowsPlatform : Platform {
 
     override fun joystickButtons(guid: String): Int? = windowsJoystickButtons(guid)
 
+    override fun callNotice(notice: io.github.numberonebot.chairplay.CallNotice) = WindowsToast.show(notice)
+
     override fun openFile(title: String, filterName: String, patterns: List<String>, folder: Path): Path? =
         WindowsOpenFile.show(title, filterName, patterns, folder)
 }

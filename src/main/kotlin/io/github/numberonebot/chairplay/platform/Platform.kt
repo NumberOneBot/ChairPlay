@@ -75,6 +75,9 @@ internal interface Platform {
      */
     fun openFile(title: String, filterName: String, patterns: List<String>, folder: Path): Path?
 
+    /** Shows an incoming call's [notice] in the system's notifications, replacing the one before for that call; none here. */
+    fun callNotice(notice: io.github.numberonebot.chairplay.CallNotice) {}
+
     /** How many of the buttons of the joystick a GLFW [guid] names are real, by its descriptor; null for all of them. */
     fun joystickButtons(guid: String): Int? = null
 }

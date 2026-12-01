@@ -219,6 +219,12 @@ internal class AppControls(
         }
     }
 
+    // The windows with the focus (GLFW's callbacks, on the main thread); the settings page in the main window counts as it.
+    private val focused: MutableSet<VideoWindow> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+
+    /** Whether [window] is in front, with the focus, or its settings page with the keyboard; from any thread. */
+    fun inFront(window: VideoWindow): Boolean = window in focused || window.child?.hasKeyboard == true
+
     fun bindWindows(main: VideoWindow, alt: VideoWindow, controls: VideoWindow, mainVolumeTitle: (String?) -> Unit, covered: () -> Boolean) {
         global.wake = main::repaint
         volumeTitle = VolumeTitle({ controls.visible }, { notice ->
@@ -226,15 +232,13 @@ internal class AppControls(
         }, mainVolumeTitle)
         main.keyHandler = windowKeys(text = true, covered = covered)
         main.characterHandler = { if (!covered()) textInput.character(it) }
-        // The windows with the focus (GLFW's callbacks, on the main thread); the settings page in the main window counts as it.
-        val focused = HashSet<VideoWindow>()
         fun track(window: VideoWindow, lost: () -> Unit = {}) {
             window.focusChanged = { on -> if (on) focused += window else { focused -= window; lost() } }
         }
         track(main, textInput::release)
         track(alt)
         track(controls)
-        keys.windowFocused = { focused.isNotEmpty() || main.child?.hasKeyboard == true }
+        keys.windowFocused = { focused.isNotEmpty() || inFront(main) }
         alt.keyHandler = windowKeys(fullscreen = alt::toggleFullscreen) { false }
         controls.keyHandler = windowKeys { false }
     }

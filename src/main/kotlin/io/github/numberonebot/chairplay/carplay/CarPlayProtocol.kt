@@ -38,6 +38,16 @@ internal class CarPlayProtocol(
         newLocation = { _ -> CarPlayLocation(driving, ::log, gate = gpsGate) }
     }
 
+    /** Hears duckAudio (true) and unduckAudio (false), on a session's thread, after the music has made way. */
+    var onDucked: (Boolean) -> Unit
+        get() = sink.onDucked
+        set(value) { sink.onDucked = value }
+
+    /** Hears the iPhone's alternate audio stream start (true) and stop (false): its short sounds, a notification's among them. */
+    var onAltSound: (Boolean) -> Unit
+        get() = sink.onAltSound
+        set(value) { sink.onAltSound = value }
+
     /** The iPhone's data for the HUD, the AltScreen and the controls window, while a session runs. */
     val bus: PhoneDataBus get() = data.bus
 
