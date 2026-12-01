@@ -19,10 +19,15 @@
   background: var(--f-fill-hover);
 }
 
+/*
+ * Focus: Fluent's 2 px accent line along the bottom, its second pixel an inner shadow, since a 2 px border took a pixel
+ * from the fixed-height field and lifted its text (owner, 2026-12-01)
+ */
 :where(:root[data-skin='fluent']) .shell input.t:focus {
   border-color: var(--f-stroke);
-  border-bottom: 2px solid var(--f-accent);
+  border-bottom-color: var(--f-accent);
   background: var(--f-input-focus);
+  box-shadow: inset 0 -1px 0 var(--f-accent);
 }
 
 /* A field with a fixed start (the settings browser's address): the same box */
@@ -43,8 +48,9 @@
 
 :where(:root[data-skin='fluent']) .shell .pre:focus-within {
   border-color: var(--f-stroke);
-  border-bottom: 2px solid var(--f-accent);
+  border-bottom-color: var(--f-accent);
   background: var(--f-input-focus);
+  box-shadow: inset 0 -1px 0 var(--f-accent);
 }
 
 :where(:root[data-skin='fluent']) .shell .caret::after {
