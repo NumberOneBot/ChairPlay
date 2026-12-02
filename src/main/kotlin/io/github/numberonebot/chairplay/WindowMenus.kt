@@ -13,10 +13,11 @@ import io.github.numberonebot.chairplay.ui.UiWindow
 internal fun windowMenus(ui: ChairPlayUi, controls: AppControls, windows: AppWindows, uiWindows: Map<String, UiWindow>) {
     // The key toggles, as F does full screen; a menu's item, chosen by sight, only opens them.
     controls.settings = ui::toggleSettings
+    // The windows in the toolbar's order, AltScreen before Controls (owner, 2026-12-02).
     val items = listOf(
         MenuItem("Settings") { ui.showSettings() },
-        windowItem("Controls", uiWindows.getValue("controls")),
         windowItem("AltScreen", uiWindows.getValue("altscreen")),
+        windowItem("Controls", uiWindows.getValue("controls")),
     )
     windows.main.commands.menu = items
     windows.tray.menu = items

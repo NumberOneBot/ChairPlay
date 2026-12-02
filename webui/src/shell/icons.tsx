@@ -38,7 +38,8 @@ export function AltScreenIcon() {
         </mask>
       </defs>
       <rect x="0.2" y="1.6" width="25.6" height="12.8" rx="4.2" fill="currentColor" mask={`url(#${mask})`} />
-      <path d="M6.6 9.4v2.2M19.4 9.4v2.2" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+      {/* The marks reach a little further toward the dials' centers (owner, 2026-12-02) */}
+      <path d="M6.6 8.6v3M19.4 8.6v3" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
     </svg>
   )
 }
