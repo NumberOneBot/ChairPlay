@@ -6,13 +6,29 @@ import io.github.numberonebot.chairplay.platform.WindowHooks
 import org.lwjgl.glfw.GLFW.*
 import java.util.concurrent.atomic.AtomicReference
 
+/**
+ * Whether the title bar turns dark while the window shows CarPlay's picture, a light theme's look kept for the settings
+ * page; false keeps the theme's look over CarPlay too (owner, 2026-12-02: on for now).
+ */
+internal const val TITLE_BAR_DARK_OVER_CARPLAY = true
+
 /** Safe-from-any-thread window commands, run on the GL thread at the window loop's next pass. */
-class WindowCommands internal constructor(private val wake: () -> Unit, private val hooks: WindowHooks) {
+class WindowCommands internal constructor(
+    private val wake: () -> Unit,
+    private val hooks: WindowHooks,
+    private val darkOverCarPlay: Boolean = TITLE_BAR_DARK_OVER_CARPLAY,
+) {
     private val fullscreen = WindowFullscreen()
     private val topmost = AtomicReference<Boolean?>()
     private val flashing = AtomicReference<Boolean?>()
     private val tray = AtomicReference<Boolean?>()
-    private val titleBar = AtomicReference<TitleBarLook?>()
+
+    /** The title bar's look over the settings page; over CarPlay it is dark while [darkOverCarPlay] (owner, 2026-12-02). */
+    @Volatile
+    private var pageLook = TitleBarLook.DARK
+
+    // The look last given to the title bar, on the GL thread; none before the first pass.
+    private var titleBarShown: TitleBarLook? = null
 
     /** Runs on the GL thread as the window is minimized (true) or comes back from minimized (false). */
     @Volatile
@@ -30,31 +46,52 @@ class WindowCommands internal constructor(private val wake: () -> Unit, private 
     /** Hides the window, minimized and off the taskbar, for the system tray ([on]), or brings it back. */
     fun tray(on: Boolean) { tray.set(on); wake() }
 
-    /** Gives the title bar [look], from the window's opening if asked before it. */
-    fun titleBar(look: TitleBarLook) { titleBar.set(look); wake() }
+    /** The title bar's [look] while the settings page shows ([showTitleBar]). */
+    fun titleBar(look: TitleBarLook) { pageLook = look; wake() }
 
     /** Items for the window's own menu (its title bar icon's), set before it opens; none adds nothing. */
     internal var menu: List<MenuItem> = emptyList()
 
-    /** Apply a saved preference before the newly created window is shown. */
-    internal fun open(window: Long) {
+    /**
+     * Apply a saved preference before the newly created window is shown; one opening under the page ([pageShown]) has
+     * its title bar at once, as the web view takes a while to come.
+     */
+    internal fun open(window: Long, pageShown: Boolean = false) {
         glfwSetWindowIconifyCallback(window) { _, minimized -> onMinimized(minimized) }
         applyTopmost(window)
-        applyTitleBar(window)
+        showTitleBar(window, pageShown)
         if (menu.isNotEmpty()) runCatching { hooks.menu(window, menu) }
     }
 
-    /** [uiShown]: the settings page is to cover the window, which then leaves full screen (WindowFullscreen). */
-    internal fun apply(window: Long, tracker: PlacementTracker, uiShown: Boolean = false) {
+    /**
+     * [uiShown]: the settings page is to cover the window, which then leaves full screen (WindowFullscreen).
+     * [pageShown]: the page is on screen, past the fade's black, so the title bar turns with it.
+     */
+    internal fun apply(window: Long, tracker: PlacementTracker, uiShown: Boolean = false, pageShown: Boolean = false): Int {
+        showTitleBar(window, pageShown)
         fullscreen.apply(window, tracker, uiShown)
         applyTopmost(window)
         flashing.getAndSet(null)?.let { on -> runCatching { hooks.flash(window, on) } }
         tray.getAndSet(null)?.let { on -> applyTray(window, on) }
-        applyTitleBar(window)
+        return ground(window, pageShown)
     }
 
-    private fun applyTitleBar(window: Long) {
-        titleBar.getAndSet(null)?.let { look -> runCatching { hooks.titleBarLook(window, look) } }
+    /**
+     * The window's ground (0xRRGGBB): under the page the title bar's, so a light page starts light before it draws;
+     * CarPlay's picture keeps black around it.
+     */
+    internal fun ground(window: Long, pageShown: Boolean): Int =
+        if (pageShown) runCatching { hooks.titleBarGround(window) }.getOrNull() ?: 0x000000 else 0x000000
+
+    /**
+     * On the GL thread, each pass: the page's look while it shows ([pageShown]), and over CarPlay too unless
+     * [darkOverCarPlay]; given on a change.
+     */
+    internal fun showTitleBar(window: Long, pageShown: Boolean) {
+        val look = if (pageShown || !darkOverCarPlay) pageLook else TitleBarLook.DARK
+        if (look == titleBarShown) return
+        titleBarShown = look
+        runCatching { hooks.titleBarLook(window, look) }
     }
 
     private fun applyTopmost(window: Long) {

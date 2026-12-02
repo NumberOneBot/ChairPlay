@@ -96,6 +96,11 @@ internal class FakeWindowHooks(var closedByUser: Boolean = false) : WindowHooks 
         calls += "titleBarLook($window, $look)"
     }
 
+    /** The light ground the title bar shows, as a test sets it. */
+    var ground: Int? = null
+
+    override fun titleBarGround(window: Long): Int? = ground
+
     override fun watchClose(window: Long): CloseWatch {
         calls += "watchClose($window)"
         return CloseWatch { closedByUser }

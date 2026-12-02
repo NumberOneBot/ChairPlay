@@ -111,6 +111,17 @@ class WindowsWindowHooksTest {
         assertEquals(1, darkMode(window))
     }
 
+    // The window's ground before its page draws is the title bar's: light with a light bar, none (black) with a dark one.
+    @Test
+    fun `the title bar's ground is the light look's while it shows`() = withWindow { window ->
+        hooks.paintTitleBar(window, dialog = false)
+        assertEquals(null, hooks.titleBarGround(window))
+        hooks.titleBarLook(window, TitleBarLook(ground = 0xF2F2F7))
+        assertEquals(0xF2F2F7, hooks.titleBarGround(window))
+        hooks.titleBarLook(window, TitleBarLook.DARK)
+        assertEquals(null, hooks.titleBarGround(window))
+    }
+
     // The frame's ground is blackened after the window's own WM_NCPAINT; every message still reaches GLFW's procedure.
     @Test
     fun `a painted window paints its frame and still answers its messages`() = withWindow { window ->

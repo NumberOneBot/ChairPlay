@@ -18,6 +18,8 @@ internal class WindowsWindowHooks : WindowHooks {
 
     override fun titleBarLook(window: Long, look: TitleBarLook) = TitleBar.look(nativeHandle(window), look)
 
+    override fun titleBarGround(window: Long): Int? = TitleBar.ground(nativeHandle(window))
+
     override fun watchClose(window: Long): CloseWatch {
         val source = CloseSource().apply { watch(nativeHandle(window)) }
         return CloseWatch(source::userClosed)

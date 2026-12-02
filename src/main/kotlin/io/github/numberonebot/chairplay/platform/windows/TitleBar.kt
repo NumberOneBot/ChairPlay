@@ -66,6 +66,8 @@ internal object TitleBar {
         colour(hwnd)
     }
 
+    fun ground(hwnd: Long): Int? = lightGrounds[hwnd]
+
     fun look(hwnd: Long, look: TitleBarLook) {
         if (hwnd == 0L) return
         looks[hwnd] = look

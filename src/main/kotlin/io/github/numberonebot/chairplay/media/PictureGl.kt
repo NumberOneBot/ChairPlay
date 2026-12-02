@@ -10,7 +10,7 @@ import java.nio.ByteOrder
  * picture's three plane textures and the program that turns them from BT.709 YUV to RGB, the black that dims it in
  * the fades, and the safe-area frame's dots. Every program draws a strip of four vertices generated from gl_VertexID.
  */
-internal class PictureGl {
+internal class PictureGl(initialGround: Int = 0x000000) {
     private val program: Int
     private val sourceUniform: Int
     // Black over the window at the fades' depth: one layer dims the picture and the HUD alike.
@@ -62,10 +62,13 @@ internal class PictureGl {
         }
     }
 
-    /** The whole [fw] x [fh] framebuffer black. */
+    /** What [clear] fills with, 0xRRGGBB: the title bar's ground, black over CarPlay (WindowCommands.ground). */
+    var ground = initialGround
+
+    /** The whole [fw] x [fh] framebuffer in [ground]. */
     fun clear(fw: Int, fh: Int) {
         glViewport(0, 0, fw, fh)
-        glClearColor(0f, 0f, 0f, 1f)
+        glClearColor((ground shr 16 and 0xFF) / 255f, (ground shr 8 and 0xFF) / 255f, (ground and 0xFF) / 255f, 1f)
         glClear(GL_COLOR_BUFFER_BIT)
     }
 

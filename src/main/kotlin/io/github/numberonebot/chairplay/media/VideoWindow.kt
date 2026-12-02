@@ -284,7 +284,7 @@ class VideoWindow(
         val size = aspect?.let { remembered.fittedTo(it) } ?: remembered
         val window = glfwCreateWindow(size.width, size.height, title, 0, 0)
         check(window != 0L) { "cannot create the window" }
-        handle = window.also(commands::open)
+        handle = window.also { commands.open(it, pageShown = child?.covers == true) }
         // Windows applies it to edge drags only, so a maximized window still fills the screen.
         aspect?.let { glfwSetWindowAspectRatio(window, it.width, it.height) }
         if (restore != null) glfwSetWindowPos(window, restore.x, restore.y)
@@ -317,8 +317,8 @@ class VideoWindow(
         capabilities = GL.createCapabilities()
         installWindowInput(window, hooks, { event, size -> framebufferSize = size; inputHandler(event) },
             { key, action, mods -> keyHandler(key, action, mods) }, { scrollHandler(it) }, { characterHandler(it) }, { focusChanged(it) })
-        val gl = PictureGl().also { gl = it }
-        // Black from the start, like the title bar, instead of the system's white until the first frame.
+        val gl = PictureGl(commands.ground(window, child?.covers == true)).also { gl = it }
+        // The title bar's ground from the start (black but under a light page), not the system's white till the first frame.
         glfwGetFramebufferSize(window, w, h)
         gl.clear(w[0], h[0])
         glfwSwapBuffers(window)
@@ -401,7 +401,7 @@ class VideoWindow(
         glfwMakeContextCurrent(window)
         GL.setCapabilities(capabilities)
         val gl = checkNotNull(gl)
-        tracker?.let { commands.apply(window, it, uiShown = child?.covers == true) }
+        tracker?.let { gl.ground = commands.apply(window, it, uiShown = child?.covers == true, pageShown = childFade?.shown ?: (child?.covers == true)) }
         shownRequest.getAndSet(null)?.let { applyShown(window, it) }
         streamRequest.getAndSet(null)?.let { size ->
             minRequest.getAndSet(null)?.let { minSize = it }

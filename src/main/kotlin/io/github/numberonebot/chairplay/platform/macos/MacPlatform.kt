@@ -77,6 +77,7 @@ private object MacWindows : WindowHooks {
 
     override fun paintTitleBar(window: Long, dialog: Boolean) = notReady()
     override fun titleBarLook(window: Long, look: TitleBarLook) = notReady()
+    override fun titleBarGround(window: Long): Int? = notReady()
 
     override fun watchClose(window: Long): CloseWatch = notReady()
 

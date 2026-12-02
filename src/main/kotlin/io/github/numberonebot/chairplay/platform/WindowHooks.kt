@@ -30,6 +30,9 @@ interface WindowHooks {
     /** Gives the title bar [look], at once or as [paintTitleBar] first paints it. */
     fun titleBarLook(window: Long, look: TitleBarLook)
 
+    /** The light ground (0xRRGGBB) the title bar shows now, or null while it is dark. */
+    fun titleBarGround(window: Long): Int?
+
     /** Follows the window's messages from now on, to tell its close button from a close asked from outside. */
     fun watchClose(window: Long): CloseWatch
 

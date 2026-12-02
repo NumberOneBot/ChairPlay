@@ -68,21 +68,10 @@ html:has(.shell) {
   transition: opacity 100ms ease;
 }
 
-/* Waiting for the connection the app makes on its own: black, as CarPlay's picture will be, the icon over the status */
 /*
- * Black whatever the theme, so its text is the dark themes' whatever the theme too: under White its button and its
- * detail were dark on the black (owner, 2026-11-12). Above the themes' own .shell rules (tints.css) in weight.
+ * Waiting for the connection the app makes on its own: the icon over the status, in the theme as the settings are, so
+ * the title bar over it turns with the theme too (owner, 2026-12-02; it was black whatever the theme)
  */
-.shell.waiting,
-:root[data-tint] .shell.waiting {
-  --text: #f2f2f4;
-  --muted: #a3a3ab;
-  --dim: #76767e;
-  --fill: rgb(118 118 128);
-  --lighten: linear-gradient(rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.09));
-  color-scheme: dark;
-}
-
 .shell.waiting {
   display: flex;
   flex-direction: column;
@@ -90,7 +79,7 @@ html:has(.shell) {
   justify-content: center;
   gap: 14px;
   padding: 0 16px;
-  background: #000;
+  background: var(--bg);
   text-align: center;
 }
 
@@ -103,9 +92,9 @@ html:has(.shell) {
   margin: 0;
 }
 
-/* The status large and bold on the black */
+/* The status large and bold, in the theme's headings color */
 .shell.waiting .title {
-  color: #fff;
+  color: var(--strong);
   font: 700 22px/30px var(--ui);
 }
 
