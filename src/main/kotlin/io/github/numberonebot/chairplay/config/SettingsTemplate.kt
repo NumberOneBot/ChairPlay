@@ -224,7 +224,7 @@ private val SETTING_BLOCKS = listOf(
         "display.touch" to "none",
     ),
     SettingBlock(
-        "Spoofed GPS: the iPhone navigates by a car this app drives (F10 or a gamepad), 'true' or 'false' (the\n" +
+        "Spoofed GPS: the iPhone navigates by a car this app drives in drive mode (F2), 'true' or 'false' (the\n" +
             "iPhone learns of it when it connects); whether it also gets the car's wheel speed for its dead\n" +
             "reckoning: 'true' or 'false'.",
         "gps.enabled" to "false", "gps.wheel.speed" to "true",

@@ -85,7 +85,7 @@ export function appState(overrides: Partial<AppState> = {}): AppState {
         'volume.up': 'Ctrl+Up',
         'volume.down': 'Ctrl+Down',
         'volume.mute': 'Ctrl+M',
-        drive: 'F10',
+        drive: 'F2',
       },
       volume: { level: 60, muted: false },
       altscreen: 'map',

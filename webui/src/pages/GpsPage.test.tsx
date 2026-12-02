@@ -114,7 +114,7 @@ describe('GPS page', () => {
     await waitFor(() => expect(backend.saved).toEqual([{ 'gps.car.power.hp': '600' }]))
   })
 
-  // Drive mode, as F10 turns it: the switch shows it as the app has it, and turns it on or off.
+  // Drive mode, as F2 turns it: the switch shows it as the app has it, and turns it on or off.
   it('turns drive mode on and off', async () => {
     const backend = gpsBackend(true)
     const { rerender } = render(

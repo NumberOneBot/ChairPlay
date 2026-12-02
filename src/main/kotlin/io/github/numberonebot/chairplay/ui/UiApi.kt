@@ -243,7 +243,7 @@ interface UiApi {
     /** Saves the CarPlay screens as F12 does, to look at where the iPhone puts the car; false without them. */
     fun screenshot(): Boolean = false
 
-    /** The GPS page's Drive mode switch, as F10 turns it; false while the GPS is off, which keeps it off. */
+    /** The GPS page's Drive mode switch, as F2 turns it; false while the GPS is off, which keeps it off. */
     fun driveMode(on: Boolean): Boolean = false
 
     /** Track playback's Open… and deck ("open", "play", "pause", "stop"); false for another action or nothing loaded. */

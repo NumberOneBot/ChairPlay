@@ -108,7 +108,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     // Every joystick, polled on the window loop; the Keyboard page lists its devices.
     val joysticks = JoystickInputs(used = { bindings.get().let { it.bindings.keys + it.driveBindings.keys } })
     GlfwJoysticks.realButtons = { guid -> Platforms.current.joystickButtons(guid).also { log("joystick $guid: ${it ?: "all"} real buttons") } }
-    // The spoofed GPS's car (gps.*): driven on the window loop by a gamepad, or by the arrows in drive mode (F10); each
+    // The spoofed GPS's car (gps.*): driven on the window loop by the drive bindings in drive mode (F2); each
     // connection with gps.enabled sends it to the iPhone.
     val driving = Driving(config.gps, ::log, controls = bindings::get)
     // Ctrl+R: set once the bootstrap exists; closing a session talks to the network, so not on the GL thread.

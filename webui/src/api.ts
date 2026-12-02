@@ -245,7 +245,7 @@ export interface Backend extends GpsBackend, SupportBackend, InputBackend {
   volume(level: number): Promise<boolean>
   /** Where Windows locates this PC, or why it does not say: location off or not let ("denied"), or no fix. */
   windowsLocation(): Promise<WindowsLocation>
-  /** Turns drive mode on or off, as F10 does; false while the GPS is off. */
+  /** Turns drive mode on or off, as F2 does; false while the GPS is off. */
   driveMode(on: boolean): Promise<boolean>
   /** Track playback's Open…, Play, Pause, or Stop; 'open' shows the Windows Open dialog, its outcome comes as state. */
   track(action: TrackAction): Promise<boolean>
