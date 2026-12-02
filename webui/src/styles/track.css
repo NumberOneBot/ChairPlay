@@ -1,4 +1,7 @@
-/* The GPS page's Track playback, as the mock draws it (desktop-docs/mockups/usb-gps/track-playback.css) */
+/*
+ * The GPS page's Track playback, as the mock draws it (desktop-docs/mockups/usb-gps/track-playback.css), and its
+ * transport keys, which the HUD demo takes too
+ */
 
 /* The section makes its header :first-child; it keeps the gap above every other group's */
 .shell .track-playback > .grp:first-child {
@@ -33,21 +36,28 @@
   white-space: nowrap;
 }
 
-/* The deck is as long as the city presets, and a key a seventh of it as in the mock */
-.shell .track-playback {
+/*
+ * The deck is as long as the city presets, and a key a seventh of it as in the mock. The HUD demo on the Application
+ * page takes the same keys, a third of the deck each (owner, 2026-12-02)
+ */
+.shell .track-keys-row {
   --track-deck: var(--row-width);
 }
 
 @container (min-width: 508px) {
-  .shell .track-playback {
+  .shell .track-keys-row {
     --track-deck: calc(4 * var(--choice) + 3 * var(--seg-gap) + 6px);
   }
 }
 
-.shell .track-playback .track-keys {
+.shell .track-keys {
   display: grid;
   grid-template-columns: repeat(7, calc((var(--track-deck) - 6 * 4px) / 7));
   gap: 4px;
+}
+
+.shell .track-keys.demos {
+  grid-template-columns: repeat(3, calc((var(--track-deck) - 2 * 4px) / 3));
 }
 
 .shell .row.track-keys-row {
@@ -59,7 +69,7 @@
  * and type; from the keys, the icon over its label, a faint light along the top and a short shadow under it, and a
  * press that sinks the key. A little taller than a row's controls.
  */
-.shell .track-playback .key {
+.shell .track-keys .key {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -70,74 +80,75 @@
   border: 1px solid var(--edge);
   border-radius: 3px;
   background: linear-gradient(180deg, color-mix(in srgb, var(--raised), white 2%), var(--raised));
+  /* The white tint's softer shadow, a switch knob's (tints.css); the dark tints' half black otherwise */
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.025),
-    0 1px 2px rgba(0, 0, 0, 0.5);
+    var(--knob-shadow, 0 1px 2px rgba(0, 0, 0, 0.5));
   color: var(--text);
   font: 10px var(--ui, inherit);
   white-space: nowrap;
 }
 
-.shell .track-playback .key svg {
+.shell .track-keys .key svg {
   flex: none;
   width: 14px;
   height: 14px;
 }
 
-.shell .track-playback .key.lead svg {
+.shell .track-keys .key.lead svg {
   width: 16px;
   height: 16px;
   color: var(--accent-ink);
 }
 
-.shell .track-playback .key:hover:not(:disabled) {
+.shell .track-keys .key:hover:not(:disabled) {
   border-color: color-mix(in srgb, var(--edge), var(--text) 12%);
 }
 
 /* Only an action sinks; the speed key opens its list and stays put */
-.shell .track-playback .key:not(.speed):active:not(:disabled) {
+.shell .track-keys .key:not(.speed):active:not(:disabled) {
   transform: translateY(1px);
   background: var(--raised);
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
 }
 
-.shell .track-playback .key:disabled,
-.shell .track-playback .key:has(select:disabled) {
+.shell .track-keys .key:disabled,
+.shell .track-keys .key:has(select:disabled) {
   opacity: 0.4;
   box-shadow: none;
 }
 
 /* The speed key: the dial and a small chevron over its pace; the list, unseen over the whole key, takes the press */
-.shell .track-playback .key.speed {
+.shell .track-keys .key.speed {
   position: relative;
   box-sizing: border-box;
 }
 
-.shell .track-playback .key.speed .glyphs {
+.shell .track-keys .key.speed .glyphs {
   display: inline-flex;
   align-items: center;
   gap: 1px;
 }
 
-.shell .track-playback .key.speed .chevron {
+.shell .track-keys .key.speed .chevron {
   width: 8px;
   height: 8px;
 }
 
-.shell .track-playback .key.speed .pace {
+.shell .track-keys .key.speed .pace {
   font-variant-numeric: tabular-nums;
 }
 
-.shell .track-playback .key.speed .caret {
+.shell .track-keys .key.speed .caret {
   position: absolute;
   inset: 0;
 }
 
-.shell .track-playback .key.speed .caret::after {
+.shell .track-keys .key.speed .caret::after {
   display: none;
 }
 
-.shell .track-playback .key.speed select {
+.shell .track-keys .key.speed select {
   width: 100%;
   height: 100%;
   opacity: 0;

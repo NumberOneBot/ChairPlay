@@ -23,17 +23,17 @@ function altscreenOn() {
   return backend
 }
 
-const button = (row: string) =>
-  screen.getByText(row, { selector: 'label' }).parentElement!.querySelector('button') as HTMLButtonElement
+/** A demo's key, by its kind. */
+const button = (kind: string) => control(`hud-demo-${kind}`, 'button') as HTMLButtonElement
 
 describe('Experiments page', () => {
   // The HUD's demos play on the AltScreen, for watching its maneuvers and lanes without an iPhone.
   it('plays the HUD demos on the AltScreen', async () => {
     const backend = await experiments(appState(live), altscreenOn())
 
-    fireEvent.click(button('Maneuvers'))
-    fireEvent.click(button('Lane changes'))
-    fireEvent.click(button('Gauges'))
+    fireEvent.click(button('maneuvers'))
+    fireEvent.click(button('lanes'))
+    fireEvent.click(button('gauges'))
 
     await waitFor(() => expect(backend.demos).toEqual(['maneuvers', 'lanes', 'gauges']))
   })
@@ -41,7 +41,7 @@ describe('Experiments page', () => {
   it('stops the demo playing', async () => {
     const backend = await experiments(appState({ ...live, demo: { playing: 'lanes', available: true } }), altscreenOn())
 
-    fireEvent.click(button('Lane changes'))
+    fireEvent.click(button('lanes'))
 
     await waitFor(() => expect(backend.demos).toEqual([null]))
   })
@@ -51,9 +51,9 @@ describe('Experiments page', () => {
   it('starts no demo while the AltScreen is turned off', async () => {
     const backend = await experiments(appState({ ...live, demo: { playing: 'lanes', available: true } }))
 
-    expect(button('Maneuvers').disabled).toBe(true)
-    expect(button('Lane changes').disabled).toBe(false)
-    fireEvent.click(button('Lane changes'))
+    expect(button('maneuvers').disabled).toBe(true)
+    expect(button('lanes').disabled).toBe(false)
+    fireEvent.click(button('lanes'))
 
     await waitFor(() => expect(backend.demos).toEqual([null]))
   })
@@ -156,6 +156,6 @@ describe('Experiments page', () => {
   it('waits for the AltScreen', async () => {
     await experiments(appState({ ...live, demo: { playing: null, available: false } }))
 
-    expect(button('Maneuvers').disabled).toBe(true)
+    expect(button('maneuvers').disabled).toBe(true)
   })
 })

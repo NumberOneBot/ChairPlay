@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import type { AppState, Backend, DemoKind, FolderSizes } from '../api'
 import { keyLabel } from '../ControlsScreen'
-import { PhoneIcon } from '../gps/icons'
+import { icons } from '../controlsIcons'
+import { PhoneIcon, StopIcon } from '../gps/icons'
 import { WhenSupported } from '../i18n/platform'
 import { Group, Row, Segmented, Switch, type Choice } from '../shell/controls'
 import { LogsIcon, ScreenshotsIcon } from '../shell/icons'
@@ -56,6 +57,8 @@ export function ExperimentsPage({
   const { note } = parts(settings)
   const screenshotKey = state.controls?.keys.screenshot
   const sizes = useFolderSizes(backend)
+  // No AltScreen in this connection, or one turned off on its page since: no demo starts; one playing can stop.
+  const off = !demo?.available || settings.value('altscreen.enabled') !== 'true'
   return (
     <>
       <Group title="Logs" note={note(['log.carplay.data'])} />
@@ -146,24 +149,29 @@ export function ExperimentsPage({
         </Row>
       </WhenSupported>
       <Group title="HUD demo" note="On the AltScreen's HUD" />
-      {DEMOS.map(([kind, label, title]) => {
-        const playing = demo?.playing === kind
-        // No AltScreen in this connection, or one turned off on its page since: no demo starts; one playing can stop.
-        const off = !demo?.available || settings.value('altscreen.enabled') !== 'true'
-        return (
-          <Row key={kind} label={label}>
-            <button
-              type="button"
-              className="btn small"
-              disabled={off && !playing}
-              title={playing ? 'Stop the demo' : off ? 'Turn on the AltScreen on its page first' : title}
-              onClick={() => backend.demo(playing ? null : kind)}
-            >
-              {playing ? 'Stop' : 'Play'}
-            </button>
-          </Row>
-        )
-      })}
+      {/* Track playback's keys, one per demo: the playing one stops it (owner, 2026-12-02, mock A). */}
+      <Row label="Demo" className="track-keys-row">
+        <span className="track-keys demos" role="group" aria-label="HUD demos">
+          {DEMOS.map(([kind, label, title]) => {
+            const playing = demo?.playing === kind
+            return (
+              <button
+                key={kind}
+                type="button"
+                className={playing ? 'key lead' : 'key'}
+                data-testid={`hud-demo-${kind}`}
+                aria-pressed={playing}
+                disabled={off && !playing}
+                title={playing ? 'Stop the demo' : off ? 'Turn on the AltScreen on its page first' : title}
+                onClick={() => backend.demo(playing ? null : kind)}
+              >
+                {playing ? <StopIcon /> : icons.play}
+                {label}
+              </button>
+            )
+          })}
+        </span>
+      </Row>
     </>
   )
 }
