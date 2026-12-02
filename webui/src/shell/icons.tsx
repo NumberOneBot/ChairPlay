@@ -24,7 +24,8 @@ export function CarPlayIcon() {
 
 /**
  * An instrument cluster: a long panel filled, with the speedometer and the rev counter cut out of it as evenly in from
- * its edges as apart, each with a mark at 6 o'clock, where the Italian dials' needles rest (owner, 2026-11-30)
+ * its edges as apart, each with a mark at 6 o'clock, where the Italian dials' needles rest (owner, 2026-11-30), and
+ * a thinner scale arc clockwise from 7 o'clock round to 3 o'clock, as the Italian dials' and the controls icon's (owner, 2026-12-02)
  */
 export function AltScreenIcon() {
   const mask = useMaskId('cluster')
@@ -40,6 +41,13 @@ export function AltScreenIcon() {
       <rect x="0.2" y="1.6" width="25.6" height="12.8" rx="4.2" fill="currentColor" mask={`url(#${mask})`} />
       {/* The marks reach a little further toward the dials' centers (owner, 2026-12-02) */}
       <path d="M6.6 8.6v3M19.4 8.6v3" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+      <path
+        d="M4.8 11.12A3.6 3.6 0 1 1 10.2 8M17.6 11.12A3.6 3.6 0 1 1 23 8"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1"
+        strokeLinecap="round"
+      />
     </svg>
   )
 }
