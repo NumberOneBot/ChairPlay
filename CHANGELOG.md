@@ -2,6 +2,12 @@
 
 New features and fixed bugs in ChairPlay.
 
+## Unreleased
+
+### Fixed
+
+- The CarPlay window stayed black under a light theme: its title bar and its ground until the settings drew. While the settings show, both now take the page's light color with Classic's White, Fluent's Light, and Fluent's System while Windows is light; over CarPlay the title bar stays black. The screen shown while ChairPlay connects on its own follows the theme too.
+
 ## 1.2.1 - 2026-12-01
 
 ### Added
