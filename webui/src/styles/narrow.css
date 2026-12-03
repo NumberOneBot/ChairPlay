@@ -42,9 +42,9 @@
     width: min(var(--row-width), 100%);
   }
 
-  /* Beside its level */
+  /* Beside its level (slider.css) and the gap */
   .shell .slider {
-    width: min(280px, calc(100% - 42px));
+    width: min(280px, calc(100% - 52px));
   }
 
   .shell .about-head {

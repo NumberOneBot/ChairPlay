@@ -84,9 +84,14 @@
   box-shadow: 0 1px 3px rgb(0 0 0 / 50%);
 }
 
-/* The level beside it, in figures that keep their width as it moves; Muted in its place, dimmer */
+/*
+ * The level beside it, in figures that keep their width as it moves; Muted in its place, dimmer. One line, as wide as
+ * its widest value, −30 dB in Fluent's 14 px (45 px), so the slider never moves or wraps as it changes (owner, 2026-12-03)
+ */
 .shell .level {
-  min-width: 36px;
+  flex: none;
+  min-width: 46px;
+  white-space: nowrap;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
