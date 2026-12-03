@@ -16,6 +16,11 @@
   text-transform: none;
 }
 
+/* About's first header as far from the app's icon as every header from the card above, 29 px (owner, 2026-12-03) */
+:where(:root[data-skin='fluent']) .shell .about-head + .grp {
+  padding-top: 20px;
+}
+
 /* Track playback's header, first in its section, keeps the gap above every other group's (track.css) */
 :where(:root[data-skin='fluent']) .shell .track-playback > .grp:first-child {
   padding-top: 35px;
@@ -57,9 +62,13 @@
  * the last (--up, --down), and a piece's own margin to the next (--down, set below for each kind that has one). The
  * card's 1 px edge is the same shadows a pixel further out.
  */
+/*
+ * The last card ends as far from the window's bottom as the first header's text starts below the toolbar, 21 px: its
+ * 11 px of edge, and 21 more (owner, 2026-12-03)
+ */
 :where(:root[data-skin='fluent']) .shell .page {
   padding-inline: 33px;
-  padding-bottom: 21px;
+  padding-bottom: 32px;
 }
 
 :where(:root[data-skin='fluent'] .shell .page-inner :is(.grp ~ :not(.grp, :has(.grp)), .grp ~ :has(> .grp) > :not(.grp, :has(.grp)))) {
