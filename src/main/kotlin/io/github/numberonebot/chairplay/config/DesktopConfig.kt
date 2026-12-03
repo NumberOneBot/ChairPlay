@@ -121,14 +121,17 @@ class DesktopConfig private constructor(private val dir: Path, startedWith: Desk
      * (Apple's own -14 by default).
      */
     val duckSetting: DuckSetting = DuckSetting(
-        decibelGain(duckDecibels().toDouble()),
+        decibelGain(decibels("audio.duck.db", MediaDucking.DEFAULT_DECIBELS).toDouble()),
         settings.booleanSetting("audio.duck.iphone", true),
     )
 
-    private fun duckDecibels(): Int {
-        val raw = settings.getProperty("audio.duck.db")?.trim()?.ifEmpty { null } ?: return MediaDucking.DEFAULT_DECIBELS
+    /** audio.alt.db: the alternate stream's sounds (notifications, prompts, taps) at this level, from -30 to 0 dB. */
+    val altVolume: Float = decibelGain(decibels("audio.alt.db", 0).toDouble())
+
+    private fun decibels(key: String, default: Int): Int {
+        val raw = settings.getProperty(key)?.trim()?.ifEmpty { null } ?: return default
         val value = raw.toIntOrNull()
-        require(value != null && value in DUCK_DECIBELS) { "audio.duck.db must be a whole number from -30 to 0, not $raw" }
+        require(value != null && value in DUCK_DECIBELS) { "$key must be a whole number from -30 to 0, not $raw" }
         return value
     }
 

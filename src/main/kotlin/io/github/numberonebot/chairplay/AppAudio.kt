@@ -32,6 +32,7 @@ internal class AppAudio(dir: Path, config: DesktopConfig, private val window: Vi
     // the Audio page changes both at once.
     private val musicStart = AtomicReference(StartFade(config.musicStartSilenceMillis, config.musicStartFadeMillis))
     private val duck = AtomicReference(config.duckSetting)
+    private val altVolume = AtomicReference(config.altVolume)
     // The picture shared with games (bridge.picture), its safe area in the display's pixels; the sink closes it.
     private val display = AtomicReference(config.display)
     private val frameOutput = FrameOutput(
@@ -88,7 +89,7 @@ internal class AppAudio(dir: Path, config: DesktopConfig, private val window: Vi
             runCatching { volumeStore.save(volume.level, volume.muted) }.onFailure { log("volume not saved: $it") }
             changed()
         }
-        renderer = AudioRenderer(::log, output, volume::gain, musicStart::get, changed)
+        renderer = AudioRenderer(::log, output, volume::gain, musicStart::get, changed, altVolume::get)
         renderer.configureSpatial {
             io.github.numberonebot.chairplay.media.apac.SpatialRuntime.requirePlan(dir, config.audioOutput)
         }
@@ -110,6 +111,12 @@ internal class AppAudio(dir: Path, config: DesktopConfig, private val window: Vi
             runCatching { config.now() }.onSuccess { now ->
                 duck.set(now.duckSetting)
                 log("prompts duck the music to ${now.duckSetting.level}" + if (now.duckSetting.iPhoneFirst) ", or the iPhone's level" else "")
+            }
+        }
+        if ("audio.alt.db" in saved) {
+            runCatching { config.now() }.onSuccess { now ->
+                altVolume.set(now.altVolume)
+                log("short sounds play at ${now.altVolume} of the volume")
             }
         }
         if (saved.keys.any { it.startsWith("display.") || it == "bridge.picture" }) {

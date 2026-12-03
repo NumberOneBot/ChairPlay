@@ -112,6 +112,11 @@ class EditableSettingsTest {
         }
         assertTrue(errors("audio.duck.db" to "-30", "audio.duck.iphone" to "true").isEmpty())
         assertTrue(errors("audio.duck.db" to "0").isEmpty())
+        for (wrong in listOf("-31", "1", "half")) {
+            assertTrue(wrong, "audio.alt.db" in errors("audio.alt.db" to wrong))
+        }
+        assertTrue(errors("audio.alt.db" to "-30").isEmpty())
+        assertEquals(Applies.NOW, EditableSettings.applies("audio.alt.db"))
     }
 
     // A view's part of the AltScreen's frame, one of its eighths, and the margins inside it.

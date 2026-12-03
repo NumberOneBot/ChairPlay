@@ -167,6 +167,15 @@ class DesktopConfigTest {
     }
 
     @Test
+    fun `the short sounds play at the app's volume unless lowered`() {
+        assertEquals(1f, configWith().altVolume)
+        assertEquals(0.1f, configWith("audio.alt.db=-20").altVolume)
+        for (wrong in listOf("-31", "1", "half")) {
+            assertTrue(wrong, runCatching { configWith("audio.alt.db=$wrong").altVolume }.exceptionOrNull() is IllegalArgumentException)
+        }
+    }
+
+    @Test
     fun `the controls window opens only when asked for`() {
         assertFalse(configWith().controlsWindow)
         assertTrue(configWith("window.controls=true").controlsWindow)

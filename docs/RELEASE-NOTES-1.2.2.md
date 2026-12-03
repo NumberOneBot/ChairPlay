@@ -1,9 +1,10 @@
 # ChairPlay 1.2.2
 
-This update makes the CarPlay window follow a light settings theme.
+This update adds a volume for the iPhone's short sounds and makes the CarPlay window follow a light settings theme.
 
 ## What's changed
 
+- **Prompts and alerts volume.** A slider on the Audio page sets how loud notification sounds, navigation prompts, and screen taps play, from −30 to 0 dB under the app's volume. The iPhone sends all three on one stream, so the slider sets them together.
 - **Light window with a light theme.** The CarPlay window stayed black under a light theme: its title bar and its ground until the settings drew. While the settings show, both now take the page's light color with Classic's White, Fluent's Light, and Fluent's System while Windows is light; over CarPlay the title bar stays black. The screen shown while ChairPlay connects on its own follows the theme too.
 
 ## Install or update

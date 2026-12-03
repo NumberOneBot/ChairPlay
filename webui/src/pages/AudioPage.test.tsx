@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { Shell } from '../shell/Shell'
-import { appState } from '../testing'
+import { appState, control } from '../testing'
 import { FakeBackend } from '../fakeBackend'
 
 afterEach(cleanup)
@@ -53,14 +53,29 @@ describe('Audio page volume', () => {
     const backend = await audio()
 
     // In decibels, as the iPhone sends its own, from -30 dB to 0 in steps of 1, at Apple's -14 dB unless set.
-    const level = screen.getByRole('slider', { name: 'Music at' }) as HTMLInputElement
+    const level = control('audio-duck-db', 'slider') as HTMLInputElement
     expect([level.min, level.max, level.step, level.value]).toEqual(['-30', '0', '1', '-14'])
-    fireEvent.change(level, { target: { value: '-20' } })
-    const iPhone = screen.getByRole('switch', { name: 'Prefer iPhone ducking level' }) as HTMLInputElement
+    // The iPhone sends its level with every prompt: while it is preferred, the level set does nothing.
+    const iPhone = control('audio-duck-iphone', 'switch') as HTMLInputElement
     expect(iPhone.checked).toBe(true)
+    expect(level.disabled).toBe(true)
     fireEvent.click(iPhone)
+    await waitFor(() => expect(backend.saved).toEqual([{ 'audio.duck.iphone': 'false' }]))
+    await waitFor(() => expect(level.disabled).toBe(false))
+    fireEvent.change(level, { target: { value: '-20' } })
 
-    await waitFor(() => expect(backend.saved).toEqual([{ 'audio.duck.db': '-20' }, { 'audio.duck.iphone': 'false' }]))
+    await waitFor(() => expect(backend.saved).toEqual([{ 'audio.duck.iphone': 'false' }, { 'audio.duck.db': '-20' }]))
+  })
+
+  // The alternate stream's sounds (notifications, prompts, taps) get their own level, at the app's volume unless set.
+  it('sets how loud the short sounds play', async () => {
+    const backend = await audio()
+
+    const level = control('audio-alt-db', 'slider') as HTMLInputElement
+    expect([level.min, level.max, level.value]).toEqual(['-30', '0', '0'])
+    fireEvent.change(level, { target: { value: '-12' } })
+
+    await waitFor(() => expect(backend.saved).toEqual([{ 'audio.alt.db': '-12' }]))
   })
 })
 

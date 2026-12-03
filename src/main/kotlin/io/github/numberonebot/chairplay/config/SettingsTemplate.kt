@@ -99,6 +99,11 @@ private val SETTING_BLOCKS = listOf(
         "audio.duck.iphone" to "true",
     ),
     SettingBlock(
+        "How loud the iPhone's short sounds play, in decibels from -30 to 0: notification sounds, navigation\n" +
+            "prompts and taps, which come on one stream. 0 plays them at the app's volume.",
+        "audio.alt.db" to "0",
+    ),
+    SettingBlock(
         "Write every message the iPhone sends about the route, the song, calls and its battery to\n" +
             "logs\\carplay-data-<date-time>.jsonl in this folder, one JSON object per line: 'true' or 'false'.",
         "log.carplay.data" to "false",

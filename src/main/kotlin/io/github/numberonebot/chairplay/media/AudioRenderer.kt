@@ -25,6 +25,8 @@ class AudioRenderer internal constructor(
     /** How a music stream starts, read as each one starts playing. */
     private val startFade: () -> StartFade = { StartFade.NONE },
     private val changed: () -> Unit = {},
+    /** The alternate stream's own volume (audio.alt.db) over the app's: notification sounds, prompts and taps. */
+    private val altVolume: () -> Float = { 1f },
 ) : Closeable {
     /** Plays on [output], or on the Windows default output when it is null (audio.output), at [volume]. */
     constructor(
@@ -33,7 +35,8 @@ class AudioRenderer internal constructor(
         volume: () -> Float = { 1f },
         startFade: () -> StartFade = { StartFade.NONE },
         changed: () -> Unit = {},
-    ) : this(log, javaSoundLines(output), volume = volume, startFade = startFade, changed = changed)
+        altVolume: () -> Float = { 1f },
+    ) : this(log, javaSoundLines(output), volume = volume, startFade = startFade, changed = changed, altVolume = altVolume)
 
     private val streams = ConcurrentHashMap<AudioStreamId, AudioOutput>()
     private val ducking = MediaDucking(log)
@@ -56,7 +59,10 @@ class AudioRenderer internal constructor(
         }
         val output = if (id.type == BufferedAudioStream.STREAM_TYPE) {
             BufferedMusicOutput(format, lineFactory, clock, volume, ducking, log, changed)
-        } else RealtimeAudioOutput(id, format, echoReference, log, lineFactory, clock, pollMillis, volume, startFade, ducking, changed)
+        } else {
+            val gain = if (id.type == ALT_AUDIO) { { volume() * altVolume() } } else volume
+            RealtimeAudioOutput(id, format, echoReference, log, lineFactory, clock, pollMillis, gain, startFade, ducking, changed)
+        }
         streams[id] = output
         output.start()
         changed()
@@ -125,6 +131,8 @@ class AudioRenderer internal constructor(
     internal companion object {
         // The audioType of CarPlay's music streams, the only ones a duck lowers.
         const val MEDIA_AUDIO_TYPE = "media"
+        // The alternate audio stream (AirPlaySession.STREAM_TYPE_ALT_AUDIO): short sounds, prompts and notifications.
+        const val ALT_AUDIO = 101
         const val BUFFER_TAIL_WAIT_NS = 500_000_000L
         const val SHED_ABOVE_NS = 1_500_000_000L
         // MediaPacketLagGuard.MAX_VALID_SPAN_SECONDS: a bigger jump is the iPhone restarting its clock.

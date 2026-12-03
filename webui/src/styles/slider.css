@@ -74,6 +74,16 @@
     0 0 0 2px var(--accent-fill);
 }
 
+/* Disabled, with its level: faded to 0.45 as a disabled segmented group (states.css), its pin unlit on hover */
+.shell .slider:disabled,
+.shell .slider:disabled + .level {
+  opacity: 0.45;
+}
+
+.shell .slider:disabled::-webkit-slider-thumb {
+  box-shadow: 0 1px 3px rgb(0 0 0 / 50%);
+}
+
 /* The level beside it, in figures that keep their width as it moves; Muted in its place, dimmer */
 .shell .level {
   min-width: 36px;

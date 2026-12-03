@@ -102,6 +102,9 @@ export function Slider(props: {
   max?: number
   marks?: number
   format?: (value: number) => string
+  /** The slider's data-testid, for the tests (CLAUDE.md: never by its words). */
+  testId?: string
+  disabled?: boolean
 }) {
   const [dragged, setDragged] = useState<number | null>(null)
   const value = dragged ?? props.value
@@ -115,6 +118,8 @@ export function Slider(props: {
         type="range"
         className="slider"
         aria-label={props.label}
+        data-testid={props.testId}
+        disabled={props.disabled}
         min={min}
         max={max}
         step={props.step ?? 1}

@@ -4,6 +4,10 @@ New features and fixed bugs in ChairPlay.
 
 ## Unreleased
 
+### Added
+
+- **Prompts and alerts** on the Audio page: how loud notification sounds, navigation prompts, and screen taps play, from −30 to 0 dB under the app's volume. The iPhone sends all three on one stream, so the slider sets them together.
+
 ### Fixed
 
 - The CarPlay window stayed black under a light theme: its title bar and its ground until the settings drew. While the settings show, both now take the page's light color with Classic's White, Fluent's Light, and Fluent's System while Windows is light; over CarPlay the title bar stays black. The screen shown while ChairPlay connects on its own follows the theme too.

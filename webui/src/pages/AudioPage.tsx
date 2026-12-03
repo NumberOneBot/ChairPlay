@@ -48,6 +48,7 @@ export function AudioPage({ state, backend, settings }: { state: AppState; backe
     </>
   )
   const volume = state.controls?.volume
+  const iPhoneDuck = value('audio.duck.iphone') !== 'false'
   return (
     <>
       <Group title="Devices" note={note(['audio.output', 'audio.input', 'audio.echo.cancellation'])} />
@@ -65,6 +66,22 @@ export function AudioPage({ state, backend, settings }: { state: AppState; backe
           />
         </Row>
       )}
+      <Row
+        label="Prompts and alerts"
+        title="How loud notification sounds, navigation prompts, and taps play: the iPhone sends them on one stream"
+      >
+        <Slider
+          label="Prompts and alerts"
+          testId="audio-alt-db"
+          min={-30}
+          max={0}
+          marks={15}
+          value={Number(value('audio.alt.db') || '0')}
+          format={(level) => `${level < 0 ? '−' : ''}${Math.abs(level)} dB`}
+          onChange={(level) => save({ 'audio.alt.db': String(level) })}
+        />
+        <Changed keys={['audio.alt.db']} pending={pending} />
+      </Row>
       {device('audio.input', 'Microphone', devices.inputs, devices.defaultInput, 'Records from')}
       <Row>
         <Switch
@@ -126,12 +143,28 @@ export function AudioPage({ state, backend, settings }: { state: AppState; backe
         <span className="unit">ms</span>
       </Row>
       <Group title="Navigation prompts" note="From the next prompt" />
+      <Row title="Use the level the iPhone sends with a prompt; Music at applies when it sends none">
+        <Switch
+          label="Prefer iPhone ducking level"
+          testId="audio-duck-iphone"
+          checked={iPhoneDuck}
+          onChange={(checked) => save({ 'audio.duck.iphone': String(checked) })}
+        />
+        <Changed keys={['audio.duck.iphone']} pending={pending} />
+      </Row>
       <Row
         label="Music at"
-        title="How loud the music stays under a prompt: -14 dB, Apple's own, is a fifth of its volume"
+        title={
+          iPhoneDuck
+            ? 'Turn off Prefer iPhone ducking level first'
+            : "How loud the music stays under a prompt: -14 dB, Apple's own, is a fifth of its volume"
+        }
       >
+        {/* The iPhone sends its level with every prompt, so the level set waits while the iPhone's is preferred */}
         <Slider
           label="Music at"
+          testId="audio-duck-db"
+          disabled={iPhoneDuck}
           min={-30}
           max={0}
           marks={15}
@@ -140,14 +173,6 @@ export function AudioPage({ state, backend, settings }: { state: AppState; backe
           onChange={(level) => save({ 'audio.duck.db': String(level) })}
         />
         <Changed keys={['audio.duck.db']} pending={pending} />
-      </Row>
-      <Row title="Use the level the iPhone sends with a prompt; Music at applies when it sends none">
-        <Switch
-          label="Prefer iPhone ducking level"
-          checked={value('audio.duck.iphone') !== 'false'}
-          onChange={(checked) => save({ 'audio.duck.iphone': String(checked) })}
-        />
-        <Changed keys={['audio.duck.iphone']} pending={pending} />
       </Row>
     </>
   )
