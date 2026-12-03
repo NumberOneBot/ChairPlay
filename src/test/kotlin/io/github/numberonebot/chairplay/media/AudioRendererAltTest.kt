@@ -7,7 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.concurrent.ConcurrentHashMap
 
-/** AudioRenderer: the alternate stream's own volume (audio.alt.db), which lowers stream 101 only. */
+/** AudioRenderer: the alternate stream's own volume (audio.alt.volume), which lowers stream 101 only. */
 class AudioRendererAltTest : AudioRendererFixture() {
     @Test
     fun `the alternate volume lowers stream 101 and leaves the music`() {

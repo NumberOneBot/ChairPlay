@@ -25,7 +25,7 @@ class AudioRenderer internal constructor(
     /** How a music stream starts, read as each one starts playing. */
     private val startFade: () -> StartFade = { StartFade.NONE },
     private val changed: () -> Unit = {},
-    /** The alternate stream's own volume (audio.alt.db) over the app's: notification sounds, prompts and taps. */
+    /** The alternate stream's own volume (audio.alt.volume) over the app's: notification sounds, prompts and taps. */
     private val altVolume: () -> Float = { 1f },
 ) : Closeable {
     /** Plays on [output], or on the Windows default output when it is null (audio.output), at [volume]. */

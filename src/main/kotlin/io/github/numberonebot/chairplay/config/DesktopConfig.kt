@@ -5,6 +5,7 @@ import com.shilapi.xcertplay.airplay.PairingStore
 import io.github.numberonebot.chairplay.log.LogLevel
 import io.github.numberonebot.chairplay.media.DuckSetting
 import io.github.numberonebot.chairplay.media.MediaDucking
+import io.github.numberonebot.chairplay.media.Volume
 import io.github.numberonebot.chairplay.media.decibelGain
 import io.github.numberonebot.chairplay.network.SavedWifi
 import io.github.numberonebot.chairplay.phone.AltscreenCards
@@ -121,19 +122,15 @@ class DesktopConfig private constructor(private val dir: Path, startedWith: Desk
      * (Apple's own -14 by default).
      */
     val duckSetting: DuckSetting = DuckSetting(
-        decibelGain(decibels("audio.duck.db", MediaDucking.DEFAULT_DECIBELS).toDouble()),
+        decibelGain(settings.wholeSetting("audio.duck.db", MediaDucking.DEFAULT_DECIBELS, DUCK_DECIBELS).toDouble()),
         settings.booleanSetting("audio.duck.iphone", true),
     )
 
-    /** audio.alt.db: the alternate stream's sounds (notifications, prompts, taps) at this level, from -30 to 0 dB. */
-    val altVolume: Float = decibelGain(decibels("audio.alt.db", 0).toDouble())
-
-    private fun decibels(key: String, default: Int): Int {
-        val raw = settings.getProperty(key)?.trim()?.ifEmpty { null } ?: return default
-        val value = raw.toIntOrNull()
-        require(value != null && value in DUCK_DECIBELS) { "$key must be a whole number from -30 to 0, not $raw" }
-        return value
-    }
+    /**
+     * audio.alt.volume: the alternate stream's sounds (notifications, prompts, taps) at this percent of the app's
+     * volume, on its curve ([Volume.gain]): the level squared.
+     */
+    val altVolume: Float = (settings.wholeSetting("audio.alt.volume", Volume.MAX, 0..Volume.MAX).toFloat() / Volume.MAX).let { it * it }
 
     /**
      * altscreen.*: DiPlay's cluster display, with even margins as for its virtual cluster rather than its car

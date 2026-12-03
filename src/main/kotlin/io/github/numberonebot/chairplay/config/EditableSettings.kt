@@ -117,7 +117,7 @@ object EditableSettings {
         "audio.duck.db" to Setting(Applies.NOW, check = ::checkDuckDecibels),
         "audio.duck.iphone" to switch(Applies.NOW),
         // The next block of an alternate-stream sound plays so.
-        "audio.alt.db" to Setting(Applies.NOW, check = ::checkDuckDecibels),
+        "audio.alt.volume" to Setting(Applies.NOW) { checkWhole(it, 0..100, "a volume", "%") },
         // The data log opens as the app starts.
         "log.carplay.data" to switch(Applies.RESTART),
         "log.level" to choice("error", "warning", "info", "debug", "trace", applies = Applies.NOW),

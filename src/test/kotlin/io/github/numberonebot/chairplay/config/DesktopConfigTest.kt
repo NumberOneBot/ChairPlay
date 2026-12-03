@@ -169,9 +169,11 @@ class DesktopConfigTest {
     @Test
     fun `the short sounds play at the app's volume unless lowered`() {
         assertEquals(1f, configWith().altVolume)
-        assertEquals(0.1f, configWith("audio.alt.db=-20").altVolume)
-        for (wrong in listOf("-31", "1", "half")) {
-            assertTrue(wrong, runCatching { configWith("audio.alt.db=$wrong").altVolume }.exceptionOrNull() is IllegalArgumentException)
+        // In percent on the app volume's curve, the level squared.
+        assertEquals(0.25f, configWith("audio.alt.volume=50").altVolume)
+        assertEquals(0f, configWith("audio.alt.volume=0").altVolume)
+        for (wrong in listOf("-1", "101", "half")) {
+            assertTrue(wrong, runCatching { configWith("audio.alt.volume=$wrong").altVolume }.exceptionOrNull() is IllegalArgumentException)
         }
     }
 

@@ -72,15 +72,11 @@ export function AudioPage({ state, backend, settings }: { state: AppState; backe
       >
         <Slider
           label="Prompts and alerts"
-          testId="audio-alt-db"
-          min={-30}
-          max={0}
-          marks={15}
-          value={Number(value('audio.alt.db') || '0')}
-          format={(level) => `${level < 0 ? '−' : ''}${Math.abs(level)} dB`}
-          onChange={(level) => save({ 'audio.alt.db': String(level) })}
+          testId="audio-alt-volume"
+          value={Number(value('audio.alt.volume') || '100')}
+          onChange={(level) => save({ 'audio.alt.volume': String(level) })}
         />
-        <Changed keys={['audio.alt.db']} pending={pending} />
+        <Changed keys={['audio.alt.volume']} pending={pending} />
       </Row>
       {device('audio.input', 'Microphone', devices.inputs, devices.defaultInput, 'Records from')}
       <Row>

@@ -113,7 +113,7 @@ internal class AppAudio(dir: Path, config: DesktopConfig, private val window: Vi
                 log("prompts duck the music to ${now.duckSetting.level}" + if (now.duckSetting.iPhoneFirst) ", or the iPhone's level" else "")
             }
         }
-        if ("audio.alt.db" in saved) {
+        if ("audio.alt.volume" in saved) {
             runCatching { config.now() }.onSuccess { now ->
                 altVolume.set(now.altVolume)
                 log("short sounds play at ${now.altVolume} of the volume")

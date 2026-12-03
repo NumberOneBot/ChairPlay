@@ -71,11 +71,11 @@ describe('Audio page volume', () => {
   it('sets how loud the short sounds play', async () => {
     const backend = await audio()
 
-    const level = control('audio-alt-db', 'slider') as HTMLInputElement
-    expect([level.min, level.max, level.value]).toEqual(['-30', '0', '0'])
-    fireEvent.change(level, { target: { value: '-12' } })
+    const level = control('audio-alt-volume', 'slider') as HTMLInputElement
+    expect([level.min, level.max, level.value]).toEqual(['0', '100', '100'])
+    fireEvent.change(level, { target: { value: '40' } })
 
-    await waitFor(() => expect(backend.saved).toEqual([{ 'audio.alt.db': '-12' }]))
+    await waitFor(() => expect(backend.saved).toEqual([{ 'audio.alt.volume': '40' }]))
   })
 })
 
