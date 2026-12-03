@@ -53,7 +53,6 @@ export function VirtualCar({
             onChange={(on) => void backend.driveMode(on)}
             testId="drive-mode"
           />
-          <span className="exp fun">Extra fun</span>
         </Row>
         <div
           className={modelHeld ? 'held' : undefined}
