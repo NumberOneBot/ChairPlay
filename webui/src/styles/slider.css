@@ -52,13 +52,13 @@
   appearance: none;
 }
 
-.shell .slider:hover::-webkit-slider-thumb {
+.shell .slider:not(:disabled):hover::-webkit-slider-thumb {
   box-shadow:
     0 1px 3px rgb(0 0 0 / 50%),
     0 0 0 3px rgb(255 255 255 / 12%);
 }
 
-.shell .slider:active::-webkit-slider-thumb {
+.shell .slider:not(:disabled):active::-webkit-slider-thumb {
   box-shadow:
     0 1px 3px rgb(0 0 0 / 50%),
     0 0 0 4px color-mix(in srgb, var(--accent) 35%, transparent);
@@ -74,14 +74,10 @@
     0 0 0 2px var(--accent-fill);
 }
 
-/* Disabled, with its level: faded to 0.45 as a disabled segmented group (states.css), its pin unlit on hover */
+/* Disabled, with its level: faded to 0.45 as a disabled segmented group (states.css); hover and drag leave its pin */
 .shell .slider:disabled,
 .shell .slider:disabled + .level {
   opacity: 0.45;
-}
-
-.shell .slider:disabled::-webkit-slider-thumb {
-  box-shadow: 0 1px 3px rgb(0 0 0 / 50%);
 }
 
 /*

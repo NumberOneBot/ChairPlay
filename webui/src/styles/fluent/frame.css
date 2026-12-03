@@ -126,12 +126,12 @@
   box-shadow: none;
 }
 
-:where(:root[data-skin='fluent']) .shell .slider:hover::-webkit-slider-thumb {
+:where(:root[data-skin='fluent']) .shell .slider:not(:disabled):hover::-webkit-slider-thumb {
   background: radial-gradient(circle, var(--f-accent) 0 6px, var(--f-card) 6.5px);
   box-shadow: none;
 }
 
-:where(:root[data-skin='fluent']) .shell .slider:active::-webkit-slider-thumb {
+:where(:root[data-skin='fluent']) .shell .slider:not(:disabled):active::-webkit-slider-thumb {
   background: radial-gradient(circle, var(--f-accent) 0 4px, var(--f-card) 4.5px);
   box-shadow: none;
 }
