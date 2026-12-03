@@ -43,16 +43,19 @@ export function UsbSetupWizard({
           USB GPS setup
         </button>
       </h3>
-      {STEPS.map(([name, title], index) => {
-        const state: StepState =
-          name === 'ready' && ready ? 'done' : index === at ? 'now' : setup.steps[name].status === 'done' ? 'done' : 'todo'
-        const note = state === 'done' ? (name === 'usb' ? (setup.device?.name ?? 'Ready') : 'Ready') : ''
-        return (
-          <Step key={name} n={index + 1} state={state} title={title} note={note} open={name === 'ready' && ready}>
-            <SetupStepBody step={name} setup={setup} backend={backend} />
-          </Step>
-        )
-      })}
+      {/* The steps scroll on their own, between the header and the foot, which stay (owner, 2026-12-03) */}
+      <div className="setup-steps">
+        {STEPS.map(([name, title], index) => {
+          const state: StepState =
+            name === 'ready' && ready ? 'done' : index === at ? 'now' : setup.steps[name].status === 'done' ? 'done' : 'todo'
+          const note = state === 'done' ? (name === 'usb' ? (setup.device?.name ?? 'Ready') : 'Ready') : ''
+          return (
+            <Step key={name} n={index + 1} state={state} title={title} note={note} open={name === 'ready' && ready}>
+              <SetupStepBody step={name} setup={setup} backend={backend} />
+            </Step>
+          )
+        })}
+      </div>
       <div className="setup-foot">
         <button type="button" className="btn" title="Close the setup" onClick={() => ask('cancel')}>
           Cancel
