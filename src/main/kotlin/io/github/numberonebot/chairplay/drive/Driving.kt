@@ -93,7 +93,7 @@ class Driving(
     fun pass(): Double? {
         val settings = settings
         val said = if (settings.external) game.pass() else External.Absent.also { game.close() }
-        return listOfNotNull(carPass(settings, said), game.due()).minOrNull()
+        return listOfNotNull(carPass(settings, said).also { dials.passed() }, game.due()).minOrNull()
     }
 
     /**
@@ -136,8 +136,8 @@ class Driving(
 
     /**
      * A pass with the GPS and bridge.telemetry on, after the game's [said]: a game sending its place puts the car where it
-     * says, one paused or quiet stops it there, and with none (or one sending no place, flag bit 8) the gamepad and keys
-     * drive, the place the game left saved first.
+     * says, one paused or quiet stops it there, one sending the gauges alone (bit 14) holds it, and with none (or one
+     * sending neither, flag bit 8) the gamepad and keys drive, the place the game left saved first.
      */
     private fun external(said: External): Double? {
         // The GPS page's drive mode switch shows or hides the gauges while the game drives, too.
@@ -148,7 +148,8 @@ class Driving(
         return control.pass().also { dials.ownControls() }
     }
 
-    // The game's place put on the car, or the car stopped where the game halted it; null when the game gives none.
+    // The game's place put on the car (its gauges alone on the dials), or the car stopped where the game halted it; null
+    // when the game gives neither.
     private fun follow(said: External, own: Boolean): Double? {
         if (!own && (said is External.Drives && said.record.position || said == External.Halted && game.positioned)) guest.begin()
         when (said) {
@@ -163,7 +164,7 @@ class Driving(
                 tracks.releaseGauges()
                 if (own) { placed = true; following = true }
                 return DriveControl.FRAME_SECONDS
-            }
+            } else if (said.record.gauges) { dials.follow(said.record); return DriveControl.FRAME_SECONDS }
             External.Halted -> if (game.positioned) {
                 if (drive.moving) drive.stop()
                 if (own) following = true

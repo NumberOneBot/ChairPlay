@@ -27,6 +27,8 @@
 #define CPB_TELEMETRY_THEME 2048u
 #define CPB_TELEMETRY_DARK 4096u
 #define CPB_TELEMETRY_TOUCH 8192u
+/* speed (and the gauges' inputs) given without a place: the gauges follow the game, the GPS car stays */
+#define CPB_TELEMETRY_GAUGES 16384u
 
 /* cpb_telemetry.buttons: held while set. The first seven hold CarPlay's knob, the rest act as they turn on. */
 #define CPB_BUTTON_LEFT 1u

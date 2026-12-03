@@ -141,6 +141,22 @@ class TelemetryRecordTest {
         assertTrue(TelemetryRecord.parse(telemetry(0))!!.position)
     }
 
+    // Bit 14 gives the speed without a place, for the gauges (owner, 2026-12-03: games without GPS coordinates).
+    @Test
+    fun `telemetry gives the speed without a place with flag bit 14`() {
+        fun gauges() = telemetry(GAUGES, position = false).also { it.putDouble(40, Double.NaN) }
+        val t = TelemetryRecord.parse(gauges())!!
+        assertTrue(t.gauges)
+        assertFalse(t.position)
+        assertEquals(13.9, t.speed, 0.0)
+        assertEquals(listOf(0.0, 0.0, 0.0), listOf(t.headingDegrees, t.latitude, t.longitude))
+        assertNull(TelemetryRecord.parse(gauges().also { it.putDouble(24, Double.NaN) }))
+        assertFalse(TelemetryRecord.parse(telemetry(0))!!.gauges)
+        val b = buffer()
+        TelemetryRecord.write(t, b)
+        assertEquals(t, TelemetryRecord.parse(b))
+    }
+
     // The controls (bit 9): the buttons held at 112, the knob's, the zoom's and the volume's steps at 116, 120 and 124.
     @Test
     fun `telemetry gives the controls with flag bit 9`() {
@@ -249,5 +265,6 @@ class TelemetryRecordTest {
         const val THEME = 2048
         const val DARK = 4096
         const val TOUCH = 8192
+        const val GAUGES = 16384
     }
 }

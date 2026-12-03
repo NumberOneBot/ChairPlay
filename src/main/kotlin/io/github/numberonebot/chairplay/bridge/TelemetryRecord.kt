@@ -39,6 +39,8 @@ data class TelemetryRecord(
     val dark: Boolean? = null,
     /** The game's finger on CarPlay's picture (flag bit 13); null when not given or off the picture. */
     val touch: GameTouch? = null,
+    /** Whether the record gives the gauges' speed without a place (flag bit 14), for a game with no coordinates. */
+    val gauges: Boolean = false,
 ) {
     companion object {
         private const val MAGIC = 0
@@ -93,13 +95,14 @@ data class TelemetryRecord(
         private const val FLAG_THEME = 2048
         private const val FLAG_DARK = 4096
         private const val FLAG_TOUCH = 8192
+        private const val FLAG_GAUGES = 16384
         /** A red line at or below 1000 rpm or above 20000 is no engine's (and would number a dial past reading). */
         private const val LOWEST_REDLINE = 1000.0
         private const val HIGHEST_REDLINE = 20000.0
 
         /**
          * Null when the magic or version differ, or a position given (flag bit 8) is not finite or out of range; without
-         * one, its fields are not read.
+         * one, its fields are not read, but for the speed given with the gauges (flag bit 14), which must be finite.
          */
         fun parse(bytes: ByteBuffer): TelemetryRecord? {
             val b = BridgeLayout.view(bytes)
@@ -107,8 +110,9 @@ data class TelemetryRecord(
             if (b.getShort(VERSION).toInt() and 0xFFFF != BridgeLayout.VERSION) return null
             val flags = b.getInt(FLAGS)
             val position = flags and FLAG_POSITION != 0
+            val gauges = flags and FLAG_GAUGES != 0
             fun place(at: Int) = if (position) b.getDouble(at) else 0.0
-            val speed = place(SPEED)
+            val speed = if (position || gauges) b.getDouble(SPEED) else 0.0
             val heading = place(HEADING)
             val latitude = place(LATITUDE)
             val longitude = place(LONGITUDE)
@@ -142,6 +146,7 @@ data class TelemetryRecord(
                 display = if (flags and FLAG_DISPLAY == 0) null else display(b),
                 dark = if (flags and FLAG_THEME == 0) null else flags and FLAG_DARK != 0,
                 touch = if (flags and FLAG_TOUCH == 0) null else touch(b),
+                gauges = gauges,
             )
         }
 
@@ -188,6 +193,7 @@ data class TelemetryRecord(
             if (record.dark != null) flags = flags or FLAG_THEME
             if (record.dark == true) flags = flags or FLAG_DARK
             if (record.touch != null) flags = flags or FLAG_TOUCH
+            if (record.gauges) flags = flags or FLAG_GAUGES
             b.putInt(FLAGS, flags)
             b.putInt(GEAR, record.gear ?: 0)
             b.putDouble(SPEED, record.speed)

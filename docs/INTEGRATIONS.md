@@ -144,9 +144,9 @@ One app writes at a time. Two writers at once are not supported.
 | 6 | u16 | `size` | Bytes of defined fields: 156 in version 1 (96 before the pedals and the wheel, 108 before the top speed, 112 before the controls, 128 before the car's display, 140 before the display's options, 144 before the touch) |
 | 8 | u32 | `seq` | Seqlock: odd while the app writes |
 | 12 | u32 | `counter` | The app adds one with each update; ChairPlay judges freshness by its changes, not by a clock |
-| 16 | u32 | `flags` | Bit 0 (1): `rpm` is given. Bit 1 (2): `gear` is given. Bit 2 (4): paused, for example in a menu or a replay. Bit 3 (8): `redline` is given. Bit 4 (16): `throttle` is given. Bit 5 (32): `brake` is given. Bit 6 (64): `steer_degrees` is given. Bit 7 (128): `top_speed` is given. Bit 8 (256): the position is given: `speed`, `heading`, `latitude`, and `longitude`. Bit 9 (512): the controls are given: `buttons` and the three steps. Bit 10 (1024): the car's display is given: `display_width`, `display_height`, `display_width_mm`, and `display_options`. Bit 11 (2048): the car's theme is given. Bit 12 (4096): the theme is dark, light without it; read only with bit 11. Bit 13 (8192): the touch is given: `touch_x`, `touch_y`, and `touch_down` |
+| 16 | u32 | `flags` | Bit 0 (1): `rpm` is given. Bit 1 (2): `gear` is given. Bit 2 (4): paused, for example in a menu or a replay. Bit 3 (8): `redline` is given. Bit 4 (16): `throttle` is given. Bit 5 (32): `brake` is given. Bit 6 (64): `steer_degrees` is given. Bit 7 (128): `top_speed` is given. Bit 8 (256): the position is given: `speed`, `heading`, `latitude`, and `longitude`. Bit 9 (512): the controls are given: `buttons` and the three steps. Bit 10 (1024): the car's display is given: `display_width`, `display_height`, `display_width_mm`, and `display_options`. Bit 11 (2048): the car's theme is given. Bit 12 (4096): the theme is dark, light without it; read only with bit 11. Bit 13 (8192): the touch is given: `touch_x`, `touch_y`, and `touch_down`. Bit 14 (16384): `speed` is given without a place, for the gauges; see [Gauges](#gauges) |
 | 20 | i32 | `gear` | −1 reverse, 0 neutral, 1 and up forward gears |
-| 24 | f64 | `speed` | m/s, signed: below 0 is reversing. Required with bit 8 |
+| 24 | f64 | `speed` | m/s, signed: below 0 is reversing. Required with bit 8 or bit 14 |
 | 32 | f64 | `heading` | Degrees clockwise from true north, 0 to 360. Required with bit 8 |
 | 40 | f64 | `latitude` | WGS84 degrees, −90 to 90. Required with bit 8 |
 | 48 | f64 | `longitude` | WGS84 degrees, −180 to 180. Required with bit 8 |
@@ -179,7 +179,7 @@ ChairPlay does not map game coordinates. The app converts its own world into rea
 ### What ChairPlay reads
 
 - A record with another `magic` or `version` is ignored.
-- With bit 8, a record whose `speed` or `heading` is not a finite number, or whose `latitude` or `longitude` is not a finite number in range, is ignored whole. `heading` is taken modulo 360. Without bit 8 these four fields are not read.
+- With bit 8, a record whose `speed` or `heading` is not a finite number, or whose `latitude` or `longitude` is not a finite number in range, is ignored whole. `heading` is taken modulo 360. Without bit 8 these four fields are not read, but for `speed` with bit 14: a record with bit 14 whose `speed` is not a finite number is ignored whole.
 - `rpm` counts only with bit 0 and as a finite number; `gear` only with bit 1.
 - `redline` counts only with bit 3 and when above 1000 and at most 20000; otherwise it is treated as not given.
 - `throttle`, `brake`, and `steer_degrees` count only with their bits and as finite numbers. The pedals are held to 0 to 1; the wheel is taken as it is, past a full turn too.
@@ -276,6 +276,8 @@ The app's scales stay through a pause, stale telemetry, and the app gone, until 
 
 With `throttle` and `brake` given, the gauges' pedal bars show them; with `steer_degrees` given and the gauges' wheel set to follow the steering, it turns by the angle the app gives. A value not given shows at rest.
 
+An app with no place to give sets bit 14 instead of bit 8: the gauges then show its `speed`, and its rpm, gear, pedals, wheel, and scales as above, with GPS spoofing on or off, while the GPS car stays where it is. With GPS spoofing on, the car stands and the gamepad and keys do not drive it while the app sends. Paused, stale, or gone, the gauges show the GPS car again. With bit 8 set, bit 14 changes nothing.
+
 ## Examples
 
 These snippets use [`bridge_layout.h`](../native/bridge/bridge_layout.h), whose struct definitions are:
@@ -301,6 +303,7 @@ These snippets use [`bridge_layout.h`](../native/bridge/bridge_layout.h), whose 
 #define CPB_TELEMETRY_THEME 2048u
 #define CPB_TELEMETRY_DARK 4096u
 #define CPB_TELEMETRY_TOUCH 8192u
+#define CPB_TELEMETRY_GAUGES 16384u
 
 #define CPB_BUTTON_LEFT 1u
 #define CPB_BUTTON_RIGHT 2u
