@@ -114,7 +114,10 @@ export function About({ state, backend, onShowGuide }: { state: AppState; backen
         </Row>
         <Row label="Maneuvers, APAC">LuKa, {link('rgi', 'mib2q-carplay-rgi')}</Row>
         <Row label="License">GPL-3.0 · {link('notices', 'Third-party notices')}</Row>
-        <Group title="Support" />
+      </div>
+      {/* Each group its own block: a header inside the one above made Fluent's Credits card lose its top */}
+      <Group title="Support" />
+      <div className="about">
         <Row label="Get started">
           <button type="button" className="btn small" title="Go through the setup steps again" data-testid="app-show-guide"
             onClick={onShowGuide}>

@@ -124,6 +124,37 @@
   border-bottom-right-radius: 6px;
 }
 
+/*
+ * A notice on a card: the piece itself is the card, its corners the card's, and the notice's plate is drawn under its
+ * text with its own 4 px corners all round, as off a card; the piece's corners had made the plate square at the bottom
+ * and 6 px at the top (owner, 2026-12-03)
+ */
+:where(:root[data-skin='fluent']) .shell .page-inner :is(.grp ~ .alert, .grp ~ :has(> .grp) > .alert) {
+  position: relative;
+  isolation: isolate;
+  background: var(--card);
+}
+
+:where(:root[data-skin='fluent']) .shell .page-inner :is(.grp ~ .alert, .grp ~ :has(> .grp) > .alert)::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 4px;
+  content: '';
+}
+
+:where(:root[data-skin='fluent']) .shell .page-inner :is(.grp ~ .alert, .grp ~ :has(> .grp) > .alert).bad::before {
+  background: var(--bad-bg);
+}
+
+:where(:root[data-skin='fluent']) .shell .page-inner :is(.grp ~ .alert, .grp ~ :has(> .grp) > .alert).warn::before {
+  background: var(--warn-bg);
+}
+
+:where(:root[data-skin='fluent']) .shell .page-inner :is(.grp ~ .alert, .grp ~ :has(> .grp) > .alert).info::before {
+  background: var(--info-bg);
+}
+
 /* Pieces with a margin of their own, filled with the card: a notice's below it, Folders' sizes under its buttons */
 :where(:root[data-skin='fluent']) .shell .page-inner .alert {
   --margin-below: 10px;
@@ -141,7 +172,7 @@
   box-shadow: none;
 }
 
-/* The USB setup's sticky footer, on the card's grey rather than the window's */
+/* The USB setup's foot, on the card's grey rather than the window's */
 :where(:root[data-skin='fluent']) .shell .setup-foot {
   background: var(--f-card);
 }
