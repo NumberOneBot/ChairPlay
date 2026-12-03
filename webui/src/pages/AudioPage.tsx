@@ -73,10 +73,14 @@ export function AudioPage({ state, backend, settings }: { state: AppState; backe
         <Slider
           label="Prompts and alerts"
           testId="audio-alt-volume"
+          step={5}
           value={Number(value('audio.alt.volume') || '100')}
-          onChange={(level) => save({ 'audio.alt.volume': String(level) })}
+          onRelease={(level) => save({ 'audio.alt.volume': String(level) })}
         />
         <Changed keys={['audio.alt.volume']} pending={pending} />
+      </Row>
+      <Row className="hint-row">
+        <span className="hint">Percent of the volume above</span>
       </Row>
       {device('audio.input', 'Microphone', devices.inputs, devices.defaultInput, 'Records from')}
       <Row>
@@ -166,7 +170,7 @@ export function AudioPage({ state, backend, settings }: { state: AppState; backe
           marks={15}
           value={Number(value('audio.duck.db') || '-14')}
           format={(level) => `${level < 0 ? '−' : ''}${Math.abs(level)} dB`}
-          onChange={(level) => save({ 'audio.duck.db': String(level) })}
+          onRelease={(level) => save({ 'audio.duck.db': String(level) })}
         />
         <Changed keys={['audio.duck.db']} pending={pending} />
       </Row>

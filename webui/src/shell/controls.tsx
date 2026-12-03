@@ -1,6 +1,6 @@
 // The settings pages' parts, as desktop-docs/mockups/desktop-ui.html draws them: a property grid of rows under group
 // headers, segmented groups, checkboxes, and the messages that say what is wrong; the fields are in fields.tsx.
-import { useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 
 /** A group's header: its name in bold capitals, and a note at its right end. */
 export function Group({ title, note, noteTestId }: { title: string; note?: string; noteTestId?: string }) {
@@ -89,13 +89,16 @@ export function Segmented(props: {
 /**
  * A level from [min] to [max], 0 to 100 unless given: a track like a segmented group's frame, lit up to the level as a
  * chosen plate is, under [marks] marks, with a plate to drag, and the level beside it, in percent unless [format] says
- * otherwise ([idle] in its place while it is not dragged, for a muted level). Each move passes the level on; while it
- * is dragged the slider keeps its own, so the app's answer does not pull it back, and follows [value] again once let go.
+ * otherwise ([idle] in its place while it is not dragged, for a muted level). Each move passes the level to [onChange]
+ * (a live level, as the volume), and letting go passes where it stopped to [onRelease] (a setting, saved once). The
+ * slider keeps its own level from the drag until [value] comes back with it, so the app's answers to the steps on the
+ * way never pull it back or make it jump; it follows [value] again after a second if the app takes another.
  */
 export function Slider(props: {
   label: string
   value: number
-  onChange: (value: number) => void
+  onChange?: (value: number) => void
+  onRelease?: (value: number) => void
   idle?: string
   step?: number
   min?: number
@@ -107,8 +110,23 @@ export function Slider(props: {
   disabled?: boolean
 }) {
   const [dragged, setDragged] = useState<number | null>(null)
+  // Moved and not let go yet: pointer up, key up, or the focus leaving ends it.
+  const [held, setHeld] = useState(false)
   const value = dragged ?? props.value
-  const letGo = () => setDragged(null)
+  const letGo = () => {
+    if (!held) return
+    setHeld(false)
+    if (dragged !== null) props.onRelease?.(dragged)
+  }
+  useEffect(() => {
+    if (held || dragged === null) return
+    if (props.value === dragged) {
+      setDragged(null)
+      return
+    }
+    const giveUp = setTimeout(() => setDragged(null), 1000)
+    return () => clearTimeout(giveUp)
+  }, [held, dragged, props.value])
   const idle = dragged === null ? props.idle : undefined
   const min = props.min ?? 0
   const max = props.max ?? 100
@@ -128,7 +146,8 @@ export function Slider(props: {
         onChange={(event) => {
           const level = Number(event.target.value)
           setDragged(level)
-          props.onChange(level)
+          setHeld(true)
+          props.onChange?.(level)
         }}
         onPointerUp={letGo}
         onKeyUp={letGo}

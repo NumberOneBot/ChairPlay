@@ -63,6 +63,7 @@ describe('Audio page volume', () => {
     await waitFor(() => expect(backend.saved).toEqual([{ 'audio.duck.iphone': 'false' }]))
     await waitFor(() => expect(level.disabled).toBe(false))
     fireEvent.change(level, { target: { value: '-20' } })
+    fireEvent.keyUp(level)
 
     await waitFor(() => expect(backend.saved).toEqual([{ 'audio.duck.iphone': 'false' }, { 'audio.duck.db': '-20' }]))
   })
@@ -71,11 +72,17 @@ describe('Audio page volume', () => {
   it('sets how loud the short sounds play', async () => {
     const backend = await audio()
 
+    // In steps of 5 %, as the volume keys; saved once, where it is let go, not at each step of the drag.
     const level = control('audio-alt-volume', 'slider') as HTMLInputElement
-    expect([level.min, level.max, level.value]).toEqual(['0', '100', '100'])
+    expect([level.min, level.max, level.step, level.value]).toEqual(['0', '100', '5', '100'])
+    fireEvent.change(level, { target: { value: '60' } })
     fireEvent.change(level, { target: { value: '40' } })
+    expect(backend.saved).toEqual([])
+    fireEvent.pointerUp(level)
+    fireEvent.blur(level)
 
     await waitFor(() => expect(backend.saved).toEqual([{ 'audio.alt.volume': '40' }]))
+    expect(level.value).toBe('40')
   })
 })
 
