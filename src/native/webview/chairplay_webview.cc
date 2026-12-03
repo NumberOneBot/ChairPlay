@@ -65,13 +65,15 @@ CPW_API void *cpw_create(void *parent, const wchar_t *user_data, int debug, char
         controller2->put_DefaultBackgroundColor(COREWEBVIEW2_COLOR{255, 0, 0, 0});
         controller2->Release();
     }
-    // An app screen, not a browser: no reload, find, print or zoom keys, and no context menu outside debugging.
+    // An app screen, not a browser: no reload, find, print or zoom keys, no context menu outside debugging, and no
+    // link address in the corner under the mouse.
     ICoreWebView2 *core = nullptr;
     if (SUCCEEDED(h->controller->get_CoreWebView2(&core))) {
         ICoreWebView2Settings *settings = nullptr;
         if (SUCCEEDED(core->get_Settings(&settings))) {
             settings->put_AreDefaultContextMenusEnabled(debug ? TRUE : FALSE);
             settings->put_IsZoomControlEnabled(FALSE);
+            settings->put_IsStatusBarEnabled(FALSE);
             ICoreWebView2Settings3 *settings3 = nullptr;
             if (SUCCEEDED(settings->QueryInterface(IID_Settings3, reinterpret_cast<void **>(&settings3)))) {
                 settings3->put_AreBrowserAcceleratorKeysEnabled(debug ? TRUE : FALSE);
