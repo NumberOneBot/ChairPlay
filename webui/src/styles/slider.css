@@ -74,6 +74,14 @@
     0 0 0 2px var(--accent-fill);
 }
 
+/*
+ * A hint under a slider as near its track as a hint under a field is to the field's edge: the thin track sits in the
+ * middle of a row that leaves 6 px more under it (owner, 2026-12-03)
+ */
+.shell .row:has(.slider) + .hint-row {
+  margin-top: -6px;
+}
+
 /* Disabled, with its level: faded to 0.45 as a disabled segmented group (states.css); hover and drag leave its pin */
 .shell .slider:disabled,
 .shell .slider:disabled + .level {
