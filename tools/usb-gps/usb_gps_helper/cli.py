@@ -27,7 +27,7 @@ def _seconds(value):
 
 
 def parser():
-    root = argparse.ArgumentParser(prog='helper', description="ChairPlay's USB GPS helper (protocol 2).")
+    root = argparse.ArgumentParser(prog='usbgps', description="ChairPlay's USB GPS helper (protocol 2).")
     root.add_argument('--role', choices=('control', 'session'))
     root.add_argument('--self-test', action='store_true',
                       help='Load every part the real backend needs, print one JSON line and end; no device is opened.')

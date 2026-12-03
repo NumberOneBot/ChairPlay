@@ -1,7 +1,7 @@
-# PyInstaller spec of the frozen USB GPS helper (D7): a --onedir folder, helper\helper.exe, that the app image
+# PyInstaller spec of the frozen USB GPS helper (D7): a --onedir folder, helper\usbgps.exe, that the app image
 # carries and the app starts with --role ... (no Python, pip or network needed to run it).
 #   python -m PyInstaller --noconfirm --clean --distpath <out> --workpath <work> tools\usb-gps\helper.spec
-# Check the result with  <out>\helper\helper.exe --self-test  (one JSON line, ok true; no device is opened).
+# Check the result with  <out>\helper\usbgps.exe --self-test  (one JSON line, ok true; no device is opened).
 # A console program: the app reads its stdout and stderr. The JVM starts children with CREATE_NO_WINDOW, so no
 # console window should open from the GUI app; A8 checks that in the packaged app.
 from pathlib import Path
@@ -44,7 +44,7 @@ executable = EXE(
     analysis.scripts,
     [],
     exclude_binaries=True,
-    name='helper',
+    name='usbgps',
     console=True,
     upx=False,
 )

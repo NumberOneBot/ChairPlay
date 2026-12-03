@@ -102,7 +102,7 @@ val usbGpsTest by tasks.registering {
 
 tasks.named("check") { dependsOn(usbGpsTest) }
 
-// build/usb-gps/dist/helper (helper.exe and _internal\), checked by its own --self-test, and build/usb-gps/licenses.
+// build/usb-gps/dist/helper (usbgps.exe and _internal\), checked by its own --self-test, and build/usb-gps/licenses.
 val usbGpsHelper by tasks.registering {
     group = "build"
     description = "Freezes the USB GPS helper with PyInstaller into build/usb-gps/dist/helper and checks it."
@@ -118,7 +118,7 @@ val usbGpsHelper by tasks.registering {
     val built = usbGpsWork.map { it.file("helper-built.txt") }
     doLast {
         val stamp = usbGpsStamp()
-        if (stampMatches(built.get().asFile, stamp, helper.get().file("helper.exe").asFile, licences.get().asFile)) {
+        if (stampMatches(built.get().asFile, stamp, helper.get().file("usbgps.exe").asFile, licences.get().asFile)) {
             logger.lifecycle("USB GPS helper: already frozen from these sources")
             return@doLast
         }
@@ -130,7 +130,7 @@ val usbGpsHelper by tasks.registering {
         }
         val report = java.io.ByteArrayOutputStream()
         ops.exec.exec {
-            commandLine(helper.get().file("helper.exe").asFile.path, "--self-test")
+            commandLine(helper.get().file("usbgps.exe").asFile.path, "--self-test")
             standardOutput = report
         }
         val line = report.toString(Charsets.UTF_8).trim()

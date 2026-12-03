@@ -40,7 +40,7 @@ internal class WindowsShell : DesktopShell {
 
     // The frozen helper (PyInstaller --onedir) the image ships in helper\ beside ChairPlay.exe.
     override fun usbGpsHelper(): Path? =
-        DesktopConfig.appDirectory().resolve("helper").resolve("helper.exe").takeIf { java.nio.file.Files.isRegularFile(it) }
+        DesktopConfig.appDirectory().resolve("helper").resolve("usbgps.exe").takeIf { java.nio.file.Files.isRegularFile(it) }
 
     /** Windows' own message box, as no window of the app is open to show the failure in (or none to go on with). */
     override fun showError(text: String) {
