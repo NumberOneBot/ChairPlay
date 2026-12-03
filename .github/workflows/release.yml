@@ -13,13 +13,19 @@ on:
 
 permissions:
   contents: write
+  # SignPath's action fetches the unsigned artifacts of this run.
+  actions: read
 
 jobs:
   installer:
     runs-on: windows-2022
-    timeout-minutes: 60
+    # Room for the owner to approve two release signing requests in SignPath.
+    timeout-minutes: 90
     env:
       BUNDLE_MFI: ${{ github.event_name == 'workflow_dispatch' && inputs.bundle_mfi || github.event_name == 'push' && vars.BUNDLE_MFI == 'true' }}
+      SIGNPATH_ORGANIZATION_ID: aa576ab7-95d3-4af3-bb58-01f1fcc89af3
+      # A tag is signed with SignPath Foundation's certificate; a dry run with the test one, which Windows does not trust.
+      SIGNING_POLICY: ${{ github.event_name == 'push' && 'release-signing' || 'test-signing' }}
     steps:
       - name: Read the version from the tag
         if: github.event_name == 'push'
@@ -83,7 +89,40 @@ jobs:
 
       - name: Test and build the app image
         shell: pwsh
-        run: ./gradlew.bat check jpackageImage "-Pchairplay.version=$env:VERSION" --console=plain
+        run: ./gradlew.bat check jpackageImage imageHelper "-Pchairplay.version=$env:VERSION" --console=plain
+
+      # Our own programs in the image are signed before Inno Setup packs them: SignPath cannot sign inside setup.exe.
+      # The Java runtime, FFmpeg, WebView2Loader and the helper's Python files stay as their makers shipped them.
+      - name: Upload the image's programs for signing
+        id: unsigned-image
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: unsigned-image
+          path: |
+            build/jpackage/ChairPlay/ChairPlay.exe
+            build/jpackage/ChairPlay/speex_echo.dll
+            build/jpackage/ChairPlay/chairplay_webview.dll
+            build/jpackage/ChairPlay/chairplay_maneuver.dll
+            build/jpackage/ChairPlay/chairplay_audio.dll
+            build/jpackage/ChairPlay/chairplay_bridge.dll
+            build/jpackage/ChairPlay/helper/usbgps.exe
+          if-no-files-found: error
+
+      - name: Sign the image's programs
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3.2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ env.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ChairPlay
+          signing-policy-slug: ${{ env.SIGNING_POLICY }}
+          artifact-configuration-slug: image
+          github-artifact-id: ${{ steps.unsigned-image.outputs.artifact-id }}
+          wait-for-completion-timeout-in-seconds: 1800
+          output-artifact-directory: ${{ runner.temp }}/signed-image
+
+      - name: Put the signed programs into the image
+        shell: pwsh
+        run: ./packaging/installer/PutSigned.ps1 -Signed (Join-Path $env:RUNNER_TEMP 'signed-image') -Into build/jpackage/ChairPlay
 
       - name: Prepare optional MFi files
         if: env.BUNDLE_MFI == 'true'
@@ -93,11 +132,12 @@ jobs:
           MFI_CERTIFICATE_B64: ${{ secrets.MFI_CERTIFICATE_B64 }}
         run: ./packaging/installer/PrepareMfi.ps1 -Destination (Join-Path $env:RUNNER_TEMP 'chairplay-mfi')
 
-      # The portable zip carries the same optional MFi pair as the installer.
+      # The portable zip carries the same optional MFi pair as the installer. Both pack the signed image as it is: built
+      # again, it would lose its signatures.
       - name: Package the installer and the portable zip
         shell: pwsh
         run: |
-          $buildArgs = @('installer', 'portableZip', "-Pchairplay.version=$env:VERSION", "-Pinno.iscc=${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", '--console=plain')
+          $buildArgs = @('installer', 'portableZip', '-x', 'jpackageImage', '-x', 'imageHelper', "-Pchairplay.version=$env:VERSION", "-Pinno.iscc=${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", '--console=plain')
           if ($env:BUNDLE_MFI -eq 'true') {
             $buildArgs += "-Pinstaller.mfiDir=$(Join-Path $env:RUNNER_TEMP 'chairplay-mfi')"
           }
@@ -114,6 +154,30 @@ jobs:
             if (Test-Path -LiteralPath $file) { Remove-Item -LiteralPath $file -Force }
           }
           if (Test-Path -LiteralPath $staging) { Remove-Item -LiteralPath $staging -Force }
+
+      - name: Upload the installer for signing
+        id: unsigned-installer
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: unsigned-installer
+          path: build/installer/ChairPlay-${{ env.VERSION }}-setup.exe
+          if-no-files-found: error
+
+      - name: Sign the installer
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3.2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ env.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ChairPlay
+          signing-policy-slug: ${{ env.SIGNING_POLICY }}
+          artifact-configuration-slug: installer
+          github-artifact-id: ${{ steps.unsigned-installer.outputs.artifact-id }}
+          wait-for-completion-timeout-in-seconds: 1800
+          output-artifact-directory: ${{ runner.temp }}/signed-installer
+
+      - name: Put the signed installer in place
+        shell: pwsh
+        run: ./packaging/installer/PutSigned.ps1 -Signed (Join-Path $env:RUNNER_TEMP 'signed-installer') -Into build/installer
 
       # Beside each download its SHA-256 as sha256sum writes it ("<hash>  <name>", LF): `sha256sum -c` checks it, and
       # Windows' Get-FileHash shows the same hash.
