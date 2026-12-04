@@ -8,6 +8,7 @@ New features and fixed bugs in ChairPlay.
 
 - **Prompts and alerts** on the Audio page: how loud notification sounds, navigation prompts, and screen taps play, in percent of the app's volume. The iPhone sends all three on one stream, so the slider sets them together.
 - Another app can fill the gauges with speed, rpm, gear, and pedals without a position, through the telemetry file with bit 14. The GPS car stays where it is, and the gauges show with the GPS on or off. See [Integrations](docs/INTEGRATIONS.md).
+- The controls window lights a button while its key, gamepad button, or wheel button is held, so you can see what each input does.
 
 ### Fixed
 
