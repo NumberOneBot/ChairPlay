@@ -89,6 +89,14 @@ internal class AppControls(
     private val altHeld = AtomicBoolean()
     private var volumeTitle: VolumeTitle? = null
 
+    // What a window's keys, a gamepad or wheel, a page with the keyboard and the global shortcuts hold: the controls window
+    // holds those buttons down.
+    private val holders = listOf(keys, pageKeys.keys, global.keys)
+
+    init {
+        holders.forEach { it.holdChanged = changed }
+    }
+
     /** Keeps transient volume feedback alive until the window loop is due to restore the title. */
     fun volumeTitlePass(): Double? = volumeTitle?.pass()
 
@@ -278,6 +286,7 @@ internal class AppControls(
             "volume" to mapOf("level" to volume.level, "muted" to volume.muted),
             "altscreen" to altView.content?.key,
             "altHeld" to altHeld.get(),
+            "held" to holders.flatMap { it.holding }.map { it.key.removePrefix("key.") }.distinct(),
             "playing" to playing(),
             "globalKeyboard" to global.state(),
             "globalJoysticks" to bindings.get().globalJoysticks,

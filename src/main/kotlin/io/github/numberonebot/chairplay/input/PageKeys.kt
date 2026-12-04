@@ -11,7 +11,7 @@ import org.lwjgl.glfw.GLFW.GLFW_REPEAT
  * Tab, Esc and Home stay the page's. Keys come by name, as input.properties writes them ("Shift+F11", "Equal").
  */
 class PageKeys(private val source: () -> ControlsConfig) {
-    private val keys = KeyControls(source)
+    val keys = KeyControls(source)
 
     /** [phase] is [PRESS], [REPEAT] or [RELEASE]; [everything] for the controls window's page. Null for nothing to do. */
     @Synchronized

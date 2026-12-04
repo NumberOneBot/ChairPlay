@@ -56,6 +56,8 @@ interface Shared {
   backend: Backend
   keys: Record<string, string | null>
   showKeys: boolean
+  /** The actions a key, gamepad or wheel holds: their buttons show their hover look, not the pointer's pressed one (owner). */
+  held: string[]
 }
 
 /**
@@ -88,7 +90,7 @@ function Key(
   return (
     <button
       type="button"
-      className={`key ${props.className ?? ''} ${down ? 'down' : ''}`}
+      className={`key ${props.className ?? ''} ${down ? 'down' : ''} ${props.held.includes(props.action) ? 'key-held' : ''}`}
       aria-label={props.label}
       aria-pressed={props.pressed}
       title={
@@ -188,6 +190,7 @@ export function ControlsScreen({ state, backend }: { state: AppState; backend: B
     backend,
     keys: controls?.keys ?? {},
     showKeys: Boolean(controls?.altHeld || altHere || state.controlsKeys),
+    held: controls?.held ?? [],
   }
   // Only an AltScreen on screen showing a map, Map or Map + card, has a map to zoom.
   const view = controls?.altscreen ?? null

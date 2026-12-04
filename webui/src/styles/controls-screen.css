@@ -66,7 +66,7 @@
  * Not on a pressed key: the pointer is over it while it is held, and the press must show. Not on the knob's parts
  * either, which have hovers of their own: a wing's button is the square its mask cuts the wing from.
  */
-.controls-screen .key:hover:not(:disabled):not(.down):not([aria-pressed='true']):not(.tilt):not(.wing):not(.select) {
+.controls-screen .key:is(:hover, .key-held):not(:disabled):not(.down):not([aria-pressed='true']):not(.tilt):not(.wing):not(.select) {
   border-color: rgb(from var(--edge) calc(r + 2) calc(g + 2) calc(b + 3));
   background: linear-gradient(
     180deg in srgb,

@@ -86,11 +86,11 @@
   opacity: 0.8;
 }
 
-.controls-screen .key.tilt:hover {
+.controls-screen .key.tilt:is(:hover, .key-held) {
   background: rgba(255, 255, 255, 0.05);
 }
 
-.controls-screen .key.tilt:hover svg,
+.controls-screen .key.tilt:is(:hover, .key-held) svg,
 .controls-screen .key.tilt.down svg {
   opacity: 1;
 }
@@ -164,7 +164,7 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
-.controls-screen .key.select:hover {
+.controls-screen .key.select:is(:hover, .key-held) {
   border-color: var(--line);
   background: radial-gradient(
     circle at 50% 22% in srgb,

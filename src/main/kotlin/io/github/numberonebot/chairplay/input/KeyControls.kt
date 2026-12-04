@@ -78,6 +78,13 @@ class KeyControls(private val source: () -> ControlsConfig) {
      */
     var windowFocused: () -> Boolean = { true }
 
+    /** The actions a key or joystick input holds now, read from any thread: the controls window holds their buttons down. */
+    @Volatile var holding: Set<ControlAction> = emptySet()
+        private set
+
+    /** Told when [holding] changes. */
+    var holdChanged: () -> Unit = {}
+
     /** [action] is GLFW_PRESS, GLFW_REPEAT or GLFW_RELEASE; [mods] GLFW's modifier bits. */
     fun key(key: Int, action: Int, mods: Int): Control? =
         handle(key, action) { config.bindings[KeyBinding(key, mods and ControlsConfig.MOD_MASK)] }
@@ -131,6 +138,7 @@ class KeyControls(private val source: () -> ControlsConfig) {
             else -> held[key]
         } ?: return null
         if (action == GLFW_RELEASE) held.remove(key)
+        held.values.toSet().takeIf { it != holding }?.let { holding = it; holdChanged() }
         return when (bound) {
             ControlAction.KNOB_NEXT -> turn(key, action, 1)
             ControlAction.KNOB_PREVIOUS -> turn(key, action, -1)

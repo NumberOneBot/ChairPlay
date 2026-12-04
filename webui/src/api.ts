@@ -63,6 +63,8 @@ export interface ControlsState {
   altscreen: AltscreenContent | null
   /** Alt is held in one of ChairPlay's windows: the buttons show their keys. */
   altHeld: boolean
+  /** The actions a key, gamepad or wheel holds now: their buttons show their hover look. */
+  held?: string[]
   globalKeyboard?: { enabled: boolean; error: string | null }
   /** global.joysticks as saved: its own input switches it from any app, so the Input page follows this. */
   globalJoysticks?: boolean

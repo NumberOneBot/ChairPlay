@@ -3,6 +3,12 @@ package io.github.numberonebot.chairplay.input
 import io.github.numberonebot.chairplay.phone.KnobInput
 import org.lwjgl.glfw.GLFW.GLFW_GAMEPAD_BUTTON_A
 import org.lwjgl.glfw.GLFW.GLFW_GAMEPAD_BUTTON_START
+import org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER
+import org.lwjgl.glfw.GLFW.GLFW_KEY_SPACE
+import org.lwjgl.glfw.GLFW.GLFW_KEY_Q
+import org.lwjgl.glfw.GLFW.GLFW_PRESS
+import org.lwjgl.glfw.GLFW.GLFW_RELEASE
+import org.lwjgl.glfw.GLFW.GLFW_REPEAT
 import org.junit.Test
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -59,5 +65,31 @@ class KeyControlsTest {
     @Test
     fun `the settings' action stays out of other apps with global joysticks on`() {
         assertNull(unfocused(true).input(start, true))
+    }
+
+    @Test
+    fun `an action holds while any of its keys is down, and each change is told once`() {
+        var told = 0
+        val keys = KeyControls(config).apply { holdChanged = { told++ } }
+        keys.key(GLFW_KEY_Q, GLFW_PRESS, 0)
+        assertEquals(emptySet<ControlAction>(), keys.holding)
+        keys.key(GLFW_KEY_ENTER, GLFW_PRESS, 0)
+        keys.key(GLFW_KEY_ENTER, GLFW_REPEAT, 0)
+        keys.key(GLFW_KEY_SPACE, GLFW_PRESS, 0)
+        keys.key(GLFW_KEY_ENTER, GLFW_RELEASE, 0)
+        assertEquals(setOf(ControlAction.SELECT), keys.holding)
+        keys.key(GLFW_KEY_SPACE, GLFW_RELEASE, 0)
+        assertEquals(emptySet<ControlAction>(), keys.holding)
+        assertEquals(2, told)
+    }
+
+    @Test
+    fun `a joystick input holds its action until let go, one that does not act holds nothing`() {
+        assertEquals(emptySet<ControlAction>(), unfocused(false).apply { input(a, true) }.holding)
+        val keys = KeyControls(config)
+        keys.input(a, true)
+        assertEquals(setOf(ControlAction.SELECT), keys.holding)
+        keys.input(a, false)
+        assertEquals(emptySet<ControlAction>(), keys.holding)
     }
 }

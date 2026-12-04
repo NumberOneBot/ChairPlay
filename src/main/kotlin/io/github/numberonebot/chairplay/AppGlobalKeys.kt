@@ -15,7 +15,7 @@ internal class AppGlobalKeys(
 ) : AutoCloseable {
     private val router = GlobalKeyRouter()
     private val leases = KeyboardFocusLease()
-    private val keys = KeyControls(config)
+    val keys = KeyControls(config)
     private val held = HashMap<Int, Boolean>()
     private var applied: ControlsConfig? = null
     private var previousSession: Any? = null

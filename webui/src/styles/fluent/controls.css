@@ -27,7 +27,7 @@
   box-shadow: none;
 }
 
-:where(:root[data-skin='fluent']) .controls-screen .key:hover:not(:disabled):not(.down):not([aria-pressed='true']):not(.tilt):not(.wing):not(.select) {
+:where(:root[data-skin='fluent']) .controls-screen .key:is(:hover, .key-held):not(:disabled):not(.down):not([aria-pressed='true']):not(.tilt):not(.wing):not(.select) {
   border-color: var(--f-stroke);
   border-bottom-color: var(--f-stroke-bottom);
   background: var(--f-fill-hover);
@@ -62,7 +62,7 @@
   background: var(--bg);
 }
 
-:where(:root[data-skin='fluent']) .controls-screen .key.tilt:hover {
+:where(:root[data-skin='fluent']) .controls-screen .key.tilt:is(:hover, .key-held) {
   background: var(--f-fill-hover);
 }
 
@@ -79,7 +79,7 @@
   box-shadow: 0 0 0 8px var(--f-card), 0 0 0 9px var(--f-stroke);
 }
 
-:where(:root[data-skin='fluent']) .controls-screen .key.select:hover {
+:where(:root[data-skin='fluent']) .controls-screen .key.select:is(:hover, .key-held) {
   border-color: var(--f-stroke);
   background: color-mix(in srgb, var(--text) 10%, var(--f-card));
 }
@@ -92,7 +92,7 @@
 
 /* ---------- Wings ---------- */
 :where(:root[data-skin='fluent']) .controls-screen .key.wing,
-:where(:root[data-skin='fluent']) .controls-screen .key.wing:hover {
+:where(:root[data-skin='fluent']) .controls-screen .key.wing:is(:hover, .key-held) {
   border: 0;
   background: transparent;
 }
@@ -101,7 +101,7 @@
   background: var(--f-fill);
 }
 
-:where(:root[data-skin='fluent']) .controls-screen .key.wing:not(:disabled):not(.down):hover::before {
+:where(:root[data-skin='fluent']) .controls-screen .key.wing:not(:disabled):not(.down):is(:hover, .key-held)::before {
   background: var(--f-fill-hover);
 }
 

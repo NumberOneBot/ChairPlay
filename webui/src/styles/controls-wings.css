@@ -113,12 +113,12 @@
   transform: rotate(166deg);
 }
 
-.controls-screen .key.wing:not(:disabled):not(.down):hover {
+.controls-screen .key.wing:not(:disabled):not(.down):is(:hover, .key-held) {
   color: var(--text);
   background: transparent;
 }
 
-.controls-screen .key.wing:not(:disabled):not(.down):hover::before {
+.controls-screen .key.wing:not(:disabled):not(.down):is(:hover, .key-held)::before {
   background: linear-gradient(
     150deg in srgb,
     rgb(from var(--edge) r g calc(b + 1)),
