@@ -1,4 +1,4 @@
-// The toolbar's and the section list's icons, drawn as in desktop-docs/mockups/desktop-ui.html.
+// The toolbar's and the section list's icons.
 import { useId } from 'react'
 
 /** A mask id of the icon's own: two copies of one icon on a page must not share one. */

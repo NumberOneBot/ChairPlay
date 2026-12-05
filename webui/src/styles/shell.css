@@ -1,7 +1,7 @@
 /* The settings window: its frame and the waiting screen */
 
 /*
- * The settings shell (shell/), as desktop-docs/mockups/desktop-ui.html draws it: a toolbar over a section list and the
+ * The settings shell (shell/): a toolbar over a section list and the
  * chosen page, dense for a mouse and fitting 800x480, all of it in Reddit Sans (base.css).
  * The page scrolls on its own, so its scrollbar runs from the toolbar to the window's bottom edge, and the window
  * itself never does.

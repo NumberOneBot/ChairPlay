@@ -1,5 +1,4 @@
-// The settings pages' parts, as desktop-docs/mockups/desktop-ui.html draws them: a property grid of rows under group
-// headers, segmented groups, checkboxes, and the messages that say what is wrong; the fields are in fields.tsx.
+// The settings pages' parts: a property grid of rows under group headers, segmented groups, checkboxes, and the messages that say what is wrong; the fields are in fields.tsx.
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 
 /** A group's header: its name in bold capitals, and a note at its right end. */
