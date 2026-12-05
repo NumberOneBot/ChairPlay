@@ -26,6 +26,8 @@ jobs:
       SIGNPATH_ORGANIZATION_ID: aa576ab7-95d3-4af3-bb58-01f1fcc89af3
       # A tag is signed with SignPath Foundation's certificate; a dry run with the test one, which Windows does not trust.
       SIGNING_POLICY: ${{ github.event_name == 'push' && 'release-signing' || 'test-signing' }}
+      # A tag is signed only while the repository variable SIGNPATH_RELEASE is 'true'; without it, it ships unsigned.
+      SIGN: ${{ github.event_name == 'workflow_dispatch' || vars.SIGNPATH_RELEASE == 'true' }}
     steps:
       - name: Read the version from the tag
         if: github.event_name == 'push'
@@ -94,6 +96,7 @@ jobs:
       # Our own programs in the image are signed before Inno Setup packs them: SignPath cannot sign inside setup.exe.
       # The Java runtime, FFmpeg, WebView2Loader and the helper's Python files stay as their makers shipped them.
       - name: Upload the image's programs for signing
+        if: env.SIGN == 'true'
         id: unsigned-image
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -109,6 +112,7 @@ jobs:
           if-no-files-found: error
 
       - name: Sign the image's programs
+        if: env.SIGN == 'true'
         uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3.2
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
@@ -121,6 +125,7 @@ jobs:
           output-artifact-directory: ${{ runner.temp }}/signed-image
 
       - name: Put the signed programs into the image
+        if: env.SIGN == 'true'
         shell: pwsh
         run: ./packaging/installer/PutSigned.ps1 -Signed (Join-Path $env:RUNNER_TEMP 'signed-image') -Into build/jpackage/ChairPlay
 
@@ -156,6 +161,7 @@ jobs:
           if (Test-Path -LiteralPath $staging) { Remove-Item -LiteralPath $staging -Force }
 
       - name: Upload the installer for signing
+        if: env.SIGN == 'true'
         id: unsigned-installer
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -164,6 +170,7 @@ jobs:
           if-no-files-found: error
 
       - name: Sign the installer
+        if: env.SIGN == 'true'
         uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3.2
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
@@ -176,6 +183,7 @@ jobs:
           output-artifact-directory: ${{ runner.temp }}/signed-installer
 
       - name: Put the signed installer in place
+        if: env.SIGN == 'true'
         shell: pwsh
         run: ./packaging/installer/PutSigned.ps1 -Signed (Join-Path $env:RUNNER_TEMP 'signed-installer') -Into build/installer
 
