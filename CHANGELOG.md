@@ -2,7 +2,7 @@
 
 New features and fixed bugs in ChairPlay.
 
-## Unreleased
+## 1.2.2 - 2026-12-05
 
 ### Added
 
@@ -13,6 +13,8 @@ New features and fixed bugs in ChairPlay.
 ### Fixed
 
 - The CarPlay window stayed black under a light theme: its title bar and its ground until the settings drew. While the settings show, both now take the page's light color with Classic's White, Fluent's Light, and Fluent's System while Windows is light; over CarPlay the title bar stays black. The screen shown while ChairPlay connects on its own follows the theme too.
+
+[Release notes](docs/RELEASE-NOTES-1.2.2.md) · [Changes since v1.2.1](https://github.com/NumberOneBot/ChairPlay/compare/v1.2.1...v1.2.2)
 
 ## 1.2.1 - 2026-12-01
 
