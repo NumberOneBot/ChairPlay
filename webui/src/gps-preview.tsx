@@ -7,11 +7,14 @@ import { FakeBackend } from './fakeBackend'
 import type { TrackState } from './gps/trackApi'
 import type { GpsOutput, UsbSetupView } from './gpsApi'
 import { outputs, setups, tracks } from './gpsFixtures'
+import { appScenes } from './preview/appScenes'
+import { ControlsScreen } from './ControlsScreen'
+import { applySkin, applyTint, tintFor } from './accent'
 import { gpsState } from './gps/gpsTesting'
 import { Shell } from './shell/Shell'
 import './styles/index.css'
 
-interface Scene {
+export interface Scene {
   output: GpsOutput
   setup?: UsbSetupView
   section?: string
@@ -25,6 +28,12 @@ interface Scene {
   /** Input page: actions' inputs other than the defaults, and the joysticks plugged in. */
   inputs?: Record<string, string[]>
   devices?: Record<string, string>
+  /** The app's state past the GPS output: Get started, Connection's errors, the waiting screen. */
+  state?: Partial<AppState>
+  /** Saved settings other than the fixtures'. */
+  values?: Record<string, string>
+  /** The controls window's page instead of the settings. */
+  controls?: boolean
 }
 
 /** [state] with [track] loaded in its GPS. */
@@ -80,6 +89,7 @@ export const SCENES: Record<string, Scene> = {
   },
   'experiments-empty': { output: outputs.carplayOff, section: 'Experiments' },
   'experiments-cached': { output: outputs.carplayOff, section: 'Experiments', tools: 16_680_000 },
+  ...appScenes,
 }
 
 function Preview() {
@@ -89,12 +99,17 @@ function Preview() {
   const section = query.get('section') ?? scene.section ?? 'GPS'
   // ?update=1.1.1: the release the last update check found, offered on About
   const update = query.get('update')
+  // ?skin=fluent&theme=light&tint=black: the look; the app's defaults (Tint.kt) without them
+  const look = { skin: query.get('skin') ?? 'classic', theme: query.get('theme') ?? 'system', tint: query.get('tint') ?? 'slate' }
   const real = useMemo(
-    () => tracked(gpsState(scene.output, scene.setup, { reconnectPending: scene.pending ?? [], updateAvailable: update, ...(scene.connected === false ? { phase: 'idle' as const, canShowCarPlay: false } : {}) }), scene.track),
+    () => tracked(gpsState(scene.output, scene.setup, { ...look, reconnectPending: scene.pending ?? [], updateAvailable: update, ...(scene.connected === false ? { phase: 'idle' as const, canShowCarPlay: false } : {}), ...scene.state }), scene.track),
     [scene, update],
   )
   // The page opens its section while the window is free; the scene's own state, locked or not, comes after.
-  const free = useMemo(() => tracked(gpsState({ ...scene.output, operation: null }, scene.setup, { phase: real.phase, canShowCarPlay: real.canShowCarPlay, reconnectPending: real.reconnectPending }), scene.track), [scene, real])
+  const free = useMemo(() => tracked(gpsState({ ...scene.output, operation: null }, scene.setup, { ...look, ...scene.state, phase: real.phase, canShowCarPlay: real.canShowCarPlay, reconnectPending: real.reconnectPending }), scene.track), [scene, real])
+  // The look the app gives the page (App.tsx): ui.skin, and the tint of its settings or of the controls window.
+  useEffect(() => applySkin(real.skin), [real.skin])
+  useEffect(() => applyTint(tintFor(real, scene.controls === true, true)), [real, scene])
   const [state, setState] = useState(free)
   const backend = useMemo(() => {
     const fake = new FakeBackend()
@@ -103,6 +118,7 @@ function Preview() {
     else fake.sizes = { logs: 2_516_582, screenshots: 19_503_000 }
     for (const [key, keys] of Object.entries(scene.inputs ?? {})) fake.bindings!.actions[key].keys = keys
     if (scene.devices) fake.bindings!.devices = scene.devices
+    if (scene.values) fake.data = { ...fake.data, values: { ...fake.data.values, ...scene.values } }
     return fake
   }, [scene])
   useEffect(() => {
@@ -115,6 +131,7 @@ function Preview() {
     }, 50)
     return () => clearInterval(timer)
   }, [real, section])
+  if (scene.controls) return <ControlsScreen state={real} backend={backend} />
   return <Shell state={state} backend={backend} />
 }
 createRoot(document.getElementById('root')!).render(<Preview />)
