@@ -39,6 +39,9 @@ export function WindowSettings({ settings, notifications }: { settings: Settings
       <Row title="Show the iPhone's notifications as Windows notifications. One delivered quietly on the iPhone goes to the notification center without popping up.">
         {toggle('window.iphone.notifications', 'Show iPhone notifications', 'app-iphone-notifications', false, shown)}
       </Row>
+      <Row className="hint-row">
+        <span className="hint">Calls and iPhone notifications also stay in the Windows notification center</span>
+      </Row>
       {/* Bring to front as the rows' label, as a window's name is in Windows (owner, 2026-12-05) */}
       <Row label="Bring to front"
         title={frontWaits ?? 'Bring the CarPlay window to the front when a notification comes in on the iPhone. Its taskbar button flashes either way.'}>
@@ -46,9 +49,6 @@ export function WindowSettings({ settings, notifications }: { settings: Settings
       </Row>
       <Row title="Show the CarPlay window and bring it to the front when a call comes in. Its taskbar button flashes on a call either way.">
         {toggle('window.front.on.call', 'On a call', 'app-carplay-front-on-call')}
-      </Row>
-      <Row className="hint-row">
-        <span className="hint">Calls and iPhone notifications also stay in the Windows notification center</span>
       </Row>
     </>
   )
