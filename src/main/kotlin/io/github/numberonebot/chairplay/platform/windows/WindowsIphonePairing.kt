@@ -23,7 +23,10 @@ internal object WindowsIphonePairing {
         Native.load(dll.absolutePath, Api::class.java)
     }
 
-    /** Pairs the iPhone that shows Settings › Bluetooth; Windows' DevicePairingResultStatus, 0 paired, -1 none found. */
+    /**
+     * Pairs the iPhone that shows Settings › Bluetooth; Windows' DevicePairingResultStatus, 0 paired, -1 none found, -2
+     * several named so (none paired: any device may take the name).
+     */
     fun pair(): Int {
         val status = IntByReference()
         val result = api.cpw_le_pair(WString("iPhone"), status)

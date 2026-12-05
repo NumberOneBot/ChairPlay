@@ -47,18 +47,30 @@ template <typename F> HRESULT forEach(const wchar_t *hint, bool classic, F each)
 
 } // namespace
 
-// Pairs the first unpaired LE device named like [hint] as Just Works, accepting on the PC's side; the iPhone asks its
-// user. [status] is Windows' DevicePairingResultStatus (0 paired), -1 when no such device can pair. A negative HRESULT
-// for a Windows failure.
+// Pairs the one unpaired LE device named like [hint] as Just Works, accepting on the PC's side; the iPhone asks its
+// user. [status] is Windows' DevicePairingResultStatus (0 paired), -1 when no such device can pair, -2 when several
+// can: any device may take the name, so with two nearby neither is paired. A negative HRESULT for a Windows failure.
 extern "C" __declspec(dllexport) int cpw_le_pair(const wchar_t *hint, int *status) {
     *status = -1;
     if (!rt::load()) return E_NOINTERFACE;
-    bool tried = false;
-    return forEach(hint, false, [&](ble::IDeviceInformationPairing *pairing, ble::IDeviceInformationPairing2 *pairing2) {
+    auto candidate = [](ble::IDeviceInformationPairing *pairing) {
         boolean paired = true, canPair = false;
         pairing->get_IsPaired(&paired);
         pairing->get_CanPair(&canPair);
-        if (tried || paired || !canPair) return S_OK;
+        return !paired && canPair;
+    };
+    int candidates = 0;
+    HRESULT counted = forEach(hint, false, [&](ble::IDeviceInformationPairing *pairing, ble::IDeviceInformationPairing2 *) {
+        if (candidate(pairing)) candidates++;
+        return S_OK;
+    });
+    if (FAILED(counted) || candidates != 1) {
+        if (candidates > 1) *status = -2;
+        return counted;
+    }
+    bool tried = false;
+    return forEach(hint, false, [&](ble::IDeviceInformationPairing *pairing, ble::IDeviceInformationPairing2 *pairing2) {
+        if (tried || !candidate(pairing)) return S_OK;
         tried = true;
         ble::IDeviceInformationCustomPairing *custom = nullptr;
         ble::IAsyncOperation *op = nullptr;
