@@ -61,8 +61,8 @@ See the [changelog](CHANGELOG.md) for changes between versions and the [1.2.1 re
 
   [Watch it at full frame rate (MP4)](docs/images/altscreen-hud.mp4)
 
-- **Audio:** music, calls, and Siri through your chosen speakers and microphone, with independent volume and buffered music playback.
-- **Calls and notifications:** each incoming call leaves a Windows notification, with **Answer** and **Decline** while it rings. The iPhone's notifications show as Windows notifications over Bluetooth, with CarPlay connected or not; one delivered quietly on the iPhone goes to the notification center without popping up. The CarPlay window's taskbar button flashes on a call, a navigation prompt, or a notification, and the window can come to the front.
+- **Audio:** music, calls, and Siri through your chosen speakers and microphone, with independent volume and buffered music playback. The playing track and its cover show in Windows' media panel, whose buttons control CarPlay.
+- **Calls and notifications:** each incoming call leaves a Windows notification, with **Answer** and **Decline** while it rings. The iPhone's notifications show as Windows notifications over Bluetooth, with CarPlay connected or not; one delivered quietly on the iPhone goes to the notification center without popping up. The CarPlay window's taskbar button flashes on a call, a navigation prompt, or a notification, and the window can come to the front. Its title can show the iPhone's battery.
 - **Apple Spatial Audio:** 5.1 from Apple Music and other supported iPhone apps on ordinary 5.1 speakers, with no Dolby Access or Atmos receiver, or an automatic stereo downmix.
 - **GPS simulation** (experimental): set a virtual location and drive with a keyboard, gamepad, or wheel to test navigation, with a speedometer and tachometer in three [styles](docs/images/gauge-styles.png) on the AltScreen. **USB GPS** sets the iPhone's own location over a USB cable, with no 80 km limit, and **Track playback** drives the car along a recorded GPX or VBO trip; two sample tracks come with the app.
 
