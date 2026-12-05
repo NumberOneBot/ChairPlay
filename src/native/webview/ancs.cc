@@ -185,9 +185,16 @@ extern "C" __declspec(dllexport) int cpw_ancs_open(Data callback, int *detail, v
         if (SUCCEEDED(hr)) hr = rt::await(op, &channel->session);
         if (SUCCEEDED(hr)) hr = channel->session->QueryInterface(ble::IID_GattSession, reinterpret_cast<void **>(&session));
         if (SUCCEEDED(hr)) hr = session->put_MaintainConnection(true);
-        // The service found before the session is stale under it (its calls cancel): asked again, over the air.
+        // The service found before the session is stale under it (its calls cancel): asked again, over the air. A query
+        // before the link is up fails as unreachable at once and only starts it, so it is asked again while it comes:
+        // up to 16 s, as an iPhone nobody else had a link to took (2026-12-06).
         rt::release(service);
-        if (SUCCEEDED(hr)) hr = serviceOf(channel->device, UNCACHED, &service, &status);
+        for (int tries = 0; SUCCEEDED(hr) && tries < 8; tries++) {
+            if (tries > 0) Sleep(2000);
+            rt::release(service);
+            hr = serviceOf(channel->device, UNCACHED, &service, &status);
+            if (SUCCEEDED(hr) && (status & 0xFF) != 1) break;
+        }
         if (SUCCEEDED(hr) && status == 0) hr = characteristic(service, NOTIFICATION_SOURCE, ble::IID_GattCharacteristic, reinterpret_cast<void **>(&channel->source), &status);
         if (SUCCEEDED(hr) && status == 0) hr = characteristic(service, DATA_SOURCE, ble::IID_GattCharacteristic, reinterpret_cast<void **>(&channel->data), &status);
         if (SUCCEEDED(hr) && status == 0) hr = characteristic(service, CONTROL_POINT, ble::IID_GattCharacteristic3, reinterpret_cast<void **>(&channel->control), &status);
