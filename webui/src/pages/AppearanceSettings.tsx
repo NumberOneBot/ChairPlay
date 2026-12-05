@@ -4,10 +4,10 @@ import { Group, Row, Segmented, type Choice } from '../shell/controls'
 import { Swatches } from '../shell/Swatches'
 import type { Settings } from '../shell/useSettings'
 
-/** ui.skin: ChairPlay's own look, or Windows 11's Fluent (owner, 2026-12-01). */
+/** ui.skin: Windows 11's Fluent, the default, or ChairPlay's own look (owner, 2026-12-01, 2026-12-05). */
 const SKINS: readonly Choice[] = [
-  ['classic', 'Classic'],
   ['fluent', 'Fluent'],
+  ['classic', 'Classic'],
 ]
 
 /** ui.tint's palettes (styles/tints.css), Classic's Theme: the light one first, slate the default (DEFAULT_TINT). */
@@ -45,7 +45,7 @@ const ACCENTS: readonly Choice[] = [
  */
 export function AppearanceSettings({ state, settings }: { state: AppState; settings: Settings }) {
   const save = (key: string) => (value: string) => settings.save({ [key]: value })
-  const skin = settings.value('ui.skin') || 'classic'
+  const skin = settings.value('ui.skin') || 'fluent'
   return (
     <>
       <Group title="Appearance" />

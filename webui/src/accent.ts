@@ -17,9 +17,12 @@ export function applyTint(tint: string | undefined) {
   document.documentElement.dataset.tint = tint && TINTS.includes(tint) ? tint : DEFAULT_TINT
 }
 
-/** ui.skin: Classic, or Fluent, whose stylesheets apply under data-skin="fluent" (styles/fluent/). */
+/**
+ * ui.skin: Fluent, the default (owner, 2026-12-05), whose stylesheets apply under data-skin="fluent" (styles/fluent/), or
+ * Classic; Fluent too before the app's state has come.
+ */
 export function applySkin(skin: string | undefined) {
-  document.documentElement.dataset.skin = skin === 'fluent' ? 'fluent' : 'classic'
+  document.documentElement.dataset.skin = skin === 'classic' ? 'classic' : 'fluent'
 }
 
 /** What a page's look is chosen from: the state's skin, Fluent's theme, and the two tints. */

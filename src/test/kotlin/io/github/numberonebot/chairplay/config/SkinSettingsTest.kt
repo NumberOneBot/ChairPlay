@@ -38,11 +38,12 @@ class SkinSettingsTest {
         assertEquals("#52c4ff", accentOf(null))
     }
 
+    // Fluent is the default since 1.2.3 (owner, 2026-12-05).
     @Test
-    fun `a skin or theme typed by hand falls back to classic and system`() {
-        assertEquals("fluent", skinOf(" Fluent "))
-        assertEquals("classic", skinOf("aqua"))
-        assertEquals("classic", skinOf(null))
+    fun `a skin or theme typed by hand falls back to fluent and system`() {
+        assertEquals("classic", skinOf(" Classic "))
+        assertEquals("fluent", skinOf("aqua"))
+        assertEquals("fluent", skinOf(null))
         assertEquals("dark", themeOf("DARK"))
         assertEquals("system", themeOf("slate"))
         assertEquals("system", themeOf(null))

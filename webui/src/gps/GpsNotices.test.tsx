@@ -105,7 +105,7 @@ describe('the window while an operation runs', () => {
     expect(screen.getByRole('tabpanel').closest('[aria-busy]')).toBeNull()
 
     fireEvent.click(control('tab-application', 'tab'))
-    expect(inert(await screen.findByTestId('app-tint-black'))).toBe(false)
+    expect(inert(await screen.findByTestId('app-theme-dark'))).toBe(false)
     expect(within(page().parentElement!).queryAllByRole('status')).toHaveLength(0)
     update(gpsState(outputs.usbPreparedNoCable))
   })

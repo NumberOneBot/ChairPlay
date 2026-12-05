@@ -15,12 +15,12 @@ const val CONTROLS_TINT = "black"
 fun tintOf(value: String?): String = value?.trim()?.lowercase()?.takeIf { it in TINTS } ?: DEFAULT_TINT
 
 /**
- * ui.skin: Classic, ChairPlay's own look in the tints above, or Fluent, Windows 11's look, light or dark by
- * ui.theme (owner, 2026-12-01). The controls window is dark in both.
+ * ui.skin: Fluent, Windows 11's look, light or dark by ui.theme, the default since 1.2.3, or Classic, ChairPlay's own
+ * look in the tints above (owner, 2026-12-01, 2026-12-05). The controls window is dark in both.
  */
-val SKINS = listOf("classic", "fluent")
+val SKINS = listOf("fluent", "classic")
 
-const val DEFAULT_SKIN = "classic"
+const val DEFAULT_SKIN = "fluent"
 
 /** ui.theme, Fluent's: Windows' app mode with system, or light or dark whatever Windows uses. */
 val THEMES = listOf("system", "light", "dark")

@@ -9,12 +9,12 @@ afterEach(() => {
 
 describe('applySkin', () => {
   // Fluent's stylesheets apply under data-skin="fluent" (styles/fluent/).
-  it('names the skin where the stylesheet reads it, classic for anything else', () => {
-    applySkin('fluent')
-    expect(document.documentElement.dataset.skin).toBe('fluent')
+  it('names the skin where the stylesheet reads it, fluent for anything else', () => {
+    applySkin('classic')
+    expect(document.documentElement.dataset.skin).toBe('classic')
 
     applySkin('aqua')
-    expect(document.documentElement.dataset.skin).toBe('classic')
+    expect(document.documentElement.dataset.skin).toBe('fluent')
   })
 })
 

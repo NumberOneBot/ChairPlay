@@ -15,14 +15,22 @@ async function application(backend = new FakeBackend(), state: Partial<AppState>
   return backend
 }
 
+/** A backend whose saved skin is Classic, for its tints. */
+function classic() {
+  const backend = new FakeBackend()
+  backend.data.values['ui.skin'] = 'classic'
+  return backend
+}
+
 describe('Application page: skin and accent', () => {
-  it('shows Classic until a skin is chosen, and saves the one chosen', async () => {
+  // Fluent is the default since 1.2.3 (owner, 2026-12-05).
+  it('shows Fluent until a skin is chosen, and saves the one chosen', async () => {
     const backend = await application()
-    expect(control('app-skin-classic', 'radio').getAttribute('aria-checked')).toBe('true')
+    expect(control('app-skin-fluent', 'radio').getAttribute('aria-checked')).toBe('true')
 
-    fireEvent.click(control('app-skin-fluent', 'radio'))
+    fireEvent.click(control('app-skin-classic', 'radio'))
 
-    await waitFor(() => expect(backend.saved).toEqual([{ 'ui.skin': 'fluent' }]))
+    await waitFor(() => expect(backend.saved).toEqual([{ 'ui.skin': 'classic' }]))
   })
 
   // Fluent is light or dark, or Windows' app mode; Classic's six tints are not offered there (owner, 2026-12-01).
@@ -40,7 +48,7 @@ describe('Application page: skin and accent', () => {
   })
 
   it('offers no Fluent theme in Classic', async () => {
-    await application()
+    await application(classic())
 
     expect(absent('app-theme-system')).toBe(true)
   })
@@ -73,7 +81,7 @@ describe('Application page', () => {
   })
 
   it('shows slate until a theme is chosen, and saves the one chosen', async () => {
-    const backend = await application()
+    const backend = await application(classic())
     expect(control('app-tint-slate', 'radio').getAttribute('aria-checked')).toBe('true')
 
     fireEvent.click(control('app-tint-black', 'radio'))
@@ -82,7 +90,7 @@ describe('Application page', () => {
   })
 
   it('shows the saved tint', async () => {
-    const backend = new FakeBackend()
+    const backend = classic()
     backend.data.values['ui.tint'] = 'teal'
     await application(backend)
 
@@ -96,7 +104,7 @@ describe('Application page', () => {
   })
 
   it('saves white, the light theme, when it is chosen', async () => {
-    const backend = await application()
+    const backend = await application(classic())
 
     fireEvent.click(control('app-tint-white', 'radio'))
 
@@ -104,7 +112,7 @@ describe('Application page', () => {
   })
 
   it('saves dracula, the purple dark theme, when it is chosen', async () => {
-    const backend = await application()
+    const backend = await application(classic())
 
     fireEvent.click(control('app-tint-dracula', 'radio'))
 
