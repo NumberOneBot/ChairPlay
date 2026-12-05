@@ -62,7 +62,8 @@ class PhoneAlert(
  * What the app does with the iPhone's messages besides its screens: the controls window's page follows [playing]
  * (pause or play), and an incoming call, a duck, or a notification flashes the CarPlay [window]'s taskbar button and,
  * with its switch in [behavior] on, brings the window forward ([PhoneAlert]). The iPhone's notifications come over
- * Bluetooth LE, with a session or without one, shown as Windows' own while window.iphone.notifications is on.
+ * Bluetooth LE, with a session or without one, shown as Windows' own while window.iphone.notifications is on. The
+ * session's track shows in Windows' media panel, its buttons [press]ing the controls window's ("media.next").
  */
 internal fun watchPhoneData(
     carPlay: CarPlayProtocol,
@@ -70,8 +71,16 @@ internal fun watchPhoneData(
     controlsChanged: () -> Unit,
     window: VideoWindow,
     inFront: () -> Boolean,
+    press: (String) -> Unit,
     behavior: () -> WindowBehavior,
 ) {
+    // Tied to the CarPlay window as its first track comes, once the window is open (owner, 2026-12-06).
+    var mediaPanel: ((PanelTrack?) -> Unit)? = null
+    val nowPlaying = NowPlayingPanel { track ->
+        mediaPanel = mediaPanel ?: window.commands.nativeWindow.takeIf { it != 0L }
+            ?.let { runCatching { Platforms.current.mediaPanel(it, press) }.onFailure { log("media panel: $it") }.getOrNull() }
+        mediaPanel?.invoke(track)
+    }
     val wasPlaying = AtomicBoolean()
     val alert = PhoneAlert(
         window.commands::flash, { window.setShown(true) },
@@ -89,6 +98,9 @@ internal fun watchPhoneData(
     carPlay.bus.addListener { event ->
         val now = playing()
         if (wasPlaying.getAndSet(now) != now) controlsChanged()
+        if (event is PhoneDataEvent.NowPlayingChanged || event is PhoneDataEvent.ArtworkChanged || event is PhoneDataEvent.Cleared) {
+            nowPlaying.changed(carPlay.bus.snapshot())
+        }
         // A session gone takes its calls along.
         if (event is PhoneDataEvent.CallChanged) {
             alert.calls(event.calls)

@@ -89,6 +89,13 @@ internal interface Platform {
         status: (String) -> Unit,
     ): AutoCloseable? = null
 
+    /**
+     * Ties the window with the system's handle [window] to the system's media panel: what it returns shows a track
+     * there, null takes it out; the panel's buttons come to [pressed] as control actions ("media.playpause"). Null where
+     * the system has no such panel.
+     */
+    fun mediaPanel(window: Long, pressed: (String) -> Unit): ((io.github.numberonebot.chairplay.PanelTrack?) -> Unit)? = null
+
     /** Pairs the iPhone over Bluetooth LE, which makes its classic pairing too; 0 when paired. The iPhone asks its user. */
     fun pairIphone(): Int = -1
 

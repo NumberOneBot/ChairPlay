@@ -1,6 +1,7 @@
 package io.github.numberonebot.chairplay.platform.windows
 
 import io.github.numberonebot.chairplay.input.GlobalKeyboardCallbacks
+import io.github.numberonebot.chairplay.PanelTrack
 import io.github.numberonebot.chairplay.bluetooth.pairedIphoneName
 import io.github.numberonebot.chairplay.log
 import io.github.numberonebot.chairplay.notifications.IphoneNotice
@@ -66,6 +67,9 @@ internal class WindowsPlatform : Platform {
             val show = { notice: IphoneNotice -> if (shown()) toast("shown") { WindowsToast.show(notice).also { noticed(notice) } } }
             IphoneNotices(write, show, { uid -> toast("removed") { WindowsToast.removeIphoneNotice(uid) } })
         }.apply { start() }
+
+    override fun mediaPanel(window: Long, pressed: (String) -> Unit): ((PanelTrack?) -> Unit)? =
+        WindowsMediaPanel.open(window, pressed)?.let { panel -> panel::show }
 
     override fun pairIphone(): Int = WindowsIphonePairing.pair().also { if (it == 0) WindowsAncs.running?.reopen() }
 

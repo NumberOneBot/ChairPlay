@@ -52,6 +52,10 @@ class WindowCommands internal constructor(
     /** Items for the window's own menu (its title bar icon's), set before it opens; none adds nothing. */
     internal var menu: List<MenuItem> = emptyList()
 
+    /** The system's handle of the window (its HWND), 0 until it opens: what the media panel ties to. */
+    @Volatile var nativeWindow = 0L
+        private set
+
     /**
      * Apply a saved preference before the newly created window is shown; one opening under the page ([pageShown]) has
      * its title bar at once, as the web view takes a while to come.
@@ -61,6 +65,7 @@ class WindowCommands internal constructor(
         applyTopmost(window)
         showTitleBar(window, pageShown)
         if (menu.isNotEmpty()) runCatching { hooks.menu(window, menu) }
+        nativeWindow = runCatching { hooks.nativeHandle(window) }.getOrDefault(0L)
     }
 
     /**
