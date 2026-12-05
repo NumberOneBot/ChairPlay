@@ -33,3 +33,4 @@ desktop-docs/
 ChairPlay.code-workspace
 # The owner's VS Code workspace file.
 ChairPlay.code-workspace
+__pycache__/
