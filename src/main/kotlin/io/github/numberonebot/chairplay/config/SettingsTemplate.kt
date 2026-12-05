@@ -141,6 +141,11 @@ private val SETTING_BLOCKS = listOf(
         "window.always.on.top" to "false", "altscreen.always.on.top" to "false",
     ),
     SettingBlock(
+        "'true' shows the iPhone's battery in the CarPlay window's title while a session runs, with a bolt while it\n" +
+            "charges. Changes apply immediately.",
+        "window.title.battery" to "false",
+    ),
+    SettingBlock(
         "'false' shows none of the iPhone's notifications on this PC. They come over Bluetooth LE, a silent one\n" +
             "into the notification center only. Changes apply immediately.",
         "window.iphone.notifications" to "true",

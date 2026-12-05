@@ -72,6 +72,7 @@ internal fun watchPhoneData(
     window: VideoWindow,
     inFront: () -> Boolean,
     press: (String) -> Unit,
+    battery: (String?) -> Unit,
     behavior: () -> WindowBehavior,
 ) {
     // Tied to the CarPlay window as its first track comes, once the window is open (owner, 2026-12-06).
@@ -98,6 +99,8 @@ internal fun watchPhoneData(
     carPlay.bus.addListener { event ->
         val now = playing()
         if (wasPlaying.getAndSet(now) != now) controlsChanged()
+        // On every message, so the switch turned on or off shows at the next one (the title is told only of changes).
+        battery(if (behavior().titleBattery) batteryNotice(carPlay.bus.snapshot().power) else null)
         if (event is PhoneDataEvent.NowPlayingChanged || event is PhoneDataEvent.ArtworkChanged || event is PhoneDataEvent.Cleared) {
             nowPlaying.changed(carPlay.bus.snapshot())
         }

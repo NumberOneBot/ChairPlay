@@ -3,6 +3,8 @@ package io.github.numberonebot.chairplay
 import io.github.numberonebot.chairplay.config.DesktopConfig
 import io.github.numberonebot.chairplay.config.WindowSize
 import io.github.numberonebot.chairplay.config.mainWindowTitle
+import io.github.numberonebot.chairplay.data.BatteryChargingState
+import io.github.numberonebot.chairplay.data.Power
 import io.github.numberonebot.chairplay.media.VideoWindow
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -18,6 +20,15 @@ private const val CLOSING_PREVIOUS = "closing previous run…"
 internal class MainTitle(private val window: VideoWindow, private val config: DesktopConfig) {
     private var base = opening(config)
     private var volume: String? = null
+    private var battery: String? = null
+
+    /** The iPhone's battery after the size ([batteryNotice]), null for none; told only when it changes. */
+    @Synchronized
+    fun battery(notice: String?) {
+        if (notice == battery) return
+        battery = notice
+        render()
+    }
 
     @Synchronized
     private fun setBase(title: String) {
@@ -32,7 +43,7 @@ internal class MainTitle(private val window: VideoWindow, private val config: De
         render()
     }
 
-    private fun render() = window.setTitle(volume?.let { "$base · $it" } ?: base)
+    private fun render() = window.setTitle(listOfNotNull(base, battery, volume).joinToString(" · "))
 
     /** Set while Reconnect is under way: the title says it reconnects rather than connects until a session is up. */
     val reconnecting = AtomicBoolean()
@@ -60,4 +71,17 @@ internal class MainTitle(private val window: VideoWindow, private val config: De
         /** The title the main window opens with, before anything else is known. */
         fun opening(config: DesktopConfig) = mainWindowTitle(WindowSize(config.displayWidth, config.displayHeight), CONNECTING)
     }
+}
+
+/**
+ * The iPhone's battery as the title shows it (owner, 2026-12-06): a battery, a bolt beside it on the charger, and its
+ * percent; null before the iPhone has told its charge. The title is Windows' own text, so the symbols are characters,
+ * drawn in the title's color.
+ */
+internal fun batteryNotice(power: Power?): String? {
+    val percent = power?.batteryPercent ?: return null
+    // The charger is told some 20 s before charging starts, and stays while the charge holds at 80 % (seen live, 2026-12-06).
+    val charging = power.externalChargerConnected == true ||
+        power.chargingState == BatteryChargingState.CHARGING || power.chargingState == BatteryChargingState.CHARGED
+    return "🔋" + (if (charging) "⚡" else "") + " $percent%"
 }

@@ -5,6 +5,9 @@ import java.util.Properties
 /** How the desktop windows behave: on top, on a call, in the system tray. None changes the iPhone's session. */
 class WindowBehavior(settings: Properties) {
     val mainOnTop = settings.booleanSetting("window.always.on.top", false)
+
+    /** window.title.battery: the iPhone's battery in the CarPlay window's title while a session runs (owner, 2026-12-06). */
+    val titleBattery = settings.booleanSetting("window.title.battery", false)
     val altscreenOnTop = settings.booleanSetting("altscreen.always.on.top", false)
 
     /** window.front.on.call: an incoming call shows the CarPlay window and brings it to the front. */

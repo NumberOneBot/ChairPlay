@@ -1,0 +1,34 @@
+package io.github.numberonebot.chairplay
+
+import io.github.numberonebot.chairplay.data.BatteryChargingState
+import io.github.numberonebot.chairplay.data.Power
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+/**
+ * The iPhone's battery in the CarPlay window's title (owner, 2026-12-06): its percent, and a bolt on the charger. What
+ * the title says around them is the owner's to change; these check only which facts it carries.
+ */
+class BatteryTitleTest {
+    private val bolt = "⚡"
+
+    private fun facts(power: Power) = batteryNotice(power)!!.let { Pair(Regex("\\d+").find(it)?.value?.toInt(), bolt in it) }
+
+    @Test fun `the percent, with a bolt while charging or charged`() {
+        assertEquals(Pair(85, false), facts(Power(chargeLevel = 85, chargingState = BatteryChargingState.DISABLED)))
+        assertEquals(Pair(85, true), facts(Power(chargeLevel = 85, chargingState = BatteryChargingState.CHARGING)))
+        assertEquals(Pair(100, true), facts(Power(chargeLevel = 104, chargingState = BatteryChargingState.CHARGED)))
+    }
+
+    // The iPhone tells of the charger first and starts charging some 20 s later (seen live, 2026-12-06).
+    @Test fun `a bolt as soon as the charger is connected`() {
+        assertEquals(Pair(85, true), facts(Power(chargeLevel = 85, externalChargerConnected = true)))
+        assertEquals(Pair(85, false), facts(Power(chargeLevel = 85, externalChargerConnected = false)))
+    }
+
+    @Test fun `nothing before the iPhone has told its charge`() {
+        assertNull(batteryNotice(null))
+        assertNull(batteryNotice(Power(chargingState = BatteryChargingState.CHARGING)))
+    }
+}

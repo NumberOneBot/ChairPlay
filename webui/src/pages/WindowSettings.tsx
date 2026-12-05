@@ -31,6 +31,9 @@ export function WindowSettings({ settings, notifications }: { settings: Settings
       {/* The AltScreen's switch first (owner, 2026-11-12) */}
       <Row label="AltScreen">{toggle('altscreen.always.on.top', 'Always on top', 'app-altscreen-on-top')}</Row>
       <Row label="CarPlay">{toggle('window.always.on.top', 'Always on top', 'app-carplay-on-top')}</Row>
+      <Row title="Show the iPhone's battery in the CarPlay window's title while CarPlay runs, with a bolt while it charges">
+        {toggle('window.title.battery', 'Show iPhone battery in the title', 'app-carplay-title-battery')}
+      </Row>
       <Row title="Keep ChairPlay's icon in the system tray. Minimizing the CarPlay window takes it there, off the taskbar, with the other windows. Click the icon to show or hide them.">
         {toggle('window.tray', 'Minimize to the system tray', 'app-tray')}
       </Row>

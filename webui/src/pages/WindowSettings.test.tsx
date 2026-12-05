@@ -6,7 +6,7 @@ import { appState, control } from '../testing'
 
 afterEach(cleanup)
 
-const MOVED = ['window.always.on.top', 'window.iphone.notifications', 'window.front.on.call', 'window.front.on.notification',
+const MOVED = ['window.always.on.top', 'window.title.battery', 'window.iphone.notifications', 'window.front.on.call', 'window.front.on.notification',
   'window.tray', 'altscreen.always.on.top']
 
 /** The shell on the page of tab [tab], once the settings are in. */
@@ -20,6 +20,7 @@ async function page(tab: string, backend: FakeBackend) {
 describe('Windows', () => {
   it.each([
     ['app-carplay-on-top', 'window.always.on.top'],
+    ['app-carplay-title-battery', 'window.title.battery'],
     ['app-carplay-front-on-call', 'window.front.on.call'],
     ['app-carplay-front-on-notification', 'window.front.on.notification'],
     ['app-altscreen-on-top', 'altscreen.always.on.top'],
