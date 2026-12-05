@@ -32,12 +32,13 @@ val usbGpsSources = fileTree(usbGpsTools) {
 // Gradle runs a task again whenever this script changes, even with its inputs as they were. The venv, the tests and
 // the frozen helper each keep a stamp of what they were made from, and do nothing when it still matches: editing the
 // script never costs a reinstall of the packages or a new PyInstaller run.
-fun usbGpsStamp(): String {
+fun usbGpsStamp(vararg extra: File): String {
     val digest = java.security.MessageDigest.getInstance("SHA-256")
     usbGpsSources.files.sortedBy { it.relativeTo(usbGpsTools.asFile).invariantSeparatorsPath }.forEach { file ->
         digest.update(file.relativeTo(usbGpsTools.asFile).invariantSeparatorsPath.toByteArray())
         digest.update(file.readBytes())
     }
+    extra.forEach { digest.update(it.name.toByteArray()); digest.update(it.readBytes()) }
     return digest.digest().joinToString("") { "%02x".format(it) }
 }
 
@@ -109,6 +110,9 @@ val usbGpsHelper by tasks.registering {
     dependsOn(usbGpsVenv)
     inputs.files(usbGpsSources)
     inputs.files(usbGpsVenv)
+    // helper.spec gives usbgps.exe the app's icon.
+    val icon = layout.projectDirectory.file("packaging/chairplay.ico")
+    inputs.file(icon)
     val dist = usbGpsWork.map { it.dir("dist") }
     val helper = dist.map { it.dir("helper") }
     val licences = usbGpsWork.map { it.dir("licenses") }
@@ -117,7 +121,7 @@ val usbGpsHelper by tasks.registering {
     val ops = objects.newInstance<HelperBuildOps>()
     val built = usbGpsWork.map { it.file("helper-built.txt") }
     doLast {
-        val stamp = usbGpsStamp()
+        val stamp = usbGpsStamp(icon.asFile)
         if (stampMatches(built.get().asFile, stamp, helper.get().file("usbgps.exe").asFile, licences.get().asFile)) {
             logger.lifecycle("USB GPS helper: already frozen from these sources")
             return@doLast

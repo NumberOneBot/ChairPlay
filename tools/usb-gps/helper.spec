@@ -45,6 +45,7 @@ executable = EXE(
     [],
     exclude_binaries=True,
     name='usbgps',
+    icon=str(here.parent.parent / 'packaging' / 'chairplay.ico'),
     console=True,
     upx=False,
 )
