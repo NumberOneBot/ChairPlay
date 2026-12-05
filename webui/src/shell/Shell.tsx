@@ -18,6 +18,7 @@ import { useBlurWhenHidden } from './useBlurWhenHidden'
 import { useKeyboardFocus } from './useKeyboardFocus'
 import { useKeysToApp } from './useKeysToApp'
 import { useSettings } from './useSettings'
+import { useKeyBindings } from './useKeyBindings'
 import { Waiting } from './Waiting'
 
 export type { Section } from './sections'
@@ -45,6 +46,7 @@ export function Shell({ state, backend }: { state: AppState; backend: Backend })
   const ids = useId()
   const showable = state.canShowCarPlay && state.embedded
   const settings = useSettings(backend, state.settingsVersion)
+  const bindings = useKeyBindings(backend)
   const guiding = guide === 'shown' || (guide === 'auto' && !state.setupDone)
   const steps = guiding ? setupSteps(state, joinFailureSeen) : null
   const showGuide = () => setGuide('shown')
@@ -132,7 +134,9 @@ export function Shell({ state, backend }: { state: AppState; backend: Backend })
               {settings.data && section === 'altscreen' && (
                 <AltScreenPage state={state} backend={backend} settings={settings} />
               )}
-              {settings.data && section === 'keyboard' && <KeyboardPage state={state} backend={backend} settings={settings} />}
+              {settings.data && section === 'keyboard' && (
+                <KeyboardPage state={state} backend={backend} settings={settings} bindings={bindings} />
+              )}
               {settings.data && section === 'audio' && (
                 <AudioPage state={state} backend={backend} settings={settings} />
               )}

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { absent, appState, control } from '../testing'
 import { FakeBackend } from '../fakeBackend'
@@ -191,6 +191,16 @@ describe('Section list', () => {
     fireEvent.click(control('tab-keyboard', 'tab'))
 
     expect(top).toBe(0)
+  })
+
+  // The input page draws its bindings in the click's own pass, as other pages their settings: no blank one between.
+  it('opens the input page with its bindings at once', async () => {
+    render(<Shell state={appState(live)} backend={new FakeBackend()} />)
+    await act(async () => {})
+
+    fireEvent.click(control('tab-keyboard', 'tab'))
+
+    expect(screen.getByTestId('chip-key.home-0')).toBeTruthy()
   })
 })
 

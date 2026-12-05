@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import type { AppState, Backend, ControlsData } from '../api'
+import type { AppState, Backend } from '../api'
 import { InputRow } from './InputRow'
 import { Group, Message, Row, Segmented, Switch } from '../shell/controls'
 import { Field } from '../shell/fields'
 import { ReconnectIcon } from '../shell/icons'
 import type { Settings } from '../shell/useSettings'
+import type { KeyBindings } from '../shell/useKeyBindings'
 import { useInputWait } from './useInputWait'
 import { TextInputSettings } from './TextInputSettings'
 import { GlobalJoysticks, GlobalShortcuts } from './GlobalShortcuts'
@@ -17,17 +18,22 @@ import { WhenSupported } from '../i18n/platform'
  * removes one. An input another action has moves here; Esc cancels the wait; Escape always goes back and Enter always
  * selects, so their chips are locked. The route id stays "keyboard".
  */
-export function KeyboardPage({ state, backend, settings }: { state: AppState; backend: Backend; settings: Settings }) {
-  const [data, setData] = useState<ControlsData | null>(null)
-  const [loaded, setLoaded] = useState(false)
+export function KeyboardPage({
+  state,
+  backend,
+  settings,
+  bindings,
+}: {
+  state: AppState
+  backend: Backend
+  settings: Settings
+  bindings: KeyBindings
+}) {
+  const data = bindings.data ?? null
+  const load = bindings.reload
   const [errors, setErrors] = useState<Record<string, string>>({})
 
-  const load = () =>
-    backend.keyBindings().then((controls) => {
-      setData(controls)
-      setLoaded(true)
-    })
-
+  // The last bindings show at once; this catches a change made since, as by hand in input.properties.
   useEffect(() => {
     void load()
   }, [backend])
@@ -47,7 +53,7 @@ export function KeyboardPage({ state, backend, settings }: { state: AppState; ba
   const saveKeys = (action: string, keys: string[]) => save({ [action]: keys.join(', ') })
   const input = useInputWait(data, backend, saveKeys)
 
-  if (!loaded) return null
+  if (bindings.data === undefined) return null
   if (!data)
     return <Message tone="warn" head="No key bindings." text="This ChairPlay has no input.properties to change." />
 
