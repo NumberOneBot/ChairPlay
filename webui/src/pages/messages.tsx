@@ -196,17 +196,14 @@ export function SetupMessages({
   return (
     <>
       {!setup.pairedIphone && (
-        <Message
-          tone="warn"
-          head="No iPhone is paired with this PC."
-          text={t('pair.howCard')}
-        >
-          <div className="acts">
-            <SystemPageButton place="bluetooth" backend={backend} title="Open Bluetooth settings">
-              Open Bluetooth settings
-            </SystemPageButton>
-            <GuideLink onShowGuide={onShowGuide} />
-          </div>
+        <Message tone="warn" head="No iPhone is paired with this PC." text="Pair it in Get started.">
+          {onShowGuide && (
+            <div className="acts">
+              <button type="button" className="btn" title="Go through the setup steps" onClick={onShowGuide}>
+                Get started
+              </button>
+            </div>
+          )}
         </Message>
       )}
       {!setup.mfiPresent && (

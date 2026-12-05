@@ -16,28 +16,21 @@ class PhoneAlertTest {
         frontOnNotification = { frontOnNotification },
     )
 
-    // Siri speaking is an announced message: a notification, by its switch (owner, 2026-12-01).
-    @Test fun `Siri speaking flashes, and the notification switch, brings the window forward`() {
-        alert.speaking(true)
-        alert.ducked(true)
-        alert.speaking(false)
+    // An iPhone notification over ANCS flashes the button until the window is in front, which Windows stops on its own;
+    // its switch brings the window forward (owner, 2026-12-05).
+    @Test fun `an iPhone notification flashes the button and its switch brings the window forward`() {
+        alert.noticed()
         assertEquals(listOf(true), flashes)
-        alert.ducked(false)
-        assertEquals(listOf(true, false), flashes)
+        assertEquals(0, forwards)
         frontOnNotification = true
-        alert.speaking(true)
+        alert.noticed()
         assertEquals(1, forwards)
     }
 
-    // A notification's sound flashes the button while it plays; its own switch brings the window forward (owner, 2026-12-01).
-    @Test fun `a notification flashes while its sound plays and its own switch brings the window forward`() {
-        alert.notified(true)
-        alert.notified(false)
-        assertEquals(listOf(true, false), flashes)
-        assertEquals(0, forwards)
-        frontOnNotification = true
-        alert.notified(true)
-        assertEquals(1, forwards)
+    @Test fun `a notification during a duck flashes no second time`() {
+        alert.ducked(true)
+        alert.noticed()
+        assertEquals(listOf(true), flashes)
     }
 
     private fun call(id: String, status: CallStatus, direction: CallDirection? = CallDirection.INCOMING) =

@@ -1,43 +1,54 @@
+import type { AppState } from '../api'
 import { Group, Row, Switch } from '../shell/controls'
 import type { Settings } from '../shell/useSettings'
 
 /**
- * The Application page's Windows group: each window's own switches, a row each under the window's name. They apply at
- * once to the desktop window and change nothing of the iPhone's session.
+ * The Application page's Windows group, each window's own switches, a row each under the window's name; then Calls and
+ * notifications, what the iPhone's calls and notifications do on the PC. All apply at once and change nothing of the
+ * iPhone's session.
  */
-export function WindowSettings({ settings }: { settings: Settings }) {
-  const toggle = (key: string, label: string, testId: string) => (
+export function WindowSettings({ settings, notifications }: { settings: Settings; notifications?: AppState['setup']['notifications'] }) {
+  const toggle = (key: string, label: string, testId: string, disabled = false, on = settings.value(key) === 'true') => (
     <>
       <Switch
         label={label}
-        checked={settings.value(key) === 'true'}
+        checked={on}
         onChange={(checked) => settings.save({ [key]: String(checked) })}
         testId={testId}
+        disabled={disabled}
       />
       {settings.error(key) && <span className="errtext">{settings.error(key)}</span>}
     </>
   )
+  // The iPhone's notifications come over Bluetooth LE, on unless turned off (owner, 2026-12-05).
+  const shown = settings.value('window.iphone.notifications') !== 'false'
+  const frontWaits = !shown
+    ? 'Turn on Show iPhone notifications first'
+    : notifications === 'unpaired' ? 'Pair the iPhone again on the Connection page first' : null
   return (
     <>
       <Group title="Windows" />
       {/* The AltScreen's switch first (owner, 2026-11-12) */}
       <Row label="AltScreen">{toggle('altscreen.always.on.top', 'Always on top', 'app-altscreen-on-top')}</Row>
       <Row label="CarPlay">{toggle('window.always.on.top', 'Always on top', 'app-carplay-on-top')}</Row>
-      <Row title="Show the CarPlay window and bring it to the front when a call comes in. Its taskbar button flashes on a call either way.">
-        {toggle('window.front.on.call', 'Bring to front on a call', 'app-carplay-front-on-call')}
-      </Row>
-      <Row title="Bring the CarPlay window to the front when the iPhone sounds a notification or Siri reads one out. Its taskbar button flashes meanwhile either way.">
-        {toggle('window.front.on.notification', 'Bring to front on a notification', 'app-carplay-front-on-notification')}
-        {/* Told by the sound's shape alone, which the iPhone may change (owner, 2026-12-01) */}
-        <span className="exp">Experimental</span>
-      </Row>
-      <Row className="hint-row">
-        <span className="hint">
-          Notifications are told indirectly, by their sound or by Siri reading them out. For it, in CarPlay, open Settings &gt; Announce Messages and turn on Announce Messages; select Turn on Announcements there for Siri to read them
-        </span>
-      </Row>
       <Row title="Keep ChairPlay's icon in the system tray. Minimizing the CarPlay window takes it there, off the taskbar, with the other windows. Click the icon to show or hide them.">
         {toggle('window.tray', 'Minimize to the system tray', 'app-tray')}
+      </Row>
+      {/* What the iPhone's calls and notifications do on the PC, a group of their own (owner, 2026-12-05) */}
+      <Group title="Calls and notifications" />
+      <Row title="Show the iPhone's notifications as Windows notifications. One delivered quietly on the iPhone goes to the notification center without popping up.">
+        {toggle('window.iphone.notifications', 'Show iPhone notifications', 'app-iphone-notifications', false, shown)}
+      </Row>
+      {/* Bring to front as the rows' label, as a window's name is in Windows (owner, 2026-12-05) */}
+      <Row label="Bring to front"
+        title={frontWaits ?? 'Bring the CarPlay window to the front when a notification comes in on the iPhone. Its taskbar button flashes either way.'}>
+        {toggle('window.front.on.notification', 'On a notification', 'app-carplay-front-on-notification', frontWaits !== null)}
+      </Row>
+      <Row title="Show the CarPlay window and bring it to the front when a call comes in. Its taskbar button flashes on a call either way.">
+        {toggle('window.front.on.call', 'On a call', 'app-carplay-front-on-call')}
+      </Row>
+      <Row className="hint-row">
+        <span className="hint">Calls and iPhone notifications also stay in the Windows notification center</span>
       </Row>
     </>
   )

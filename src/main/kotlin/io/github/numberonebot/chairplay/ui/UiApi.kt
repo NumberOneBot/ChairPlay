@@ -225,6 +225,9 @@ interface UiApi {
     /** Forget this iPhone: ChairPlay's pairing records go and Get started opens; false when there is nothing to forget. */
     fun forget(): Boolean
 
+    /** Pair pressed: pairs the iPhone over Bluetooth LE, its progress in the setup state; false while it already asks. */
+    fun pairIphone(): Boolean = false
+
     /** Plays a HUD demo on the AltScreen ("maneuvers" or "lanes"), or stops it (null); false when none can play. */
     fun demo(kind: String?): Boolean = false
 

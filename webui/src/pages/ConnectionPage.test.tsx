@@ -151,15 +151,6 @@ describe('Connection page, the paired iPhone', () => {
     await waitFor(() => expect(backend.forgets).toBe(1))
   })
 
-  // Windows lists no paired iPhone: the message opens Bluetooth settings to pair one.
-  it('opens Bluetooth settings from the message when none is paired', async () => {
-    const backend = await connection(appState({ ...live, setup: { ...appState().setup, pairedIphone: null } }))
-
-    fireEvent.click(within(screen.getByRole('alert')).getByRole('button', { name: 'Open Bluetooth settings' }))
-
-    expect(backend.opened).toEqual(['bluetooth'])
-  })
-
   it('offers Get started from the message', async () => {
     await connection(appState({ ...live, setup: { ...appState().setup, pairedIphone: null } }))
 

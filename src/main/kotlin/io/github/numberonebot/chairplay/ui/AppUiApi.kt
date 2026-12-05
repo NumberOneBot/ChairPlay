@@ -2,6 +2,7 @@ package io.github.numberonebot.chairplay.ui
 
 import io.github.numberonebot.chairplay.config.SupportStore
 import io.github.numberonebot.chairplay.gps.GpsCommands
+import io.github.numberonebot.chairplay.notifications.IphoneLink
 
 /**
  * The controller's API, with the GPS car's calls, which only the app's windows and car can answer, and the setup
@@ -16,14 +17,28 @@ internal class AppUiApi(
     private val track: (String) -> Boolean = { false },
     private val support: SupportStore? = null,
     private val input: UiInputCapture? = null,
+    private val iphone: IphoneLink = IphoneLink.app,
     private val driving: () -> UiDriving?,
 ) : UiApi by controller {
+    init {
+        iphone.changed = controller::changed
+    }
+
     override fun captureInput(): String? = input?.capture()
 
     override fun cancelCapture() { input?.cancel() }
 
-    // The card's state lives beside the controller's, whose file has no room for it.
-    override fun state(): Map<String, Any?> = controller.state() + ("supportDue" to (support?.due() == true))
+    // The card's state and the iPhone's LE side live beside the controller's, whose file has no room for them.
+    override fun state(): Map<String, Any?> {
+        val state = controller.state()
+        val setup = (state["setup"] as? Map<*, *>).orEmpty().mapKeys { it.key.toString() } + iphone.fields()
+        return state + ("setup" to setup) + ("supportDue" to (support?.due() == true))
+    }
+
+    // ChairPlay's records go, then the pairing on this PC, once the session has ended (owner, 2026-12-05).
+    override fun forget(): Boolean = controller.forget().also { if (it) iphone.forgotten() }
+
+    override fun pairIphone(): Boolean = iphone.pair()
 
     override fun support(action: String): Boolean {
         val store = support ?: return false

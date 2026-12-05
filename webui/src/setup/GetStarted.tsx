@@ -126,17 +126,24 @@ export function GetStarted(props: {
         </Step>
       )}
       <Step n={1 + optionalCount} title="Pair the iPhone" {...steps.pair}>
-        {steps.pairForgotten ? (
-          <span>{t('pair.forgotten', { name: steps.pairForgotten })}</span>
+        {/* ChairPlay pairs it over Bluetooth LE itself, which its notifications need (owner, 2026-12-05) */}
+        {steps.pairAgain ? (
+          <span data-testid="setup-pair-again">
+            On the iPhone, open Settings › Bluetooth, tap the info button next to this PC, and tap Forget This Device.
+            Keep Settings › Bluetooth open, then select Pair.
+          </span>
         ) : (
-          <span>{t('pair.how')}</span>
+          <span>On the iPhone, open Settings › Bluetooth and keep it open, then select Pair.</span>
+        )}
+        {setup.pairing === 'failed' && (
+          <span className="errtext">The iPhone didn't pair. Keep Settings › Bluetooth open on the iPhone, and select Pair again.</span>
         )}
         <div className="acts">
-          <SystemPageButton place="bluetooth" backend={backend} className="btn" title="Open Bluetooth settings"
-            testId={steps.pairForgotten ? 'setup-pair-forgotten' : 'setup-pair-bluetooth'}>
-            Open Bluetooth settings
-          </SystemPageButton>
-          <Waiting>{steps.pairForgotten ? 'Waiting for the iPhone to be removed…' : 'Waiting for a paired iPhone…'}</Waiting>
+          <button type="button" className="btn" data-testid="setup-pair" disabled={setup.pairing === 'asking'}
+            title="Pair the iPhone with this PC over Bluetooth" onClick={() => backend.pairIphone()}>
+            Pair
+          </button>
+          {setup.pairing === 'asking' && <Waiting>Confirm the pairing on the iPhone…</Waiting>}
         </div>
       </Step>
       <Step

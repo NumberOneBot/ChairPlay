@@ -39,7 +39,7 @@ private val SETTING_BLOCKS = listOf(
         "ui.accent" to DEFAULT_ACCENT,
     ),
     SettingBlock(
-        "The settings' look (Skin): 'classic', ChairPlay's own, or 'fluent', Windows 11's Fluent.",
+        "The settings' look (Skin): 'fluent', Windows 11's Fluent, or 'classic', ChairPlay's own.",
         "ui.skin" to DEFAULT_SKIN,
     ),
     SettingBlock(
@@ -141,13 +141,18 @@ private val SETTING_BLOCKS = listOf(
         "window.always.on.top" to "false", "altscreen.always.on.top" to "false",
     ),
     SettingBlock(
+        "'false' shows none of the iPhone's notifications on this PC. They come over Bluetooth LE, a silent one\n" +
+            "into the notification center only. Changes apply immediately.",
+        "window.iphone.notifications" to "true",
+    ),
+    SettingBlock(
         "'true' shows the CarPlay window and brings it to the front when a call comes in. Its taskbar button\n" +
             "flashes on a call either way. Changes apply immediately.",
         "window.front.on.call" to "false",
     ),
     SettingBlock(
-        "'true' brings the CarPlay window to the front when the iPhone sounds a notification or Siri reads one\n" +
-            "out. Its taskbar button flashes meanwhile either way. Changes apply immediately.",
+        "'true' brings the CarPlay window to the front when a notification with its sound comes in on the\n" +
+            "iPhone. Its taskbar button flashes either way. Changes apply immediately.",
         "window.front.on.notification" to "false",
     ),
     SettingBlock(

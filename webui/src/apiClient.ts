@@ -106,6 +106,10 @@ export class Api implements Backend {
     return (await this.request('POST', 'forget', {})).status === 200
   }
 
+  async pairIphone(): Promise<boolean> {
+    return (await this.request('POST', 'pair-iphone', {})).status === 200
+  }
+
   async addFirewallRule(): Promise<boolean> {
     return (await this.request('POST', 'firewall-rule', {})).status === 200
   }

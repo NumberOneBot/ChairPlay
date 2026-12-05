@@ -27,7 +27,7 @@ Useful for building and testing CarPlay apps and navigation without a car, for d
 ## What you need
 
 - **An iPhone** with CarPlay.
-- **A Windows 10 or 11 PC (64-bit)** with Bluetooth and Wi-Fi or Ethernet. A USB Bluetooth adapter works if it supports classic Bluetooth, not only Bluetooth Low Energy.
+- **A Windows 10 or 11 PC (64-bit)** with Bluetooth 4.0 or later and Wi-Fi or Ethernet. A USB Bluetooth adapter must support both classic Bluetooth and Bluetooth Low Energy.
 - **One router for the PC and the iPhone.** Connect the iPhone by Wi-Fi and the PC by Wi-Fi or Ethernet. The network must let devices see each other: most home networks do, guest networks usually don't. It must use WPA2 or no password; WPA3-only networks don't work yet.
 
 With Ethernet, ChairPlay selects a single available adapter automatically and offers a choice when there are several. See [Ethernet setup](docs/ETHERNET.md).
@@ -35,9 +35,8 @@ With Ethernet, ChairPlay selects a single available adapter automatically and of
 ## Get started
 
 1. **Install.** Download the latest `ChairPlay-…-setup.exe` from the [Releases page](https://github.com/NumberOneBot/ChairPlay/releases) and run it. No administrator rights needed. If Windows SmartScreen warns about an unrecognized app, choose **More info → Run anyway**.
-2. **Pair your iPhone** with the PC once, in Windows Settings → Bluetooth & devices, as you would headphones.
-3. **Open ChairPlay.** The **Get started** screen checks the firewall, your paired iPhone, and your network connection. The firewall step is omitted when Windows Firewall is off.
-4. **Connect.** When the checks are complete, keep your iPhone unlocked and nearby and press **Connect**. Accept the CarPlay prompt on the iPhone. CarPlay comes up.
+2. **Open ChairPlay.** The **Get started** screen checks the firewall and your network connection, and pairs your iPhone: open Settings → Bluetooth on the iPhone and keep it open, select **Pair**, and confirm on the iPhone. The firewall step is omitted when Windows Firewall is off.
+3. **Connect.** When the checks are complete, keep your iPhone unlocked and nearby and press **Connect**. Accept the CarPlay prompt on the iPhone. CarPlay comes up.
 
 After that, open ChairPlay with your iPhone unlocked and nearby, and CarPlay starts by itself.
 
@@ -63,7 +62,7 @@ See the [changelog](CHANGELOG.md) for changes between versions and the [1.2.1 re
   [Watch it at full frame rate (MP4)](docs/images/altscreen-hud.mp4)
 
 - **Audio:** music, calls, and Siri through your chosen speakers and microphone, with independent volume and buffered music playback.
-- **Calls and notifications:** each incoming call leaves a Windows notification, with **Answer** and **Decline** while it rings. The CarPlay window's taskbar button flashes on a call, a navigation prompt, or a notification, and the window can come to the front.
+- **Calls and notifications:** each incoming call leaves a Windows notification, with **Answer** and **Decline** while it rings. The iPhone's notifications show as Windows notifications over Bluetooth, with CarPlay connected or not; one delivered quietly on the iPhone goes to the notification center without popping up. The CarPlay window's taskbar button flashes on a call, a navigation prompt, or a notification, and the window can come to the front.
 - **Apple Spatial Audio:** 5.1 from Apple Music and other supported iPhone apps on ordinary 5.1 speakers, with no Dolby Access or Atmos receiver, or an automatic stereo downmix.
 - **GPS simulation** (experimental): set a virtual location and drive with a keyboard, gamepad, or wheel to test navigation, with a speedometer and tachometer in three [styles](docs/images/gauge-styles.png) on the AltScreen. **USB GPS** sets the iPhone's own location over a USB cable, with no 80 km limit, and **Track playback** drives the car along a recorded GPX or VBO trip; two sample tracks come with the app.
 

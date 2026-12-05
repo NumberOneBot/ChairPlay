@@ -30,6 +30,7 @@ const APPLICATION_KEYS = new Set([
   'ui.port',
   'ui.network',
   'window.always.on.top',
+  'window.iphone.notifications',
   'window.front.on.call',
   'window.front.on.notification',
   'window.tray',

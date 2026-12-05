@@ -19,12 +19,6 @@ describe('texts', () => {
     expect(t('audio.systemDefault')).toBe(entry.default)
   })
 
-  it('fills in its parameters', () => {
-    const text = t('pair.forgotten', { name: 'Alex’s iPhone' })
-
-    expect(text).toContain('Alex’s iPhone')
-    expect(text).not.toContain('{')
-  })
 
   it('has a text for every platform in every entry', () => {
     for (const platform of ['windows', 'linux', 'macos'] as const) {

@@ -43,16 +43,6 @@ internal class CarPlayProtocol(
         get() = sink.onDucked
         set(value) { sink.onDucked = value }
 
-    /** Hears the iPhone's alternate audio stream start (true) and stop (false): its short sounds, a notification's among them. */
-    var onAltSound: (Boolean) -> Unit
-        get() = sink.onAltSound
-        set(value) { sink.onAltSound = value }
-
-    /** Hears Siri's stream open (true) and close (false): an announced message among what she says. */
-    var onSiri: (Boolean) -> Unit
-        get() = sink.onSiri
-        set(value) { sink.onSiri = value }
-
     /** The iPhone's data for the HUD, the AltScreen and the controls window, while a session runs. */
     val bus: PhoneDataBus get() = data.bus
 

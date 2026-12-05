@@ -1,5 +1,5 @@
 import type { AppState, Backend } from '../api'
-import { Group, Row, Switch, type Choice } from '../shell/controls'
+import { Group, Message, Row, Switch, type Choice } from '../shell/controls'
 import { Field, PasswordField, Select } from '../shell/fields'
 import { InfoIcon } from '../shell/icons'
 import type { Settings } from '../shell/useSettings'
@@ -41,8 +41,6 @@ export function ConnectionPage(props: {
   backend: Backend
   settings: Settings
   onShowGuide?: () => void
-  /** Forget was pressed for the iPhone Windows has paired. */
-  onForget?: (iphone: string) => void
 }) {
   const { state, backend, settings } = props
   const { value, error, save } = settings
@@ -67,6 +65,18 @@ export function ConnectionPage(props: {
       <JoiningMessage state={state} />
       <ErrorMessage state={state} backend={backend} onShowGuide={props.onShowGuide} />
       <SetupMessages state={state} backend={backend} onShowGuide={props.onShowGuide} />
+      {/* Paired before ChairPlay paired it itself: no LE pairing, which its notifications need (owner, 2026-12-05) */}
+      {state.setup.pairedIphone && state.setup.notifications === 'unpaired' && (
+        <Message tone="info" head="The iPhone's notifications don't reach this PC." text="Pair the iPhone again to get them.">
+          <div className="acts">
+            <button type="button" className="btn" data-testid="pair-again"
+              title="End the session, remove the pairing, and pair the iPhone again in Get started"
+              onClick={() => backend.forget()}>
+              Pair again
+            </button>
+          </div>
+        </Message>
+      )}
       {showNetworkConnection(state) && <>
         <Group title="PC connection" note={(state.setup.ethernet?.length ?? 0) > 1
           ? 'Applies at the next connection' : undefined} />
@@ -110,10 +120,7 @@ export function ConnectionPage(props: {
             className="btn small forget"
             data-testid="connection-forget"
             title="Forget this iPhone: end the session, delete its pairing, and open Get started"
-            onClick={() => {
-              props.onForget?.(state.setup.pairedIphone!)
-              backend.forget()
-            }}
+            onClick={() => backend.forget()}
           >
             Forget
           </button>

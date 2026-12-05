@@ -202,6 +202,13 @@ export class FakeBackend implements Backend {
     return true
   }
 
+  pairs = 0
+
+  async pairIphone() {
+    this.pairs++
+    return true
+  }
+
   firewallRules = 0
   consent = true
 

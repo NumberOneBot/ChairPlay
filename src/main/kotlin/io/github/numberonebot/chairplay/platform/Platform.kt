@@ -78,6 +78,23 @@ internal interface Platform {
     /** Shows an incoming call's [notice] in the system's notifications, replacing the one before for that call; none here. */
     fun callNotice(notice: io.github.numberonebot.chairplay.CallNotice) {}
 
+    /**
+     * Starts the paired iPhone's notifications over Bluetooth LE into the system's notifications while [shown], each one
+     * shown told to [noticed], for as long as the app runs; the channel's [status] ("receiving", "out-of-reach",
+     * "unpaired") as it changes. Null where the system has none.
+     */
+    fun iphoneNotifications(
+        shown: () -> Boolean,
+        noticed: (io.github.numberonebot.chairplay.notifications.IphoneNotice) -> Unit,
+        status: (String) -> Unit,
+    ): AutoCloseable? = null
+
+    /** Pairs the iPhone over Bluetooth LE, which makes its classic pairing too; 0 when paired. The iPhone asks its user. */
+    fun pairIphone(): Int = -1
+
+    /** Removes the iPhone's pairings, classic and LE, on this PC. */
+    fun unpairIphone() {}
+
     /** How many of the buttons of the joystick a GLFW [guid] names are real, by its descriptor; null for all of them. */
     fun joystickButtons(guid: String): Int? = null
 }

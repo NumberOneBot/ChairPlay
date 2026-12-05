@@ -6,6 +6,7 @@ import com.sun.jna.WString
 import com.sun.jna.platform.win32.Advapi32Util
 import com.sun.jna.platform.win32.WinReg
 import io.github.numberonebot.chairplay.CallNotice
+import io.github.numberonebot.chairplay.notifications.IphoneNotice
 import io.github.numberonebot.chairplay.update.UpdateToast
 import java.nio.file.Files
 import java.nio.file.Path
@@ -22,10 +23,12 @@ internal object WindowsToast {
     private interface Api : Library {
         fun cpw_toast(appId: WString, name: WString, icon: WString?, xml: WString): Int
         fun cpw_toast_tagged(appId: WString, name: WString, icon: WString?, xml: WString, tag: WString, group: WString, popup: Int): Int
+        fun cpw_toast_remove(appId: WString, tag: WString, group: WString): Int
     }
 
-    // The calls' notices share a group, each by its call's tag.
+    // The calls' notices share a group, each by its call's tag; the iPhone's notifications another, by their ANCS UID.
     private const val CALLS = "calls"
+    private const val IPHONE = "iphone"
 
     private val api: Api by lazy {
         val dll = WindowsWebView.library() ?: error("chairplay_webview.dll was not found")
@@ -63,7 +66,25 @@ internal object WindowsToast {
         ))
     }
 
+    /** An iPhone notification by its UID, replacing the one before with it; shown on screen only with its popup. */
+    fun show(notice: IphoneNotice) = checked(api.cpw_toast_tagged(
+        WString(APP_ID), WString("ChairPlay"), icon(), WString(iphoneXml(notice)), WString(notice.uid.toString()), WString(IPHONE),
+        if (notice.popup) 1 else 0,
+    ))
+
+    /** Takes the iPhone's notification [uid] out of the notification center. */
+    fun removeIphoneNotice(uid: Long) = checked(api.cpw_toast_remove(WString(APP_ID), WString(uid.toString()), WString(IPHONE)))
+
     private fun checked(result: Int) = check(result >= 0) { "Windows toast failed (HRESULT 0x${result.toUInt().toString(16)})" }
+}
+
+/** An iPhone notification in Windows' toast schema: its title (its app's name when it has none), message, and app. */
+internal fun iphoneXml(notice: IphoneNotice): String {
+    fun esc(text: String) = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
+    val texts = listOf(notice.title.ifBlank { notice.app }, notice.message).filter(String::isNotBlank)
+        .joinToString("") { "<text>${esc(it)}</text>" }
+    return """<toast><visual><binding template="ToastGeneric">$texts""" +
+        """<text placement="attribution">${esc(notice.app)}</text></binding></visual></toast>"""
 }
 
 /**

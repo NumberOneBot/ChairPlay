@@ -179,7 +179,7 @@ export interface AppState extends SupportState, PlatformState {
   tint: string
   /** The controls window's palette: ui.tint when ui.tint.controls (a hand edit) is true, black otherwise. */
   controlsTint: string
-  /** ui.skin: classic, or fluent (Windows 11's Fluent); classic for any other value. */
+  /** ui.skin: fluent (Windows 11's Fluent), or classic; fluent for any other value. */
   skin: string
   /** ui.theme, Fluent's: system (Windows' app mode), light, or dark; system for any other value. */
   theme: string
@@ -209,6 +209,15 @@ export interface AppState extends SupportState, PlatformState {
     /** The PC is on Wi-Fi, but Windows hides the network: location is off for desktop apps. */
     wifiHidden?: boolean
     settingsFile: string
+    /**
+     * The iPhone's notifications over Bluetooth LE: coming in, the iPhone out of reach, or none since it has no LE
+     * pairing with this PC (one paired before ChairPlay paired it itself); missing until the app has tried.
+     */
+    notifications?: 'receiving' | 'out-of-reach' | 'unpaired'
+    /** Pair's progress: the iPhone asking its user to confirm, or the last try failed; missing otherwise. */
+    pairing?: 'asking' | 'failed'
+    /** Forget was pressed and Pair has not paired since: the iPhone holds its old pairing until its user forgets this PC. */
+    pairAgain?: boolean
   }
 }
 
@@ -281,8 +290,10 @@ export interface Backend extends GpsBackend, SupportBackend, InputBackend {
   addFirewallRule(): Promise<boolean>
   /** Asks the app to read the setup again: Bluetooth, the network, the firewall, and the MFi files. */
   checkSetup(): Promise<void>
-  /** Forget this iPhone: ChairPlay's pairing records go, and Get started opens. */
+  /** Forget this iPhone: the session ends, its pairing on this PC and ChairPlay's records go, and Get started opens. */
   forget(): Promise<boolean>
+  /** Pairs the iPhone over Bluetooth LE, which makes its classic pairing too; its progress comes as setup.pairing. */
+  pairIphone(): Promise<boolean>
   /** Draws the AltScreen's safe area for a moment, or [view]'s, inside its part of the frame. */
   showAltscreenFrame(view?: string): Promise<boolean>
   /**

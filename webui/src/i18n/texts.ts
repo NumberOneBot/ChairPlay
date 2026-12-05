@@ -6,7 +6,7 @@ import { currentPlatform, type PlatformId } from './platform'
  */
 type Variants = Partial<Record<PlatformId, string>> & ({ default: string } | Record<PlatformId, string>)
 
-/** The page's texts that name the system, by key; English only. `{name}` is a parameter [t] fills in. */
+/** The page's texts that name the system, by key; English only. */
 export const TEXTS = {
   'about.tagline': {
     windows: 'Wireless CarPlay receiver for Windows',
@@ -56,23 +56,6 @@ export const TEXTS = {
     windows: "Windows Firewall is on and has no rule for ChairPlay, so it may drop the iPhone's connections.",
     default: "The firewall is on and has no rule for ChairPlay, so it may drop the iPhone's connections.",
   },
-  'pair.forgotten': {
-    windows: 'ChairPlay forgot {name}, but Windows still has it paired. To pair from scratch, remove it in ' +
-      'Settings › Bluetooth & devices, and forget this car on the iPhone in Settings › General › CarPlay.',
-    default: 'ChairPlay forgot {name}, but this PC still has it paired. To pair from scratch, remove it in the ' +
-      "PC's Bluetooth settings, and forget this car on the iPhone in Settings › General › CarPlay.",
-  },
-  'pair.how': {
-    windows: 'Turn on Bluetooth on the iPhone, then pair it with this PC in Settings › Bluetooth & devices › Add device.',
-    default: "Turn on Bluetooth on the iPhone, then pair it with this PC in the PC's Bluetooth settings.",
-  },
-  'pair.howCard': {
-    windows: 'On the iPhone, open Settings › Bluetooth. On this PC, open Settings › Bluetooth & devices › Add device › ' +
-      'Bluetooth, choose the iPhone, and confirm the code on both.',
-    default: "On the iPhone, open Settings › Bluetooth. On this PC, add the iPhone in the PC's Bluetooth settings, and " +
-      'confirm the code on both.',
-  },
-  'pair.stillPaired': { windows: 'Still paired in Windows', default: 'Still paired on this PC' },
   'error.bluetooth': {
     windows: 'Check that the iPhone is paired in Windows Bluetooth settings, nearby, and has Bluetooth on.',
     default: "Check that the iPhone is paired in the PC's Bluetooth settings, nearby, and has Bluetooth on.",
@@ -112,9 +95,8 @@ export const TEXTS = {
 
 export type TextKey = keyof typeof TEXTS
 
-/** The text [key] for the system the app runs on, its `{param}`s filled in from [params]. */
-export function t(key: TextKey, params: Record<string, string> = {}): string {
+/** The text [key] for the system the app runs on. */
+export function t(key: TextKey): string {
   const entry: Partial<Record<PlatformId | 'default', string>> = TEXTS[key]
-  const text = entry[currentPlatform()] ?? entry.default ?? ''
-  return text.replace(/\{(\w+)\}/g, (whole, name: string) => params[name] ?? whole)
+  return entry[currentPlatform()] ?? entry.default ?? ''
 }

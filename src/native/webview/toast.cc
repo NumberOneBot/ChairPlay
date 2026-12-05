@@ -1,10 +1,7 @@
 // A Windows toast for an unpackaged app: the app's ID is registered under HKCU (its name and icon), then Windows'
 // toast notifier shows the XML. The WinRT interfaces are declared here from the Windows SDK's headers
 // (windows.ui.notifications.h, windows.data.xml.dom.h), which zig's MinGW lacks; combase.dll is loaded at run time.
-#include <windows.h>
-#include <inspectable.h>
-#include <roapi.h>
-#include <winstring.h>
+#include "winrt_rt.h"
 #include <initializer_list>
 
 namespace {
@@ -31,12 +28,21 @@ struct IToastNotificationManagerStatics : IInspectable {
     virtual HRESULT STDMETHODCALLTYPE CreateToastNotifier(IToastNotifier **notifier) = 0;
     virtual HRESULT STDMETHODCALLTYPE CreateToastNotifierWithId(HSTRING id, IToastNotifier **notifier) = 0;
 };
+struct IToastNotificationHistory : IInspectable {
+    virtual HRESULT STDMETHODCALLTYPE RemoveGroup(HSTRING group) = 0;
+    virtual HRESULT STDMETHODCALLTYPE RemoveGroupWithId(HSTRING group, HSTRING id) = 0;
+    virtual HRESULT STDMETHODCALLTYPE RemoveGroupedTagWithId(HSTRING tag, HSTRING group, HSTRING id) = 0;
+};
+struct IToastNotificationManagerStatics2 : IInspectable {
+    virtual HRESULT STDMETHODCALLTYPE get_History(IToastNotificationHistory **history) = 0;
+};
 
 const IID IID_XmlDocumentIO = {0x6cd0e74e, 0xee65, 0x4489, {0x9e, 0xbf, 0xca, 0x43, 0xe8, 0x7b, 0xa6, 0x37}};
 const IID IID_XmlDocument = {0xf7f3a506, 0x1e87, 0x42d6, {0xbc, 0xfb, 0xb8, 0xc8, 0x09, 0xfa, 0x54, 0x94}};
 const IID IID_ToastFactory = {0x04124b20, 0x82c6, 0x4229, {0xb1, 0x09, 0xfd, 0x9e, 0xd4, 0x66, 0x2b, 0x53}};
 const IID IID_ToastManager = {0x50ac103f, 0xd235, 0x4598, {0xbb, 0xef, 0x98, 0xfe, 0x4d, 0x1a, 0x3a, 0xd4}};
 const IID IID_ToastNotification2 = {0x9dfb9fd1, 0x143a, 0x490e, {0x90, 0xbf, 0xb9, 0xfb, 0xa7, 0x13, 0x2d, 0xe7}};
+const IID IID_ToastManager2 = {0x7ab93c52, 0x0e48, 0x4750, {0xba, 0x9d, 0x1a, 0x41, 0x13, 0x98, 0x18, 0x47}};
 
 using Initialize = HRESULT(WINAPI *)(RO_INIT_TYPE);
 using Uninitialize = void(WINAPI *)();
@@ -72,6 +78,20 @@ extern "C" __declspec(dllexport) int cpw_toast(const wchar_t *app_id, const wcha
 extern "C" __declspec(dllexport) int cpw_toast_tagged(const wchar_t *app_id, const wchar_t *name, const wchar_t *icon,
         const wchar_t *xml, const wchar_t *tag, const wchar_t *group, int popup) {
     return show(app_id, name, icon, xml, tag, group, popup != 0);
+}
+
+// Takes the toast with [tag] in [group] out of the notification center: the iPhone removed its notification.
+extern "C" __declspec(dllexport) int cpw_toast_remove(const wchar_t *app_id, const wchar_t *tag, const wchar_t *group) {
+    if (!rt::load()) return E_NOINTERFACE;
+    rt::Str managerClass(L"Windows.UI.Notifications.ToastNotificationManager"), tagString(tag), groupString(group), id(app_id);
+    IToastNotificationManagerStatics2 *manager = nullptr;
+    IToastNotificationHistory *history = nullptr;
+    HRESULT result = rt::load()->factory(managerClass.value, IID_ToastManager2, reinterpret_cast<void **>(&manager));
+    if (SUCCEEDED(result)) result = manager->get_History(&history);
+    if (SUCCEEDED(result)) result = history->RemoveGroupedTagWithId(tagString.value, groupString.value, id.value);
+    release(history);
+    release(manager);
+    return result;
 }
 
 static int show(const wchar_t *app_id, const wchar_t *name, const wchar_t *icon, const wchar_t *xml, const wchar_t *tag,

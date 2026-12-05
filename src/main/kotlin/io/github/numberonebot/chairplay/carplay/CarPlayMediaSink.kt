@@ -89,17 +89,7 @@ class CarPlayMediaSink(
     /** Asks the iPhone for a keyframe of [screen], as a decoder that rejected a packet does: at most once a second. */
     fun keyframe(screen: ScreenKind) = screens.requestKeyframe(screen)
 
-    /** Hears the alternate audio stream (type 101) start and stop: the notification's sound (NotificationSound). */
-    @Volatile
-    var onAltSound: (Boolean) -> Unit = {}
-
-    /** Hears Siri's stream (speechRecognition) open and close: an announced message, with no music to duck. */
-    @Volatile
-    var onSiri: (Boolean) -> Unit = {}
-
     override fun onAudioStarted(id: AudioStreamId, format: AudioFormat, firstSample: Int) {
-        if (id.type == ALT_AUDIO) runCatching { onAltSound(true) }.onFailure { log("notification sound failed: $it") }
-        if (siriStream(id.audioType)) runCatching { onSiri(true) }.onFailure { log("Siri alert failed: $it") }
         voices.started(id, format.audioType)
         // A restarted stream gets a fresh reference, as AndroidMediaSink gives each renderer its own ring.
         val echoReference = if (echoCancellation && format.audioType == TELEPHONY_AUDIO_TYPE && format.sampleRate > 0) {
@@ -115,8 +105,6 @@ class CarPlayMediaSink(
         audio.push(id, rtp, sample)
 
     override fun onAudioStopped(id: AudioStreamId) {
-        if (id.type == ALT_AUDIO) runCatching { onAltSound(false) }.onFailure { log("notification sound failed: $it") }
-        if (siriStream(id.audioType)) runCatching { onSiri(false) }.onFailure { log("Siri alert failed: $it") }
         voices.stopped(id)
         audio.stop(id)
         callEchoReferences.remove(id)
@@ -171,8 +159,6 @@ class CarPlayMediaSink(
         const val MAIN_SCREEN = 110
         const val ALT_SCREEN = 111
         const val TELEPHONY_AUDIO_TYPE = "telephony"
-        // The alternate audio stream: the iPhone's short sounds over the music (AirPlaySession.STREAM_TYPE_ALT_AUDIO).
-        const val ALT_AUDIO = 101
 
         fun screen(type: Int): ScreenKind? = when (type) {
             MAIN_SCREEN -> ScreenKind.MAIN
@@ -183,12 +169,6 @@ class CarPlayMediaSink(
 }
 
 private val START_CODE = byteArrayOf(0, 0, 0, 1)
-
-// Siri's stream: she listens and speaks on it, an announced message among what she says.
-private const val SIRI_AUDIO_TYPE = "speechRecognition"
-
-// DiPlay's engine hands the audio type on in lower case ("speechrecognition"), unlike the SETUP request.
-internal fun siriStream(audioType: String?) = audioType.equals(SIRI_AUDIO_TYPE, ignoreCase = true)
 
 /**
  * A CarPlay screen configuration ([codecData]: an AVCDecoderConfigurationRecord, avcC, or an HEVC one, hvcC) as the

@@ -7,19 +7,19 @@ import { absent, appState, control } from '../testing'
 
 afterEach(cleanup)
 
-/** Set up and idle, with [pairedIphone] paired in Windows' Bluetooth. */
-function paired(pairedIphone: string | null, setupDone: boolean): AppState {
+/** Set up and idle, with [pairedIphone] paired with this PC. */
+function paired(pairedIphone: string | null, setupDone: boolean, setup: Partial<AppState['setup']> = {}): AppState {
   const base = appState({
     phase: 'idle',
     setupDone,
     wifi: { ssid: 'ChairPlay-5G', security: 'WPA_WPA2', passphraseSet: true },
   })
-  return { ...base, setup: { ...base.setup, mfiPresent: true, firewall: 'present', pairedIphone, pcWifi: 'ChairPlay-5G' } }
+  return { ...base, setup: { ...base.setup, mfiPresent: true, firewall: 'present', pairedIphone, pcWifi: 'ChairPlay-5G', ...setup } }
 }
 
 describe('Pair the iPhone after Forget', () => {
-  // The iPhone forgets the PC too; with Windows still holding the old pairing, it never answers over Bluetooth.
-  it('stays open while Windows keeps the forgotten iPhone, and is done once the iPhone is paired again', async () => {
+  // ChairPlay removes the pairing on the PC; the iPhone keeps its own until its user forgets this PC there.
+  it('asks to forget this PC on the iPhone, pairs with Pair, and is done once the iPhone is paired again', async () => {
     const backend = new FakeBackend()
     const { rerender } = render(<Shell state={paired('Iphone15', true)} backend={backend} />)
     await screen.findAllByRole('switch')
@@ -27,46 +27,44 @@ describe('Pair the iPhone after Forget', () => {
     fireEvent.click(control('connection-forget', 'button'))
     expect(backend.forgets).toBe(1)
 
-    // Get started opens with the step asking to remove the iPhone in Windows, not done.
-    rerender(<Shell state={paired('Iphone15', false)} backend={backend} />)
-    fireEvent.click(control('setup-pair-forgotten', 'button'))
-    expect(backend.opened).toEqual(['bluetooth'])
-    expect(absent('setup-pair-bluetooth')).toBe(true)
+    rerender(<Shell state={paired(null, false, { pairAgain: true })} backend={backend} />)
+    control('setup-pair-again', 'generic')
+    fireEvent.click(control('setup-pair', 'button'))
+    expect(backend.pairs).toBe(1)
 
-    // Removed in Windows: the step asks to pair it, as on a first start.
-    rerender(<Shell state={paired(null, false)} backend={backend} />)
-    expect(absent('setup-pair-forgotten')).toBe(true)
-    control('setup-pair-bluetooth', 'button')
-
-    // Paired again: the step is done and closed.
-    rerender(<Shell state={paired('Iphone15', false)} backend={backend} />)
-    expect(absent('setup-pair-forgotten')).toBe(true)
-    expect(absent('setup-pair-bluetooth')).toBe(true)
+    rerender(<Shell state={paired('iPhone', false)} backend={backend} />)
+    expect(absent('setup-pair')).toBe(true)
   })
 
-  // Removed and paired again in one visit to Windows Settings: the page never sees the iPhone gone.
-  it('lets Connect through, and counts the iPhone paired once a connection gets past Bluetooth', async () => {
-    const backend = new FakeBackend()
-    const { rerender } = render(<Shell state={paired('Iphone15', true)} backend={backend} />)
-    await screen.findAllByRole('switch')
-    fireEvent.click(control('tab-connection', 'tab'))
-    fireEvent.click(control('connection-forget', 'button'))
-    rerender(<Shell state={paired('Iphone15', false)} backend={backend} />)
-    control('setup-pair-forgotten', 'button')
-
-    fireEvent.click(control('tb-connect', 'button'))
-    expect(backend.connects).toBe(1)
-
-    rerender(<Shell state={{ ...paired('Iphone15', false), phase: 'joining' }} backend={backend} />)
-    rerender(<Shell state={paired('Iphone15', false)} backend={backend} />)
-    expect(absent('setup-pair-forgotten')).toBe(true)
-    expect(absent('setup-pair-bluetooth')).toBe(true)
+  // ChairPlay removes the pairing on this PC itself, so Windows lists the iPhone again only once Pair paired it.
+  it('stays open while the app still waits for Pair, though Windows lists the iPhone', async () => {
+    render(<Shell state={paired('Iphone15', false, { pairAgain: true })} backend={new FakeBackend()} />)
+    await screen.findByTestId('setup-skip')
+    control('setup-pair', 'button')
   })
 
-  it('is done on a first start with the iPhone already paired in Windows', async () => {
+  it('is done on a first start with the iPhone already paired', async () => {
     render(<Shell state={paired('Iphone15', false)} backend={new FakeBackend()} />)
     await screen.findByTestId('setup-skip')
-    expect(absent('setup-pair-forgotten')).toBe(true)
-    expect(absent('setup-pair-bluetooth')).toBe(true)
+    expect(absent('setup-pair')).toBe(true)
+  })
+})
+
+describe('Pair again, on the Connection page', () => {
+  // An iPhone paired before ChairPlay paired it itself has no LE pairing, which its notifications need.
+  it('is offered for an iPhone whose notifications need it paired again, and forgets it', async () => {
+    const backend = new FakeBackend()
+    render(<Shell state={paired('Iphone15', true, { notifications: 'unpaired' })} backend={backend} />)
+    await screen.findAllByRole('switch')
+    fireEvent.click(control('tab-connection', 'tab'))
+    fireEvent.click(control('pair-again', 'button'))
+    expect(backend.forgets).toBe(1)
+  })
+
+  it('is not offered while the notifications come in', async () => {
+    render(<Shell state={paired('Iphone15', true, { notifications: 'receiving' })} backend={new FakeBackend()} />)
+    await screen.findAllByRole('switch')
+    fireEvent.click(control('tab-connection', 'tab'))
+    expect(absent('pair-again')).toBe(true)
   })
 })

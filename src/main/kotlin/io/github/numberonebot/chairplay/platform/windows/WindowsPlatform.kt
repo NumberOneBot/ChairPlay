@@ -1,6 +1,10 @@
 package io.github.numberonebot.chairplay.platform.windows
 
 import io.github.numberonebot.chairplay.input.GlobalKeyboardCallbacks
+import io.github.numberonebot.chairplay.bluetooth.pairedIphoneName
+import io.github.numberonebot.chairplay.log
+import io.github.numberonebot.chairplay.notifications.IphoneNotice
+import io.github.numberonebot.chairplay.notifications.IphoneNotices
 import io.github.numberonebot.chairplay.input.GlobalKeyboardSource
 import io.github.numberonebot.chairplay.platform.Bluetooth
 import io.github.numberonebot.chairplay.platform.DesktopShell
@@ -55,6 +59,20 @@ internal class WindowsPlatform : Platform {
     override fun joystickButtons(guid: String): Int? = windowsJoystickButtons(guid)
 
     override fun callNotice(notice: io.github.numberonebot.chairplay.CallNotice) = WindowsToast.show(notice)
+
+    override fun iphoneNotifications(shown: () -> Boolean, noticed: (IphoneNotice) -> Unit, status: (String) -> Unit): AutoCloseable =
+        WindowsAncs(status) { write ->
+            fun toast(what: String, action: () -> Unit) = runCatching(action).onFailure { log("iPhone notification not $what: $it") }
+            val show = { notice: IphoneNotice -> if (shown()) toast("shown") { WindowsToast.show(notice).also { noticed(notice) } } }
+            IphoneNotices(write, show, { uid -> toast("removed") { WindowsToast.removeIphoneNotice(uid) } })
+        }.apply { start() }
+
+    override fun pairIphone(): Int = WindowsIphonePairing.pair().also { if (it == 0) WindowsAncs.running?.reopen() }
+
+    override fun unpairIphone() {
+        WindowsIphonePairing.unpair(pairedIphoneName(WindowsBluetooth.pairedDevices(), null))
+        WindowsAncs.running?.reopen()
+    }
 
     override fun openFile(title: String, filterName: String, patterns: List<String>, folder: Path): Path? =
         WindowsOpenFile.show(title, filterName, patterns, folder)

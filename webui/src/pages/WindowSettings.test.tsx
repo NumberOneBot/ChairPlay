@@ -6,7 +6,8 @@ import { appState, control } from '../testing'
 
 afterEach(cleanup)
 
-const MOVED = ['window.always.on.top', 'window.front.on.call', 'window.front.on.notification', 'window.tray', 'altscreen.always.on.top']
+const MOVED = ['window.always.on.top', 'window.iphone.notifications', 'window.front.on.call', 'window.front.on.notification',
+  'window.tray', 'altscreen.always.on.top']
 
 /** The shell on the page of tab [tab], once the settings are in. */
 async function page(tab: string, backend: FakeBackend) {
@@ -34,6 +35,27 @@ describe('Windows', () => {
     fireEvent.click(toggle)
     await waitFor(() => expect(backend.saved).toEqual([{ [key]: 'true' }, { [key]: 'false' }]))
     expect(backend.reconnects).toBe(0)
+  })
+
+  // On unless turned off (owner, 2026-12-05); turned off, nothing of a notification brings the window forward.
+  it('shows the iPhone notifications by default, and off it holds Bring to front on a notification', async () => {
+    const backend = new FakeBackend()
+    await page('application', backend)
+    const show = control('app-iphone-notifications', 'switch') as HTMLInputElement
+    expect(show.checked).toBe(true)
+
+    fireEvent.click(show)
+    await waitFor(() => expect(backend.saved).toEqual([{ 'window.iphone.notifications': 'false' }]))
+    await waitFor(() => expect((control('app-carplay-front-on-notification', 'switch') as HTMLInputElement).disabled).toBe(true))
+  })
+
+  // The notifications come over Bluetooth LE: an iPhone paired before ChairPlay paired it sends none.
+  it('holds Bring to front on a notification while the iPhone needs pairing again', async () => {
+    render(<Shell state={appState({ phase: 'active', canShowCarPlay: true, setup: { ...appState().setup, notifications: 'unpaired' } })}
+      backend={new FakeBackend()} />)
+    fireEvent.click(control('tab-application', 'tab'))
+    await screen.findAllByRole('radiogroup')
+    expect((control('app-carplay-front-on-notification', 'switch') as HTMLInputElement).disabled).toBe(true)
   })
 
   // The windows' switches live on Application alone: no switch left on CarPlay or AltScreen saves one of them.

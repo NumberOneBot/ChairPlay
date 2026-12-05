@@ -7,17 +7,17 @@ import io.github.numberonebot.chairplay.carplay.CarPlayProtocol
 import io.github.numberonebot.chairplay.config.WindowBehavior
 import io.github.numberonebot.chairplay.data.PhoneDataEvent
 import io.github.numberonebot.chairplay.media.VideoWindow
+import io.github.numberonebot.chairplay.notifications.IphoneLink
 import io.github.numberonebot.chairplay.platform.Platforms
 import java.util.concurrent.Executors
-import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * What the iPhone tells the desktop of: an incoming call ringing, the music ducked while it speaks (a navigation
- * prompt), and a notification: its sound ([NotificationSound]) or Siri reading it (owner, 2026-12-01). The CarPlay window's taskbar
- * button [flash]es while any lasts, one flash for all, and the window comes forward ([bringForward]) as one starts,
- * with its own switch on ([frontOnCall], [frontOnNotification]); a navigation prompt's has none. Windows stops the flash too once the
- * window is in front.
+ * prompt), and a notification over Bluetooth LE (owner, 2026-12-05). The CarPlay window's taskbar button [flash]es while
+ * a call rings or a duck lasts, one flash for all, and from a notification on; the window comes forward ([bringForward])
+ * as a call or a notification comes, with its own switch on ([frontOnCall], [frontOnNotification]); a navigation
+ * prompt's has none. Windows stops the flash once the window is in front.
  */
 class PhoneAlert(
     private val flash: (Boolean) -> Unit,
@@ -25,7 +25,7 @@ class PhoneAlert(
     private val frontOnCall: () -> Boolean,
     private val frontOnNotification: () -> Boolean = { false },
 ) {
-    private enum class Reason { RINGING, DUCKED, SPEAKING, NOTIFIED }
+    private enum class Reason { RINGING, DUCKED }
 
     private val lasting = HashSet<Reason>()
 
@@ -40,15 +40,14 @@ class PhoneAlert(
     fun ducked(on: Boolean) = told(Reason.DUCKED, on) { false }
 
     /**
-     * Siri's stream open (true) or closed (false): with CarPlay's announcements on, a message comes as her reading it, so
-     * a notification, by its switch; Siri called up by hand counts too (owner, 2026-12-01).
+     * An iPhone notification with its sound came in: the button flashes until the window is in front, which Windows
+     * stops by itself. shortcut: a ring or duck ending meanwhile stops it sooner; a reason of its own if that matters.
      */
     @Synchronized
-    fun speaking(on: Boolean) = told(Reason.SPEAKING, on, frontOnNotification)
-
-    /** A notification's sound started (true) or stopped (false). */
-    @Synchronized
-    fun notified(on: Boolean) = told(Reason.NOTIFIED, on, frontOnNotification)
+    fun noticed() {
+        if (lasting.isEmpty()) flash(true)
+        if (runCatching(frontOnNotification).getOrDefault(false)) bringForward()
+    }
 
     private fun told(reason: Reason, on: Boolean, front: () -> Boolean) {
         if (on == reason in lasting) return
@@ -61,8 +60,9 @@ class PhoneAlert(
 
 /**
  * What the app does with the iPhone's messages besides its screens: the controls window's page follows [playing]
- * (pause or play), and an incoming call or a duck flashes the CarPlay [window]'s taskbar button and, with its switch in
- * [behavior] on, brings the window forward ([PhoneAlert]).
+ * (pause or play), and an incoming call, a duck, or a notification flashes the CarPlay [window]'s taskbar button and,
+ * with its switch in [behavior] on, brings the window forward ([PhoneAlert]). The iPhone's notifications come over
+ * Bluetooth LE, with a session or without one, shown as Windows' own while window.iphone.notifications is on.
  */
 internal fun watchPhoneData(
     carPlay: CarPlayProtocol,
@@ -77,17 +77,11 @@ internal fun watchPhoneData(
         window.commands::flash, { window.setShown(true) },
         { behavior().frontOnCall }, { behavior().frontOnNotification },
     )
-    val later = Executors.newSingleThreadScheduledExecutor { Thread(it, "notification-sound").apply { isDaemon = true } }
-    val notification = NotificationSound({ millis, task -> later.schedule(task, millis, TimeUnit.MILLISECONDS) }, alert::notified)
-    carPlay.onDucked = { on ->
-        notification.ducked(on)
-        alert.ducked(on)
-    }
-    carPlay.onAltSound = notification::sound
-    carPlay.onSiri = { on ->
-        notification.speaking(on)
-        alert.speaking(on)
-    }
+    val later = Executors.newSingleThreadExecutor { Thread(it, "call-notices").apply { isDaemon = true } }
+    carPlay.onDucked = alert::ducked
+    runCatching {
+        Platforms.current.iphoneNotifications({ behavior().iphoneNotifications }, { if (it.popup) alert.noticed() }, IphoneLink.app::reported)
+    }.onFailure { log("iPhone notifications not started: $it") }
     // Each incoming call's notice in Windows' notifications, shown off the data's thread.
     val calls = CallNotices({ notice ->
         later.execute { runCatching { Platforms.current.callNotice(notice) }.onFailure { log("call notice not shown: $it") } }

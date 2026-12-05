@@ -114,15 +114,20 @@ describe('Get started', () => {
     expect(blocked.opened).toEqual(['firewall-rules'])
   })
 
-  it('waits for a paired iPhone, and is done once Windows lists one', async () => {
+  it('pairs the iPhone with Pair, and is done once it is paired', async () => {
     const backend = await guide(firstStart({ mfiPresent: true, firewall: 'present' }))
     expect(stateOf('Pair the iPhone')).toBe('now')
-    fireEvent.click(within(step('Pair the iPhone')).getByRole('button', { name: 'Open Bluetooth settings' }))
-    expect(backend.opened).toEqual(['bluetooth'])
+    fireEvent.click(control('setup-pair', 'button'))
+    expect(backend.pairs).toBe(1)
     cleanup()
 
     await guide(firstStart({ ...everything }))
     expect(stateOf('Pair the iPhone')).toBe('done')
+  })
+
+  it('holds Pair while the iPhone asks its user to confirm', async () => {
+    await guide(firstStart({ mfiPresent: true, firewall: 'present', pairing: 'asking' }))
+    expect((control('setup-pair', 'button') as HTMLButtonElement).disabled).toBe(true)
   })
 })
 

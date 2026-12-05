@@ -98,6 +98,9 @@ internal fun postRoute(api: UiApi, route: String, body: Map<*, *>): Pair<Int, Ma
         "forget" ->
             if (api.forget()) json(200, mapOf("ok" to true))
             else json(409, mapOf("error" to "Nothing to forget"))
+        "pair-iphone" ->
+            if (api.pairIphone()) json(200, mapOf("ok" to true))
+            else json(409, mapOf("error" to "The iPhone is asking already"))
         "demo" ->
             if (api.demo(body["kind"] as? String)) json(200, mapOf("ok" to true))
             else json(409, mapOf("error" to "No such demo, or the AltScreen is off"))
