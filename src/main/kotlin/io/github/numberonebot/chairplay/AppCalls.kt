@@ -10,6 +10,7 @@ import io.github.numberonebot.chairplay.media.VideoWindow
 import io.github.numberonebot.chairplay.notifications.IphoneLink
 import io.github.numberonebot.chairplay.platform.Platforms
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
@@ -87,7 +88,12 @@ internal fun watchPhoneData(
         window.commands::flash, { window.setShown(true) },
         { behavior().frontOnCall }, { behavior().frontOnNotification },
     )
-    val later = Executors.newSingleThreadExecutor { Thread(it, "call-notices").apply { isDaemon = true } }
+    val later = Executors.newSingleThreadScheduledExecutor { Thread(it, "call-notices").apply { isDaemon = true } }
+    // The battery in the title, read each second: the switch and the charge show within one, though the iPhone may send
+    // nothing for minutes (the title is told only of changes).
+    later.scheduleWithFixedDelay({
+        runCatching { battery(if (behavior().titleBattery) batteryNotice(carPlay.bus.snapshot().power) else null) }
+    }, 1, 1, TimeUnit.SECONDS)
     carPlay.onDucked = alert::ducked
     runCatching {
         Platforms.current.iphoneNotifications({ behavior().iphoneNotifications }, { if (it.popup) alert.noticed() }, IphoneLink.app::reported)
@@ -99,8 +105,6 @@ internal fun watchPhoneData(
     carPlay.bus.addListener { event ->
         val now = playing()
         if (wasPlaying.getAndSet(now) != now) controlsChanged()
-        // On every message, so the switch turned on or off shows at the next one (the title is told only of changes).
-        battery(if (behavior().titleBattery) batteryNotice(carPlay.bus.snapshot().power) else null)
         if (event is PhoneDataEvent.NowPlayingChanged || event is PhoneDataEvent.ArtworkChanged || event is PhoneDataEvent.Cleared) {
             nowPlaying.changed(carPlay.bus.snapshot())
         }
