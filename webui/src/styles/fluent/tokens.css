@@ -56,6 +56,14 @@
   font-size: 14px;
 }
 
+/* A page's own title in Fluent's Subtitle, 20/28 semibold: Fluent has no bold, and Classic's 18 and 22 px are not steps
+   of its ramp. Not the waiting screen's: its title goes with the AltScreen's loading screen (owner, 2026-12-06) */
+:where(:root[data-skin='fluent']) .shell .setup h2,
+:where(:root[data-skin='fluent']) .shell .about-name,
+:where(:root[data-skin='fluent']) .shell .input-wait-action {
+  font: 600 20px/28px var(--ui);
+}
+
 /* What is typed or chosen in a field, a size under the page's (owner, 2026-12-01) */
 :where(:root[data-skin='fluent']) .shell input.t,
 :where(:root[data-skin='fluent']) .shell select.t,
