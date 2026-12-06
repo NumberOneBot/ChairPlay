@@ -144,9 +144,10 @@ HRESULT findAncs(IInspectable **device, ble::IGattDeviceService3 **service, int 
             int status = -1;
             if (SUCCEEDED(list->GetAt(i, &info)) && SUCCEEDED(rt::pairingOf(info, &pairing, &pairing2)) &&
                     SUCCEEDED(pairing->get_IsPaired(&paired)) && paired &&
-                    SUCCEEDED(reinterpret_cast<ble::IDeviceInformation *>(info)->get_Id(&id)) &&
-                    SUCCEEDED(ancsOf(id, cacheMode, device, service, &status)) && status > 0)
-                *outcome = UNREACHABLE;
+                    SUCCEEDED(reinterpret_cast<ble::IDeviceInformation *>(info)->get_Id(&id)))
+                // One that does not answer is no iPhone out of reach: it may be any paired device, as a controller switched
+                // off. The iPhone out of reach is the one the cache gives, which cpw_ancs_open then fails to reach.
+                ancsOf(id, cacheMode, device, service, &status);
             if (id) rt::load()->drop(id);
             rt::release(pairing2);
             rt::release(pairing);
