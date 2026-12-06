@@ -65,15 +65,16 @@ export function Version({ state, backend, settings }: { state: AppState; backend
         </Message>
       )}
       <div className="about">
-        {/* The update switch and Check now first, the build's own figures under them (owner, 2026-11-12) */}
-        <UpdateSettings backend={backend} settings={settings} />
-        <Row label="Build">
-          {state.about.version && `${state.about.version} · `}
-          <Commit commit={state.about.app} />
-        </Row>
-        <Row label="DiPlay core">
-          <Commit commit={state.about.core} />
-        </Row>
+        {/* The update switch first, the build's own figures under it, Check now last (owner, 2026-11-12, 2026-12-07) */}
+        <UpdateSettings backend={backend} settings={settings}>
+          <Row label="Build">
+            {state.about.version && `${state.about.version} · `}
+            <Commit commit={state.about.app} />
+          </Row>
+          <Row label="DiPlay core">
+            <Commit commit={state.about.core} />
+          </Row>
+        </UpdateSettings>
       </div>
     </>
   )
@@ -92,8 +93,9 @@ export function About({ state, backend, onShowGuide }: { state: AppState; backen
     <>
       <Group title="Credits" />
       <div className="about">
-        <Row label="Author" className="author-credit">
-          {link('author', 'Oleksiy Strelets', "Open the author's GitHub profile")}
+        <Row label="Author">{link('author', 'Oleksiy Strelets', "Open the author's GitHub profile")}</Row>
+        {/* The coffee button in a row of its own under the author's, as far from it as any row (owner, 2026-12-07) */}
+        <Row>
           <button type="button" className="coffee-button" title="Open Buy Me a Coffee in your browser"
             onClick={() => backend.open('buy-me-a-coffee', 'about')}>
             <svg className="coffee-filter" width="0" height="0" aria-hidden="true">

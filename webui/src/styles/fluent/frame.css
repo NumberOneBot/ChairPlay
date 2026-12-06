@@ -1,7 +1,11 @@
 /* Fluent's frame of the settings (tokens.css): the bar, the section list, the buttons, and the volume sliders */
 
 /* ---------- Buttons ---------- */
-/* 4 px corners, a faint fill and edge, a darker edge at the bottom; the main one filled with the accent */
+/*
+ * 4 px corners, a faint fill and edge, a darker edge at the bottom. Filled with the accent: the primary one of both
+ * skins, and a screen's main action, which only Fluent marks (.main: the open step's action in Get started and the
+ * USB setup, Check now; owner, 2026-12-07)
+ */
 :where(:root[data-skin='fluent']) .shell .btn {
   border: 1px solid var(--f-stroke);
   border-bottom-color: var(--f-stroke-bottom);
@@ -19,13 +23,15 @@
   color: var(--text);
 }
 
-:where(:root[data-skin='fluent']) .shell .btn.primary {
+:where(:root[data-skin='fluent']) .shell .btn.primary,
+:where(:root[data-skin='fluent']) .shell .btn.main {
   border-color: var(--f-accent);
   background-color: var(--f-accent);
   color: var(--f-on-accent);
 }
 
-:where(:root[data-skin='fluent']) .shell .btn.primary:not(:disabled):hover {
+:where(:root[data-skin='fluent']) .shell .btn.primary:not(:disabled):hover,
+:where(:root[data-skin='fluent']) .shell .btn.main:not(:disabled):hover {
   background-color: var(--f-accent-hover);
 }
 

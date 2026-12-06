@@ -15,16 +15,18 @@ interface Ask {
   disabled: boolean
 }
 
-function Button({ label, title, ask, action, step, icon }: {
+function Button({ label, title, ask, action, step, icon, main }: {
   label: string
   title: string
   ask: Ask
   action: SetupAction
   step?: SetupStep
   icon?: ReactNode
+  /** The step's own action, which Fluent fills with the accent. */
+  main?: boolean
 }) {
   return (
-    <button type="button" className="btn" title={title} disabled={ask.disabled} onClick={() => ask.run(action, step)}>
+    <button type="button" className={main ? 'btn main' : 'btn'} title={title} disabled={ask.disabled} onClick={() => ask.run(action, step)}>
       {icon}
       {label}
     </button>
@@ -72,7 +74,7 @@ function UsbBody({ detail, ask }: { detail: string | null; ask: Ask }) {
         <div className="acts">
           <button
             type="button"
-            className="btn"
+            className="btn main"
             title="Open Apple Devices in Microsoft Store"
             onClick={() => void ask.open('apple-devices')}
           >
@@ -123,7 +125,7 @@ function DeveloperModeBody({ detail, ask }: { detail: string | null; ask: Ask })
           iPhone.
         </span>
         <div className="acts">
-          <Button label="Show Developer Mode" title="Make Developer Mode appear on the iPhone" ask={ask} action="reveal" />
+          <Button label="Show Developer Mode" title="Make Developer Mode appear on the iPhone" ask={ask} action="reveal" main />
         </div>
       </>
     )
@@ -154,7 +156,7 @@ function ToolsBody({ setup, ask }: { setup: UsbSetupView; ask: Ask }) {
           A compatible package is already downloaded. Connect it to this iPhone to enable USB GPS simulation.
         </span>
         <div className="acts">
-          <Button label="Connect" title="Connect the package to the iPhone" ask={ask} action="tools" />
+          <Button label="Connect" title="Connect the package to the iPhone" ask={ask} action="tools" main />
         </div>
       </>
     )
@@ -166,7 +168,7 @@ function ToolsBody({ setup, ask }: { setup: UsbSetupView; ask: Ask }) {
         Download the package for your iOS version. ChairPlay will mount it on your iPhone to enable USB GPS simulation.
       </span>
       <div className="acts">
-        <Button label="Download" title="Download the developer tools for this iPhone" ask={ask} action="tools" />
+        <Button label="Download" title="Download the developer tools for this iPhone" ask={ask} action="tools" main />
       </div>
     </>
   )

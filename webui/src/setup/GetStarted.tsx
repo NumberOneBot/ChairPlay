@@ -106,7 +106,7 @@ export function GetStarted(props: {
             <>
               <span>{t('firewall.blocked')}</span>
               <div className="acts">
-                <SystemPageButton place="firewall-rules" backend={backend} className="btn" title={t('firewall.openRules')}>
+                <SystemPageButton place="firewall-rules" backend={backend} className="btn main"title={t('firewall.openRules')}>
                   <ShieldIcon />
                   Open the firewall's rules
                 </SystemPageButton>
@@ -131,7 +131,7 @@ export function GetStarted(props: {
         {!supports('iphoneNotifications') && <>
           <span>{t('pair.how')}</span>
           <div className="acts">
-            <SystemPageButton place="bluetooth" backend={backend} className="btn" title="Open Bluetooth settings"
+            <SystemPageButton place="bluetooth" backend={backend} className="btn main"title="Open Bluetooth settings"
               testId="setup-pair-bluetooth">
               Open Bluetooth settings
             </SystemPageButton>
@@ -152,7 +152,7 @@ export function GetStarted(props: {
           <span className="errtext">The iPhone didn't pair. Keep Settings › Bluetooth open on the iPhone, and select Pair again.</span>
         )}
         <div className="acts">
-          <button type="button" className="btn" data-testid="setup-pair" disabled={setup.pairing === 'asking'}
+          <button type="button" className="btn main" data-testid="setup-pair" disabled={setup.pairing === 'asking'}
             title="Pair the iPhone with this PC over Bluetooth" onClick={() => backend.pairIphone()}>
             Pair
           </button>
