@@ -33,6 +33,7 @@ const APPLICATION_KEYS = new Set([
   'window.title.battery',
   'window.iphone.notifications',
   'window.front.on.call',
+  'window.flash.on.notification',
   'window.front.on.notification',
   'window.tray',
   'altscreen.always.on.top',

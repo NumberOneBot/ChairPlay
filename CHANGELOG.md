@@ -6,7 +6,7 @@ New features and fixed bugs in ChairPlay.
 
 ### Added
 
-- **iPhone notifications** show as Windows notifications, over Bluetooth, with CarPlay connected or not. One delivered quietly on the iPhone goes to the notification center without popping up; the CarPlay window's taskbar button flashes on the others. **Show iPhone notifications** on the Application page turns them off.
+- **iPhone notifications** show as Windows notifications, over Bluetooth, with CarPlay connected or not. One delivered quietly on the iPhone goes to the notification center without popping up. **Show iPhone notifications** on the Application page turns them off, and **Flash taskbar button** makes the ones that pop up flash the CarPlay window's taskbar button for a few seconds.
 - The iPhone's track, artist, album, and cover show in Windows' media panel while CarPlay plays: over the volume flyout, in quick settings, and on the lock screen. Its previous, play/pause, and next buttons control CarPlay.
 - **Show iPhone battery in the title** on the Application page puts the iPhone's charge in the CarPlay window's title while CarPlay runs, with a bolt on the charger.
 

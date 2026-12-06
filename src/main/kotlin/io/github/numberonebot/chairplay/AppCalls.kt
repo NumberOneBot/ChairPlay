@@ -16,19 +16,25 @@ import java.util.concurrent.atomic.AtomicBoolean
 /**
  * What the iPhone tells the desktop of: an incoming call ringing, the music ducked while it speaks (a navigation
  * prompt), and a notification over Bluetooth LE (owner, 2026-12-05). The CarPlay window's taskbar button [flash]es while
- * a call rings or a duck lasts, one flash for all, and from a notification on; the window comes forward ([bringForward])
- * as a call or a notification comes, with its own switch on ([frontOnCall], [frontOnNotification]); a navigation
- * prompt's has none. Windows stops the flash once the window is in front.
+ * a call rings or a duck lasts, one flash for all, and with its switch on ([flashOnNotification]) a notification's few
+ * seconds, ended by [afterNoticeFlash]; the window comes forward ([bringForward]) as a call or a notification comes,
+ * with its own switch on ([frontOnCall], [frontOnNotification]); a navigation prompt's has none. Windows stops the flash
+ * once the window is in front.
  */
 class PhoneAlert(
     private val flash: (Boolean) -> Unit,
     private val bringForward: () -> Unit,
     private val frontOnCall: () -> Boolean,
     private val frontOnNotification: () -> Boolean = { false },
+    private val flashOnNotification: () -> Boolean = { false },
+    private val afterNoticeFlash: (() -> Unit) -> Unit = {},
 ) {
     private enum class Reason { RINGING, DUCKED }
 
     private val lasting = HashSet<Reason>()
+
+    // The latest notification's flash: only its time ending stops the flash.
+    private var noticeFlash = 0
 
     /** The iPhone's calls as they are now. */
     @Synchronized
@@ -41,12 +47,16 @@ class PhoneAlert(
     fun ducked(on: Boolean) = told(Reason.DUCKED, on) { false }
 
     /**
-     * An iPhone notification with its sound came in: the button flashes until the window is in front, which Windows
-     * stops by itself. shortcut: a ring or duck ending meanwhile stops it sooner; a reason of its own if that matters.
+     * An iPhone notification popped up: with its switch on, the button flashes for a few seconds (owner, 2026-12-06).
+     * shortcut: a ring or duck ending meanwhile stops it sooner; a reason of its own if that matters.
      */
     @Synchronized
     fun noticed() {
-        if (lasting.isEmpty()) flash(true)
+        if (lasting.isEmpty() && runCatching(flashOnNotification).getOrDefault(false)) {
+            val mine = ++noticeFlash
+            flash(true)
+            afterNoticeFlash { synchronized(this) { if (mine == noticeFlash && lasting.isEmpty()) flash(false) } }
+        }
         if (runCatching(frontOnNotification).getOrDefault(false)) bringForward()
     }
 
@@ -58,6 +68,9 @@ class PhoneAlert(
         if (on && runCatching(front).getOrDefault(false)) bringForward()
     }
 }
+
+// How long a notification flashes the taskbar button, its switch on (owner, 2026-12-06: a few seconds).
+private const val NOTICE_FLASH_SECONDS = 3L
 
 /**
  * What the app does with the iPhone's messages besides its screens: the controls window's page follows [playing]
@@ -84,11 +97,12 @@ internal fun watchPhoneData(
         mediaPanel?.invoke(track)
     }
     val wasPlaying = AtomicBoolean()
+    val later = Executors.newSingleThreadScheduledExecutor { Thread(it, "call-notices").apply { isDaemon = true } }
     val alert = PhoneAlert(
         window.commands::flash, { window.setShown(true) },
-        { behavior().frontOnCall }, { behavior().frontOnNotification },
+        { behavior().frontOnCall }, { behavior().frontOnNotification }, { behavior().flashOnNotification },
+        { stop -> later.schedule(stop, NOTICE_FLASH_SECONDS, TimeUnit.SECONDS) },
     )
-    val later = Executors.newSingleThreadScheduledExecutor { Thread(it, "call-notices").apply { isDaemon = true } }
     // The battery in the title, read each second: the switch and the charge show within one, though the iPhone may send
     // nothing for minutes (the title is told only of changes).
     later.scheduleWithFixedDelay({

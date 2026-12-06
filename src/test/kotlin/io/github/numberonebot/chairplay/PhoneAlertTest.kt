@@ -11,23 +11,57 @@ class PhoneAlertTest {
     private var forwards = 0
     private var front = false
     private var frontOnNotification = false
+    private var flashOnNotification = false
+    private val timers = mutableListOf<() -> Unit>()
     private val alert = PhoneAlert(
         flash = { flashes += it }, bringForward = { forwards++ }, frontOnCall = { front },
-        frontOnNotification = { frontOnNotification },
+        frontOnNotification = { frontOnNotification }, flashOnNotification = { flashOnNotification },
+        afterNoticeFlash = { timers += it },
     )
 
-    // An iPhone notification over ANCS flashes the button until the window is in front, which Windows stops on its own;
-    // its switch brings the window forward (owner, 2026-12-05).
-    @Test fun `an iPhone notification flashes the button and its switch brings the window forward`() {
+    // A flash on each notification grew tiresome: off unless turned on (owner, 2026-12-06); bringing forward is its own.
+    @Test fun `an iPhone notification flashes nothing by default and its switch brings the window forward`() {
         alert.noticed()
-        assertEquals(listOf(true), flashes)
-        assertEquals(0, forwards)
+        assertEquals(emptyList<Boolean>(), flashes)
         frontOnNotification = true
         alert.noticed()
         assertEquals(1, forwards)
     }
 
+    // On, a notification flashes the button for a few seconds only (owner, 2026-12-06).
+    @Test fun `with its switch on a notification flashes the button until its time is up`() {
+        flashOnNotification = true
+        alert.noticed()
+        assertEquals(listOf(true), flashes)
+        assertEquals(0, forwards)
+        timers.single()()
+        assertEquals(listOf(true, false), flashes)
+    }
+
+    // Each notification gets its whole time: the one before's ending stops nothing.
+    @Test fun `a second notification keeps the flash to its own time`() {
+        flashOnNotification = true
+        alert.noticed()
+        alert.noticed()
+        timers[0]()
+        assertEquals(false, false in flashes)
+        timers[1]()
+        assertEquals(false, flashes.last())
+    }
+
+    // A call ringing as a notification's time ends keeps flashing until the ring stops.
+    @Test fun `a notification's time ending leaves a ringing call's flash on`() {
+        flashOnNotification = true
+        alert.noticed()
+        alert.calls(listOf(call("a", CallStatus.RINGING)))
+        timers.single()()
+        assertEquals(false, false in flashes)
+        alert.calls(emptyList())
+        assertEquals(false, flashes.last())
+    }
+
     @Test fun `a notification during a duck flashes no second time`() {
+        flashOnNotification = true
         alert.ducked(true)
         alert.noticed()
         assertEquals(listOf(true), flashes)

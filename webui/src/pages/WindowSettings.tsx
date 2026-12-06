@@ -46,9 +46,14 @@ export function WindowSettings({ settings, notifications }: { settings: Settings
       <Row className="hint-row">
         <span className="hint">Calls and iPhone notifications also stay in the Windows notification center</span>
       </Row>
+      {/* Off unless turned on, above Bring to front (owner, 2026-12-06): a flash on each notification grew tiresome */}
+      <Row label="Flash taskbar"
+        title={frontWaits ?? "Flash the CarPlay window's taskbar button for a few seconds when a notification comes in on the iPhone"}>
+        {toggle('window.flash.on.notification', 'On a notification', 'app-carplay-flash-on-notification', frontWaits !== null)}
+      </Row>
       {/* Bring to front as the rows' label, as a window's name is in Windows (owner, 2026-12-05) */}
       <Row label="Bring to front"
-        title={frontWaits ?? 'Bring the CarPlay window to the front when a notification comes in on the iPhone. Its taskbar button flashes either way.'}>
+        title={frontWaits ?? 'Bring the CarPlay window to the front when a notification comes in on the iPhone'}>
         {toggle('window.front.on.notification', 'On a notification', 'app-carplay-front-on-notification', frontWaits !== null)}
       </Row>
       <Row title="Show the CarPlay window and bring it to the front when a call comes in. Its taskbar button flashes on a call either way.">
