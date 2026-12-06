@@ -80,8 +80,9 @@ internal class MainTitle(private val window: VideoWindow, private val config: De
  */
 internal fun batteryNotice(power: Power?): String? {
     val percent = power?.batteryPercent ?: return null
-    // The charger is told some 20 s before charging starts, and stays while the charge holds at 80 % (seen live, 2026-12-06).
-    val charging = power.externalChargerConnected == true ||
-        power.chargingState == BatteryChargingState.CHARGING || power.chargingState == BatteryChargingState.CHARGED
+    // The charger decides once told: it comes some 20 s before charging starts, stays while the charge holds at 80 %, and
+    // unplugged at 100 % is all the iPhone sends, its state left at charged (seen live, 2026-12-06).
+    val charging = power.externalChargerConnected
+        ?: (power.chargingState == BatteryChargingState.CHARGING || power.chargingState == BatteryChargingState.CHARGED)
     return "🔋" + (if (charging) "⚡" else "") + " $percent%"
 }

@@ -27,6 +27,12 @@ class BatteryTitleTest {
         assertEquals(Pair(85, false), facts(Power(chargeLevel = 85, externalChargerConnected = false)))
     }
 
+    // Unplugged at 100 %, the iPhone tells only of the charger; its state stays charged (seen live, 2026-12-06).
+    @Test fun `no bolt once the charger is gone, whatever the state left behind`() {
+        assertEquals(Pair(100, false), facts(Power(chargeLevel = 100, chargingState = BatteryChargingState.CHARGED, externalChargerConnected = false)))
+        assertEquals(Pair(85, false), facts(Power(chargeLevel = 85, chargingState = BatteryChargingState.CHARGING, externalChargerConnected = false)))
+    }
+
     @Test fun `nothing before the iPhone has told its charge`() {
         assertNull(batteryNotice(null))
         assertNull(batteryNotice(Power(chargingState = BatteryChargingState.CHARGING)))
