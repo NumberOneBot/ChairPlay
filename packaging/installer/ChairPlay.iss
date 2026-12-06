@@ -72,8 +72,9 @@ Source: "{#MfiSourceDir}\certificate.p7b"; DestDir: "{app}\offline-mfi"; Flags: 
 #endif
 
 [Icons]
-Name: "{autoprograms}\ChairPlay"; Filename: "{app}\ChairPlay.exe"
-Name: "{autodesktop}\ChairPlay"; Filename: "{app}\ChairPlay.exe"; Tasks: desktopicon
+; The app's ID, which the running app takes too (WindowsToast.claimAppId), so its windows group under these shortcuts.
+Name: "{autoprograms}\ChairPlay"; Filename: "{app}\ChairPlay.exe"; AppUserModelID: "NumberOneBot.ChairPlay"
+Name: "{autodesktop}\ChairPlay"; Filename: "{app}\ChairPlay.exe"; Tasks: desktopicon; AppUserModelID: "NumberOneBot.ChairPlay"
 
 [Registry]
 ; The app registers its ID for the update toast itself (WindowsToast.kt); uninstalling removes it.

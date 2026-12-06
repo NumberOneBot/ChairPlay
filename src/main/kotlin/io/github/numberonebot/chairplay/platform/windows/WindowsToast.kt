@@ -4,6 +4,7 @@ import com.sun.jna.Library
 import com.sun.jna.Native
 import com.sun.jna.WString
 import com.sun.jna.platform.win32.Advapi32Util
+import com.sun.jna.platform.win32.Shell32
 import com.sun.jna.platform.win32.WinReg
 import io.github.numberonebot.chairplay.CallNotice
 import io.github.numberonebot.chairplay.notifications.IphoneNotice
@@ -38,6 +39,18 @@ internal object WindowsToast {
     // The icon beside ChairPlay.exe; a run through java.exe has none, and Windows draws its own.
     private fun icon(): WString? = ProcessHandle.current().info().command().map { Path.of(it).resolveSibling("ChairPlay.ico") }
         .filter(Files::isRegularFile).map { WString(it.toString()) }.orElse(null)
+
+    /**
+     * The process takes the toasts' app ID, before any window opens, so Windows' media panel names it ChairPlay with
+     * its icon (not "Unknown app") and the taskbar groups its windows under the installer's shortcuts, which carry it.
+     */
+    fun claimAppId() {
+        val key = "Software\\Classes\\AppUserModelId\\$APP_ID"
+        Advapi32Util.registryCreateKey(WinReg.HKEY_CURRENT_USER, key)
+        Advapi32Util.registrySetStringValue(WinReg.HKEY_CURRENT_USER, key, "DisplayName", "ChairPlay")
+        icon()?.let { Advapi32Util.registrySetStringValue(WinReg.HKEY_CURRENT_USER, key, "IconUri", it.toString()) }
+        Shell32.INSTANCE.SetCurrentProcessExplicitAppUserModelID(WString(APP_ID))
+    }
 
     fun show(toast: UpdateToast) =
         checked(api.cpw_toast(WString(APP_ID), WString("ChairPlay"), icon(), WString(toastXml(toast))))

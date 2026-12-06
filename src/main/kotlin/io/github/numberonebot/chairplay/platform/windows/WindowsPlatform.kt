@@ -32,7 +32,11 @@ import org.bytedeco.ffmpeg.global.avutil.AV_PIX_FMT_D3D11
 internal class WindowsPlatform : Platform {
     override val id get() = "windows"
     override val features get() = Feature.entries.toSet()
-    override val shell: DesktopShell by lazy { WindowsShell() }
+    // The shell is the first thing a run asks for, before any window: the app ID goes with it.
+    override val shell: DesktopShell by lazy {
+        runCatching { WindowsToast.claimAppId() }.onFailure { log("app ID not set: $it") }
+        WindowsShell()
+    }
     override val oneCopy: OneCopyClaim by lazy { OneCopyClaim { name, timeoutMillis -> NamedMutex.claim("Local\\$name", timeoutMillis) } }
     override val keepAlive: KeepAliveTuning by lazy { WinsockKeepAlive() }
     override val location: LocationSource by lazy { WindowsLocation }
