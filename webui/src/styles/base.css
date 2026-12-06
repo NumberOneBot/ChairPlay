@@ -11,6 +11,14 @@
   src: url('@fonts/RedditSans-Variable.ttf') format('truetype');
 }
 
+/* The gauges' numbers' face (GaugePainter.kt), for the wizards' step numbers (owner, 2026-12-06) */
+@font-face {
+  font-family: 'Roboto Flex Wide';
+  font-weight: 600;
+  font-display: block;
+  src: url('@fonts/RobotoFlexWide-SemiBold.ttf') format('truetype');
+}
+
 /* The greys are the tint's, ui.tint (tints.css). */
 :root {
   /*

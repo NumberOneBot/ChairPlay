@@ -4,7 +4,10 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** The built page (the Vite build in the jar's ui/ folder) draws its text with the Reddit Sans the app ships, and loads no other font. */
+/**
+ * The built page (the Vite build in the jar's ui/ folder) draws its text with the Reddit Sans the app ships and the
+ * wizards' step numbers with the gauges' Roboto Flex Wide, and loads no other font.
+ */
 class PageFontsTest {
     private val page = classpathAssets()
 
@@ -25,10 +28,12 @@ class PageFontsTest {
     }
 
     @Test
-    fun `the page loads its text font and no other`() {
+    fun `the page loads its text font, the step numbers' and no other`() {
         val shipped = mapOf(
             // A variable font: one face for every weight, 200 to 900.
             ("Reddit Sans" to "200") to "RedditSans-Variable.ttf",
+            // The wizards' step numbers, in the gauges' face (owner, 2026-12-06).
+            ("Roboto Flex Wide" to "600") to "RobotoFlexWide-SemiBold.ttf",
         )
         val faces = faces()
         assertEquals(shipped.keys, faces.keys)

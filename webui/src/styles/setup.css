@@ -49,10 +49,17 @@
   justify-content: center;
   width: 26px;
   height: 26px;
-  border: 1px solid var(--edge);
+  /* A step ahead: white on gray, so that reaching it and passing it change the ground; the gray leans to the page's
+     ground, lighter on a light theme and darker on a dark one, to stay quiet (owner, 2026-12-06) */
+  border: 1px solid transparent;
   border-radius: 50%;
-  color: var(--muted);
-  font: 600 13px var(--ui);
+  background: color-mix(in srgb, #636366 72%, var(--bg));
+  color: #fff;
+  /* The gauges' numbers; trimmed to the digits' height, so they sit in the circle's middle, not the line's */
+  font: 600 13px / 1 'Roboto Flex Wide', var(--ui);
+  text-box: trim-both cap alphabetic;
+  /* WebView2 draws the digits a device pixel high (measured in the app's window, 2026-12-06) */
+  padding-top: 0.5px;
 }
 
 .shell .step .mark svg {
