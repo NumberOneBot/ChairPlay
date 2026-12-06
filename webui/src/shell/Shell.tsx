@@ -32,9 +32,13 @@ export function Shell({ state, backend }: { state: AppState; backend: Backend })
   const [section, setSection] = useState<Section>('connection')
   const page = useRef<HTMLDivElement>(null)
   // A tab opens its page; the tab already open takes its page back to the top (owner, 2026-11-12).
+  // Which way the choice last moved in the section list: Fluent's pill comes in from the side it left (motion.css).
+  const [move, setMove] = useState<'up' | 'down'>('down')
   const choose = (id: Section) => {
-    if (id === section) page.current?.scrollTo?.({ top: 0, behavior: 'smooth' })
-    else setSection(id)
+    if (id === section) return page.current?.scrollTo?.({ top: 0, behavior: 'smooth' })
+    const place = (of: Section) => SECTIONS.findIndex((item) => item.id === of)
+    setMove(place(id) < place(section) ? 'up' : 'down')
+    setSection(id)
   }
   // Every page opens at its top, however the one before it was scrolled (owner, 2026-11-12).
   useLayoutEffect(() => {
@@ -96,7 +100,7 @@ export function Shell({ state, backend }: { state: AppState; backend: Backend })
         </div>
       ) : (
         <div className="body">
-          <nav className="nav" role="tablist" aria-orientation="vertical" aria-label="Settings">
+          <nav className="nav" role="tablist" aria-orientation="vertical" aria-label="Settings" data-move={move}>
             {SECTIONS.map(({ id, title, icon }) => (
               <button
                 key={id}

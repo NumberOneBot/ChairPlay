@@ -89,22 +89,33 @@
   color: var(--text);
 }
 
-/* Every item has the pill, folded to nothing but at the chosen one, so a choice folds one and opens the other (motion.css) */
+/*
+ * Every item has the pill, 16 px tall at the chosen one and shut to nothing at the others, at the edge that faces the
+ * chosen item: the top of the items under it, the bottom of those over it. So a choice sends the old pill out toward
+ * the new item and brings the new one in from the old item's side, as Windows' Settings do (motion.css; owner,
+ * 2026-12-06). Its top and bottom are set apart, not its height, so each edge moves on its own
+ */
 :where(:root[data-skin='fluent']) .shell .nav button::before {
   content: '';
   position: absolute;
-  top: 50%;
+  top: 0;
+  bottom: 100%;
   left: 0;
   width: 3px;
-  height: 16px;
-  margin-top: -8px;
   border-radius: 2px;
   background: var(--f-accent);
-  transform: scaleY(0);
+  opacity: 0;
+}
+
+:where(:root[data-skin='fluent']) .shell .nav button:has(~ button.sel)::before {
+  top: 100%;
+  bottom: 0;
 }
 
 :where(:root[data-skin='fluent']) .shell .nav button.sel::before {
-  transform: scaleY(1);
+  top: calc(50% - 8px);
+  bottom: calc(50% - 8px);
+  opacity: 1;
 }
 
 :where(:root[data-skin='fluent']) .shell .nav button:not(.sel):hover {
