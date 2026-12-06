@@ -8,10 +8,11 @@ import io.github.numberonebot.chairplay.data.Power
 import io.github.numberonebot.chairplay.media.VideoWindow
 import java.util.concurrent.atomic.AtomicBoolean
 
-private const val CONNECTING = "connecting…"
-private const val RECONNECTING = "reconnecting…"
-private const val NOT_CONNECTED = "not connected"
-private const val CLOSING_PREVIOUS = "closing previous run…"
+// Every piece of a window's title starts with a capital, as the settings pages name things (owner, 2026-12-06).
+private const val CONNECTING = "Connecting…"
+private const val RECONNECTING = "Reconnecting…"
+private const val NOT_CONNECTED = "Not connected"
+private const val CLOSING_PREVIOUS = "Closing previous run…"
 
 /**
  * The main [window]'s title: the size of the picture it shows, and, while there is no session to show, where the

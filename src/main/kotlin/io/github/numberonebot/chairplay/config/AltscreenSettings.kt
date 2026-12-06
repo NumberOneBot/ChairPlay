@@ -10,10 +10,17 @@ import java.util.Properties
 /**
  * The AltScreen window's title, with its stream size; without a route every mode looks alike, so the title says
  * which one is on, and the cards' place only where the view places them. AltScreen is Apple's name for it (the
- * altScreen feature and altScreenURLs).
+ * altScreen feature and altScreenURLs). The view is named as the AltScreen page names it (owner, 2026-12-06).
  */
-fun altscreenTitle(stream: WindowSize, content: AltscreenContent, cards: AltscreenCards): String =
-    "AltScreen · ${stream.width}×${stream.height} · ${content.key}" + if (content.placesCards) " · cards ${cards.key}" else ""
+fun altscreenTitle(stream: WindowSize, content: AltscreenContent, cards: AltscreenCards): String {
+    val view = when (content) {
+        AltscreenContent.HUD -> "HUD"
+        AltscreenContent.MAP -> "Map"
+        AltscreenContent.MAP_CARD -> "Map + card"
+        AltscreenContent.CARD -> "Turn card"
+    }
+    return "AltScreen · ${stream.width}×${stream.height} · $view" + if (content.placesCards) " · Cards ${cards.key}" else ""
+}
 
 /** The second CarPlay screen, a car's instrument cluster: the stream's [size] and what it starts with. */
 data class Altscreen(

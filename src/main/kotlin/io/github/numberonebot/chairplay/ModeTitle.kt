@@ -1,7 +1,7 @@
 package io.github.numberonebot.chairplay
 
-private const val DRIVE_MODE = "drive mode"
-private const val GLOBAL_CONTROLLERS = "global controllers"
+private const val DRIVE_MODE = "Drive mode"
+private const val GLOBAL_CONTROLLERS = "Global controllers"
 
 /**
  * The modes on in the windows' titles: drive mode in the AltScreen's while its window shows, else the main window's, so

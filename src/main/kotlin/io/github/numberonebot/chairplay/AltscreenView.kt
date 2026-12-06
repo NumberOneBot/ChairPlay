@@ -141,7 +141,7 @@ internal class AltscreenView(
             // A view stopped leaves no picture to come back to: the next one waits on black for the iPhone's.
             if (!seen) window.clearPicture()
             if (session != null) log("altscreen ${content.key}, cards ${cards.key}: $url ${if (seen) "showUI" else "stopUI"} sent=$sent")
-            window.setTitle(altscreenTitle(alt.size, content, cards) + if (sent == false) " (not sent)" else "")
+            window.setTitle(altscreenTitle(alt.size, content, cards) + if (sent == false) " · Not sent" else "")
             (seen && drawing == url).also { drawing = url.takeIf { seen } }
         }
         changed()
