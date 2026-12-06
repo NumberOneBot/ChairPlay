@@ -16,43 +16,51 @@
 }
 
 /*
- * The section list's pill, as Windows' Settings move theirs (owner, 2026-12-06): it never crosses the items between.
- * The old one goes out through its item's edge toward the new item, then the new one comes in from the edge toward
- * the old (frame.css shuts each pill at that edge). It stretches as a cartoon's would: the edge ahead goes first and
- * the one behind catches up, speeding up on the way out and slowing as it lands (WinUI's NavigationView curves).
+ * The section list's pill, as Windows' Settings move theirs (owner, 2026-12-06): it never crosses the items between,
+ * and is never seen in two items at once. The old one goes out through its item's edge toward the new item, then the
+ * new one comes in from the edge toward the old (frame.css shuts each pill at that edge).
+ * The timing is WinUI's NavigationView (PlayIndicatorAnimations: 600 ms, the far edge out to the new place in the
+ * first 200 on cubic-bezier(0.9, 0.1, 1, 0.2), the near edge after it in the other 400 on (0.1, 0.9, 0.2, 1)), cut at
+ * the items' borders for two items side by side: the edge ahead creeps its 8.5 px to the border in 165 ms, the pill
+ * stretching; the edge behind whips out after it in 35; the new pill whips in as fast, at its longest; and its edge
+ * behind settles the last 8.5 px in what is left. The curves are those parts of WinUI's two.
  * A shut pill is not drawn, so those of the items between change edges unseen.
  */
+:where(:root[data-skin='fluent']) .shell .nav {
+  --pill-stretch: cubic-bezier(0.5, 0.2, 0.9, 0.6);
+  --pill-settle: cubic-bezier(0.2, 0.4, 0.4, 1);
+}
 
-/* Out upward, to an item over this one: the top edge ahead; hidden once it has shut */
+/* Out upward, to an item over this one: the top edge ahead; hidden once the bottom one has followed */
 :where(:root[data-skin='fluent']) .shell .nav button::before {
   transition:
-    top 83ms cubic-bezier(0.9, 0.1, 1, 0.2),
-    bottom 120ms cubic-bezier(0.9, 0.1, 1, 0.2) 47ms,
-    opacity 0s 167ms;
+    top 165ms var(--pill-stretch),
+    bottom 35ms linear 165ms,
+    opacity 0s 200ms;
 }
 
 /* Out downward: the bottom edge ahead */
 :where(:root[data-skin='fluent']) .shell .nav button:has(~ button.sel)::before {
   transition:
-    bottom 83ms cubic-bezier(0.9, 0.1, 1, 0.2),
-    top 120ms cubic-bezier(0.9, 0.1, 1, 0.2) 47ms,
-    opacity 0s 167ms;
+    bottom 165ms var(--pill-stretch),
+    top 35ms linear 165ms,
+    opacity 0s 200ms;
 }
 
-/* In from the top, the choice having moved down (Shell.tsx's data-move): the bottom edge ahead, after the old pill left */
+/* In from the top, the choice having moved down (Shell.tsx's data-move), once the old pill is gone: the bottom edge ahead */
 :where(:root[data-skin='fluent']) .shell .nav button.sel::before {
   transition:
-    bottom 200ms cubic-bezier(0.1, 0.9, 0.2, 1) 167ms,
-    top 300ms cubic-bezier(0.1, 0.9, 0.2, 1) 247ms,
-    opacity 0s 167ms;
+    bottom 35ms linear 200ms,
+    top 365ms var(--pill-settle) 235ms,
+    opacity 0s 200ms;
 }
 
 /* In from the bottom, the choice having moved up: the top edge ahead */
 :where(:root[data-skin='fluent']) .shell .nav[data-move='up'] button.sel::before {
   transition:
-    top 200ms cubic-bezier(0.1, 0.9, 0.2, 1) 167ms,
-    bottom 300ms cubic-bezier(0.1, 0.9, 0.2, 1) 247ms,
-    opacity 0s 167ms;
+    top 35ms linear 200ms,
+    bottom 365ms var(--pill-settle) 235ms,
+    opacity 0s 200ms;
 }
 
 /* The knob: its size as the pointer comes and presses, its place as it switches */
