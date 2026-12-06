@@ -4,10 +4,10 @@ import {
   AltScreenLineIcon,
   AudioIcon,
   CarPlayLineIcon,
-  FlaskIcon,
   GpsIcon,
   KeyboardIcon,
   WifiIcon,
+  WindowsIcon,
 } from './icons'
 
 /** The settings' pages, in the section list's order; the first opens. */
@@ -18,7 +18,7 @@ export const SECTIONS = [
   { id: 'keyboard', title: 'Input', icon: <KeyboardIcon /> },
   { id: 'audio', title: 'Audio', icon: <AudioIcon /> },
   { id: 'gps', title: 'GPS', icon: <GpsIcon /> },
-  { id: 'application', title: 'Application', icon: <FlaskIcon /> },
+  { id: 'application', title: 'Application', icon: <WindowsIcon /> },
   { id: 'about', title: 'About', icon: <AboutIcon /> },
 ] as const satisfies readonly { id: string; title: string; icon: ReactNode }[]
 

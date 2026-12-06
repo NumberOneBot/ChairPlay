@@ -2,7 +2,7 @@
 import { useId } from 'react'
 
 /** A mask id of the icon's own: two copies of one icon on a page must not share one. */
-function useMaskId(name: string) {
+export function useMaskId(name: string) {
   return `${name}-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
 }
 
@@ -160,7 +160,6 @@ export function AudioIcon() {
   )
 }
 
-/** A flask: the Experiments page. */
 /** The GPS: a navigation arrow, as a map draws the car, its outline in the line icons' stroke. */
 export function GpsIcon() {
   return (
@@ -176,18 +175,15 @@ export function GpsIcon() {
   )
 }
 
-export function FlaskIcon() {
+/** The app's windows, one behind and one in front with its title bar: the Application page (owner, 2026-12-06). */
+export function WindowsIcon() {
   return (
     <svg viewBox="0 0 14 14" aria-hidden="true">
-      <path
-        d="M5.3 1.6h3.4M5.8 1.6v3.9L2.4 11.2a.9.9 0 0 0 .8 1.3h7.6a.9.9 0 0 0 .8-1.3L8.2 5.5V1.6"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.3"
-        strokeLinejoin="round"
-        strokeLinecap="round"
-      />
-      <path d="M3.9 8.9h6.2" stroke="currentColor" strokeWidth="1.1" />
+      <g fill="none" stroke="currentColor" strokeWidth="1.3">
+        <path d="M4.2 4.4V2.9a1.4 1.4 0 0 1 1.4-1.4h5.6a1.4 1.4 0 0 1 1.4 1.4v4.6a1.4 1.4 0 0 1-1.4 1.4H10" />
+        <rect x="1.4" y="4.4" width="8.6" height="8" rx="1.4" />
+      </g>
+      <path d="M1.4 7h8.6" stroke="currentColor" strokeWidth="1.2" />
     </svg>
   )
 }
