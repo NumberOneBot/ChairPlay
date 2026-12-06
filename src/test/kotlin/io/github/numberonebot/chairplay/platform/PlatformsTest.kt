@@ -16,11 +16,12 @@ class PlatformsTest {
         assertTrue(Platforms.select("Windows 10") is WindowsPlatform)
     }
 
-    // The page shows a feature only where the platform has it (owner, 2026-11-24): Windows has them all, the Mac stub none.
+    // The page shows a feature only where the platform has it (owner, 2026-11-24): Windows has them all but the iPhone's
+    // notifications, hidden until the iPhone takes the LE pairing again (owner, 2026-12-06); the Mac stub none.
     @Test
     fun `each platform names itself and the features it has`() {
         assertEquals("windows", WindowsPlatform().id)
-        assertEquals(Feature.entries.toSet(), WindowsPlatform().features)
+        assertEquals(Feature.entries.toSet() - Feature.IPHONE_NOTIFICATIONS, WindowsPlatform().features)
         assertEquals("macos", MacPlatform().id)
         assertEquals(emptySet<Feature>(), MacPlatform().features)
     }

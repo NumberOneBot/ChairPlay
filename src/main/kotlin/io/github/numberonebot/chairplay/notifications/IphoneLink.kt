@@ -1,5 +1,6 @@
 package io.github.numberonebot.chairplay.notifications
 
+import io.github.numberonebot.chairplay.platform.Feature
 import io.github.numberonebot.chairplay.platform.Platforms
 import kotlin.concurrent.thread
 
@@ -12,6 +13,8 @@ internal class IphoneLink(
     private val pair: () -> Int,
     private val unpair: () -> Unit,
     private val run: (() -> Unit) -> Unit = { task -> thread(isDaemon = true, name = "iphone-pairing") { task() } },
+    /** Whether the system has the notifications (Feature.IPHONE_NOTIFICATIONS): without them the pages get none of this. */
+    private val shown: () -> Boolean = { true },
 ) {
     /** Tells the pages that something here changed. */
     @Volatile var changed: () -> Unit = {}
@@ -21,7 +24,8 @@ internal class IphoneLink(
     @Volatile private var pairAgain = false
 
     /** The fields of the pages' setup state: notifications, pairing, pairAgain. */
-    fun fields(): Map<String, Any?> = mapOf("notifications" to notifications, "pairing" to pairing, "pairAgain" to pairAgain)
+    fun fields(): Map<String, Any?> =
+        if (shown()) mapOf("notifications" to notifications, "pairing" to pairing, "pairAgain" to pairAgain) else emptyMap()
 
     /** Pair pressed; false while the iPhone still asks about the one before. */
     @Synchronized
@@ -57,6 +61,8 @@ internal class IphoneLink(
         private const val FAILED = "failed"
 
         /** The app's one: the notifications' channel reports to it, the pages read it. */
-        val app: IphoneLink by lazy { IphoneLink({ Platforms.current.pairIphone() }, { Platforms.current.unpairIphone() }) }
+        val app: IphoneLink by lazy {
+            IphoneLink({ Platforms.current.pairIphone() }, { Platforms.current.unpairIphone() }) { Feature.IPHONE_NOTIFICATIONS in Platforms.current.features }
+        }
     }
 }

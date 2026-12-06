@@ -4,8 +4,12 @@ import type { AppState } from '../api'
 import { FakeBackend } from '../fakeBackend'
 import { Shell } from '../shell/Shell'
 import { absent, appState, control } from '../testing'
+import { ALL_FEATURES, setPlatform, WINDOWS } from '../i18n/platform'
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  setPlatform(WINDOWS)
+})
 
 /** Set up and idle, with [pairedIphone] paired with this PC. */
 function paired(pairedIphone: string | null, setupDone: boolean, setup: Partial<AppState['setup']> = {}): AppState {
@@ -47,6 +51,15 @@ describe('Pair the iPhone after Forget', () => {
     render(<Shell state={paired('Iphone15', false)} backend={new FakeBackend()} />)
     await screen.findByTestId('setup-skip')
     expect(absent('setup-pair')).toBe(true)
+  })
+
+  // Where ChairPlay's own LE pairing is off (owner, 2026-12-06), the step sends to the system's Bluetooth settings.
+  it('opens the Bluetooth settings where ChairPlay does not pair the iPhone itself', async () => {
+    setPlatform({ ...WINDOWS, features: ALL_FEATURES.filter((it) => it !== 'iphoneNotifications') })
+    render(<Shell state={paired(null, false)} backend={new FakeBackend()} />)
+    await screen.findByTestId('setup-skip')
+    expect(absent('setup-pair')).toBe(true)
+    control('setup-pair-bluetooth', 'button')
   })
 })
 

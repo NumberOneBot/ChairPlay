@@ -112,4 +112,6 @@ internal enum class Feature(val key: String) {
     GAME_BRIDGE("gameBridge"),
     GLOBAL_KEYBOARD("globalKeyboard"),
     LOCATION("location"),
+    /** The iPhone's notifications over Bluetooth LE, with ChairPlay's own LE pairing that they need. */
+    IPHONE_NOTIFICATIONS("iphoneNotifications"),
 }

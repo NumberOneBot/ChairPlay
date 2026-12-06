@@ -45,6 +45,7 @@ describe('Windows', () => {
     await page('application', backend)
     const show = control('app-iphone-notifications', 'switch') as HTMLInputElement
     expect(show.checked).toBe(true)
+    expect(screen.queryByTestId('notifications-need-le')).toBeNull()
 
     fireEvent.click(show)
     await waitFor(() => expect(backend.saved).toEqual([{ 'window.iphone.notifications': 'false' }]))
@@ -62,6 +63,8 @@ describe('Windows', () => {
     for (const id of ['app-carplay-front-on-notification', 'app-carplay-flash-on-notification']) {
       expect((control(id, 'switch') as HTMLInputElement).disabled).toBe(true)
     }
+    // And says why they are held (owner, 2026-12-06).
+    control('notifications-need-le', 'status')
   })
 
   // The windows' switches live on Application alone: no switch left on CarPlay or AltScreen saves one of them.

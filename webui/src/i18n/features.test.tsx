@@ -17,6 +17,9 @@ const PARTS = [
   { feature: 'usbGps', tab: 'gps', anchor: 'gps-enable', parts: [['gps-method-carplay', 'radio']] },
   { feature: 'location', tab: 'gps', anchor: 'gps-enable', parts: [['gps-locate', 'button']] },
   { feature: 'globalKeyboard', tab: 'keyboard', anchor: 'keys-reset-all', parts: [['global-shortcuts', 'switch']] },
+  { feature: 'iphoneNotifications', tab: 'application', anchor: 'browser-network',
+    parts: [['app-iphone-notifications', 'switch'], ['app-carplay-flash-on-notification', 'switch'],
+      ['app-carplay-front-on-notification', 'switch']] },
 ] as const
 
 async function openTab(tab: string, anchor: string) {

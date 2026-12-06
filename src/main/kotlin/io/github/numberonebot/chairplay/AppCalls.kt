@@ -8,6 +8,7 @@ import io.github.numberonebot.chairplay.config.WindowBehavior
 import io.github.numberonebot.chairplay.data.PhoneDataEvent
 import io.github.numberonebot.chairplay.media.VideoWindow
 import io.github.numberonebot.chairplay.notifications.IphoneLink
+import io.github.numberonebot.chairplay.platform.Feature
 import io.github.numberonebot.chairplay.platform.Platforms
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -109,7 +110,7 @@ internal fun watchPhoneData(
         runCatching { battery(if (behavior().titleBattery) batteryNotice(carPlay.bus.snapshot().power) else null) }
     }, 1, 1, TimeUnit.SECONDS)
     carPlay.onDucked = alert::ducked
-    runCatching {
+    if (Feature.IPHONE_NOTIFICATIONS in Platforms.current.features) runCatching {
         Platforms.current.iphoneNotifications({ behavior().iphoneNotifications }, { if (it.popup) alert.noticed() }, IphoneLink.app::reported)
     }.onFailure { log("iPhone notifications not started: $it") }
     // Each incoming call's notice in Windows' notifications, shown off the data's thread.

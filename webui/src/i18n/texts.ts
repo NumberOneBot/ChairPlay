@@ -60,6 +60,10 @@ export const TEXTS = {
     windows: 'Check that the iPhone is paired in Windows Bluetooth settings, nearby, and has Bluetooth on.',
     default: "Check that the iPhone is paired in the PC's Bluetooth settings, nearby, and has Bluetooth on.",
   },
+  'pair.how': {
+    windows: 'Turn on Bluetooth on the iPhone, then pair it with this PC in Settings › Bluetooth & devices › Add device.',
+    default: "Turn on Bluetooth on the iPhone, then pair it with this PC in the PC's Bluetooth settings.",
+  },
   'network.wifiHidden': {
     windows: "Windows hides this PC's Wi-Fi network from ChairPlay.",
     default: "The system hides this PC's Wi-Fi network from ChairPlay.",

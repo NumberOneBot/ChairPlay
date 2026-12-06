@@ -8,6 +8,7 @@ import { PencilIcon, ShieldIcon } from '../shell/icons'
 import type { Settings } from '../shell/useSettings'
 import type { Steps, StepState } from './steps'
 import { useSetupChecks } from './useSetupChecks'
+import { supports } from '../i18n/platform'
 import { t } from '../i18n/texts'
 import { SystemPageButton } from '../shell/SystemPageButton'
 import { NetworkConnection, showNetworkConnection, WifiHidden } from '../pages/NetworkConnection'
@@ -126,7 +127,19 @@ export function GetStarted(props: {
         </Step>
       )}
       <Step n={1 + optionalCount} title="Pair the iPhone" {...steps.pair}>
+        {/* Paired in the system's Bluetooth settings where ChairPlay's own LE pairing is off (owner, 2026-12-06) */}
+        {!supports('iphoneNotifications') && <>
+          <span>{t('pair.how')}</span>
+          <div className="acts">
+            <SystemPageButton place="bluetooth" backend={backend} className="btn" title="Open Bluetooth settings"
+              testId="setup-pair-bluetooth">
+              Open Bluetooth settings
+            </SystemPageButton>
+            <Waiting>Waiting for a paired iPhone…</Waiting>
+          </div>
+        </>}
         {/* ChairPlay pairs it over Bluetooth LE itself, which its notifications need (owner, 2026-12-05) */}
+        {supports('iphoneNotifications') && <>
         {steps.pairAgain ? (
           <span data-testid="setup-pair-again">
             On the iPhone, open Settings › Bluetooth, tap the info button next to this PC, and tap Forget This Device.
@@ -145,6 +158,7 @@ export function GetStarted(props: {
           </button>
           {setup.pairing === 'asking' && <Waiting>Confirm the pairing on the iPhone…</Waiting>}
         </div>
+        </>}
       </Step>
       <Step
         n={2 + optionalCount}

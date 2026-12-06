@@ -52,4 +52,14 @@ class IphoneLinkTest {
         assertEquals("receiving", field("notifications"))
         assertEquals(1, changes)
     }
+
+    // Where the notifications are off (owner, 2026-12-06) the pages get none of it: Forget's "pair again" would keep
+    // the pairing step open, as only Pair, hidden there, clears it. Forget still removes the pairing on this PC.
+    @Test fun `off, the pages get nothing of it, and Forget still unpairs`() {
+        val off = IphoneLink(pair = { 0 }, unpair = { unpairs++ }, run = { later += it }, shown = { false })
+        off.forgotten()
+        off.reported("unpaired")
+        assertEquals(emptyMap<String, Any?>(), off.fields())
+        assertEquals(1, unpairs)
+    }
 }

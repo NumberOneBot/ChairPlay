@@ -1,5 +1,6 @@
 import type { AppState } from '../api'
-import { Group, Row, Switch } from '../shell/controls'
+import { supports } from '../i18n/platform'
+import { Group, Message, Row, Switch } from '../shell/controls'
 import type { Settings } from '../shell/useSettings'
 
 /**
@@ -20,6 +21,7 @@ export function WindowSettings({ settings, notifications }: { settings: Settings
       {settings.error(key) && <span className="errtext">{settings.error(key)}</span>}
     </>
   )
+  const withNotifications = supports('iphoneNotifications')
   // The iPhone's notifications come over Bluetooth LE, on unless turned off (owner, 2026-12-05).
   const shown = settings.value('window.iphone.notifications') !== 'false'
   const frontWaits = !shown
@@ -39,7 +41,14 @@ export function WindowSettings({ settings, notifications }: { settings: Settings
         {toggle('window.title.battery', 'Show iPhone battery in the title', 'app-carplay-title-battery')}
       </Row>
       {/* What the iPhone's calls and notifications do on the PC, a group of their own (owner, 2026-12-05) */}
-      <Group title="Calls and notifications" />
+      {/* Where the iPhone's notifications are off, calls alone (owner, 2026-12-06) */}
+      <Group title={withNotifications ? 'Calls and notifications' : 'Calls'} />
+      {withNotifications && <>
+      {/* Why the notification switches are held (owner, 2026-12-06) */}
+      {notifications === 'unpaired' && (
+        <Message tone="info" head="iPhone notifications need a Bluetooth LE connection."
+          text="Pair the iPhone again on the Connection page." testId="notifications-need-le" />
+      )}
       <Row title="Show the iPhone's notifications as Windows notifications. One delivered quietly on the iPhone goes to the notification center without popping up.">
         {toggle('window.iphone.notifications', 'Show iPhone notifications', 'app-iphone-notifications', false, shown)}
       </Row>
@@ -56,7 +65,9 @@ export function WindowSettings({ settings, notifications }: { settings: Settings
         title={frontWaits ?? 'Bring the CarPlay window to the front when a notification comes in on the iPhone'}>
         {toggle('window.front.on.notification', 'On a notification', 'app-carplay-front-on-notification', frontWaits !== null)}
       </Row>
-      <Row title="Show the CarPlay window and bring it to the front when a call comes in. Its taskbar button flashes on a call either way.">
+      </>}
+      <Row label={withNotifications ? undefined : 'Bring to front'}
+        title="Show the CarPlay window and bring it to the front when a call comes in. Its taskbar button flashes on a call either way.">
         {toggle('window.front.on.call', 'On a call', 'app-carplay-front-on-call')}
       </Row>
     </>

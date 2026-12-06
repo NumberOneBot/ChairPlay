@@ -7,6 +7,7 @@ import { ErrorMessage, JoiningMessage, SetupMessages } from './messages'
 import { Changed, parts, pendingOf } from './parts'
 import { NetworkConnection, showNetworkConnection, WifiHidden } from './NetworkConnection'
 import { useSetupChecks } from '../setup/useSetupChecks'
+import { supports } from '../i18n/platform'
 
 /** wifi.security as DesktopConfig names it, and as the page shows it. */
 export const SECURITY_CHOICES: readonly Choice[] = [
@@ -66,7 +67,7 @@ export function ConnectionPage(props: {
       <ErrorMessage state={state} backend={backend} onShowGuide={props.onShowGuide} />
       <SetupMessages state={state} backend={backend} onShowGuide={props.onShowGuide} />
       {/* Paired before ChairPlay paired it itself: no LE pairing, which its notifications need (owner, 2026-12-05) */}
-      {state.setup.pairedIphone && state.setup.notifications === 'unpaired' && (
+      {supports('iphoneNotifications') && state.setup.pairedIphone && state.setup.notifications === 'unpaired' && (
         <Message tone="info" head="The iPhone's notifications don't reach this PC." text="Pair the iPhone again to get them.">
           <div className="acts">
             <button type="button" className="btn" data-testid="pair-again"

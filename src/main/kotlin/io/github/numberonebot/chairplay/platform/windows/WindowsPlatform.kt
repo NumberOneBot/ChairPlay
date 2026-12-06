@@ -31,7 +31,9 @@ import org.bytedeco.ffmpeg.global.avutil.AV_PIX_FMT_D3D11
 /** Windows, through today's adapters; each is made the first time it is asked for, so none loads its DLLs before. */
 internal class WindowsPlatform : Platform {
     override val id get() = "windows"
-    override val features get() = Feature.entries.toSet()
+    // Without the iPhone's notifications until the iPhone takes the LE pairing again: iOS 27.2.1 refuses a pairing the PC
+    // starts (owner, 2026-12-06; desktop-docs/2026-12-06-le-pairing-handoff.md). The code stays; this line turns it on.
+    override val features get() = Feature.entries.toSet() - Feature.IPHONE_NOTIFICATIONS
     // The shell is the first thing a run asks for, before any window: the app ID goes with it.
     override val shell: DesktopShell by lazy {
         runCatching { WindowsToast.claimAppId() }.onFailure { log("app ID not set: $it") }
