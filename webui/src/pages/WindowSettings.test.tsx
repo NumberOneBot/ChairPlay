@@ -3,8 +3,12 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { FakeBackend } from '../fakeBackend'
 import { Shell } from '../shell/Shell'
 import { appState, control } from '../testing'
+import { ALL_FEATURES, setPlatform, WINDOWS } from '../i18n/platform'
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  setPlatform(WINDOWS)
+})
 
 const MOVED = ['window.always.on.top', 'window.title.battery', 'window.iphone.notifications', 'window.front.on.call', 'window.front.on.notification',
   'window.flash.on.notification', 'window.tray', 'altscreen.always.on.top']
@@ -65,6 +69,20 @@ describe('Windows', () => {
     }
     // And says why they are held (owner, 2026-12-06).
     control('notifications-need-le', 'status')
+  })
+
+  // Where the system has no notifications yet (owner, 2026-12-06), their switches show, held, under the same notice;
+  // the call's switch works.
+  it('holds every notification switch where the system has no iPhone notifications', async () => {
+    setPlatform({ ...WINDOWS, features: ALL_FEATURES.filter((it) => it !== 'iphoneNotifications') })
+    const backend = new FakeBackend()
+    await page('application', backend)
+    for (const id of ['app-iphone-notifications', 'app-carplay-front-on-notification', 'app-carplay-flash-on-notification']) {
+      expect((control(id, 'switch') as HTMLInputElement).disabled, id).toBe(true)
+    }
+    control('notifications-need-le', 'status')
+    fireEvent.click(control('app-carplay-front-on-call', 'switch'))
+    await waitFor(() => expect(backend.saved).toEqual([{ 'window.front.on.call': 'true' }]))
   })
 
   // The windows' switches live on Application alone: no switch left on CarPlay or AltScreen saves one of them.
