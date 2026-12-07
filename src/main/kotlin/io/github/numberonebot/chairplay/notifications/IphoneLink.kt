@@ -22,10 +22,19 @@ internal class IphoneLink(
     @Volatile private var notifications: String? = null
     @Volatile private var pairing: String? = null
     @Volatile private var pairAgain = false
+    @Volatile private var messages: String? = null
 
-    /** The fields of the pages' setup state: notifications, pairing, pairAgain. */
+    /** The fields of the pages' setup state: notifications, pairing, pairAgain, and the messages' own state. */
     fun fields(): Map<String, Any?> =
-        if (shown()) mapOf("notifications" to notifications, "pairing" to pairing, "pairAgain" to pairAgain) else emptyMap()
+        (if (shown()) mapOf("notifications" to notifications, "pairing" to pairing, "pairAgain" to pairAgain) else emptyMap()) +
+            ("messages" to messages)
+
+    /** The messages' sessions over the plain pairing ([IphoneMessages]) say how they are: receiving, forbidden, or null. */
+    fun messages(status: String?) {
+        if (status == messages) return
+        messages = status
+        changed()
+    }
 
     /** Pair pressed; false while the iPhone still asks about the one before. */
     @Synchronized

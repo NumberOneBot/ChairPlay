@@ -59,7 +59,20 @@ class IphoneLinkTest {
         val off = IphoneLink(pair = { 0 }, unpair = { unpairs++ }, run = { later += it }, shown = { false })
         off.forgotten()
         off.reported("unpaired")
-        assertEquals(emptyMap<String, Any?>(), off.fields())
+        assertEquals(mapOf<String, Any?>("messages" to null), off.fields())
         assertEquals(1, unpairs)
+    }
+
+    // The messages come over the plain pairing, so the pages hear of them with the LE side or without it.
+    @Test fun `the messages' state reaches the pages, each change told once`() {
+        val off = IphoneLink(pair = { 0 }, unpair = {}, run = { later += it }, shown = { false })
+        var told = 0
+        off.changed = { told++ }
+
+        off.messages("forbidden")
+        off.messages("forbidden")
+
+        assertEquals("forbidden", off.fields()["messages"])
+        assertEquals(1, told)
     }
 }

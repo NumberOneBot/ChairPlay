@@ -73,8 +73,8 @@ describe('Windows', () => {
 
   // Where the system has no notifications yet (owner, 2026-12-06), their switches show, held, under the same notice;
   // the call's switch works.
-  it('holds every notification switch where the system has no iPhone notifications', async () => {
-    setPlatform({ ...WINDOWS, features: ALL_FEATURES.filter((it) => it !== 'iphoneNotifications') })
+  it('holds every notification switch where the system has neither the iPhone notifications nor its messages', async () => {
+    setPlatform({ ...WINDOWS, features: ALL_FEATURES.filter((it) => it !== 'iphoneNotifications' && it !== 'iphoneMessages') })
     const backend = new FakeBackend()
     await page('application', backend)
     for (const id of ['app-iphone-notifications', 'app-carplay-front-on-notification', 'app-carplay-flash-on-notification']) {
@@ -83,6 +83,31 @@ describe('Windows', () => {
     control('notifications-need-le', 'status')
     fireEvent.click(control('app-carplay-front-on-call', 'switch'))
     await waitFor(() => expect(backend.saved).toEqual([{ 'window.front.on.call': 'true' }]))
+  })
+
+  // The messages come over the plain pairing (owner, 2026-12-07): with them alone the switches work, and nothing
+  // asks for Bluetooth LE.
+  it('lets the notification switches work where the system has the iPhone messages alone', async () => {
+    setPlatform({ ...WINDOWS, features: ALL_FEATURES.filter((it) => it !== 'iphoneNotifications') })
+    const backend = new FakeBackend()
+    await page('application', backend)
+    expect(screen.queryByTestId('notifications-need-le')).toBeNull()
+    expect(screen.queryByTestId('messages-forbidden')).toBeNull()
+
+    fireEvent.click(control('app-carplay-flash-on-notification', 'switch'))
+    await waitFor(() => expect(backend.saved).toEqual([{ 'window.flash.on.notification': 'true' }]))
+    fireEvent.click(control('app-iphone-notifications', 'switch'))
+    await waitFor(() => expect(backend.saved).toContainEqual({ 'window.iphone.notifications': 'false' }))
+  })
+
+  // The iPhone's own switch for this PC is off until its user turns it on: the page says where.
+  it('says so while the iPhone lets the PC at no messages', async () => {
+    render(<Shell state={appState({ phase: 'active', canShowCarPlay: true, setup: { ...appState().setup, messages: 'forbidden' } })}
+      backend={new FakeBackend()} />)
+    fireEvent.click(control('tab-application', 'tab'))
+    await screen.findAllByRole('radiogroup')
+
+    control('messages-forbidden', 'status')
   })
 
   // The windows' switches live on Application alone: no switch left on CarPlay or AltScreen saves one of them.

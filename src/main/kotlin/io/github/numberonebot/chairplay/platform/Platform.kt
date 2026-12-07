@@ -78,6 +78,9 @@ internal interface Platform {
     /** Shows an incoming call's [notice] in the system's notifications, replacing the one before for that call; none here. */
     fun callNotice(notice: io.github.numberonebot.chairplay.CallNotice) {}
 
+    /** Shows a message of the iPhone's as a [notice] in the system's notifications; none here. */
+    fun iphoneNotice(notice: io.github.numberonebot.chairplay.notifications.IphoneNotice) {}
+
     /**
      * Starts the paired iPhone's notifications over Bluetooth LE into the system's notifications while [shown], each one
      * shown told to [noticed], for as long as the app runs; the channel's [status] ("receiving", "out-of-reach",
@@ -114,4 +117,6 @@ internal enum class Feature(val key: String) {
     LOCATION("location"),
     /** The iPhone's notifications over Bluetooth LE, with ChairPlay's own LE pairing that they need. */
     IPHONE_NOTIFICATIONS("iphoneNotifications"),
+    /** The iPhone's messages over the plain Bluetooth pairing, as notifications. */
+    IPHONE_MESSAGES("iphoneMessages"),
 }

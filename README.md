@@ -63,7 +63,7 @@ See the [changelog](CHANGELOG.md) for changes between versions and the [1.2.1 re
   [Watch it at full frame rate (MP4)](docs/images/altscreen-hud.mp4)
 
 - **Audio:** music, calls, and Siri through your chosen speakers and microphone, with independent volume and buffered music playback. The playing track and its cover show in Windows' media panel, whose buttons control CarPlay.
-- **Calls and notifications:** each incoming call leaves a Windows notification, with **Answer** and **Decline** while it rings. The iPhone's notifications show as Windows notifications; they need a Bluetooth LE connection to the iPhone. The CarPlay window's taskbar button flashes on a call or a navigation prompt, and on a notification if you choose, and the window can come to the front. Its title can show the iPhone's battery.
+- **Calls and notifications:** each incoming call leaves a Windows notification, with **Answer** and **Decline** while it rings. The iPhone's messages (SMS and iMessage) show as Windows notifications over Bluetooth, once you allow them for this PC on the iPhone; other apps' notifications need a Bluetooth LE connection to the iPhone. The CarPlay window's taskbar button flashes on a call or a navigation prompt, and on a notification if you choose, and the window can come to the front. Its title can show the iPhone's battery.
 - **Apple Spatial Audio:** 5.1 from Apple Music and other supported iPhone apps on ordinary 5.1 speakers, with no Dolby Access or Atmos receiver, or an automatic stereo downmix.
 - **GPS simulation** (experimental): set a virtual location and drive with a keyboard, gamepad, or wheel to test navigation, with a speedometer and tachometer in three [styles](docs/images/gauge-styles.png) on the AltScreen. **USB GPS** sets the iPhone's own location over a USB cable, with no 80 km limit, and **Track playback** drives the car along a recorded GPX or VBO trip; two sample tracks come with the app.
 
@@ -129,6 +129,7 @@ ChairPlay is a hobby project I build and test on real hardware in my spare time.
 - Music uses AAC or, in Buffered mode, APAC for supported spatial content. The **Buffer** row shows **5.1** or **5.1 → stereo** during APAC playback. [Playback settings](docs/SETUP.md#music-playback).
 - USB CarPlay and hotspots shared by the PC are not supported.
 - Close ChairPlay through its window: after a force-close, the iPhone may ignore new sessions until you turn its Bluetooth off and on.
+- To get the iPhone's messages on the PC, allow them once on the iPhone: Settings › Bluetooth, the info button next to this PC. If the switch isn't there, turn the iPhone's Bluetooth off and on while ChairPlay runs. Messages that arrive while ChairPlay is closed aren't shown later.
 - Calls work best with headphones. Speaker echo cancellation is experimental and off by default.
 - Adjust volume in ChairPlay or Windows; the iPhone's volume buttons do not control CarPlay.
 

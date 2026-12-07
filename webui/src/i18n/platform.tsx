@@ -4,9 +4,9 @@ import type { ReactNode } from 'react'
 export type PlatformId = 'windows' | 'linux' | 'macos'
 
 /** A part of the app only some systems have (Feature.key in the app). */
-export type Feature = 'usbGps' | 'gameBridge' | 'globalKeyboard' | 'location' | 'iphoneNotifications'
+export type Feature = 'usbGps' | 'gameBridge' | 'globalKeyboard' | 'location' | 'iphoneNotifications' | 'iphoneMessages'
 
-export const ALL_FEATURES: Feature[] = ['usbGps', 'gameBridge', 'globalKeyboard', 'location', 'iphoneNotifications']
+export const ALL_FEATURES: Feature[] = ['usbGps', 'gameBridge', 'globalKeyboard', 'location', 'iphoneNotifications', 'iphoneMessages']
 
 /** The app state's system, what it has, and which of its own pages it opens; the page picks its texts and parts by them. */
 export interface PlatformState {

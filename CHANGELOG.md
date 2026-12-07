@@ -6,14 +6,15 @@ New features and fixed bugs in ChairPlay.
 
 ### Added
 
-- **iPhone notifications** show as Windows notifications. They need a Bluetooth LE connection to the iPhone. One delivered quietly on the iPhone goes to the notification center without popping up. **Show iPhone notifications** on the Application page turns them off, and **Flash taskbar › On a notification** makes the ones that pop up flash the CarPlay window's taskbar button for a few seconds.
+- **iPhone messages** (SMS and iMessage) show as Windows notifications while the iPhone is connected over Bluetooth, with CarPlay running or not. Allow them once on the iPhone: Settings › Bluetooth, the info button next to this PC; if the switch isn't there, turn the iPhone's Bluetooth off and on while ChairPlay runs. Messages that arrive while ChairPlay is closed aren't shown later. **Show iPhone notifications** on the Application page turns them off, and **Flash taskbar › On a notification** makes them flash the CarPlay window's taskbar button for a few seconds.
+- **iPhone notifications** from other apps show the same way where the iPhone has a Bluetooth LE connection to the PC. One delivered quietly on the iPhone goes to the notification center without popping up.
 - The iPhone's track, artist, album, and cover show in Windows' media panel while CarPlay plays: over the volume flyout, in quick settings, and on the lock screen. Its previous, play/pause, and next buttons control CarPlay.
 - **Show iPhone battery in the title** on the Application page puts the iPhone's charge in the CarPlay window's title while CarPlay runs, with a bolt on the charger.
 
 ### Changed
 
 - **Forget** on the Connection page also removes the iPhone's pairing in Windows. To pair again, forget this PC on the iPhone too, in Settings › Bluetooth and in Settings › General › CarPlay.
-- **Bring to front › On a notification** follows the iPhone's notifications over Bluetooth LE instead of the notification's sound, and no longer reacts to Siri.
+- **Bring to front › On a notification** follows the iPhone's messages and notifications instead of the notification's sound, and no longer reacts to Siri.
 - Fluent is the default skin, with the System theme, which follows Windows' light or dark mode. A skin chosen before stays.
 
 ## 1.2.2 - 2026-12-05

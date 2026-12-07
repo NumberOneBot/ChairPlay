@@ -21,4 +21,22 @@ class WindowsBluetoothTest {
         ).map { it.toByte() }.toByteArray()
         assertArrayEquals(expected, bytes)
     }
+
+    // WSAQUERYSETW at 32 names Bluetooth and its BLOB; the BLOB, BTH_SET_SERVICE; that, the record's length and bytes.
+    @Test
+    fun `a service record goes to Windows whole, inside the request's three structures`() {
+        val record = byteArrayOf(0x35, 0x03, 0x19, 0x11, 0x33)
+        val block = WindowsBluetooth.serviceRequest(record)
+        val query = block.share(32)
+        val blob = query.getPointer(112)
+        val service = blob.getPointer(8)
+
+        assertEquals(120, query.getInt(0))
+        assertEquals(16, query.getInt(40))
+        assertEquals(56, blob.getInt(0)) // 44 before the record and its 5 bytes, rounded up to 8
+        assertEquals(1, service.getPointer(0).getInt(0))
+        assertEquals(0L, service.getPointer(8).getLong(0))
+        assertEquals(record.size, service.getInt(40))
+        assertArrayEquals(record, service.getByteArray(44, record.size))
+    }
 }

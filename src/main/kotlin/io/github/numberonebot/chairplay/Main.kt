@@ -235,7 +235,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     // The iPhone's now playing, while a session runs: the controls window's page shows pause or play by it. An incoming
     // call flashes the CarPlay window's taskbar button, and brings the window forward with window.front.on.call.
     appControls.playing = { active.get() != null && carPlay.bus.snapshot().nowPlaying?.playing == true }
-    watchPhoneData(carPlay, appControls.playing, { controlsChanged.get()() }, window, { appControls.inFront(window) }, { action -> listOf(true, false).forEach { appControls.page.control(action, it) } }, title::battery) { config.now().windowBehavior }
+    watchPhoneData(carPlay, appControls.playing, { controlsChanged.get()() }, window, { appControls.inFront(window) }, { action -> listOf(true, false).forEach { appControls.page.control(action, it) } }, title::battery, { config.now().iphoneAddress }) { config.now().windowBehavior }
     altView.paint(carPlay.bus, driving)
     val connection = carPlay.connection
     restartBootstrap.set(connection::restart)

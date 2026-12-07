@@ -218,6 +218,7 @@ export interface AppState extends SupportState, PlatformState {
     pairing?: 'asking' | 'failed'
     /** Forget was pressed and Pair has not paired since: the iPhone holds its old pairing until its user forgets this PC. */
     pairAgain?: boolean
+    /** Messages over the Bluetooth pairing; forbidden by the iPhone's switch for this PC; missing while not connected. */ messages?: 'receiving' | 'forbidden' | null
   }
 }
 

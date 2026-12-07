@@ -22,6 +22,15 @@ class IphoneSelectionTest {
         assertEquals("iPhone", pairedIphoneName(listOf(phone, other), null))
     }
 
+    // The iPhone's messages ride a Bluetooth link that is up already; the app calls no iPhone up for them.
+    @Test
+    fun `the iPhone's address is given only while Bluetooth has it connected`() {
+        val here = phone.copy(connected = true)
+        assertEquals("AA:BB:CC:DD:EE:01", connectedIphoneAddress(listOf(airPods, here), null))
+        assertEquals(null, connectedIphoneAddress(listOf(airPods.copy(connected = true), phone), null))
+        assertEquals(null, connectedIphoneAddress(listOf(here), "AA:BB:CC:DD:EE:09"))
+    }
+
     @Test
     fun `configured address wins`() {
         val chosen = selectIphone(listOf(phone, airPods), "aa:bb:cc:dd:ee:02")

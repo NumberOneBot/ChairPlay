@@ -8,7 +8,11 @@ import type { Settings } from '../shell/useSettings'
  * notifications, what the iPhone's calls and notifications do on the PC. All apply at once and change nothing of the
  * iPhone's session.
  */
-export function WindowSettings({ settings, notifications }: { settings: Settings; notifications?: AppState['setup']['notifications'] }) {
+export function WindowSettings({ settings, notifications, messages }: {
+  settings: Settings
+  notifications?: AppState['setup']['notifications']
+  messages?: AppState['setup']['messages']
+}) {
   const toggle = (key: string, label: string, testId: string, disabled = false, on = settings.value(key) === 'true') => (
     <>
       <Switch
@@ -21,8 +25,10 @@ export function WindowSettings({ settings, notifications }: { settings: Settings
       {settings.error(key) && <span className="errtext">{settings.error(key)}</span>}
     </>
   )
-  // Where the system has no notifications yet, their switches show, held, under the notice (owner, 2026-12-06).
-  const noLe = supports('iphoneNotifications') ? null : 'Needs a Bluetooth LE connection to the iPhone'
+  // The notifications come over Bluetooth LE, the messages alone over the plain pairing (owner, 2026-12-07). Where the
+  // system has neither, the switches show, held, under the notice (owner, 2026-12-06).
+  const le = supports('iphoneNotifications')
+  const noLe = le || supports('iphoneMessages') ? null : 'Needs a Bluetooth LE connection to the iPhone'
   // The iPhone's notifications come over Bluetooth LE, on unless turned off (owner, 2026-12-05).
   const shown = settings.value('window.iphone.notifications') !== 'false'
   const frontWaits = noLe ?? (!shown
@@ -48,7 +54,14 @@ export function WindowSettings({ settings, notifications }: { settings: Settings
         <Message tone="info" head="iPhone notifications need a Bluetooth LE connection."
           text={noLe ? null : 'Pair the iPhone again on the Connection page.'} testId="notifications-need-le" />
       )}
-      <Row title={noLe ?? "Show the iPhone's notifications as Windows notifications. One delivered quietly on the iPhone goes to the notification center without popping up."}>
+      {/* The iPhone's own switch for this PC, off until its user turns it on (owner's iPhone, 2026-12-06) */}
+      {messages === 'forbidden' && (
+        <Message tone="info" head="iPhone messages are off for this PC."
+          text="On the iPhone, allow message notifications in Settings › Bluetooth › (i) next to this PC." testId="messages-forbidden" />
+      )}
+      <Row title={noLe ?? (le
+        ? "Show the iPhone's notifications as Windows notifications. One delivered quietly on the iPhone goes to the notification center without popping up."
+        : "Show the iPhone's messages as Windows notifications. Other apps' notifications need a Bluetooth LE connection.")}>
         {toggle('window.iphone.notifications', 'Show iPhone notifications', 'app-iphone-notifications', noLe !== null, shown)}
       </Row>
       <Row className="hint-row">

@@ -1,11 +1,11 @@
 # ChairPlay 1.2.3
 
-This update shows the playing track in Windows' media panel and the iPhone's battery in the CarPlay window's title, adds the iPhone's notifications over Bluetooth LE, and makes Fluent the default look.
+This update shows the playing track in Windows' media panel and the iPhone's battery in the CarPlay window's title, adds the iPhone's messages as Windows notifications, and makes Fluent the default look.
 
 ## What's changed
 
-- **iPhone notifications.** The iPhone's notifications show as Windows notifications. They need a Bluetooth LE connection to the iPhone. One delivered quietly on the iPhone goes to the notification center without popping up; the others pop up. **Show iPhone notifications** on the Application page turns them off, and **Flash taskbar › On a notification** makes the ones that pop up flash the CarPlay window's taskbar button for a few seconds.
-- **Bring to front on a notification** follows the iPhone's notifications over Bluetooth LE instead of the notification's sound, and no longer reacts to Siri. It sits with the call's switch in **Calls and notifications** on the Application page.
+- **iPhone messages.** New SMS and iMessage messages show as Windows notifications while the iPhone is connected over Bluetooth, with CarPlay running or not. Allow them once on the iPhone, in **Settings › Bluetooth**, the info button next to this PC; if the switch isn't there, turn the iPhone's Bluetooth off and on while ChairPlay runs. Messages that arrive while ChairPlay is closed aren't shown later. **Show iPhone notifications** on the Application page turns them off, and **Flash taskbar › On a notification** makes them flash the CarPlay window's taskbar button for a few seconds. Other apps' notifications show the same way where the iPhone has a Bluetooth LE connection to the PC.
+- **Bring to front on a notification** follows the iPhone's messages and notifications instead of the notification's sound, and no longer reacts to Siri. It sits with the call's switch in **Calls and notifications** on the Application page.
 - **Windows' media panel.** The playing track, its artist, album, and cover show over the volume flyout, in quick settings, and on the lock screen while CarPlay plays. Its previous, play/pause, and next buttons control CarPlay.
 - **Battery in the title.** **Show iPhone battery in the title** on the Application page puts the iPhone's charge in the CarPlay window's title while CarPlay runs, with a bolt on the charger.
 - **Fluent is the default look**, with the System theme, which follows Windows' light or dark mode. A look chosen before stays.

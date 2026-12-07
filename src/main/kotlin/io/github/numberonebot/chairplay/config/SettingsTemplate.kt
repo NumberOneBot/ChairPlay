@@ -146,8 +146,9 @@ private val SETTING_BLOCKS = listOf(
         "window.title.battery" to "false",
     ),
     SettingBlock(
-        "'false' shows none of the iPhone's notifications on this PC. They come over Bluetooth LE, a silent one\n" +
-            "into the notification center only. Changes apply immediately.",
+        "'false' shows none of the iPhone's messages and notifications on this PC. The messages come over Bluetooth;\n" +
+            "the other apps' notifications need Bluetooth LE, a silent one going into the notification center only.\n" +
+            "Changes apply immediately.",
         "window.iphone.notifications" to "true",
     ),
     SettingBlock(

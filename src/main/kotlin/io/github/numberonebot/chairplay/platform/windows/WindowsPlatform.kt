@@ -67,6 +67,8 @@ internal class WindowsPlatform : Platform {
 
     override fun callNotice(notice: io.github.numberonebot.chairplay.CallNotice) = WindowsToast.show(notice)
 
+    override fun iphoneNotice(notice: IphoneNotice) = WindowsToast.show(notice)
+
     override fun iphoneNotifications(shown: () -> Boolean, noticed: (IphoneNotice) -> Unit, status: (String) -> Unit): AutoCloseable =
         WindowsAncs(status) { write ->
             fun toast(what: String, action: () -> Unit) = runCatching(action).onFailure { log("iPhone notification not $what: $it") }

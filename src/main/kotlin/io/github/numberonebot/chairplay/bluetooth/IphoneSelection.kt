@@ -9,9 +9,15 @@ private const val MAJOR_CLASS_PHONE = 0x02
  * The name of the phone [selectIphone] would choose, for the screens: null when none is paired, or the configured one
  * is not; with several phones and no address, the first, as one is paired though the bring-up would ask which.
  */
-fun pairedIphoneName(paired: List<PairedDevice>, configuredAddress: String?): String? {
-    if (configuredAddress != null) return paired.firstOrNull { it.address.equals(configuredAddress, ignoreCase = true) }?.name
-    return paired.firstOrNull { (it.classOfDevice shr 8) and 0x1F == MAJOR_CLASS_PHONE }?.name
+fun pairedIphoneName(paired: List<PairedDevice>, configuredAddress: String?): String? = pairedIphone(paired, configuredAddress)?.name
+
+/** That phone's address while Bluetooth has a link to it; null otherwise. */
+fun connectedIphoneAddress(paired: List<PairedDevice>, configuredAddress: String?): String? =
+    pairedIphone(paired, configuredAddress)?.takeIf { it.connected }?.address
+
+private fun pairedIphone(paired: List<PairedDevice>, configuredAddress: String?): PairedDevice? {
+    if (configuredAddress != null) return paired.firstOrNull { it.address.equals(configuredAddress, ignoreCase = true) }
+    return paired.firstOrNull { (it.classOfDevice shr 8) and 0x1F == MAJOR_CLASS_PHONE }
 }
 
 fun selectIphone(paired: List<PairedDevice>, configuredAddress: String?): PairedDevice {

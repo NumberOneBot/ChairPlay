@@ -13,7 +13,10 @@ class WindowBehavior(settings: Properties) {
     /** window.front.on.call: an incoming call shows the CarPlay window and brings it to the front. */
     val frontOnCall = settings.booleanSetting("window.front.on.call", false)
 
-    /** window.iphone.notifications: the iPhone's notifications, over Bluetooth LE, as Windows' own (owner, 2026-12-05). */
+    /**
+     * window.iphone.notifications: the iPhone's notifications, over Bluetooth LE, as Windows' own (owner, 2026-12-05),
+     * and its messages, over the plain pairing (owner, 2026-12-07).
+     */
     val iphoneNotifications = settings.booleanSetting("window.iphone.notifications", true)
 
     /** window.flash.on.notification: an iPhone notification flashes the CarPlay window's taskbar button a few seconds. */

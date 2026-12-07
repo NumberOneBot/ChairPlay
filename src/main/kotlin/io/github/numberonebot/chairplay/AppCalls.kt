@@ -7,7 +7,9 @@ import io.github.numberonebot.chairplay.carplay.CarPlayProtocol
 import io.github.numberonebot.chairplay.config.WindowBehavior
 import io.github.numberonebot.chairplay.data.PhoneDataEvent
 import io.github.numberonebot.chairplay.media.VideoWindow
+import io.github.numberonebot.chairplay.bluetooth.connectedIphoneAddress
 import io.github.numberonebot.chairplay.notifications.IphoneLink
+import io.github.numberonebot.chairplay.notifications.IphoneMessages
 import io.github.numberonebot.chairplay.platform.Feature
 import io.github.numberonebot.chairplay.platform.Platforms
 import java.util.concurrent.Executors
@@ -77,8 +79,8 @@ private const val NOTICE_FLASH_SECONDS = 3L
  * What the app does with the iPhone's messages besides its screens: the controls window's page follows [playing]
  * (pause or play), and an incoming call, a duck, or a notification flashes the CarPlay [window]'s taskbar button and,
  * with its switch in [behavior] on, brings the window forward ([PhoneAlert]). The iPhone's notifications come over
- * Bluetooth LE, with a session or without one, shown as Windows' own while window.iphone.notifications is on. The
- * session's track shows in Windows' media panel, its buttons [press]ing the controls window's ("media.next").
+ * Bluetooth LE, with a session or without one, shown as Windows' own while window.iphone.notifications is on; its
+ * messages, over the plain pairing of the iPhone at [iphoneAddress] (or the one paired), the same way. The session's track shows in Windows' media panel, its buttons [press]ing the controls window's ("media.next").
  */
 internal fun watchPhoneData(
     carPlay: CarPlayProtocol,
@@ -88,6 +90,7 @@ internal fun watchPhoneData(
     inFront: () -> Boolean,
     press: (String) -> Unit,
     battery: (String?) -> Unit,
+    iphoneAddress: () -> String?,
     behavior: () -> WindowBehavior,
 ) {
     // Tied to the CarPlay window as its first track comes, once the window is open (owner, 2026-12-06).
@@ -113,6 +116,20 @@ internal fun watchPhoneData(
     if (Feature.IPHONE_NOTIFICATIONS in Platforms.current.features) runCatching {
         Platforms.current.iphoneNotifications({ behavior().iphoneNotifications }, { if (it.popup) alert.noticed() }, IphoneLink.app::reported)
     }.onFailure { log("iPhone notifications not started: $it") }
+    // The messages, over the plain pairing, under the same switches (owner, 2026-12-07).
+    if (Feature.IPHONE_MESSAGES in Platforms.current.features) {
+        IphoneMessages(
+            Platforms.current.bluetooth,
+            { connectedIphoneAddress(Platforms.current.bluetooth.pairedDevices(), iphoneAddress()) },
+            { notice ->
+                if (behavior().iphoneNotifications) {
+                    runCatching { Platforms.current.iphoneNotice(notice) }.onFailure { log("iPhone message not shown: $it") }
+                    alert.noticed()
+                }
+            },
+            IphoneLink.app::messages,
+        ).start()
+    }
     // Each incoming call's notice in Windows' notifications, shown off the data's thread.
     val calls = CallNotices({ notice ->
         later.execute { runCatching { Platforms.current.callNotice(notice) }.onFailure { log("call notice not shown: $it") } }

@@ -12,7 +12,7 @@ import { WindowSettings } from './WindowSettings'
 export function ApplicationPage({ state, backend, settings }: { state: AppState; backend: Backend; settings: Settings }) {
   return (
     <>
-      <WindowSettings settings={settings} notifications={state.setup.notifications} />
+      <WindowSettings settings={settings} notifications={state.setup.notifications} messages={state.setup.messages} />
       <AppearanceSettings state={state} settings={settings} />
       <BrowserAccess state={state} backend={backend} settings={settings} />
       <ExperimentsPage state={state} backend={backend} settings={settings} />
