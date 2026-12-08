@@ -115,7 +115,7 @@ If the device is lost, the status says state 1 with an empty name until the new 
 
 - Format `DXGI_FORMAT_B8G8R8A8_UNORM`, alpha 255, one mip level, bound as a shader resource.
 - Its size is the CarPlay video stream's (for example 800x480): read it from `width` and `height`, or from the texture.
-- It is the iPhone's picture only, with the same colors as in the ChairPlay window and none of ChairPlay's own overlays.
+- It is the iPhone's picture only, with the same colors as in the ChairPlay window and none of ChairPlay's own overlays. While CarPlay connects again, it shows ChairPlay's icon and Connecting on black, for up to 30 s.
 - Only the main CarPlay screen is published, not the AltScreen.
 - ChairPlay writes each new picture into a private texture and copies it into the shared one with one `CopyResource`, then flushes. There is no keyed mutex or other synchronization: nobody waits on anyone, and a reader may rarely see a torn picture. `frameCounter` tells a reader when a new picture arrived.
 
@@ -223,7 +223,7 @@ Set bit 2 in your menus, while the player chooses a car, and in replays, as if t
 
 ### The car's display
 
-With bit 10, the app sets the display CarPlay draws for: its picture's size, the display's physical width, from which the iPhone picks CarPlay's scale (its height follows the picture's aspect), the side the driver sits on, and where CarPlay puts its dock. ChairPlay takes them over its own **Display**, **Driver side**, and **Dock** settings, without changing those, until it restarts. CarPlay takes a new display only as it connects, so each change ends the running session and connects again, which takes a few seconds.
+With bit 10, the app sets the display CarPlay draws for: its picture's size, the display's physical width, from which the iPhone picks CarPlay's scale (its height follows the picture's aspect), the side the driver sits on, and where CarPlay puts its dock. ChairPlay takes them over its own **Display**, **Driver side**, and **Dock** settings, without changing those, until it restarts or a display value is saved on its Display page; while the app gives the display, that page shows it with its fields held. The driver side and the dock apply only while ChairPlay's **Dock** is Auto. CarPlay takes a new display only as it connects, so each change ends the running session and connects again, which takes a few seconds.
 
 - Write the car's display as driving starts, not in menus or while the player looks through cars: each change reconnects CarPlay, a change of the driver side or the dock alone too.
 - Keep writing it with every update: ChairPlay acts only on a change.
@@ -232,7 +232,7 @@ With bit 10, the app sets the display CarPlay draws for: its picture's size, the
 
 ### The car's theme
 
-With bit 11, the app sets CarPlay's look: dark with bit 12, light without it, as a car's headlights do. ChairPlay takes it over its own **Theme** setting, without changing it, and sends each change to the iPhone at once, without reconnecting. A session that connects meanwhile starts with the app's theme.
+With bit 11, the app sets CarPlay's look: dark with bit 12, light without it, as a car's headlights do. ChairPlay takes it over its own **Theme** setting while that is System, without changing it, and sends each change to the iPhone at once, without reconnecting. A session that connects meanwhile starts with the app's theme.
 
 - Keep the bits in every update while you set the theme, in menus and while paused too.
 - ChairPlay's own **Theme** setting is in force again when a record comes without bit 11, when `counter` stops changing for 0.5 s, and when **Receive from other apps** is turned off.

@@ -10,6 +10,9 @@ This update shows the playing track in Windows' media panel and the iPhone's bat
 - **Battery in the title.** **Show iPhone battery in the title** on the Application page puts the iPhone's charge in the CarPlay window's title while CarPlay runs, with a bolt on the charger.
 - **Fluent is the default look**, with the System theme, which follows Windows' light or dark mode. A look chosen before stays.
 - **Forget** on the Connection page also removes the iPhone's pairing in Windows. To pair again, forget this PC on the iPhone too, in **Settings › Bluetooth** and in **Settings › General › CarPlay**.
+- **A game's car display.** While another app gives the car's display, the Display page shows its size, with its own fields held until the app stops giving it. The app's driver side and dock apply only while **Dock** is Auto, and its theme only while **Theme** on the CarPlay page is System. While CarPlay connects again, the picture shared with the app shows ChairPlay's icon and Connecting on black, for up to 30 s. See [Integrations](INTEGRATIONS.md).
+- **Fixes.** After Windows woke from sleep, the CarPlay window could draw in wrong colors until ChairPlay restarted. Minimizing or restoring a ChairPlay window no longer tears its title bar from the page under it.
+
 ## Install or update
 
 Download **ChairPlay-1.2.3-setup.exe** from the [Releases page](https://github.com/NumberOneBot/ChairPlay/releases) and run it. Installation does not require administrator rights. Updates preserve settings, iPhone pairing, and MFi files. For the portable build, download **ChairPlay-1.2.3-portable.zip**: close ChairPlay, delete the **app**, **runtime**, and **helper** folders, and unpack the new zip over the old one.

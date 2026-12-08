@@ -10,12 +10,20 @@ New features and fixed bugs in ChairPlay.
 - **iPhone notifications** from other apps show the same way where the iPhone has a Bluetooth LE connection to the PC. One delivered quietly on the iPhone goes to the notification center without popping up.
 - The iPhone's track, artist, album, and cover show in Windows' media panel while CarPlay plays: over the volume flyout, in quick settings, and on the lock screen. Its previous, play/pause, and next buttons control CarPlay.
 - **Show iPhone battery in the title** on the Application page puts the iPhone's charge in the CarPlay window's title while CarPlay runs, with a bolt on the charger.
+- While CarPlay connects again, the CarPlay picture shared with other apps shows ChairPlay's icon and Connecting on black, for up to 30 s, instead of the last session's picture.
+- While another app gives the car's display, the Display page shows its size, with the page's own fields held until the app stops giving it. A value saved on the page after that puts ChairPlay's own settings in force again. See [Integrations](docs/INTEGRATIONS.md).
 
 ### Changed
 
 - **Forget** on the Connection page also removes the iPhone's pairing in Windows. To pair again, forget this PC on the iPhone too, in Settings › Bluetooth and in Settings › General › CarPlay.
 - **Bring to front › On a notification** follows the iPhone's messages and notifications instead of the notification's sound, and no longer reacts to Siri.
 - Fluent is the default skin, with the System theme, which follows Windows' light or dark mode. A skin chosen before stays.
+- Another app's driver side and dock apply only while **Dock** on the Display page is Auto, and its theme only while **Theme** on the CarPlay page is System.
+
+### Fixed
+
+- After Windows woke from sleep, the CarPlay window could draw in wrong colors until ChairPlay restarted.
+- Minimizing or restoring a ChairPlay window tore its title bar from the page under it for a moment. The windows now skip Windows' animation.
 
 ## 1.2.2 - 2026-12-05
 
