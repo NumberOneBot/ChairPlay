@@ -72,6 +72,8 @@ ChairPlay creates `Local\ChairPlay.Bridge.v1` as it starts, with **Publish as a 
 
 `uiPort` and `appVersion` are for an app that starts or works ChairPlay, such as a launcher; read them in a record whose `size` is 160 or more. The API takes requests that name `127.0.0.1:<uiPort>` or `localhost:<uiPort>` in their `Host` header, and a POST only with `Content-Type: application/json`.
 
+To bring ChairPlay's main window to the front, POST `{"name": "main", "visible": true}` to `http://127.0.0.1:<uiPort>/api/window`. The window comes back from the taskbar or the system tray too. `"visible": false` leaves it as it is.
+
 ### States
 
 | `state` | Meaning | Show |
