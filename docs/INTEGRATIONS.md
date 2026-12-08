@@ -70,9 +70,7 @@ ChairPlay creates `Local\ChairPlay.Bridge.v1` as it starts, with **Publish as a 
 | 144 | char[16] | `appVersion` | ChairPlay's version, such as `1.1.3`, UTF-8, zero-ended; empty for a development build |
 | 160 | — | reserved | Zero, up to byte 256 |
 
-`uiPort` and `appVersion` are for an app that starts or works ChairPlay, such as a launcher; read them in a record whose `size` is 160 or more. The API takes requests that name `127.0.0.1:<uiPort>` or `localhost:<uiPort>` in their `Host` header, and a POST only with `Content-Type: application/json`.
-
-To bring ChairPlay's main window to the front, POST `{"name": "main", "visible": true}` to `http://127.0.0.1:<uiPort>/api/window`. The window comes back from the taskbar or the system tray too. `"visible": false` leaves it as it is.
+`uiPort` and `appVersion` are for an app that starts or works ChairPlay, such as a launcher; read them in a record whose `size` is 160 or more. The API takes requests that name `127.0.0.1:<uiPort>` or `localhost:<uiPort>` in their `Host` header, and a POST only with `Content-Type: application/json`. Its requests are in [Local API](#local-api).
 
 ### States
 
@@ -534,6 +532,66 @@ void telemetry_write(double latitude, double longitude, double heading, double s
 ```
 
 Leave out a flag for a value the game does not have; ChairPlay then ignores that field.
+
+## Local API
+
+ChairPlay's settings page works the app through a small HTTP API, and another app on the same PC can use it too: `http://127.0.0.1:<uiPort>/api/<request>`. Read the port from the status file's `uiPort`; it is `ui.port` in the settings unless that port was taken.
+
+- Only requests whose `Host` header names `127.0.0.1:<uiPort>` or `localhost:<uiPort>` are served; others get 403. With **ui.network** on, any client that reaches the port is served.
+- A POST sends a JSON object with `Content-Type: application/json` (otherwise 415), of 64 KB at most.
+- Answers are JSON: `{"ok": true}` or the data asked for on success, `{"error": "…"}` with 400 for a malformed request, 404 for an unknown name, and 409 for something that cannot be done now.
+
+### Reading the state
+
+| Request | Answer |
+|---|---|
+| `GET state` | The app's state as the settings page shows it. Among others: `phase` (`setup`, `idle`, `starting`, `calling`, `joining`, `active`, `retrying`), `screen` (`start`, `settings`, `carplay`), `error`, `windows` (`altscreen` and `controls`, each with `available` and `visible`), `gameDisplay`, `controls` (the volume and the AltScreen's content), `reconnectPending`, and `restartPending` |
+| `GET events` | Server-sent events: the same state as `data:` at once and again on every change, with a `: keep-alive` comment now and then |
+| `GET settings` | `values`, the settings a page can change, by their keys in `settings.properties` (the Wi-Fi passphrase left out), and `applies`, when each takes effect: `now`, `reconnect`, or `restart` |
+| `GET controls` | The key bindings of `input.properties`; 404 when there are none |
+
+### Changing settings
+
+`POST settings` with `{"changes": {"<key>": "<value>"}}`, every value a string, saves those keys as the settings page does. The answer is `saved`, the keys saved, and `applies`, when each takes effect; a value that is not valid gives 400 with `errors`, a message per key, and nothing is saved. `POST controls` does the same for `input.properties`.
+
+### Connection and screens
+
+| Request | Body | Does |
+|---|---|---|
+| `POST connect` | `{}` | Starts connecting, as **Connect** does; 409 with the reason when it cannot |
+| `POST reconnect` | `{}` | Ends the session and connects again, as Ctrl+R does |
+| `POST disconnect` | `{}` | Ends the session; none starts until `connect` |
+| `POST screen` | `{"screen": "start" \| "settings" \| "carplay"}` | Shows that screen in the main window; 409 for CarPlay while no session runs |
+| `POST window` | `{"name": "main" \| "altscreen" \| "controls", "visible": true \| false}` | Shows or hides the AltScreen or the controls window. `main` brings the main window to the front, back from the taskbar or the system tray too; `"visible": false` leaves it as it is. 404 for a window that is off |
+| `POST window-size` | `{"window": "main" \| "altscreen", "actual": true}` | Resizes the window to one screen pixel per picture pixel |
+| `POST screenshot` | `{}` | Saves a screenshot of each screen in the `screenshots` folder |
+
+### Controls
+
+| Request | Body | Does |
+|---|---|---|
+| `POST control` | `{"action": "<input>", "down": true \| false}` | Presses or releases a button of the controls window, named as in `input.properties` without `key.` (`select`, `knob.left`, `back`, `volume.up`). Send `down: false` after `down: true`, as a key's release |
+| `POST key` | `{"name": "Shift+F11", "phase": "press" \| "repeat" \| "release"}` | A key as ChairPlay's window gets it, named as `input.properties` writes keys; 404 when it does nothing |
+| `POST volume` | `{"level": 0–100}` | Sets the app's volume in percent and unmutes it |
+| `POST altscreen` | `{"content": "hud" \| "map" \| "map-card" \| "card"}` | Shows that content on the AltScreen; 409 when it cannot |
+
+### GPS
+
+| Request | Body | Does |
+|---|---|---|
+| `POST gps-enabled` | `{"enabled": true \| false}` | Turns GPS spoofing on or off. The answer's `outcome` says what happened |
+| `POST drive-mode` | `{"on": true \| false}` | Turns drive mode on or off; 409 while the GPS is off |
+| `POST gps-drive` | `{"throttle": 0–1, "brake": 0–1, "steer": -1–1}` | Drives the GPS car as drive mode's pedals and wheel do; a missing value is at rest. 409 while the GPS is off |
+| `POST track` | `{"action": "…"}` | Track playback: `open` (the Open dialog), `play`, `pause`, `stop`, `back-60`, `back-10`, `forward-10`, `forward-60`, or a speed: `speed-0.25`, `speed-0.5`, `speed-1`, `speed-2`, `speed-5`, `speed-10` |
+
+### Other requests
+
+The settings page's own requests are listed for completeness; their bodies may change with the page.
+
+- `POST open` with `{"place": "…"}` opens a Windows settings page (`bluetooth`, `wifi`, `firewall`, `firewall-rules`, `location`), a ChairPlay folder (`logs`, `screenshots`, `mfi-folder`), or one of the project's web pages.
+- `POST check-updates` looks for a newer release now.
+- `POST pair-iphone` and `POST forget` pair the iPhone and forget it, as on the Connection page.
+- `POST gps-method`, `usb-setup`, `firewall-rule`, `setup-check`, `support`, `demo`, `altscreen-frame`, `windows-location`, `keyboard-focus`, `input/capture`, `input/capture/cancel`, `open-in-browser`, `GET passphrase`, and `GET folder-sizes` belong to the settings page's controls.
 
 ## Starting ChairPlay minimized
 

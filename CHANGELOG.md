@@ -12,7 +12,7 @@ New features and fixed bugs in ChairPlay.
 - **Show iPhone battery in the title** on the Application page puts the iPhone's charge in the CarPlay window's title while CarPlay runs, with a bolt on the charger.
 - While CarPlay connects again, the CarPlay picture shared with other apps shows ChairPlay's icon and Connecting on black, for up to 30 s, instead of the last session's picture.
 - While another app gives the car's display, the Display page shows its size, with the page's own fields held until the app stops giving it. A value saved on the page after that puts ChairPlay's own settings in force again. See [Integrations](docs/INTEGRATIONS.md).
-- Another app can bring ChairPlay's main window to the front through ChairPlay's local API, from the taskbar or the system tray too. See [Integrations](docs/INTEGRATIONS.md).
+- Another app can bring ChairPlay's main window to the front through ChairPlay's local API, from the taskbar or the system tray too. The local API is now described in [Integrations](docs/INTEGRATIONS.md#local-api).
 
 ### Changed
 
