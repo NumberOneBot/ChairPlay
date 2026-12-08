@@ -89,7 +89,7 @@ int cpb_new_generation(int width, int height) {
     unsigned generation = b.generation + 1;
     char name[64] = {};  // the status' name field is zero after the name
     wchar_t wide[64];
-    snprintf(name, sizeof name, "ChairPlay.Main.v1.%u", generation);
+    snprintf(name, sizeof name, "ChairPlay.Main.v1.%u%s", generation, cpb_namespace());
     cpb_widen(name, wide, 64);
     IDXGIResource1* resource = nullptr;
     hr = next.texture->QueryInterface(__uuidof(IDXGIResource1), (void**)&resource);

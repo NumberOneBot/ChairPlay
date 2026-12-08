@@ -52,6 +52,9 @@ application {
 
 tasks.test {
     jvmArgs(socketHandleOpens)
+    // The bridge's shared files and textures under the tests' own names: a run beside a running ChairPlay took its
+    // picture from Bridge (2026-12-08; chairplay_bridge.dll's device.cpp, BridgeLayout.NAMESPACE).
+    environment("CHAIRPLAY_BRIDGE_NAMESPACE", ".test")
     // Four test JVMs take the Kotlin tests from 88 s to 46 s on 12 cores; more add little, as DesktopBonjourTest's
     // mDNS waits hold one of them for 21 s. A class runs whole in one JVM, so a class's tests that share a fixed name
     // (the bridge's status file, port 5353) never run beside each other.

@@ -49,7 +49,7 @@ int abandon(int result) {
 int map_locked() {
     if (bridge.status) return 0;
     HANDLE mapping = CreateFileMappingW(INVALID_HANDLE_VALUE, nullptr, PAGE_READWRITE, 0, CPB_FILE_SIZE,
-                                        CPB_STATUS_MAPPING);
+                                        cpb_status_mapping());
     if (!mapping) return cpb_fail("CreateFileMappingW", HRESULT_FROM_WIN32(GetLastError()));
     bool existed = GetLastError() == ERROR_ALREADY_EXISTS;
     cpb_status* s = (cpb_status*)MapViewOfFile(mapping, FILE_MAP_WRITE, 0, 0, CPB_FILE_SIZE);

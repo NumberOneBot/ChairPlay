@@ -65,6 +65,6 @@ class BridgeLayoutTest {
 
     @Test
     fun `texture name follows the generation`() {
-        assertEquals("ChairPlay.Main.v1.12", BridgeLayout.textureName(12))
+        assertEquals("ChairPlay.Main.v1.12${BridgeLayout.NAMESPACE}", BridgeLayout.textureName(12))
     }
 }

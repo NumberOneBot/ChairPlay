@@ -6,9 +6,11 @@
 #include <d3d11.h>
 #include <stddef.h>
 
-#define CPB_STATUS_MAPPING L"Local\\ChairPlay.Bridge.v1"
-
-#define CPB_TELEMETRY_MAPPING L"Local\\ChairPlay.Telemetry.v1"
+// Every shared name (the two files, the textures) ends in CHAIRPLAY_BRIDGE_NAMESPACE when it is set. Only Gradle's
+// tests set it, so a test run never takes a running ChairPlay's picture, telemetry or textures (2026-12-08).
+const char* cpb_namespace();
+const wchar_t* cpb_status_mapping();     // Local\ChairPlay.Bridge.v1<namespace>
+const wchar_t* cpb_telemetry_mapping();  // Local\ChairPlay.Telemetry.v1<namespace>
 
 // Holds the SRWLOCK that serialises the frame calls; telemetry has its own (telemetry.cpp), so a read on the window
 // loop never waits on the GPU's driver.

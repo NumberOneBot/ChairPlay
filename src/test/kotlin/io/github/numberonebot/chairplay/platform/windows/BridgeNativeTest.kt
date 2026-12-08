@@ -37,6 +37,23 @@ class BridgeNativeTest {
         held?.let { Kernel32.INSTANCE.CloseHandle(it) }
     }
 
+    // A test run beside a running ChairPlay took its status file and left a dead pid there, so Bridge lost the
+    // picture (2026-12-08): the tests publish under their own names (CHAIRPLAY_BRIDGE_NAMESPACE, build.gradle.kts).
+    @Test fun `the tests never publish into ChairPlay's own status file`() {
+        assertEquals(lib.cpb_last_error(), 0, publish(64, 64))
+        val live = Kernel32.INSTANCE.OpenFileMapping(WinBase.FILE_MAP_READ, false, "Local\\ChairPlay.Bridge.v1") ?: return
+        try {
+            val view = Kernel32.INSTANCE.MapViewOfFile(live, WinNT.FILE_MAP_READ, 0, 0, BridgeLayout.SIZE)
+            try {
+                assertNotEquals(Kernel32.INSTANCE.GetCurrentProcessId(), view.getInt(68L))
+            } finally {
+                Kernel32.INSTANCE.UnmapViewOfFile(view)
+            }
+        } finally {
+            Kernel32.INSTANCE.CloseHandle(live)
+        }
+    }
+
     @Test fun `a reader holding the status never sees a generation again after a reopen`() {
         assertEquals(lib.cpb_last_error(), 0, publish(800, 480))
         val before = status()

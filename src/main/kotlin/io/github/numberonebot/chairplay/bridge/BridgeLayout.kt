@@ -10,12 +10,14 @@ object BridgeLayout {
     const val STATUS_MAGIC = 0x52425043
     const val TELEMETRY_MAGIC = 0x54435043
     const val VERSION = 1
-    const val STATUS_FILE = "ChairPlay.Bridge.v1"
-    const val TELEMETRY_FILE = "ChairPlay.Telemetry.v1"
+    /** Ends every shared name when set; only the Gradle tests set it, so they never take a running ChairPlay's (device.cpp). */
+    val NAMESPACE: String = System.getenv("CHAIRPLAY_BRIDGE_NAMESPACE").orEmpty()
+    val STATUS_FILE = "ChairPlay.Bridge.v1$NAMESPACE"
+    val TELEMETRY_FILE = "ChairPlay.Telemetry.v1$NAMESPACE"
     const val STATUS_SIZE = 160
     const val TELEMETRY_SIZE = 156
 
-    fun textureName(generation: Int): String = "ChairPlay.Main.v1.$generation"
+    fun textureName(generation: Int): String = "ChairPlay.Main.v1.$generation$NAMESPACE"
 
     /** A little-endian view of [bytes] from position 0, leaving the caller's buffer untouched. */
     internal fun view(bytes: ByteBuffer): ByteBuffer = bytes.duplicate().order(ByteOrder.LITTLE_ENDIAN)

@@ -33,7 +33,7 @@ struct Reader {
 
 CPB_API int cpb_test_read_status(void* out256) {
     if (!out256) return 0;
-    HANDLE mapping = OpenFileMappingW(FILE_MAP_READ, FALSE, CPB_STATUS_MAPPING);
+    HANDLE mapping = OpenFileMappingW(FILE_MAP_READ, FALSE, cpb_status_mapping());
     if (!mapping) return 0;
     void* view = MapViewOfFile(mapping, FILE_MAP_READ, 0, 0, CPB_FILE_SIZE);
     int consistent = view ? cpb_seq_read(view, out256, CPB_FILE_SIZE) : 0;

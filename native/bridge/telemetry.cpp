@@ -36,7 +36,7 @@ CPB_API int cpb_telemetry_open(void) {
     TelemetryLock lock;
     if (view) return 0;
     mapping = CreateFileMappingW(INVALID_HANDLE_VALUE, nullptr, PAGE_READWRITE, 0, CPB_FILE_SIZE,
-                                 CPB_TELEMETRY_MAPPING);
+                                 cpb_telemetry_mapping());
     if (!mapping) return cpb_fail("CreateFileMappingW (telemetry)", HRESULT_FROM_WIN32(GetLastError()));
     view = MapViewOfFile(mapping, FILE_MAP_READ, 0, 0, CPB_FILE_SIZE);
     if (!view) {
@@ -62,7 +62,7 @@ CPB_API void cpb_telemetry_close(void) {
 CPB_API int cpb_test_write_telemetry(const void* in256) {
     if (!in256) return cpb_fail("cpb_test_write_telemetry without a record", E_POINTER);
     HANDLE file = CreateFileMappingW(INVALID_HANDLE_VALUE, nullptr, PAGE_READWRITE, 0, CPB_FILE_SIZE,
-                                     CPB_TELEMETRY_MAPPING);
+                                     cpb_telemetry_mapping());
     if (!file) return cpb_fail("CreateFileMappingW (telemetry writer)", HRESULT_FROM_WIN32(GetLastError()));
     char* record = (char*)MapViewOfFile(file, FILE_MAP_WRITE, 0, 0, CPB_FILE_SIZE);
     if (!record) {
