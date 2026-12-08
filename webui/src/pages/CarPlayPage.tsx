@@ -41,6 +41,12 @@ export function CarPlayPage({ state, backend, settings }: { state: AppState; bac
   const pending = pendingOf(state)
   const { field, choice, note } = parts(settings, pending)
   const displayFallback = settings.data?.display ?? { width: 1280, height: 720 }
+  const game = state.gameDisplay ?? undefined
+  // While the game still gives its display, its fields are off (owner, 2026-12-08): the game gone, they open.
+  const off = game?.held ?? false
+  const held = off ? 'The game sets this through ChairPlay Bridge. Close the game to set your own.' : undefined
+  // The game's dock and side are in force only while this dock is auto (owner, 2026-12-08): then the side is the game's.
+  const sideFromGame = off && !!game?.dock && game.rightHandDrive !== null && (settings.value('display.dock') || 'auto') === 'auto'
   return (
     <>
       <Group title="Display" note={note(DISPLAY_KEYS)} />
@@ -53,14 +59,17 @@ export function CarPlayPage({ state, backend, settings }: { state: AppState; bac
         fallback={displayFallback}
         after={<ActualSize sizes={state.mainWindow} window="main" backend={backend} />}
         pending={pending}
+        held={game}
+        off={off}
+        title={held}
       />
-      <Row label="Physical size" title="Leave blank for 200 mm wide, with the height from the aspect ratio">
-        {field('display.physical.width.mm', 'Physical width', '200', 'short c')}
+      <Row label="Physical size" title={held ?? 'Leave blank for 200 mm wide, with the height from the aspect ratio'}>
+        {field('display.physical.width.mm', 'Physical width', '200', 'short c', game && String(game.widthMm), off)}
         <span className="x times">×</span>
-        {field('display.physical.height.mm', 'Physical height', 'auto', 'short c')}
+        {field('display.physical.height.mm', 'Physical height', 'auto', 'short c', game && String(game.heightMm), off)}
         <span className="unit">mm</span>
         <span className="x">or</span>
-        {field('display.ppi', 'Pixels per inch', 'auto', 'short c')}
+        {field('display.ppi', 'Pixels per inch', 'auto', 'short c', game && '', off)}
         <span className="unit">ppi</span>
         <Changed keys={['display.physical.width.mm', 'display.physical.height.mm', 'display.ppi']} pending={pending} />
       </Row>
@@ -133,11 +142,26 @@ export function CarPlayPage({ state, backend, settings }: { state: AppState; bac
           ['bottom', 'Bottom'],
         ])}
       </Row>
-      <Row label="Driver side" title="The side the driver sits on: CarPlay puts its dock and controls there">
-        {choice('display.right.hand.drive', 'Driver side', 'false', [
-          ['false', 'Left'],
-          ['true', 'Right'],
-        ])}
+      <Row
+        label="Driver side"
+        title={
+          sideFromGame
+            ? "The game sets the driver side through ChairPlay Bridge. Choose a dock other than Auto to set your own."
+            : 'The side the driver sits on: CarPlay puts its dock and controls there'
+        }
+      >
+        {choice(
+          'display.right.hand.drive',
+          'Driver side',
+          'false',
+          [
+            ['false', 'Left'],
+            ['true', 'Right'],
+          ],
+          undefined,
+          undefined,
+          sideFromGame,
+        )}
       </Row>
       <Row label="Outside safe area" title="What CarPlay draws outside the safe area (drawUIOutsideSafeArea)">
         {choice('display.safe.draw.outside', 'Outside safe area', 'true', [

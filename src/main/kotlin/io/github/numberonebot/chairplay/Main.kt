@@ -120,7 +120,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     val appControls = AppControls(bindings, audio.volume, driving, config, altView, touchSender, active::get, ::screenshots, reconnect = {
         log("reconnecting at the user's request")
         title.reconnect()
-        audio.fadeOut()
+        audio.reconnecting(config)
         sessionDropped.get()()
         reconnect()
     }) { controlsChanged.get()() }.apply { fullscreen = window::toggleFullscreen; carPlayScreen = audio.bridgeScreen::carPlay; carScreen = audio.bridgeScreen::carButton; carScreenToggle = audio.bridgeScreen::toggle }

@@ -1,5 +1,6 @@
 package io.github.numberonebot.chairplay.ui
 
+import io.github.numberonebot.chairplay.config.GameDisplays
 import io.github.numberonebot.chairplay.config.SettingsFile
 import io.github.numberonebot.chairplay.config.SetupStore
 import io.github.numberonebot.chairplay.config.WindowSize
@@ -49,11 +50,12 @@ abstract class UiControllerFixture {
         systemVersion: () -> String = { "Windows 11 24H2 (build 26300)" },
         gpsApplied: () -> String? = { null },
         platform: UiPlatform = UiPlatform("windows", listOf("usbGps", "gameBridge", "globalKeyboard", "location"), listOf()),
+        game: GameDisplays = GameDisplays.NONE,
     ): UiController {
         Files.writeString(file, settings)
         val values = SettingsFile(file).read()
         val model = UiModel(!values["wifi.ssid"].isNullOrBlank(), autoconnect, autoshow = true)
-        val setup = SetupInfo(dir.resolve("offline-mfi"), FirewallStatus.MISSING, "netsh advfirewall ...", file, 1280, 720)
+        val setup = SetupInfo(dir.resolve("offline-mfi"), FirewallStatus.MISSING, "netsh advfirewall ...", file, 1280, 720, game)
         return UiController(SettingsFile(file), model, setup, object : UiActions {
             override fun connect() {
                 connects.incrementAndGet()

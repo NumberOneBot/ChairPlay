@@ -15,8 +15,8 @@ private const val THEME_POLL_SECONDS = 5L
 /**
  * CarPlay's light or dark look: it goes out once a session is active ([send]), and again when the CarPlay page saves
  * another theme ([saved]), as a car's headlights turn CarPlay dark while it runs; with display.theme=system a change of
- * the system's theme ([systemDark]) follows, looked at on [watch]. A game's look ([game]) is over all of them while it
- * gives one. The sends go through [touchSender] to the [active] link.
+ * the system's theme ([systemDark]) follows, looked at on [watch]. A game's look ([game]) takes the system's place
+ * while it gives one. The sends go through [touchSender] to the [active] link.
  */
 internal class CarPlayTheme(
     theme: Theme,
@@ -39,8 +39,13 @@ internal class CarPlayTheme(
         }, THEME_POLL_SECONDS, THEME_POLL_SECONDS, TimeUnit.SECONDS)
     }
 
-    /** The look the game or else the theme calls for now; null leaves it to the phone. */
-    private fun night(): Boolean? = gameDark.get() ?: nightMode(theme.get(), systemDark)
+    /**
+     * The look the theme calls for now; null leaves it to the phone. A game's look (a truck's low beams) takes the
+     * system's place only while the theme is System (owner, 2026-12-08): Light, Dark and Phone keep theirs.
+     */
+    private fun night(): Boolean? = theme.get().let { set ->
+        (if (set == Theme.SYSTEM) gameDark.get() else null) ?: nightMode(set, systemDark)
+    }
 
     /** Tells [link]'s phone the look the game or the theme calls for now. */
     fun send(link: PhoneLink) {

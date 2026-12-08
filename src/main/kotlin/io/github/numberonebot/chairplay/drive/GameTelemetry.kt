@@ -18,8 +18,11 @@ internal class GameTelemetry(private val open: () -> TelemetryInput, private val
     val pause = BridgePause()
     val touch = BridgeTouch()
 
-    /** Hears the game's car display once per change, on the window loop: the app puts it in force and reconnects. */
-    @Volatile var display: (CarDisplay) -> Unit = {}
+    /**
+     * Hears the game's car display once per change, on the window loop: the app puts it in force and reconnects; null
+     * once when a record gives none (the game gone), and the app holds it no more.
+     */
+    @Volatile var display: (CarDisplay?) -> Unit = {}
     /** Hears the game's look once per change, on the window loop: dark or light, null as the game gives it back. */
     @Volatile var theme: (Boolean?) -> Unit = {}
     // The car display and the look the game sent last; the window loop's thread only.
@@ -52,9 +55,10 @@ internal class GameTelemetry(private val open: () -> TelemetryInput, private val
         // As the knob: a record without them or a game quiet for half a second lifts the finger and gives the look back.
         touch.update(fresh?.touch)
         dark(fresh?.dark)
-        fresh?.display?.takeIf { it != lastDisplay }?.let {
-            lastDisplay = it
-            display(it)
+        val given = fresh?.display
+        if (given != lastDisplay) {
+            lastDisplay = given
+            display(given)
         }
         return said
     }
@@ -72,7 +76,7 @@ internal class GameTelemetry(private val open: () -> TelemetryInput, private val
         else -> DriveControl.GAMEPAD_POLL_SECONDS
     }
 
-    /** bridge.telemetry off: the file closes, and the knob, the finger and the look the game held are let go. */
+    /** bridge.telemetry off: the file closes, and the knob, the finger, the look and the display the game held are let go. */
     fun close() {
         synchronized(lock) {
             reader?.close()
@@ -82,6 +86,10 @@ internal class GameTelemetry(private val open: () -> TelemetryInput, private val
         controls.update(null)
         touch.update(null)
         dark(null)
+        if (lastDisplay != null) {
+            lastDisplay = null
+            display(null)
+        }
     }
 
     private fun dark(dark: Boolean?) {

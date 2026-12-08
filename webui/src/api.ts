@@ -1,6 +1,8 @@
 // The app's API (UiServer.kt): what it sends and takes, and what the screens need from it; the client is apiClient.ts.
-import type { TrackAction, TrackState } from './gps/trackApi'
-import type { GpsBackend, GpsOutput, UsbSetupView } from './gpsApi'
+import type { DisplayState } from './displayApi'
+import type { TrackAction } from './gps/trackApi'
+import type { GpsBackend } from './gpsApi'
+import type { GpsState } from './gpsState'
 import type { PlatformState } from './i18n/platform'
 import type { InputBackend } from './inputApi'
 import type { SupportBackend, SupportState } from './supportApi'
@@ -91,35 +93,6 @@ export interface BuildCommit {
   date: string
 }
 
-/** The GPS car as the GPS page shows it, and what the iPhone takes from it. */
-export interface GpsState {
-  /** Latitude and longitude; null until the car has a start. */
-  position: [number, number] | null
-  /** Degrees, 0 north, 90 east. */
-  heading: number
-  /** km/h. */
-  speed: number
-  rpm: number
-  /** 'D1' to 'D5', or 'R'. */
-  gear: string
-  /** The pedals, from 0 to 1. */
-  throttle: number
-  brake: number
-  /** Drive mode: the arrows drive the car. */
-  keyboard: boolean
-  gamepad: boolean
-  /** The iPhone asked for the position in this connection. */
-  listening: boolean
-  /** The sentences it asked for: GGA, RMC, PASCD; null before it asked. */
-  sentences: string[] | null
-  /** Position updates sent in this connection. */
-  sent: number
-  /** The output: method, saved switch, availability, operation (gpsApi.ts); absent from an app before USB GPS. */
-  output?: GpsOutput
-  usbSetup?: UsbSetupView
-  /** The recording track playback has loaded (gps/trackApi.ts); null or absent while none is. */
-  track?: TrackState | null
-}
 
 /** A window is available while its feature is on; only then can it be shown or hidden. */
 export interface WindowState {
@@ -127,7 +100,7 @@ export interface WindowState {
   visible: boolean
 }
 
-export interface AppState extends SupportState, PlatformState {
+export interface AppState extends SupportState, PlatformState, DisplayState {
   bufferedAudio: {
     state: 'loading' | 'playing' | 'paused' | 'empty'; seconds: number; bytes: number
     multichannelOutput?: 'surround' | 'downmix'
@@ -236,6 +209,7 @@ export interface SettingsData {
 }
 
 export type { ActionKeys, ControlsData } from './inputApi'
+export type { GpsState } from './gpsState'
 
 export type SaveOutcome = { ok: true; applies: Record<string, Applies> } | { ok: false; errors: Record<string, string> }
 

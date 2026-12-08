@@ -176,20 +176,21 @@ class DrivingBridgeControlsTest {
     }
 
     // A game's car display goes to the app once per change, of its driving side or dock alone too, the GPS on or off:
-    // the app reconnects for each.
+    // the app reconnects for each. A record without one (the game gone, or Bridge's own for the preview's mouse) tells
+    // null once, and the display after it is told again.
     @Test
-    fun `a game's car display is told once per change`() {
-        val shown = mutableListOf<CarDisplay>()
+    fun `a game's car display is told once per change, and its end once`() {
+        val shown = mutableListOf<CarDisplay?>()
         val driving = driving(on.copy(enabled = false)).also { it.carDisplay = { display -> shown += display } }.found()
         val small = CarDisplay(800, 480, 180, rightHandDrive = false, dock = Dock.AUTO)
         val large = CarDisplay(1280, 720, 300, rightHandDrive = false, dock = Dock.AUTO)
         val docked = large.copy(rightHandDrive = true, dock = Dock.BOTTOM)
-        for ((counter, display) in listOf(small, small, large, docked).withIndex()) {
+        for ((counter, display) in listOf(small, small, large, docked, null, null, docked).withIndex()) {
             source.record = record(counter + 2).copy(display = display)
             driving.step()
         }
 
-        assertEquals(listOf(small, large, docked), shown)
+        assertEquals(listOf(small, large, docked, null, docked), shown)
     }
 
     private companion object {

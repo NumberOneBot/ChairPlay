@@ -1,5 +1,6 @@
 package io.github.numberonebot.chairplay.ui
 
+import io.github.numberonebot.chairplay.config.GameDisplays
 import io.github.numberonebot.chairplay.config.WindowSize
 import io.github.numberonebot.chairplay.gps.GpsCommands
 import io.github.numberonebot.chairplay.platform.LocationResult
@@ -133,6 +134,8 @@ data class SetupInfo(
     val settingsFile: Path,
     val displayWidth: Int,
     val displayHeight: Int,
+    /** A game's car display in force over display.* (DesktopConfig.takeGameDisplay), and whether the game still gives it. */
+    val game: GameDisplays = GameDisplays.NONE,
 )
 
 /** The sound devices by the names audio.output and audio.input match against. */

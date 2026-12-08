@@ -233,7 +233,7 @@ class UiController(
             "demo" to demo?.let { mapOf("playing" to it.playing, "available" to it.available) },
             "gps" to gps?.invoke(),
             "bufferedAudio" to bufferedAudio(),
-            "embedded" to embedded,
+            "embedded" to embedded, "gameDisplay" to setup.game.gameDisplay()?.state(setup.game.gameDisplayHeld()),
             "wifi" to wifiState(values),
             "windows" to WINDOWS.associateWith { name ->
                 val window = windows[name]?.takeIf { it.available }

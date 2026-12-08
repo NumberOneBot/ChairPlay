@@ -62,10 +62,10 @@ class CarPlayThemeTest {
         assertEquals(listOf(true, false), link.nights)
     }
 
-    // A game's look (telemetry bits 11 and 12) over display.theme while it gives one, sent at once and once per change;
-    // given back, the setting's look is in force again, the system's too.
+    // A game's look (telemetry bits 11 and 12, a truck's low beams) takes the system's place while display.theme is
+    // system and the game gives one (owner, 2026-12-08), sent at once and once per change; Light and Dark keep theirs.
     @Test
-    fun `a game's theme holds over the setting until given back`() {
+    fun `a game's theme holds over the system's until given back, and never over Light or Dark`() {
         val shell = FakeShell(dark = false)
         val link = FakeLink()
         val theme = CarPlayTheme(Theme.SYSTEM, watch, touchSender, AtomicReference<PhoneLink?>(link)::get, shell::appsDark)
@@ -79,13 +79,13 @@ class CarPlayThemeTest {
         theme.game(null)
         touchSender.submit {}.get(5, TimeUnit.SECONDS)
 
-        assertEquals(listOf(false, true, false, true, false, true), link.nights)
+        assertEquals(listOf(false, true, false, true), link.nights)
     }
 
     @Test
-    fun `a session that starts while a game holds the theme gets the game's`() {
+    fun `a session that starts while a game holds the theme gets the game's, with the system's theme set`() {
         val active = AtomicReference<PhoneLink?>()
-        val theme = CarPlayTheme(Theme.PHONE, watch, touchSender, active::get, FakeShell(dark = false)::appsDark)
+        val theme = CarPlayTheme(Theme.SYSTEM, watch, touchSender, active::get, FakeShell(dark = false)::appsDark)
         theme.game(true)
         val link = FakeLink()
         active.set(link)
@@ -93,5 +93,16 @@ class CarPlayThemeTest {
         theme.send(link)
         touchSender.submit {}.get(5, TimeUnit.SECONDS)
         assertEquals(listOf(true), link.nights)
+    }
+
+    // Phone leaves the look to the iPhone: a game's is not sent either.
+    @Test
+    fun `the phone's theme ignores the game's`() {
+        val link = FakeLink()
+        val theme = CarPlayTheme(Theme.PHONE, watch, touchSender, AtomicReference<PhoneLink?>(link)::get, FakeShell(dark = false)::appsDark)
+        theme.game(true)
+        theme.send(link)
+        touchSender.submit {}.get(5, TimeUnit.SECONDS)
+        assertEquals(emptyList<Boolean>(), link.nights)
     }
 }

@@ -17,6 +17,7 @@ import java.io.File
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.Properties
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.io.path.name
 
@@ -33,7 +34,7 @@ fun mainWindowTitle(stream: WindowSize, status: String? = null): String =
  * written by the user, `identity.properties` generated on first use, and one file per iPhone
  * pairing in `pairings/`, the desktop counterpart of upstream's AirPlayPersistence.
  */
-class DesktopConfig private constructor(private val dir: Path, startedWith: DesktopConfig?) {
+class DesktopConfig private constructor(private val dir: Path, startedWith: DesktopConfig?) : GameDisplays {
     constructor(dir: Path) : this(dir, null)
 
     // As the app starts the file gains what it lacks; read again later ([now]), it is taken as it is.
@@ -85,9 +86,13 @@ class DesktopConfig private constructor(private val dir: Path, startedWith: Desk
 
     // A game's car display (takeGameDisplay), over display.* until the app restarts: never in the file or in [values].
     private val gameDisplay: AtomicReference<CarDisplay?> = startedWith?.gameDisplay ?: AtomicReference()
+    // Whether the game still gives it: the Display page holds its fields only then.
+    private val gameHeld: AtomicBoolean = startedWith?.gameHeld ?: AtomicBoolean()
 
     /** The CarPlay screen (display.*) and its window (window.*). */
-    internal val display = DisplaySettings(settings, gameDisplay.get())
+    // The game's display this reading was made with: current() reads again once another is taken.
+    private val readGame = gameDisplay.get()
+    internal val display = DisplaySettings(settings, readGame)
     val displayWidth = display.width
     val displayHeight = display.height
 
@@ -218,11 +223,31 @@ class DesktopConfig private constructor(private val dir: Path, startedWith: Desk
     /** The settings as settings.properties has them now, with this start's identity and pairings. */
     fun now(): DesktopConfig = DesktopConfig(dir, this)
 
+    /**
+     * This reading, or the file read again when a game's display was taken or dropped since: a connection read as it
+     * started gives the iPhone the screen the game asked for meanwhile.
+     */
+    fun current(): DesktopConfig = if (gameDisplay.get() == readGame) this else now()
+
+    /** The game's car display in force (takeGameDisplay), null without one. */
+    override fun gameDisplay(): CarDisplay? = gameDisplay.get()
+
+    override fun gameDisplayHeld(): Boolean = gameHeld.get()
+
     /** Puts a game's car [display] in force for the next connections; false when the file and it have it in force now. */
     fun takeGameDisplay(display: CarDisplay): Boolean {
+        gameHeld.set(true)
         if (now().display.shows(display)) return false
         gameDisplay.set(display)
         return true
+    }
+
+    /** The game gives its display no more: it stays in force, no longer held. */
+    fun leaveGameDisplay() = gameHeld.set(false)
+
+    override fun dropGameDisplay() {
+        gameDisplay.set(null)
+        gameHeld.set(false)
     }
 
     fun mfiDirectory(): File = dir.resolve("offline-mfi").toFile()

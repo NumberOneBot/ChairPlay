@@ -19,7 +19,28 @@ data class CarDisplay(
     val widthMm: Int,
     val rightHandDrive: Boolean? = null,
     val dock: Dock? = null,
-)
+) {
+    /** Its height in millimetres, from the width and the picture's aspect ratio, as /info would have it. */
+    val heightMm: Int get() = Math.round(widthMm * height.toDouble() / width).toInt()
+}
+
+/**
+ * A game's car display as the Display page sees it (DesktopConfig): in force until the app restarts or it is dropped,
+ * held (the page's fields off) while the game gives it, dropped when the page saves a display value of its own after.
+ */
+interface GameDisplays {
+    fun gameDisplay(): CarDisplay?
+    fun gameDisplayHeld(): Boolean
+    fun dropGameDisplay()
+
+    companion object {
+        val NONE = object : GameDisplays {
+            override fun gameDisplay(): CarDisplay? = null
+            override fun gameDisplayHeld() = false
+            override fun dropGameDisplay() {}
+        }
+    }
+}
 
 /** Upstream AirPlayDisplaySettings.DEFAULT_WIDTH_PHYSICAL_MM. */
 private const val DEFAULT_WIDTH_MM = 200
@@ -41,7 +62,7 @@ internal class DisplaySettings(settings: Properties, game: CarDisplay? = null) {
      * display.ppi, else upstream's 200 mm width. A missing height follows the aspect ratio, as /info would.
      */
     private val physicalMm: Pair<Int, Int> = if (game != null) {
-        game.widthMm to Math.round(game.widthMm * height.toDouble() / width).toInt()
+        game.widthMm to game.heightMm
     } else run {
         val ppi = settings.positiveSetting("display.ppi")
         val setWidthMm = settings.positiveSetting("display.physical.width.mm")
@@ -61,13 +82,20 @@ internal class DisplaySettings(settings: Properties, game: CarDisplay? = null) {
 
     /** Right-hand drive puts CarPlay's dock and controls on the right. */
     private val setRightHandDrive = settings.booleanSetting("display.right.hand.drive", false)
-    val rightHandDrive = game?.rightHandDrive ?: setRightHandDrive
 
     /** One view area over the whole screen carrying the dock edge; auto declares none, as before. */
     private val setDock: Dock = settings.choiceSetting(
         "display.dock", Dock.AUTO, mapOf("auto" to Dock.AUTO, "driver" to Dock.DRIVER, "bottom" to Dock.BOTTOM),
     )
-    private val dock: Dock = game?.dock ?: setDock
+
+    // A game's dock and driving side are in force only while display.dock is auto (owner, 2026-12-08): a dock of the
+    // file's own keeps its dock and side.
+    private fun gameDock(g: CarDisplay?): Dock? = g?.dock?.takeIf { setDock == Dock.AUTO }
+    private fun sideFor(g: CarDisplay?): Boolean = gameDock(g)?.let { g?.rightHandDrive } ?: setRightHandDrive
+    private fun dockFor(g: CarDisplay?): Dock = gameDock(g) ?: setDock
+
+    val rightHandDrive = sideFor(game)
+    private val dock: Dock = dockFor(game)
 
     /** Pixels at each edge CarPlay keeps its controls out of; all zero declares none, as before. */
     private val safe: Insets = Insets(
@@ -111,7 +139,7 @@ internal class DisplaySettings(settings: Properties, game: CarDisplay? = null) {
 
     /** Whether [display] would leave this screen as it is: its size, width in millimetres, driving side and dock. */
     fun shows(display: CarDisplay) =
-        CarDisplay(display.width, display.height, display.widthMm, display.rightHandDrive ?: setRightHandDrive, display.dock ?: setDock) ==
+        CarDisplay(display.width, display.height, display.widthMm, sideFor(display), dockFor(display)) ==
             CarDisplay(width, height, physicalMm.first, rightHandDrive, dock)
 
     /** The main screen as the iPhone is told of it. */

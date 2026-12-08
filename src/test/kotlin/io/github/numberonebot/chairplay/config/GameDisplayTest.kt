@@ -52,20 +52,59 @@ class GameDisplayTest {
         assertEquals(AirPlayInfoPlist.DOCK_EDGE_DRIVER_SIDE, config.airPlayNow().main.viewAreas!!.single().dockEdge)
     }
 
-    // An older record, without them, leaves the file's driving side and dock in force.
+    // Held while the game gives it; the game gone, still in force but no longer held, until dropped (the Display page saved
+    // a value of its own): then the file's is in force again (owner, 2026-12-08).
     @Test
-    fun `a display without driving side and dock keeps the file's`() {
+    fun `a game's display is held while the game gives it, and dropped for the file's`() {
+        val config = configWith("display.width=800", "display.height=480", "display.physical.width.mm=180")
+
+        config.takeGameDisplay(CarDisplay(1280, 720, 300))
+        assertTrue(config.gameDisplayHeld())
+        config.leaveGameDisplay()
+        assertFalse(config.gameDisplayHeld())
+        assertEquals(1280, config.now().display.width)
+        config.dropGameDisplay()
+        assertEquals(null, config.gameDisplay())
+        assertEquals(800, config.now().display.width)
+    }
+
+    // A connection reads the file once as it starts; a game's display taken before the iPhone asks for its screens is
+    // the one it gets (2026-12-08: ChairPlay started by Bridge told the iPhone 1280x720, the game's 2164x1184 a second late).
+    @Test
+    fun `a reading is current until a game's display is taken after it`() {
+        val config = configWith("display.width=800", "display.height=480", "display.physical.width.mm=180")
+        val reading = config.now()
+        assertTrue(reading.current() === reading)
+
+        config.takeGameDisplay(CarDisplay(2164, 1184, 355))
+
+        assertEquals(2164, reading.current().display.width)
+        assertTrue(reading.current().current().let { it.current() === it })
+    }
+
+    // The file's own dock (driver or bottom) keeps its dock and side over the game's (owner, 2026-12-08): the game's are
+    // in force only while display.dock is auto. An older record, without them, leaves the file's too.
+    @Test
+    fun `a dock of the file's own keeps its dock and driving side over the game's`() {
         val config = configWith(
             "display.width=800", "display.height=480", "display.physical.width.mm=180",
             "display.right.hand.drive=true", "display.dock=driver",
         )
 
         assertFalse(config.takeGameDisplay(CarDisplay(800, 480, 180)))
-        assertFalse(config.takeGameDisplay(CarDisplay(800, 480, 180, rightHandDrive = true, dock = Dock.DRIVER)))
-        assertTrue(config.takeGameDisplay(CarDisplay(800, 480, 180, rightHandDrive = false, dock = Dock.AUTO)))
-        assertTrue(config.takeGameDisplay(CarDisplay(1280, 720, 300)))
+        assertFalse(config.takeGameDisplay(CarDisplay(800, 480, 180, rightHandDrive = false, dock = Dock.BOTTOM)))
+        assertTrue(config.takeGameDisplay(CarDisplay(1280, 720, 300, rightHandDrive = false, dock = Dock.BOTTOM)))
         val next = config.airPlayNow()
         assertTrue(next.rightHandDrive)
         assertEquals(AirPlayInfoPlist.DOCK_EDGE_DRIVER_SIDE, next.main.viewAreas!!.single().dockEdge)
+    }
+
+    @Test
+    fun `with the file's dock auto, the game's dock and side are in force`() {
+        val config = configWith("display.width=800", "display.height=480", "display.physical.width.mm=180", "display.right.hand.drive=false")
+
+        assertTrue(config.takeGameDisplay(CarDisplay(800, 480, 180, rightHandDrive = true, dock = Dock.DRIVER)))
+        assertTrue(config.airPlayNow().rightHandDrive)
+        assertEquals(AirPlayInfoPlist.DOCK_EDGE_DRIVER_SIDE, config.airPlayNow().main.viewAreas!!.single().dockEdge)
     }
 }

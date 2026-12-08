@@ -33,15 +33,19 @@ export function Changed({ keys, pending }: { keys: readonly string[]; pending: P
 export function parts(settings: Settings, pending: Pending = NOTHING_PENDING) {
   const { value, error, save } = settings
   return {
-    /** A field for [key]; [placeholder] is what applies while it is blank. */
-    field: (key: string, label: string, placeholder: string, className = 'n') => (
+    /**
+     * A field for [key]; [placeholder] is what applies while it is blank; a game's value [shown] instead, off while the
+     * game still gives it ([off]).
+     */
+    field: (key: string, label: string, placeholder: string, className = 'n', shown?: string, off = false) => (
       <Field
         label={label}
         className={className}
-        value={value(key)}
+        value={shown ?? value(key)}
         placeholder={placeholder}
-        error={error(key)}
+        error={shown === undefined ? error(key) : undefined}
         testId={key}
+        disabled={off}
         onCommit={(text) => save({ [key]: text })}
       />
     ),
@@ -56,6 +60,7 @@ export function parts(settings: Settings, pending: Pending = NOTHING_PENDING) {
       options: readonly Choice[],
       className?: string,
       unit?: string,
+      disabled?: boolean,
     ) => (
       <>
         <Segmented
@@ -64,6 +69,7 @@ export function parts(settings: Settings, pending: Pending = NOTHING_PENDING) {
           value={value(key) || fallback}
           options={options}
           className={className}
+          disabled={disabled}
           onChange={(chosen) => save({ [key]: chosen })}
         />
         {unit && <span className="unit">{unit}</span>}
@@ -96,8 +102,12 @@ export function SizeRows(props: {
   after?: ReactNode
   /** To mark a changed size. */
   pending?: Pending
+  /** A game's size, shown instead of the settings ([held]), off while the game still gives it ([off]); [title] says why. */
+  held?: { width: number; height: number }
+  off?: boolean
+  title?: string
 }) {
-  const { settings, prefix, fallback } = props
+  const { settings, prefix, fallback, held, off = false } = props
   const { field } = parts(settings)
   const [widthKey, heightKey] = [`${prefix}.width`, `${prefix}.height`]
   const width = settings.value(widthKey) || String(fallback.width)
@@ -105,12 +115,13 @@ export function SizeRows(props: {
   const refused = settings.error(widthKey) || settings.error(heightKey)
   return (
     <>
-      <Row label="Size">
+      <Row label="Size" title={props.title}>
         <Segmented
           label="Size"
           testId={`${prefix}-size`}
           columns={props.columns}
-          value={refused ? '' : `${width}x${height}`}
+          disabled={off}
+          value={refused ? '' : held ? `${held.width}x${held.height}` : `${width}x${height}`}
           options={props.presets.map(([w, h]) => [`${w}x${h}`, `${w}×${h}`])}
           onChange={(preset) => {
             const [presetWidth, presetHeight] = preset.split('x')
@@ -118,10 +129,10 @@ export function SizeRows(props: {
           }}
         />
       </Row>
-      <Row>
-        {field(widthKey, 'Width', String(fallback.width), 'short c')}
+      <Row title={props.title}>
+        {field(widthKey, 'Width', String(fallback.width), 'short c', held && String(held.width), off)}
         <span className="x times">×</span>
-        {field(heightKey, 'Height', String(fallback.height), 'short c')}
+        {field(heightKey, 'Height', String(fallback.height), 'short c', held && String(held.height), off)}
         <span className="unit">px</span>
         <Changed keys={[widthKey, heightKey]} pending={props.pending ?? NOTHING_PENDING} />
         {props.after}

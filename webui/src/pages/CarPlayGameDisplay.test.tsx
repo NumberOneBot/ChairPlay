@@ -1,0 +1,77 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it } from 'vitest'
+import { Shell } from '../shell/Shell'
+import { appState, control } from '../testing'
+import { FakeBackend } from '../fakeBackend'
+
+afterEach(cleanup)
+
+/** The shell on the CarPlay page, once the settings are in; [values] over the fake backend's settings. */
+async function carplay(state = appState({ phase: 'active', canShowCarPlay: true }), values: Record<string, string> = {}) {
+  const backend = new FakeBackend()
+  Object.assign(backend.data.values, values)
+  render(<Shell state={state} backend={backend} />)
+  await screen.findAllByRole('textbox')
+  fireEvent.click(screen.getByTestId('tab-carplay'))
+}
+
+const field = (key: string) => control(key, 'textbox') as HTMLInputElement
+const presets = () =>
+  ['1280x720', '1920x720', '800x480'].map((size) => control(`display-size-${size}`, 'radio').getAttribute('aria-checked'))
+
+describe('CarPlay page, a game\'s car display', () => {
+  it('shows the game\'s size and millimetres in the fields, held, with no preset chosen', async () => {
+    await carplay(
+      appState({
+        phase: 'active',
+        canShowCarPlay: true,
+        gameDisplay: { width: 2160, height: 1182, widthMm: 355, heightMm: 194, rightHandDrive: null, dock: null, held: true },
+      }),
+    )
+
+    expect([field('display.width').value, field('display.height').value]).toEqual(['2160', '1182'])
+    expect([field('display.physical.width.mm').value, field('display.physical.height.mm').value]).toEqual(['355', '194'])
+    for (const key of ['display.width', 'display.height', 'display.physical.width.mm', 'display.physical.height.mm', 'display.ppi']) {
+      expect(field(key).disabled).toBe(true)
+    }
+    expect(presets()).toEqual(['false', 'false', 'false'])
+  })
+
+  const driving = (dock: 'driver' | 'bottom' | null, held = true) =>
+    appState({
+      phase: 'active',
+      canShowCarPlay: true,
+      gameDisplay: { width: 2160, height: 1182, widthMm: 355, heightMm: 194, rightHandDrive: true, dock, held },
+    })
+
+  it("opens the fields once the game is gone, still showing the game's display, no preset chosen", async () => {
+    await carplay(driving('driver', false))
+
+    expect(field('display.width').value).toBe('2160')
+    for (const key of ['display.width', 'display.physical.width.mm', 'display.ppi']) expect(field(key).disabled).toBe(false)
+    expect(presets()).toEqual(['false', 'false', 'false'])
+    expect(sides()).toEqual([false, false])
+  })
+  const sides = () => ['false', 'true'].map((side) => (control(`display.right.hand.drive-${side}`, 'radio') as HTMLButtonElement).disabled)
+
+  it("holds the driver side while the game's dock is in force, its own dock auto", async () => {
+    await carplay(driving('driver'))
+    expect(sides()).toEqual([true, true])
+  })
+
+  it('leaves the driver side open with a dock of its own, or a game that gives none', async () => {
+    await carplay(driving('bottom'), { 'display.dock': 'driver' })
+    expect(sides()).toEqual([false, false])
+    cleanup()
+    await carplay(driving(null))
+    expect(sides()).toEqual([false, false])
+  })
+
+  it('shows the settings, open, without one', async () => {
+    await carplay()
+
+    expect(field('display.width').disabled).toBe(false)
+    expect(field('display.physical.width.mm').disabled).toBe(false)
+    expect(presets()[0]).toBe('true')
+  })
+})

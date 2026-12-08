@@ -164,8 +164,12 @@ class WirelessBootstrap internal constructor(
             val airPlay = stack.own(AirPlayListener(
                 listOf(host) + info.hostAddresses.filter { it != host },
                 sessionConfig.port,
-                { socket -> AirPlaySession(socket, sessionConfig.copy(port = socket.localPort), config.identity, config.pairings,
-                    parts.mfi, sessions, media) },
+                { socket ->
+                    // A game's display taken since the reading (Bridge starts ChairPlay as the game drives): the iPhone gets it.
+                    val reading = now.current()
+                    val screens = if (reading === now) sessionConfig else CarPlayConfig.airPlayNow(config, reading).copy(btMac = radio)
+                    AirPlaySession(socket, screens.copy(port = socket.localPort), config.identity, config.pairings, parts.mfi, sessions, media)
+                },
                 { failed(stack, it) },
             ))
             val advertised = sessionConfig.copy(port = airPlay.start())

@@ -10,23 +10,6 @@ import java.nio.ByteBuffer
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
-/** Sees each decoded picture of a screen stream before its window takes it, and when the stream starts and stops. */
-interface FrameTap {
-    /** On the decoder's thread; [frame]'s planes are valid only during the call, and the tap never releases it. */
-    fun frame(screen: ScreenKind, frame: DecodedFrame)
-    fun active(screen: ScreenKind, active: Boolean)
-
-    /** Gives the tap a way to ask the phone for a new picture of the main screen; it may be called from any thread. */
-    fun attach(requestPicture: () -> Unit) {}
-
-    companion object {
-        val NONE: FrameTap = object : FrameTap {
-            override fun frame(screen: ScreenKind, frame: DecodedFrame) {}
-            override fun active(screen: ScreenKind, active: Boolean) {}
-        }
-    }
-}
-
 /**
  * Publishes the main CarPlay screen for games while [enabled] (bridge.picture). The decoder's thread converts each
  * picture into one of two BGRA buffers and leaves it for the worker, taking back the one still waiting if there is one:
@@ -45,34 +28,24 @@ internal class FrameOutput(
     private val worker: (Runnable) -> Thread = ::daemon,
     /** A fresh converter for each time sharing turns on. */
     private val converters: () -> PictureConverter = ::BgraConverter,
+    /** The splash at a size, as BGRA ([Splash]). */
+    private val splash: (Int, Int) -> ByteBuffer = Splash::picture,
 ) : FrameTap, Closeable {
-    /** One converted picture: written by the decoder's thread, then read by the worker, never both at once. */
-    private class Slot {
-        var buffer: ByteBuffer? = null
-        var width = 0
-        var height = 0
-
-        fun fill(frame: DecodedFrame, converter: PictureConverter): Slot {
-            val size = frame.width * frame.height * 4
-            val out = buffer?.takeIf { it.capacity() == size } ?: ByteBuffer.allocateDirect(size).also { buffer = it }
-            converter.convert(frame, out)
-            width = frame.width
-            height = frame.height
-            return this
-        }
-    }
-
     // Guards the hand-off between the decoder's thread and the worker; nobody holds it during a conversion or a call.
     private val lock = ReentrantLock()
     private val wake = lock.newCondition()
-    private val free = ArrayList<Slot>(2)
-    private var pending: Slot? = null
+    private val free = ArrayList<FrameSlot>(2)
+    private var pending: FrameSlot? = null
     private var running = false
     private var streamStopped = false
     private var failure: String? = null
     // Whose screen a game shows ([screen]), and whether the worker has still to write it.
     private var screenShown = BridgeScreen.CARPLAY
     private var screenDue = false
+    // ChairPlay's own reconnect over CarPlay's picture: the stream's end shows the splash in place of waiting.
+    private var splashWanted = false
+    // Till the next stream starts: the old one's late pictures are not shown over the splash.
+    @Volatile private var splashHold = false
 
     // Keeps a conversion off the converter and buffers while sharing turns on or off.
     private val convertLock = Any()
@@ -86,6 +59,7 @@ internal class FrameOutput(
     private var sinkOpen = false
     private var lastPicture: Long? = null
     private var frozen = false
+    private var splashAt: Long? = null
 
     private val toggleLock = Any()
     private var thread: Thread? = null
@@ -112,7 +86,8 @@ internal class FrameOutput(
     }
 
     override fun frame(screen: ScreenKind, frame: DecodedFrame) {
-        if (screen != ScreenKind.MAIN || !publishing) return
+        // The old session's pictures, which come for seconds after a reconnect cleared it, leave the splash.
+        if (screen != ScreenKind.MAIN || !publishing || splashHold) return
         synchronized(convertLock) {
             val converter = converter
             if (!publishing || converter == null) return
@@ -142,9 +117,21 @@ internal class FrameOutput(
         }
     }
 
+    /**
+     * ChairPlay connects again of its own (a reconnect asked for, a game's display taken; owner, 2026-12-08): while a
+     * game's car screen shows CarPlay's picture, the stream's end shows the splash until CarPlay's next picture.
+     */
+    fun reconnecting() {
+        lock.withLock {
+            splashWanted = publishing && streamActive && screenShown == BridgeScreen.CARPLAY
+            splashHold = splashWanted
+        }
+    }
+
     override fun active(screen: ScreenKind, active: Boolean) {
         if (screen != ScreenKind.MAIN) return
         streamActive = active
+        if (active) splashHold = false
         if (active || !publishing) return
         lock.withLock {
             pending?.let { free += it }
@@ -159,10 +146,11 @@ internal class FrameOutput(
      * the waiting picture, or marks an old one frozen. False once the loop is to end.
      */
     internal fun pass(waitNanos: Long = WAKE_NANOS): Boolean {
-        val job: Slot?
+        val job: FrameSlot?
         val stopped: Boolean
         val failed: String?
         val screen: Int?
+        val showSplash: Boolean
         lock.withLock {
             var left = waitNanos
             while (running && pending == null && !streamStopped && failure == null && !screenDue && left > 0) {
@@ -171,6 +159,8 @@ internal class FrameOutput(
             if (!running) return false
             failed = failure.also { failure = null }
             stopped = streamStopped.also { streamStopped = false }
+            showSplash = stopped && splashWanted
+            if (stopped) splashWanted = false
             job = pending.also { pending = null }
             screen = screenShown.takeIf { screenDue }
             screenDue = false
@@ -179,16 +169,20 @@ internal class FrameOutput(
             if (failed != null) return fail(failed)
             screen?.let(sink::screen)
             if (stopped) {
-                sink.state(WAITING)
                 lastPicture = null
+                // A splash showing stays through the stream's other stops, till CarPlay's picture or its 30 s.
+                if (showSplash) splash()?.let { return fail(it) } else if (splashAt == null) sink.state(WAITING)
             }
             if (job != null) {
                 val error = sink.publish(checkNotNull(job.buffer), job.width, job.height, scaled(job.width, job.height))
                 if (error != null) return fail(error)
                 lastPicture = nanoTime()
                 frozen = false
+                splashAt = null
             } else if (!stopped) {
                 freezeIfOld()
+                // CarPlay not back in 30 s: the car's own screen again, as without the splash.
+                splashAt?.takeIf { nanoTime() - it > SPLASH_NANOS }?.let { sink.state(WAITING); splashAt = null }
             }
             return true
         } catch (e: Throwable) {
@@ -197,6 +191,16 @@ internal class FrameOutput(
         } finally {
             if (job != null) lock.withLock { free += job }
         }
+    }
+
+    /** Publishes the splash at the display's size as a still picture; the sink's error, or null. */
+    private fun splash(): String? {
+        val size = screen()
+        sink.publish(splash(size.width, size.height), size.width, size.height, scaled(size.width, size.height))?.let { return it }
+        sink.state(FROZEN)
+        frozen = true
+        splashAt = nanoTime()
+        return null
     }
 
     private fun freezeIfOld() {
@@ -248,8 +252,8 @@ internal class FrameOutput(
             converter = converters()
             lock.withLock {
                 free.clear()
-                free += Slot()
-                free += Slot()
+                free += FrameSlot()
+                free += FrameSlot()
                 pending = null
                 streamStopped = false
                 failure = null
@@ -288,5 +292,6 @@ internal class FrameOutput(
         private const val FROZEN = 3
         private const val WAKE_NANOS = 500_000_000L
         private const val FROZEN_NANOS = 1_000_000_000L
+        private const val SPLASH_NANOS = 30_000_000_000L
     }
 }

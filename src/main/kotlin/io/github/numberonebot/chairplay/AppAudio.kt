@@ -54,6 +54,14 @@ internal class AppAudio(dir: Path, config: DesktopConfig, private val window: Vi
     /** Fades the sound out as long as the music fades in, for a reconnect or a close. */
     fun fadeOut() = renderer.fadeOut()
 
+    /** ChairPlay connects again of its own: the sound fades out, and a game's car screen showing CarPlay shows the splash. */
+    fun reconnecting(config: DesktopConfig) {
+        fadeOut()
+        // The display the next connection runs with (a game's taken since): the splash at its size, its safe area too.
+        runCatching { config.now() }.onSuccess { display.set(it.display) }
+        frameOutput.reconnecting()
+    }
+
     /**
      * The app closes: the sound fades out, and the shared picture closes at once (state 0 for a game), not after the
      * seconds the session takes to end.

@@ -136,7 +136,7 @@ class ChairPlayUi(
             firewallCommands = Platforms.current.firewall.hint(CarPlayConfig.PORT, config.uiServer.firewallPort),
             settingsFile = dir.resolve(DesktopConfig.SETTINGS_FILE),
             displayWidth = config.displayWidth,
-            displayHeight = config.displayHeight,
+            displayHeight = config.displayHeight, game = config,
         ),
         actions,
         log,

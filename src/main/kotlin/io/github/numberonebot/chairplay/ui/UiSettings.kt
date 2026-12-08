@@ -121,6 +121,7 @@ internal class UiSettings(
         val applies = normalized.keys.associateWith { if (it in EditableSettings.keys) appliesName(EditableSettings.applies(it)) else "now" }
         if (saved.isNotEmpty()) log("settings saved: ${saved.keys.joinToString()}")
         saved["ui.autoshow"]?.let { model.setAutoshow(it == "true") }
+        setup.game.saved(saved)
         if (saved.isNotEmpty()) onSaved(saved)
         updatePending()
         val now = values

@@ -71,16 +71,18 @@ internal class AppControls(
                 touchSender.execute { gameTouches.poll()?.let { active()?.control?.touch(listOf(it)) } }
             }
         }
-        // A game's car display, sent as its driving starts, holds until the app restarts; a session running takes it
-        // at once, through a reconnect (owner, 2026-11-24).
+        // A game's car display, sent as its driving starts, holds until the app restarts or a value of the page's own
+        // drops it; a session running takes it at once, through a reconnect (owner, 2026-11-24). The game gone, it stays
+        // in force, no longer held (owner, 2026-12-08).
         driving.carDisplay = { display ->
-            if (config.takeGameDisplay(display)) {
+            if (display == null) config.leaveGameDisplay() else if (config.takeGameDisplay(display)) {
                 val side = display.rightHandDrive?.let { if (it) "right" else "left" } ?: "as set"
                 val dock = display.dock?.name?.lowercase() ?: "as set"
                 log("CarPlay display from the game: ${display.width}x${display.height} px, ${display.widthMm} mm wide, " +
                     "driver side $side, dock $dock")
                 if (active() != null) send(Control.Reconnect)
             }
+            changed()  // the Display page holds its fields, or opens them, at once
         }
     }
 
