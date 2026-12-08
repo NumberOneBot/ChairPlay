@@ -30,6 +30,8 @@ internal class WindowLoop(private val owner: VideoWindow) {
     private val h = IntArray(1)
     private var overlayOpen = false
     private var topLayerOpen = false
+    // A pass found the context would not take (the PC asleep, a driver reset); the next that takes builds the GL afresh.
+    private var contextLost = false
     private var closeWatch: CloseWatch? = null
 
     /** Creates the window, hidden until it is in place, with its own GL context. GLFW is initialised. */
@@ -94,52 +96,6 @@ internal class WindowLoop(private val owner: VideoWindow) {
         child?.attach(hooks.nativeHandle(window))
     }
 
-    private fun limitSize(window: Long): Unit = with(owner) {
-        val min = minSize ?: return@with
-        val scale = FloatArray(1)
-        glfwGetWindowContentScale(window, scale, null)
-        val size = windowSizeLimit(min, aspect, stream, scale[0], minScales)
-        glfwSetWindowSizeLimits(window, size.width, size.height, GLFW_DONT_CARE, GLFW_DONT_CARE)
-        minimumSize = Size(size.width, size.height)
-    }
-
-    /** [VideoWindow.setStream] on the GL thread: the new picture's shape and smallest size, and the window's size for it. */
-    private fun applyStream(window: Long, size: WindowSize): Unit = with(owner) {
-        val old = stream
-        stream = size
-        if (size == old) return@with
-        val w = IntArray(1)
-        val h = IntArray(1)
-        glfwGetWindowSize(window, w, h)
-        val wasActual = old != null && w[0] == old.width && h[0] == old.height
-        if (aspect != null) {
-            aspect = size
-            glfwSetWindowAspectRatio(window, size.width, size.height)
-        }
-        limitSize(window)
-        // A maximized window keeps filling the screen.
-        if (glfwGetWindowMonitor(window) != 0L || glfwGetWindowAttrib(window, GLFW_MAXIMIZED) == GLFW_TRUE) return@with
-        when {
-            wasActual -> glfwSetWindowSize(window, size.width, size.height)
-            aspect != null -> WindowSize(w[0], h[0]).fittedTo(size).let { glfwSetWindowSize(window, it.width, it.height) }
-        }
-    }
-
-    private fun applyShown(window: Long, shown: Boolean): Unit = with(owner) {
-        if (shown) {
-            // A minimized window comes back too, not only a hidden one.
-            if (glfwGetWindowAttrib(window, GLFW_ICONIFIED) == GLFW_TRUE) glfwRestoreWindow(window)
-            glfwShowWindow(window)
-            glfwFocusWindow(window)
-        } else {
-            glfwHideWindow(window)
-        }
-        if (shown != visible) {
-            visible = shown
-            onVisibility(shown)
-        }
-    }
-
     // Set while a pass runs, so a repaint Windows asks for in the middle of one does not start another.
     private var stepping = false
 
@@ -158,7 +114,17 @@ internal class WindowLoop(private val owner: VideoWindow) {
         val window = handle
         if (glfwWindowShouldClose(window) || closing.get()) return@with false
         glfwMakeContextCurrent(window)
+        // GLFW leaves no context current when wglMakeCurrent fails: draw nothing then, not into nothing.
+        if (glfwGetCurrentContext() != window) return@with true.also { contextLost = true }
         GL.setCapabilities(capabilities)
+        // After a sleep the picture's objects drew it in wrong colors until a restart (2026-12-08): make them anew. The
+        // layers keep theirs: a layer's close is final (the HUD's ends its repaint timer).
+        if (contextLost) {
+            contextLost = false
+            this@WindowLoop.gl?.delete()
+            this@WindowLoop.gl = PictureGl(commands.ground(window, child?.covers == true))
+            picture = null
+        }
         val gl = checkNotNull(this@WindowLoop.gl)
         tracker?.let { gl.ground = commands.apply(window, it, uiShown = child?.covers == true, pageShown = childFade?.shown ?: (child?.covers == true)) }
         shownRequest.getAndSet(null)?.let { applyShown(window, it) }
