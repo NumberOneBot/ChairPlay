@@ -18,7 +18,8 @@ import java.util.concurrent.Executors
  * without a CORS preflight, and this server answers none.
  *
  * API: GET state and settings, POST settings ({"changes": {key: value}}), connect, reconnect, screen
- * ({"screen": "start" | "settings" | "carplay"}), window ({"name": "altscreen" | "controls", "visible": bool}), control
+ * ({"screen": "start" | "settings" | "carplay"}), window ({"name": "altscreen" | "controls" | "main", "visible": bool};
+ * main only comes forward, from the tray too), control
  * ({"action": "knob.select", "down": bool}, a button of the controls window), altscreen ({"content": "hud"}) and open
  * ({"place": "bluetooth"}, a Windows page by a name the app knows), open-in-browser (the default browser, by
  * [openBrowser], opens [url] or a listed address), and GET events, a stream of the state on every change.

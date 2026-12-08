@@ -132,7 +132,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     val theme = CarPlayTheme(config.theme, themeWatch, touchSender, active::get).also { driving.carTheme = it::game }
     val gps = AtomicReference<AppGps?>()
     // The windows the settings page's triggers and the menus show: the AltScreen's only while there is one.
-    val uiWindows = mapOf("altscreen" to altscreen.asUiWindow { altView.on }, "controls" to controlsWindow.asUiWindow())
+    val uiWindows = mapOf("altscreen" to altscreen.asUiWindow { altView.on }, "controls" to controlsWindow.asUiWindow(), "main" to windows.asUiWindow())
     val ui = ChairPlayUi(dir, config, { Platforms.current.firewall.check(CarPlayConfig.PORT, config.uiServer.firewallPort, appLog) }, object : UiActions {
         override fun connect() = Thread({
             lockReady.await()

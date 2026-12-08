@@ -27,6 +27,9 @@ internal class AppTray(private val main: VideoWindow, others: List<VideoWindow>)
         others.forEach { other -> other.commands.onMinimized = { minimized -> if (!minimized) windows.restored(other) } }
     }
 
+    /** Brings back what waits in the tray, as a menu item does before it shows its window. */
+    fun restore() = windows.restore()
+
     /** Adds or removes the icon; waits for it, so a window minimized after this goes to the tray. */
     @Synchronized
     fun enabled(on: Boolean) {

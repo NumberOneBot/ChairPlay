@@ -11,6 +11,19 @@ internal fun VideoWindow.asUiWindow(available: () -> Boolean = { true }) = objec
     override fun setShown(shown: Boolean) = this@asUiWindow.setShown(shown)
 }
 
+/**
+ * The main window for Bridge's buttons (POST window "main"): back from the tray or the taskbar, in front; never hidden.
+ * The page's state leaves it out, listing its own triggers' windows alone (UiController.WINDOWS).
+ */
+internal fun AppWindows.asUiWindow() = object : UiWindow {
+    override val visible get() = main.visible
+    override fun setShown(shown: Boolean) {
+        if (!shown) return
+        tray.restore()
+        main.setShown(true)
+    }
+}
+
 /** A window for its page's Actual size, which brings it to the picture it shows now; there while [available] says so. */
 internal fun VideoWindow.asUiMainWindow(available: () -> Boolean = { true }) = object : UiMainWindow {
     override val available get() = available()
