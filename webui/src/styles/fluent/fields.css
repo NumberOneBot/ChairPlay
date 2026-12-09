@@ -53,3 +53,10 @@
   box-shadow: inset 0 -1px 0 var(--f-accent);
 }
 
+
+/* The safe area's cross: rows as tall as these 26 px fields, 6 px between the top and bottom ones and the frame
+   (owner, 2026-12-09: they touched it) */
+:where(:root[data-skin='fluent']) .shell .safe {
+  grid-template-rows: 26px 26px 26px;
+  row-gap: 6px;
+}

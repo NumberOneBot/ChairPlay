@@ -1,5 +1,5 @@
 import type { AppState, Backend } from '../api'
-import { Group, Row, Switch } from '../shell/controls'
+import { Group, Message, Row, Switch } from '../shell/controls'
 import type { Settings } from '../shell/useSettings'
 import { ActualSize, Changed, parts, pendingOf, SafeArea, SizeRows } from './parts'
 
@@ -44,13 +44,18 @@ export function CarPlayPage({ state, backend, settings }: { state: AppState; bac
   const game = state.gameDisplay ?? undefined
   // While the game still gives its display, its fields are off (owner, 2026-12-08): the game gone, they open.
   const off = game?.held ?? false
-  const held = off ? 'The game sets this through ChairPlay Bridge. Close the game to set your own.' : undefined
+  const held = off ? 'Another app controls this through telemetry. Close that app to set your own.' : undefined
   // The game's dock and side are in force only while this dock is auto (owner, 2026-12-08): then the side is the game's.
   // The game's rounded corners over the file's while it gives them; a game that says nothing of them leaves the file's.
   const cornersFromGame = off && game?.roundedCorners === true
   const sideFromGame = off && !!game?.dock && game.rightHandDrive !== null && (settings.value('display.dock') || 'auto') === 'auto'
   return (
     <>
+      {/* The page says what the held controls' tooltips each say (owner, 2026-12-09). */}
+      {off && (
+        <Message tone="info" testId="game-holds-display" head="Another app controls some of these settings through telemetry."
+          text="Close that app to set your own." />
+      )}
       <Group title="Display" note={note(DISPLAY_KEYS)} />
       {/* Blank in the file: the size the app runs at, which is its default. */}
       <SizeRows

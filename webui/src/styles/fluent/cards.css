@@ -155,6 +155,11 @@
   background: var(--info-bg);
 }
 
+/* A notice above the page's first group, off any card: out to the cards' edges as the groups go (owner, 2026-12-09) */
+:where(:root[data-skin='fluent']) .shell .page-inner > .alert:not(.grp ~ .alert) {
+  margin-inline: -15px;
+}
+
 /* Pieces with a margin of their own, filled with the card: a notice's below it, Folders' sizes under its buttons */
 :where(:root[data-skin='fluent']) .shell .page-inner .alert {
   --margin-below: 10px;
