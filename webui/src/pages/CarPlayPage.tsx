@@ -46,6 +46,8 @@ export function CarPlayPage({ state, backend, settings }: { state: AppState; bac
   const off = game?.held ?? false
   const held = off ? 'The game sets this through ChairPlay Bridge. Close the game to set your own.' : undefined
   // The game's dock and side are in force only while this dock is auto (owner, 2026-12-08): then the side is the game's.
+  // The game's rounded corners over the file's while it gives them; a game that says nothing of them leaves the file's.
+  const cornersFromGame = off && game?.roundedCorners === true
   const sideFromGame = off && !!game?.dock && game.rightHandDrive !== null && (settings.value('display.dock') || 'auto') === 'auto'
   return (
     <>
@@ -169,11 +171,19 @@ export function CarPlayPage({ state, backend, settings }: { state: AppState; bac
           ['true', 'Wallpaper'],
         ])}
       </Row>
-      <Row label="Corners">
-        {choice('display.corners', 'Corners', 'square', [
-          ['square', 'Square'],
-          ['rounded', 'Rounded'],
-        ])}
+      <Row label="Corners" title={cornersFromGame ? held : undefined}>
+        {choice(
+          'display.corners',
+          'Corners',
+          'square',
+          [
+            ['square', 'Square'],
+            ['rounded', 'Rounded'],
+          ],
+          undefined,
+          undefined,
+          cornersFromGame,
+        )}
       </Row>
       <Row title="Show ChairPlay's button on the CarPlay home screen. It and Back on the home screen open these settings">
         {/* Blank in the file is on, as the app reads it. */}

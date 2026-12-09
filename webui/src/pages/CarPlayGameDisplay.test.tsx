@@ -67,6 +67,27 @@ describe('CarPlay page, a game\'s car display', () => {
     expect(sides()).toEqual([false, false])
   })
 
+  const corners = () =>
+    ['square', 'rounded'].map((choice) => {
+      const button = control(`display.corners-${choice}`, 'radio') as HTMLButtonElement
+      return [button.disabled, button.getAttribute('aria-checked')]
+    })
+
+  it("holds the corners while the game asks for rounded ones, and leaves the file's when it says nothing", async () => {
+    await carplay(
+      appState({
+        phase: 'active',
+        canShowCarPlay: true,
+        gameDisplay: { width: 1168, height: 560, widthMm: 223, heightMm: 107, rightHandDrive: false, dock: 'driver', roundedCorners: true, held: true },
+      }),
+      { 'display.corners': 'square' },
+    )
+    expect(corners().map(([disabled]) => disabled)).toEqual([true, true])
+    cleanup()
+    await carplay(driving('driver'), { 'display.corners': 'square' })
+    expect(corners()).toEqual([[false, 'true'], [false, 'false']])
+  })
+
   it('shows the settings, open, without one', async () => {
     await carplay()
 

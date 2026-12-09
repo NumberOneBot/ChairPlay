@@ -11,7 +11,8 @@ internal const val MM_PER_INCH = 25.4
 /**
  * A game's car display (telemetry flag bit 10): its CarPlay picture's size and its width in millimetres, over
  * display.width, display.height and the physical size until the app restarts; its driving side and dock over
- * display.right.hand.drive and display.dock, each null (an older record) to leave the setting's.
+ * display.right.hand.drive and display.dock, each null (an older record) to leave the setting's; [roundedCorners] true
+ * when the car's CarPlay has rounded corners, over display.corners, null when the game says nothing of them.
  */
 data class CarDisplay(
     val width: Int,
@@ -19,6 +20,7 @@ data class CarDisplay(
     val widthMm: Int,
     val rightHandDrive: Boolean? = null,
     val dock: Dock? = null,
+    val roundedCorners: Boolean? = null,
 ) {
     /** Its height in millimetres, from the width and the picture's aspect ratio, as /info would have it. */
     val heightMm: Int get() = Math.round(widthMm * height.toDouble() / width).toInt()
@@ -125,7 +127,12 @@ internal class DisplaySettings(settings: Properties, game: CarDisplay? = null) {
      * square (the default, as a window is rectangular): the picture fills the screen with right-angled corners
      * (mainDisplayCornerMasks); rounded leaves CarPlay's rounded corners.
      */
-    private val roundedCorners: Boolean = settings.choiceSetting("display.corners", false, mapOf("rounded" to true, "square" to false))
+    private val setRoundedCorners: Boolean =
+        settings.choiceSetting("display.corners", false, mapOf("rounded" to true, "square" to false))
+
+    // A game's rounded corners over the file's; a game that says nothing of them leaves the file's (owner, 2026-12-09).
+    private fun cornersFor(g: CarDisplay?): Boolean = g?.roundedCorners ?: setRoundedCorners
+    private val roundedCorners: Boolean = cornersFor(game)
 
     /**
      * display.touch, what the screen's touch can do, as /info's features and primaryInputDevice say it. With touch,
@@ -137,10 +144,10 @@ internal class DisplaySettings(settings: Properties, game: CarDisplay? = null) {
         "display.touch", TouchMode.NONE, mapOf("swipe" to TouchMode.SWIPE, "tap" to TouchMode.TAP, "none" to TouchMode.NONE),
     )
 
-    /** Whether [display] would leave this screen as it is: its size, width in millimetres, driving side and dock. */
+    /** Whether [display] would leave this screen as it is: its size, width in millimetres, driving side, dock and corners. */
     fun shows(display: CarDisplay) =
-        CarDisplay(display.width, display.height, display.widthMm, sideFor(display), dockFor(display)) ==
-            CarDisplay(width, height, physicalMm.first, rightHandDrive, dock)
+        CarDisplay(display.width, display.height, display.widthMm, sideFor(display), dockFor(display), cornersFor(display)) ==
+            CarDisplay(width, height, physicalMm.first, rightHandDrive, dock, roundedCorners)
 
     /** The main screen as the iPhone is told of it. */
     val screen = ScreenSpec(width, height, fps, physicalMm, safe, roundedCorners, dock, touch, safeAreaDrawOutside)

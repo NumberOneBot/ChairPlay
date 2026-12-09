@@ -5,18 +5,19 @@ import io.github.numberonebot.chairplay.config.GameDisplays
 
 /**
  * A game's car display as the CarPlay page shows it in place of the display settings; its driving side and dock
- * (display.dock's words) the page holds the driver side row by while its own dock is auto. Null ones: an older record.
+ * (display.dock's words) the page holds the driver side row by while its own dock is auto, and its rounded corners the
+ * page holds Corners by. Null ones: an older record, or no word on the corners.
  * [held]: the game still gives it, and the page's fields are off.
  */
 fun CarDisplay.state(held: Boolean) = mapOf(
     "width" to width, "height" to height, "widthMm" to widthMm, "heightMm" to heightMm,
-    "rightHandDrive" to rightHandDrive, "dock" to dock?.name?.lowercase(), "held" to held,
+    "rightHandDrive" to rightHandDrive, "dock" to dock?.name?.lowercase(), "roundedCorners" to roundedCorners, "held" to held,
 )
 
 /** The settings a game's car display stands in for. */
 private val GAME_DISPLAY_KEYS = setOf(
     "display.width", "display.height", "display.physical.width.mm", "display.physical.height.mm", "display.ppi",
-    "display.dock", "display.right.hand.drive",
+    "display.dock", "display.right.hand.drive", "display.corners",
 )
 
 /**

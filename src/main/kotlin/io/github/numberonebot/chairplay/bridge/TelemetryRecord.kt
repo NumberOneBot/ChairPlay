@@ -75,6 +75,8 @@ data class TelemetryRecord(
         /** Bits 1-2 of the options: the dock, by its place here; 3 is none. */
         private const val DOCK_SHIFT = 1
         private const val DOCK_MASK = 3
+        /** Bit 3 of the options: the car's CarPlay has rounded corners; without it the record says nothing of them. */
+        private const val OPTION_ROUNDED = 8
         private val DOCKS = listOf(Dock.AUTO, Dock.DRIVER, Dock.BOTTOM)
         private const val TOUCH_X = 144
         private const val TOUCH_Y = 148
@@ -167,7 +169,11 @@ data class TelemetryRecord(
             if (b.getShort(SIZE).toInt() and 0xFFFF < SIZE_WITH_OPTIONS) return size
             val options = b.getInt(DISPLAY_OPTIONS)
             val dock = DOCKS.getOrNull((options shr DOCK_SHIFT) and DOCK_MASK) ?: return null
-            return size.copy(rightHandDrive = options and OPTION_RIGHT_HAND_DRIVE != 0, dock = dock)
+            return size.copy(
+                rightHandDrive = options and OPTION_RIGHT_HAND_DRIVE != 0,
+                dock = dock,
+                roundedCorners = (options and OPTION_ROUNDED != 0).takeIf { it },
+            )
         }
 
         /** Writes the record over the first bytes of [into], clearing the rest; for tests and tools. */
@@ -218,7 +224,8 @@ data class TelemetryRecord(
                 b.putInt(DISPLAY_HEIGHT, it.height)
                 b.putInt(DISPLAY_WIDTH_MM, it.widthMm)
                 val side = if (it.rightHandDrive == true) OPTION_RIGHT_HAND_DRIVE else 0
-                b.putInt(DISPLAY_OPTIONS, side or (DOCKS.indexOf(it.dock ?: Dock.AUTO) shl DOCK_SHIFT))
+                val rounded = if (it.roundedCorners == true) OPTION_ROUNDED else 0
+                b.putInt(DISPLAY_OPTIONS, side or rounded or (DOCKS.indexOf(it.dock ?: Dock.AUTO) shl DOCK_SHIFT))
             }
             record.touch?.let {
                 b.putFloat(TOUCH_X, it.x.toFloat())

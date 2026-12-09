@@ -9,6 +9,8 @@ export interface GameDisplay {
   /** Its driving side and dock (display.dock's words), null from an older record. */
   rightHandDrive: boolean | null
   dock: 'auto' | 'driver' | 'bottom' | null
+  /** True when the car's CarPlay has rounded corners, over display.corners; null or absent: the game says nothing of them. */
+  roundedCorners?: boolean | null
   /** The game still gives it: the page's display fields are off; once it is gone they open, a value saved drops it. */
   held: boolean
 }

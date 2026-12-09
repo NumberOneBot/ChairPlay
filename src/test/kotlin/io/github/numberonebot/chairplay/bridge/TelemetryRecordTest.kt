@@ -196,6 +196,17 @@ class TelemetryRecordTest {
         assertNull(parsed(144, 0b110))
     }
 
+    // Bit 3 of the options asks for CarPlay's rounded corners; without it the record says nothing of the corners.
+    @Test
+    fun `telemetry gives the car's rounded corners with option bit 3, and no word on them without it`() {
+        fun parsed(options: Int) = TelemetryRecord.parse(telemetry(DISPLAY).also {
+            it.putShort(6, 144); it.putInt(128, 800); it.putInt(132, 480); it.putInt(136, 180); it.putInt(140, options)
+        })!!.display!!
+        assertEquals(true, parsed(0b1010).roundedCorners)
+        assertEquals(Dock.DRIVER, parsed(0b1010).dock)
+        assertNull(parsed(0b0010).roundedCorners)
+    }
+
     // The car's look (bit 11): dark with bit 12, light without; bit 12 alone gives none.
     @Test
     fun `telemetry gives the car's theme with flag bit 11`() {

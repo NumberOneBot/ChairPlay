@@ -24,7 +24,7 @@ class UiGameDisplayTest : UiControllerFixture() {
         }
     }
 
-    private val scania = CarDisplay(2160, 1182, 355, rightHandDrive = true, dock = Dock.DRIVER)
+    private val scania = CarDisplay(2160, 1182, 355, rightHandDrive = true, dock = Dock.DRIVER, roundedCorners = true)
 
     @Test
     fun `the state carries the game's display with the height its width and aspect give, and whether it is held`() {
@@ -35,7 +35,7 @@ class UiGameDisplayTest : UiControllerFixture() {
         assertEquals(
             mapOf(
                 "width" to 2160, "height" to 1182, "widthMm" to 355, "heightMm" to 194, "rightHandDrive" to true,
-                "dock" to "driver", "held" to true,
+                "dock" to "driver", "roundedCorners" to true, "held" to true,
             ),
             ui.state()["gameDisplay"],
         )

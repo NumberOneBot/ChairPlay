@@ -52,6 +52,21 @@ class GameDisplayTest {
         assertEquals(AirPlayInfoPlist.DOCK_EDGE_DRIVER_SIDE, config.airPlayNow().main.viewAreas!!.single().dockEdge)
     }
 
+    // Rounded corners from the game over display.corners, a change of them a change of display; a game that says nothing
+    // of them leaves the file's (owner, 2026-12-09).
+    @Test
+    fun `a game's rounded corners are in force, and the file's corners when the game says nothing of them`() {
+        val config = configWith("display.width=800", "display.height=480", "display.physical.width.mm=180", "display.corners=square")
+
+        assertTrue(config.takeGameDisplay(CarDisplay(800, 480, 180, roundedCorners = true)))
+        assertEquals(null, config.airPlayNow().main.mainDisplayCornerMasks)
+        assertTrue(config.takeGameDisplay(CarDisplay(800, 480, 180)))
+        assertEquals(true, config.airPlayNow().main.mainDisplayCornerMasks)
+        val rounded = configWith("display.width=800", "display.height=480", "display.physical.width.mm=180", "display.corners=rounded")
+        assertTrue(rounded.takeGameDisplay(CarDisplay(640, 480, 180)))
+        assertEquals(null, rounded.airPlayNow().main.mainDisplayCornerMasks)
+    }
+
     // Held while the game gives it; the game gone, still in force but no longer held, until dropped (the Display page saved
     // a value of its own): then the file's is in force again (owner, 2026-12-08).
     @Test

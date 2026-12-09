@@ -48,11 +48,13 @@
 #define CPB_BUTTON_CARPLAY 16384u
 #define CPB_BUTTON_CAR 32768u
 
-/* cpb_telemetry.display_options, read in a record of 144 bytes or more: bit 0 the driver side, bits 1-2 the dock. */
+/* cpb_telemetry.display_options, read in a record of 144 bytes or more: bit 0 the driver side, bits 1-2 the dock,
+   bit 3 rounded corners (without it the game says nothing of them). */
 #define CPB_DISPLAY_RIGHT_HAND_DRIVE 1u
 #define CPB_DISPLAY_DOCK_AUTO 0u
 #define CPB_DISPLAY_DOCK_DRIVER 2u
 #define CPB_DISPLAY_DOCK_BOTTOM 4u
+#define CPB_DISPLAY_ROUNDED 8u
 
 /* cpb_status.screen */
 #define CPB_SCREEN_CARPLAY 0u
@@ -110,7 +112,7 @@ struct cpb_telemetry {
     uint32_t display_width;     /* 128: the car's display: CarPlay's picture width, px, even */
     uint32_t display_height;    /* 132: its height, px, even */
     uint32_t display_width_mm;  /* 136: the display's width, mm, for CarPlay's scale */
-    uint32_t display_options;   /* 140: CPB_DISPLAY_RIGHT_HAND_DRIVE, one CPB_DISPLAY_DOCK_* */
+    uint32_t display_options;   /* 140: CPB_DISPLAY_RIGHT_HAND_DRIVE, one CPB_DISPLAY_DOCK_*, CPB_DISPLAY_ROUNDED */
     float touch_x;              /* 144: the finger, 0 to 1 of CarPlay's picture from its left */
     float touch_y;              /* 148: 0 to 1 from its top */
     uint32_t touch_down;        /* 152: 1 while the finger is on the screen, 0 lifted */
