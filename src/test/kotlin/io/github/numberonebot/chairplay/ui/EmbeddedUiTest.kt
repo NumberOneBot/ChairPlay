@@ -13,6 +13,20 @@ class EmbeddedUiTest {
     private var parentFocused = false
     private var pageFocused = false
     private var mouseHeld = false
+    private var inFront = true
+
+    // Owner 2026-12-09: started behind a game, the page kept its thread's focus and the wheel drove CarPlay over the game.
+    @Test
+    fun `the page has the keyboard only while its window is the one in front`() {
+        val ui = ui()
+        ui.attach(42)
+        pageFocused = true
+
+        inFront = false
+        assertEquals(false, ui.hasKeyboard)
+        inFront = true
+        assertEquals(true, ui.hasKeyboard)
+    }
 
     private val backend = object : WebViewBackend {
         override fun create(parent: Long): Long {
@@ -38,6 +52,7 @@ class EmbeddedUiTest {
         }
         override fun parentHasFocus(parent: Long) = parentFocused
         override fun pageHasFocus(parent: Long) = pageFocused
+        override fun parentInFront(parent: Long) = inFront
         override fun mouseHeld() = mouseHeld
         override fun destroy(view: Long) {
             calls += "destroy $view"

@@ -33,6 +33,7 @@ internal class WindowsWebView(private val userData: Path, private val debug: Boo
         fun GetFocus(): Pointer?
         fun SetFocus(window: Pointer?): Pointer?
         fun IsChild(parent: Pointer, window: Pointer): Boolean
+        fun GetForegroundWindow(): Pointer?
         fun GetAsyncKeyState(key: Int): Short
     }
 
@@ -68,6 +69,8 @@ internal class WindowsWebView(private val userData: Path, private val debug: Boo
     override fun parentHasFocus(parent: Long): Boolean = focus.GetFocus()?.let { Pointer.nativeValue(it) } == parent
 
     override fun pageHasFocus(parent: Long): Boolean = focus.GetFocus()?.let { focus.IsChild(Pointer(parent), it) } ?: false
+
+    override fun parentInFront(parent: Long): Boolean = focus.GetForegroundWindow()?.let { Pointer.nativeValue(it) } == parent
 
     // The high bit: the button is down now.
     override fun mouseHeld(): Boolean =

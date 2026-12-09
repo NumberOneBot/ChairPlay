@@ -27,6 +27,9 @@ interface WebViewBackend {
     /** Whether the page, or any window inside [parent], has the keyboard. */
     fun pageHasFocus(parent: Long): Boolean
 
+    /** Whether [parent] is the window in front, the one the system's keyboard goes to (the focus above is per thread). */
+    fun parentInFront(parent: Long): Boolean
+
     /** Whether a mouse button is down. */
     fun mouseHeld(): Boolean
     fun destroy(view: Long)
@@ -88,7 +91,7 @@ class EmbeddedUi(
 
     override val covers: Boolean get() = showsUi()
 
-    override val hasKeyboard: Boolean get() = web?.pageHasFocus(parent) == true
+    override val hasKeyboard: Boolean get() = web?.let { it.pageHasFocus(parent) && it.parentInFront(parent) } == true
 
     override fun layout(width: Int, height: Int, shown: Boolean) {
         val made = web ?: return
