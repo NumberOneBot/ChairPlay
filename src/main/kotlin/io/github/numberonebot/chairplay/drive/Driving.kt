@@ -68,16 +68,13 @@ class Driving(
     // A game's telemetry while bridge.telemetry is on, its controls sent whatever the GPS does.
     private val game = GameTelemetry(telemetry) { wake() }
 
-    /** The game's controls, which the app sends as the keys' ([BridgeControls.send]). */
+    /**
+     * What the game sends: its controls, sent as the keys' ([BridgeControls.send]); its pause of the iPhone's music
+     * ([BridgePause]); its finger, sent as the window's clicks ([BridgeTouch.send]); the head the music follows.
+     */
     val bridgeControls get() = game.controls
-
-    /** The game's pause, which pauses the iPhone's music ([BridgePause]). */
     val bridgePause get() = game.pause
-
-    /** The game's finger on the picture, which the app sends as the window's clicks ([BridgeTouch.send]). */
     val bridgeTouch get() = game.touch
-
-    /** The player's head the game sends, which the music follows ([GameTelemetry.head]). */
     val head get() = game.head
 
     /** Hears the game's car display once per change ([GameTelemetry.display]). */
