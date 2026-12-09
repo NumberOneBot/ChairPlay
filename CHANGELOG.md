@@ -25,7 +25,7 @@ New features and fixed bugs in ChairPlay.
 
 - After Windows woke from sleep, the CarPlay window could draw in wrong colors until ChairPlay restarted.
 - Minimizing or restoring a ChairPlay window tore its title bar from the page under it for a moment. The windows now skip Windows' animation.
-- Gamepad and wheel inputs could act on CarPlay while a game was in front, as if **Global controllers** were on, when ChairPlay had started behind the game.
+- Gamepad and wheel inputs could act on CarPlay while another app was in front, as if **Global controllers** were on, when ChairPlay had started behind it.
 
 ## 1.2.2 - 2026-12-05
 
