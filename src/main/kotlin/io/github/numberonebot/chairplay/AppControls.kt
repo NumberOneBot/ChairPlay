@@ -235,7 +235,7 @@ internal class AppControls(
     /** Whether [window] is in front, with the focus, or its settings page with the keyboard; from any thread. */
     fun inFront(window: VideoWindow): Boolean = window in focused || window.child?.hasKeyboard == true
 
-    fun bindWindows(main: VideoWindow, alt: VideoWindow, controls: VideoWindow, mainVolumeTitle: (String?) -> Unit, covered: () -> Boolean) {
+    fun bindWindows(main: VideoWindow, alt: VideoWindow, controls: VideoWindow, mainVolumeTitle: (String?) -> Unit, appInFront: () -> Boolean, covered: () -> Boolean) {
         global.wake = main::repaint
         volumeTitle = VolumeTitle({ controls.visible }, { notice ->
             controls.setTitle(notice?.let { "Controls · $it" } ?: "Controls")
@@ -248,7 +248,7 @@ internal class AppControls(
         track(main, textInput::release)
         track(alt)
         track(controls)
-        keys.windowFocused = { focused.isNotEmpty() || inFront(main) }
+        keys.windowFocused = { appInFront() && (focused.isNotEmpty() || inFront(main)) } // the system's word first
         alt.keyHandler = windowKeys(fullscreen = alt::toggleFullscreen) { false }
         controls.keyHandler = windowKeys { false }
     }

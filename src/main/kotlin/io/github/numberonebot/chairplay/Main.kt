@@ -202,7 +202,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     }
     window.child = ui.view
     controlsWindow.child = ui.controlsView
-    appControls.bindWindows(window, altscreen, controlsWindow, title::volumeFeedback) { ui.coversWindow }
+    appControls.bindWindows(window, altscreen, controlsWindow, title::volumeFeedback, Platforms.current.windowHooks::appInFront) { ui.coversWindow }
     screenshotAfterPicture({ window.pictureSize.width != 0 }, ::screenshots)
     window.scrollHandler = { dy -> if (!ui.coversWindow) appControls.send(appControls.keys.scroll(dy)) }
     altscreen.scrollHandler = { dy -> appControls.send(appControls.keys.altscreenScroll(dy)) }

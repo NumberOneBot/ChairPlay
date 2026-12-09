@@ -150,14 +150,6 @@ internal class WindowsRawKeyboard(private val callbacks: GlobalKeyboardCallbacks
             (if (held(GLFW_KEY_LEFT_ALT) || held(GLFW_KEY_RIGHT_ALT)) GLFW_MOD_ALT else 0) or
             (if (held(GLFW_KEY_LEFT_SUPER) || held(GLFW_KEY_RIGHT_SUPER)) GLFW_MOD_SUPER else 0)
 
-    private fun ownsForeground(): Boolean {
-        val hwnd = user.GetForegroundWindow() ?: return true
-        val root = user.GetAncestor(hwnd, 3) ?: hwnd // GA_ROOTOWNER includes WebView2's hosting window.
-        val process = IntByReference()
-        user.GetWindowThreadProcessId(root, process)
-        return process.value.toLong() == ProcessHandle.current().pid()
-    }
-
     private fun seedHeld() {
         for (virtual in 8..254) if (virtual !in 0x10..0x12 && isDown(virtual)) {
             val scan = user.MapVirtualKeyEx(virtual, 4, user.GetKeyboardLayout(0))
