@@ -41,6 +41,10 @@ data class TelemetryRecord(
     val touch: GameTouch? = null,
     /** Whether the record gives the gauges' speed without a place (flag bit 14), for a game with no coordinates. */
     val gauges: Boolean = false,
+    /** The player's head (flag bit 15), for the music's head stage; null when not given. */
+    val head: HeadPose? = null,
+    /** The cab's side windows (flag bit 16); null when not given. */
+    val windows: CabWindows? = null,
 ) {
     companion object {
         private const val MAGIC = 0
@@ -98,6 +102,8 @@ data class TelemetryRecord(
         private const val FLAG_DARK = 4096
         private const val FLAG_TOUCH = 8192
         private const val FLAG_GAUGES = 16384
+        private const val FLAG_HEAD = 32768
+        private const val FLAG_WINDOWS = 65536
         /** A red line at or below 1000 rpm or above 20000 is no engine's (and would number a dial past reading). */
         private const val LOWEST_REDLINE = 1000.0
         private const val HIGHEST_REDLINE = 20000.0
@@ -111,6 +117,7 @@ data class TelemetryRecord(
             if (b.getInt(MAGIC) != BridgeLayout.TELEMETRY_MAGIC) return null
             if (b.getShort(VERSION).toInt() and 0xFFFF != BridgeLayout.VERSION) return null
             val flags = b.getInt(FLAGS)
+            val size = b.getShort(SIZE).toInt() and 0xFFFF
             val position = flags and FLAG_POSITION != 0
             val gauges = flags and FLAG_GAUGES != 0
             fun place(at: Int) = if (position) b.getDouble(at) else 0.0
@@ -149,6 +156,8 @@ data class TelemetryRecord(
                 dark = if (flags and FLAG_THEME == 0) null else flags and FLAG_DARK != 0,
                 touch = if (flags and FLAG_TOUCH == 0) null else touch(b),
                 gauges = gauges,
+                head = if (flags and FLAG_HEAD == 0) null else HeadPose.read(b, size),
+                windows = if (flags and FLAG_WINDOWS == 0) null else CabWindows.read(b, size),
             )
         }
 
@@ -200,7 +209,11 @@ data class TelemetryRecord(
             if (record.dark == true) flags = flags or FLAG_DARK
             if (record.touch != null) flags = flags or FLAG_TOUCH
             if (record.gauges) flags = flags or FLAG_GAUGES
+            if (record.head != null) flags = flags or FLAG_HEAD
+            if (record.windows != null) flags = flags or FLAG_WINDOWS
             b.putInt(FLAGS, flags)
+            record.head?.let { HeadPose.write(it, b) }
+            record.windows?.let { CabWindows.write(it, b) }
             b.putInt(GEAR, record.gear ?: 0)
             b.putDouble(SPEED, record.speed)
             b.putDouble(HEADING, record.headingDegrees)

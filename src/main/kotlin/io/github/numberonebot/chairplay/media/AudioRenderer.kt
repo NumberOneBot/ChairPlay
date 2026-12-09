@@ -4,6 +4,8 @@ import com.shilapi.xcertplay.airplay.AudioFormat
 import com.shilapi.xcertplay.airplay.AudioStreamId
 import com.shilapi.xcertplay.airplay.BufferedAudioStream
 import com.shilapi.xcertplay.media.EchoReference
+import io.github.numberonebot.chairplay.bridge.HeadScene
+import io.github.numberonebot.chairplay.media.head.HeadStage
 import java.io.Closeable
 import java.util.concurrent.ConcurrentHashMap
 import javax.sound.sampled.Mixer
@@ -40,6 +42,11 @@ class AudioRenderer internal constructor(
 
     private val streams = ConcurrentHashMap<AudioStreamId, AudioOutput>()
     private val ducking = MediaDucking(log)
+
+    /** The player's head a game sends, which the music follows in headphones ([HeadStage]); null with none. */
+    @Volatile var head: () -> HeadScene? = { null }
+    // Each music stream's own head stage, made as it starts.
+    private val music = { format: AudioFormat -> HeadStage(format.sampleRate, format.channels) { head() } }
     var spatialAudio: io.github.numberonebot.chairplay.media.apac.SpatialAudioBridge? = null
         private set
 
@@ -58,10 +65,11 @@ class AudioRenderer internal constructor(
             return
         }
         val output = if (id.type == BufferedAudioStream.STREAM_TYPE) {
-            BufferedMusicOutput(format, lineFactory, clock, volume, ducking, log, changed)
+            BufferedMusicOutput(format, lineFactory, clock, volume, ducking, log, changed, music(format))
         } else {
             val gain = if (id.type == ALT_AUDIO) { { volume() * altVolume() } } else volume
-            RealtimeAudioOutput(id, format, echoReference, log, lineFactory, clock, pollMillis, gain, startFade, ducking, changed)
+            val stage = if (id.audioType == MEDIA_AUDIO_TYPE && id.type != ALT_AUDIO) music(format) else null
+            RealtimeAudioOutput(id, format, echoReference, log, lineFactory, clock, pollMillis, gain, startFade, ducking, changed, stage)
         }
         streams[id] = output
         output.start()

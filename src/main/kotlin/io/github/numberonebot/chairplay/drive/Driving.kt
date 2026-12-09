@@ -77,6 +77,9 @@ class Driving(
     /** The game's finger on the picture, which the app sends as the window's clicks ([BridgeTouch.send]). */
     val bridgeTouch get() = game.touch
 
+    /** The player's head the game sends, which the music follows ([GameTelemetry.head]). */
+    val head get() = game.head
+
     /** Hears the game's car display once per change ([GameTelemetry.display]). */
     var carDisplay by game::display
 

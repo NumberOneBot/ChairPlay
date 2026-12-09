@@ -29,6 +29,10 @@
 #define CPB_TELEMETRY_TOUCH 8192u
 /* speed (and the gauges' inputs) given without a place: the gauges follow the game, the GPS car stays */
 #define CPB_TELEMETRY_GAUGES 16384u
+/* the player's head: head_x to head_roll, for the music in headphones */
+#define CPB_TELEMETRY_HEAD 32768u
+/* the cab's side windows: window_left to window_high_hz */
+#define CPB_TELEMETRY_WINDOWS 65536u
 
 /* cpb_telemetry.buttons: held while set. The first seven hold CarPlay's knob, the rest act as they turn on. */
 #define CPB_BUTTON_LEFT 1u
@@ -116,7 +120,27 @@ struct cpb_telemetry {
     float touch_x;              /* 144: the finger, 0 to 1 of CarPlay's picture from its left */
     float touch_y;              /* 148: 0 to 1 from its top */
     uint32_t touch_down;        /* 152: 1 while the finger is on the screen, 0 lifted */
-    uint8_t reserved[100];      /* 156 */
+    /* The head from its default place, m, in the cab's axes: x to the right, y up, z to the back. */
+    float head_x;               /* 156 */
+    float head_y;               /* 160 */
+    float head_z;               /* 164 */
+    float head_heading;         /* 168: radians, + to the left; applied first */
+    float head_pitch;           /* 172: radians, + up */
+    float head_roll;            /* 176: radians, + counterclockwise as seen from behind */
+    /* The side windows, m, in the same axes from the head's default place. */
+    float window_left;          /* 180: the left window's plane, x below 0 */
+    float window_right;         /* 184: the right window's plane, x above 0 */
+    float window_bottom;        /* 188: the opening's lowest y */
+    float window_top;           /* 192: its highest y */
+    float window_front;         /* 196: its front, z (below window_back) */
+    float window_back;          /* 200: its back, z */
+    /* How the cab colours a sound passing through its windows: a three-band equalizer, crossovers 24 dB an octave. */
+    float window_low_db;        /* 204: below window_low_hz, -80 to 10 dB */
+    float window_mid_db;        /* 208: between the crossovers */
+    float window_high_db;       /* 212: above window_high_hz */
+    float window_low_hz;        /* 216: 10 to 22000, below window_high_hz */
+    float window_high_hz;       /* 220 */
+    uint8_t reserved[32];       /* 224 */
 };
 
 static_assert(sizeof(struct cpb_status) == 256, "status size");
@@ -174,6 +198,12 @@ static_assert(offsetof(struct cpb_telemetry, display_options) == 140, "display_o
 static_assert(offsetof(struct cpb_telemetry, touch_x) == 144, "touch_x");
 static_assert(offsetof(struct cpb_telemetry, touch_y) == 148, "touch_y");
 static_assert(offsetof(struct cpb_telemetry, touch_down) == 152, "touch_down");
-static_assert(offsetof(struct cpb_telemetry, reserved) == 156, "telemetry reserved");
+static_assert(offsetof(struct cpb_telemetry, head_x) == 156, "head_x");
+static_assert(offsetof(struct cpb_telemetry, head_roll) == 176, "head_roll");
+static_assert(offsetof(struct cpb_telemetry, window_left) == 180, "window_left");
+static_assert(offsetof(struct cpb_telemetry, window_back) == 200, "window_back");
+static_assert(offsetof(struct cpb_telemetry, window_low_db) == 204, "window_low_db");
+static_assert(offsetof(struct cpb_telemetry, window_high_hz) == 220, "window_high_hz");
+static_assert(offsetof(struct cpb_telemetry, reserved) == 224, "telemetry reserved");
 
 #endif
