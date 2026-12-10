@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/NumberOneBot/ChairPlay/releases/latest"><img src="https://img.shields.io/github/v/release/NumberOneBot/ChairPlay?style=flat&amp;label=Latest%20release" alt="Latest release"></a>
-  <a href="https://github.com/NumberOneBot/ChairPlay/releases"><img src="https://img.shields.io/github/downloads/NumberOneBot/ChairPlay/total?style=flat&amp;label=Downloads" alt="Total downloads"></a>
+  <a href="https://github.com/NumberOneBot/ChairPlay/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FNumberOneBot%2FChairPlay%2Frelease-download-stats%2Frelease-downloads.json&amp;query=%24.display&amp;style=flat&amp;label=Downloads&amp;color=brightgreen" alt="Total downloads"></a>
   <a href="https://github.com/NumberOneBot/ChairPlay/graphs/commit-activity"><img src="https://img.shields.io/github/commit-activity/m/NumberOneBot/ChairPlay?style=flat&amp;color=blue" alt="Monthly commit activity"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=flat" alt="License: GPL-3.0"></a>
   <a href="https://www.buymeacoffee.com/alexstrelets"><img src="https://img.shields.io/badge/Support-%E2%9D%A4-ea4aaa?style=flat" alt="Support ❤"></a>
