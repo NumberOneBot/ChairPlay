@@ -200,4 +200,15 @@ val upstreamCoreTests by tasks.registering(Sync::class) {
         exclude("com/shilapi/xcertplay/transport/Iap2RouteGuidanceSubscriptionTest.kt")
     }
     into(layout.buildDirectory.dir("upstream-core-tests"))
+    // The accept thread logs the control peer on its own time; a fixed 500 ms missed it on a busy CI runner (v1.2.3's
+    // release run). Hold the connection until the line is there, up to 5 s. Drop this when upstream waits itself.
+    doLast {
+        val file = destinationDir.resolve("com/shilapi/xcertplay/airplay/AirPlayEventPeerTest.kt")
+        val anchor = "Socket(InetAddress.getByName(\"127.0.0.1\"), port).use { Thread.sleep(500) }"
+        val text = file.readText()
+        val found = text.split(anchor).size - 1
+        check(found == 2) { "upstream AirPlayEventPeerTest: the line to patch is there $found times, not twice; update gradle/upstream.gradle.kts" }
+        file.writeText(text.replace(anchor, "Socket(InetAddress.getByName(\"127.0.0.1\"), port).use {\n" +
+            "            repeat(100) { if (logs.none { it.contains(\"accepted from /127.0.0.1\") }) Thread.sleep(50) }\n        }"))
+    }
 }
