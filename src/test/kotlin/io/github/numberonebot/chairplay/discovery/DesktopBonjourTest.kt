@@ -146,7 +146,35 @@ class DesktopBonjourTest {
         val bonjour = DesktopBonjour(config.copy(port = 47124), identity, addresses)
         bonjour.start()
         val millis = kotlin.system.measureTimeMillis { bonjour.close() }
-        assertTrue("closing took $millis ms", millis < 3500)
+        // The first goodbye is all ChairPlay waits for; JmDNS's repeats go on behind it (owner, 2026-12-10).
+        assertTrue("closing took $millis ms", millis < 1000)
+    }
+
+    // Its goodbye reaches the network all the same: a browser on it sees the service go.
+    @Test
+    fun `says goodbye as it closes`() {
+        // A name of its own: another test's instance may still repeat its goodbye in the background.
+        val publishConfig = config.copy(port = 47125, deviceName = "Goodbye check")
+        val loopback = InetAddress.getLoopbackAddress()
+        MulticastSocket(null).use { holder ->
+            holder.reuseAddress = true
+            holder.bind(InetSocketAddress(5353))
+            JmDNS.create(loopback, "probe").use { probe ->
+                val added = java.util.concurrent.CountDownLatch(1)
+                val removed = java.util.concurrent.CountDownLatch(1)
+                probe.addServiceListener("${CarPlayTxt.AIRPLAY_SERVICE_TYPE}.local.", object : javax.jmdns.ServiceListener {
+                    override fun serviceAdded(event: javax.jmdns.ServiceEvent) { if (event.name == publishConfig.deviceName) added.countDown() }
+                    override fun serviceRemoved(event: javax.jmdns.ServiceEvent) { if (event.name == publishConfig.deviceName) removed.countDown() }
+                    override fun serviceResolved(event: javax.jmdns.ServiceEvent) {}
+                })
+                val bonjour = DesktopBonjour(publishConfig, identity, listOf(loopback))
+                bonjour.start()
+                assertTrue("service not seen", added.await(10, java.util.concurrent.TimeUnit.SECONDS))
+                bonjour.close()
+                // A JmDNS browser drops a goodbye's service some 6 s after the close began, by its own pacing.
+                assertTrue("no goodbye seen", removed.await(10, java.util.concurrent.TimeUnit.SECONDS))
+            }
+        }
     }
 
     // JmDNS answers a PTR listing on loopback; getServiceInfo alone does not, as it only queries SRV/TXT.

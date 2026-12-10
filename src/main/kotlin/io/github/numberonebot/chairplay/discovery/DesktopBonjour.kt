@@ -141,18 +141,22 @@ class DesktopBonjour(
     override fun close() {
         closed = true
         worker.shutdownNow()
-        // close() unregisters the services itself and waits about 2 s for their goodbyes: each address's instance at
-        // once, not one after another (owner, 2026-12-10: unregister then close, in turn, took ChairPlay 8 s to quit).
+        // close() unregisters the services itself: it sends their goodbye at once, then repeats it for about 2 s. Each
+        // address's instance closes on its own thread, in the background: ChairPlay waits for the first goodbye alone and
+        // the repeats go on while the process lives (owner, 2026-12-10: unregister then close, in turn, took 8 s to quit).
         instances.map { dns ->
             Thread({
                 runCatching { dns.removeServiceListener("${CarPlayTxt.CARPLAY_CONTROL_SERVICE_TYPE}.local.", controlListener) }
                 runCatching { dns.close() }
-            }, "bonjour-close").apply { start() }
-        }.forEach { it.join() }
+            }, "bonjour-close").apply { isDaemon = true; start() }
+        }.forEach { it.join(FIRST_GOODBYE_MILLIS) }
         instances.clear()
     }
 
     private companion object {
+        /** JmDNS's first goodbye goes within milliseconds of close(); this leaves it room on a busy machine. */
+        const val FIRST_GOODBYE_MILLIS = 300L
+
         // Upstream CarPlayBonjour constants.
         const val MAX_PROBE_ATTEMPTS = 7
         const val PROBE_RETRY_DELAY_MILLIS = 1_500L
