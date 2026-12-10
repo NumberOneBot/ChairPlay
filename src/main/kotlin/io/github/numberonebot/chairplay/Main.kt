@@ -22,6 +22,7 @@ import io.github.numberonebot.chairplay.gps.usb.appUsbHelper
 import io.github.numberonebot.chairplay.media.saveScreenshot
 import io.github.numberonebot.chairplay.media.titleMode
 import io.github.numberonebot.chairplay.media.titleNotice
+import io.github.numberonebot.chairplay.session.DesktopMfi
 import io.github.numberonebot.chairplay.phone.PhoneLink
 import io.github.numberonebot.chairplay.platform.Platforms
 import io.github.numberonebot.chairplay.ui.BuildInfo
@@ -48,7 +49,6 @@ fun main(args: Array<String>) {
 
 /** The console and, once the app folder is known, logs\chairplay-<time>.log, at log.level. */
 internal val appLog = AppLog()
-
 internal fun log(message: String) = appLog.info(message)
 
 private const val PREVIOUS_RUN_WAIT_MILLIS = 15_000L
@@ -72,6 +72,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     appLog.log(LogLevel.WARNING, BuildInfo.load().startLine())
     routeFfmpegLog(appLog)
     val config = DesktopConfig(dir)
+    DesktopMfi(config.mfiDirectory().toPath()).checkUserAtStartup()
     appLog.level = config.logLevel
     val controlsConfig = ControlsConfig.load(dir)
     log(controlsConfig.summary())

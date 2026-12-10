@@ -2,7 +2,7 @@ package io.github.numberonebot.chairplay
 
 import com.shilapi.xcertplay.iap2.session.Iap2Session
 import com.shilapi.xcertplay.mfi.Iap2MfiAuthenticationClient
-import com.shilapi.xcertplay.mfi.LocalMfiAuthenticationClient
+import io.github.numberonebot.chairplay.session.DesktopMfi
 import com.shilapi.xcertplay.transport.Iap2IdentificationClient
 import com.shilapi.xcertplay.transport.Iap2WirelessIdentification
 import com.shilapi.xcertplay.transport.Iap2WirelessLinkRole
@@ -70,8 +70,8 @@ internal fun probeBluetooth(address: String?): Boolean {
     val iphone = selectIphone(bluetooth.pairedDevices(), address)
     log("radio $radio, target ${iphone.name} ${iphone.address}")
 
-    val mfiDirectory = dataDirectory().resolve("offline-mfi").toFile()
-    val mfi = LocalMfiAuthenticationClient.load(mfiDirectory) { log("local MFi identity signs ($it-byte signature)") }
+    val mfiDirectory = dataDirectory().resolve("offline-mfi")
+    val mfi = DesktopMfi(mfiDirectory).load { log("local MFi identity signs ($it-byte signature)") }
 
     // Not openIphoneLink: the probe reports the radio and target first, and the connection only once it is made.
     val link = bluetooth.connectRfcomm(iphone.address, IAP2_IPHONE_UUID)

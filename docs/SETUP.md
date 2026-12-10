@@ -65,7 +65,7 @@ The repository recommends the Gradle for Java extension, whose side panel lists 
 The files below live in the app folder, next to `ChairPlay.exe`.
 
 1. **Pair the iPhone** in Windows Settings > Bluetooth & devices. `ChairPlay.exe devices` lists the radio and the paired devices (it connects to nothing). It has no console, so the list is written to `logs\devices-<date-time>.log` in the app folder; `gradlew listDevices` runs it and prints that file.
-2. **MFi identity files.** The wireless handshake needs an Apple MFi identity (certificate and key files). This repository contains none and the app image never contains them. Put your own files in `offline-mfi\`.
+2. **MFi identity files.** The wireless handshake needs an Apple MFi certificate and its matching private key. Put your own `identity.pk8` and `certificate.p7b` in `offline-mfi\`. If either file is present and ChairPlay cannot load a matching pair, it shows an error at startup and exits when you dismiss the message. When both files are absent, ChairPlay uses the demo identity if your release includes one.
 3. **Settings.** `deploy` (or the first start, for a folder filled by hand) writes `settings.properties` with every setting described and commented at its default, together with `input.properties` and `carplay-icon.png`; files already there are kept. Only the settings you change are lines of their own; a line that starts with `#` is a default, rewritten with each start, so new defaults reach you with updates. A value set back to its default turns into the commented line again. The settings change most of them, and Get started the Wi-Fi network (see [The settings and Get started](#the-settings-and-get-started)); every one is described here:
    - `wifi.ssid` and `wifi.passphrase`: the Wi-Fi network shared by the PC and the iPhone. Nothing connects without it; while it is blank Get started asks for it;
    - `wifi.security`: `NONE`, `WEP`, `WPA_WPA2` (default), `WPA3_TRANSITION` or `WPA3_ONLY`;
@@ -160,7 +160,7 @@ F12 (`key.screenshot`) saves the CarPlay screen, and the AltScreen when it is on
 
 Before an iPhone has connected once, and again after Forget this iPhone, the window shows **Get started**: two to four steps the app checks every few seconds while the page shows, the first one not done open with what to do:
 
-- **MFi files** in `offline-mfi\`, with a button that opens the folder. This step is omitted when both `identity.pk8` and `certificate.p7b` are present. It returns if either file disappears;
+- **MFi files** in `offline-mfi\`, with a button that opens the folder. This step is omitted when ChairPlay can load the user pair or the bundled demo;
 - **Firewall**: Add the rule runs the netsh commands above with the administrator's consent, or copy them into Terminal (Admin); a rule that blocks ChairPlay is left to you, with a button that opens the firewall's rules. The firewall is read again at most every ten seconds, and only while it is wrong. While the firewall is off for the networks the PC is on, the step is left out, as no rule is needed;
 - **Pair the iPhone**: a button opens Windows' Bluetooth settings, where the iPhone is paired. Done once Windows lists a paired phone (the one `iphone.address` names, when it is set);
 - **Wi-Fi network**: filled in with the network the PC is on, and saved with its password. It says so when the network is not the PC's, and opens again when the iPhone answered over Bluetooth but did not join, since the password is then the likely cause.

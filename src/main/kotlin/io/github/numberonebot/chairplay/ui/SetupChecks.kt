@@ -1,15 +1,17 @@
 package io.github.numberonebot.chairplay.ui
 
-import java.nio.file.Files
+import io.github.numberonebot.chairplay.session.DesktopMfi
 import java.nio.file.Path
 import io.github.numberonebot.chairplay.network.EthernetAdapter
 import io.github.numberonebot.chairplay.network.WifiHiddenException
 
-/** The MFi files the iAP2 authentication signs with, which Get started asks for. */
-private val MFI_FILES = listOf("identity.pk8", "certificate.p7b")
-
-/** Whether both MFi files are in [dir]. */
-internal fun mfiFilesPresent(dir: Path): Boolean = MFI_FILES.all { Files.isRegularFile(dir.resolve(it)) }
+/** Get started checks the same identity the next connection will use. */
+internal fun mfiFilesPresent(dir: Path): Boolean = try {
+    DesktopMfi(dir).load()
+    true
+} catch (_: IllegalArgumentException) {
+    false
+}
 
 /**
  * What Get started and the Connection page check on the PC: the paired iPhone's name, the PC's network, the firewall,

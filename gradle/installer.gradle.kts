@@ -29,8 +29,12 @@ fun requireVersion(): String = checkNotNull(appVersion) {
     "The installer needs a release version. Pass it with -Pchairplay.version=X.Y.Z, like 0.1.0."
 }
 
-// Explicit opt-in: Inno reads this external directory directly, never through the app image or a cached task input.
+// Local builds may still supply a plaintext pair outside the repository. CI supplies only the encoded file.
 val mfiSource = providers.gradleProperty("installer.mfiDir")
+val demoMfi = providers.gradleProperty("installer.demoMfi")
+require(!(mfiSource.isPresent && demoMfi.isPresent)) { "Supply only one MFi source" }
+val localDemoMfi = layout.buildDirectory.file("tmp/validateInstallerMfi/ifm.bin")
+val packagedMfi = demoMfi.map { file(it) }.orElse(mfiSource.map { localDemoMfi.get().asFile })
 fun mfiDirectory(): File? = mfiSource.orNull?.let { value ->
     check(value.isNotBlank()) { "installer.mfiDir must name an external directory" }
     val dir = file(value).canonicalFile
@@ -44,12 +48,20 @@ fun mfiDirectory(): File? = mfiSource.orNull?.let { value ->
 val validateInstallerMfi by tasks.registering(Exec::class) {
     group = "verification"
     description = "Checks the optional external MFi pair without logging its contents."
-    onlyIf { mfiSource.isPresent }
+    onlyIf { packagedMfi.isPresent }
+    if (packagedMfi.isPresent) dependsOn("compileJava", "processResources")
     val java = project.extensions.getByType<JavaToolchainService>().launcherFor { languageVersion.set(JavaLanguageVersion.of(17)) }
     doFirst {
-        commandLine(java.get().executablePath.asFile.path,
-            layout.projectDirectory.file("packaging/installer/ValidateMfi.java").asFile.path,
-            checkNotNull(mfiDirectory()).path)
+        val classpath = files(layout.buildDirectory.dir("classes/java/main"), layout.buildDirectory.dir("resources/main"))
+        commandLine(java.get().executablePath.asFile.path, "-cp", classpath.asPath,
+            layout.projectDirectory.file("packaging/installer/ValidateMfi.java").asFile.path)
+        if (demoMfi.isPresent) {
+            args("--check-bundle", packagedMfi.get().path)
+        } else {
+            val output = localDemoMfi.get().asFile
+            output.parentFile.mkdirs()
+            args(checkNotNull(mfiDirectory()).path, output.path)
+        }
     }
 }
 
@@ -73,21 +85,19 @@ val installer by tasks.registering(Exec::class) {
             "/DOutputDir=${outDir.get().asFile.path}",
             // What the uninstaller deletes when the user asks it to: the data deploy keeps, as file and folder names.
             "/DAppData=${appDataFiles.joinToString(";") { it.removeSuffix("/**") }}",
-        ) + listOfNotNull(mfiDirectory()?.let { "/DMfiSourceDir=${it.path}" }) + script.asFile.path)
+        ) + listOfNotNull(packagedMfi.orNull?.let { "/DDemoMfiFile=${it.absolutePath}" }) + script.asFile.path)
     }
 }
 
-// The portable build: the app image in a ChairPlay folder of its own, to unpack anywhere the user can write. It holds
-// no data, which the app writes next to ChairPlay.exe at its first start, but the same MFi pair as the installer
-// (installer.mfiDir), so that it works as the installed app does.
+// The portable build carries the same optional demo as the installer. The app creates its data beside ChairPlay.exe.
 val portableZip by tasks.registering(Zip::class) {
     group = "distribution"
     description = "Packs build/jpackage/ChairPlay into build/portable/ChairPlay-<version>-portable.zip."
     dependsOn("jpackageImage", validateInstallerMfi)
     val image = layout.buildDirectory.dir("jpackage/ChairPlay")
     from(image) { into("ChairPlay") }
-    if (mfiSource.isPresent) {
-        from(mfiSource.map { mfiDirectory()!! }) { include("identity.pk8", "certificate.p7b"); into("ChairPlay/offline-mfi") }
+    if (packagedMfi.isPresent) {
+        from(packagedMfi) { into("ChairPlay/runtime/lib"); rename { "ifm.bin" } }
     }
     destinationDirectory = layout.buildDirectory.dir("portable")
     archiveFileName = "ChairPlay-${appVersion ?: "0.0.0"}-portable.zip"

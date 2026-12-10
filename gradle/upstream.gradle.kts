@@ -37,6 +37,17 @@ val upstreamCore by tasks.registering(Sync::class) {
     // views each have their own. Patched into the copy, each anchor checked once, so a newer DiPlay that moved one
     // stops the build here instead of dropping the patch.
     val patches = mapOf(
+        // The demo pair is decoded in memory. Drop this overload when upstream accepts credential bytes.
+        "com/shilapi/xcertplay/mfi/LocalMfiAuthenticationClient.kt" to listOf(
+            "            val certificate = readBounded(File(directory, \"certificate.p7b\"))\n" to "",
+            "            val encodedKey = readBounded(File(directory, \"identity.pk8\"))" to """
+                |            val certificate = readBounded(File(directory, "certificate.p7b"))
+                |            return load(readBounded(File(directory, "identity.pk8")), certificate, onSignature)
+                |        }
+                |
+                |        fun load(encodedKey: ByteArray, certificate: ByteArray, onSignature: (Int) -> Unit): LocalMfiAuthenticationClient {
+            """.trimMargin(),
+        ),
         // Desktop-only buffer telemetry. Remove these hooks when upstream exposes equivalent snapshots.
         "com/shilapi/xcertplay/airplay/BufferedAudioStream.kt" to listOf(
             "import android.util.Log" to "import android.util.Log\n" +
