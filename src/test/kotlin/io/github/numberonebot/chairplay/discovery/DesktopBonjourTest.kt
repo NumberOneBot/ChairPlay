@@ -138,6 +138,17 @@ class DesktopBonjourTest {
         }
     }
 
+    // JmDNS's close() sends its goodbyes and waits about 2 s for them: the addresses' instances close at once, not
+    // one after another (owner, 2026-12-10: ChairPlay took 8 s to quit, its two instances unregistered then closed).
+    @Test
+    fun `closes its addresses' instances at once`() {
+        val addresses = listOf(InetAddress.getByName("127.0.0.1"), InetAddress.getByName("::1"))
+        val bonjour = DesktopBonjour(config.copy(port = 47124), identity, addresses)
+        bonjour.start()
+        val millis = kotlin.system.measureTimeMillis { bonjour.close() }
+        assertTrue("closing took $millis ms", millis < 3500)
+    }
+
     // JmDNS answers a PTR listing on loopback; getServiceInfo alone does not, as it only queries SRV/TXT.
     @Test
     fun `publishes on loopback while port 5353 is shared`() {

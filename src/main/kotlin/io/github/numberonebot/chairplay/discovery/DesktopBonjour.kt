@@ -141,11 +141,14 @@ class DesktopBonjour(
     override fun close() {
         closed = true
         worker.shutdownNow()
-        for (dns in instances) {
-            runCatching { dns.removeServiceListener("${CarPlayTxt.CARPLAY_CONTROL_SERVICE_TYPE}.local.", controlListener) }
-            runCatching { dns.unregisterAllServices() }
-            runCatching { dns.close() }
-        }
+        // close() unregisters the services itself and waits about 2 s for their goodbyes: each address's instance at
+        // once, not one after another (owner, 2026-12-10: unregister then close, in turn, took ChairPlay 8 s to quit).
+        instances.map { dns ->
+            Thread({
+                runCatching { dns.removeServiceListener("${CarPlayTxt.CARPLAY_CONTROL_SERVICE_TYPE}.local.", controlListener) }
+                runCatching { dns.close() }
+            }, "bonjour-close").apply { start() }
+        }.forEach { it.join() }
         instances.clear()
     }
 
