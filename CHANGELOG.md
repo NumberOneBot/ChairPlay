@@ -2,6 +2,16 @@
 
 New features and fixed bugs in ChairPlay.
 
+## Unreleased
+
+### Added
+
+- **Clear all** on the Keyboard page removes every key, gamepad, and wheel binding but Escape, Enter, and the media keys.
+
+### Changed
+
+- Uninstalling always deletes what ChairPlay makes again by itself: logs, caches, and the window's web profile. It asks only whether to delete settings, iPhone pairings, and MFi files.
+
 ## 1.2.3 - 2026-12-10
 
 ### Added
