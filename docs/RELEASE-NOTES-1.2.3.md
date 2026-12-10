@@ -11,6 +11,7 @@ This update shows the playing track in Windows' media panel and the iPhone's bat
 - **Fluent is the default look**, with the System theme, which follows Windows' light or dark mode. A look chosen before stays.
 - **Forget** on the Connection page also removes the iPhone's pairing in Windows. To pair again, forget this PC on the iPhone too, in **Settings › Bluetooth** and in **Settings › General › CarPlay**.
 - **Another app's car display.** While another app gives the car's display, the CarPlay page shows its size, with its own display fields held and a notice at its top until the app stops giving it. The app can also ask for rounded corners, which apply over **Corners**. The app's driver side and dock apply only while **Dock** is Auto, and its theme only while **Theme** on the CarPlay page is System. While CarPlay connects again, the picture shared with the app shows ChairPlay's icon and Connecting on black, for up to 30 s. The app can also bring ChairPlay's main window to the front, from the taskbar or the system tray too. See [Integrations](INTEGRATIONS.md).
+- **Faster exit.** ChairPlay closes in about a second instead of some 8, so a restart or an update waits less.
 - **Fixes.** After Windows woke from sleep, the CarPlay window could draw in wrong colors until ChairPlay restarted. Minimizing or restoring a ChairPlay window no longer tears its title bar from the page under it. Gamepad and wheel inputs no longer act on CarPlay while another app is in front after ChairPlay started behind it, unless **Global controllers** is on.
 
 ## Install or update

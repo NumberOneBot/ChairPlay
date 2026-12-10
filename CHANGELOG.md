@@ -20,6 +20,7 @@ New features and fixed bugs in ChairPlay.
 - **Bring to front › On a notification** follows the iPhone's messages and notifications instead of the notification's sound, and no longer reacts to Siri.
 - Fluent is the default skin, with the System theme, which follows Windows' light or dark mode. A skin chosen before stays.
 - Another app's driver side and dock apply only while **Dock** on the CarPlay page is Auto, and its theme only while **Theme** on the CarPlay page is System.
+- ChairPlay closes in about a second instead of some 8: it no longer waits until its network announcement has said goodbye several times.
 
 ### Fixed
 
