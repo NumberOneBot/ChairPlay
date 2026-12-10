@@ -65,6 +65,10 @@ val validateInstallerMfi by tasks.registering(Exec::class) {
     }
 }
 
+// Data the app makes again by itself, deleted on every uninstall; gps-almanac.yuma is the satellite cache of 1.0.1 to
+// 1.0.10, which nothing reads any more.
+val appCacheFiles = listOf("webview2", "logs", "cache", "ChairPlay.lock", "carplay-icon.png", "gps-almanac.yuma")
+
 val installer by tasks.registering(Exec::class) {
     group = "distribution"
     description = "Builds build/installer/ChairPlay-<version>-setup.exe with Inno Setup 6 (needs -Pchairplay.version)."
@@ -83,8 +87,9 @@ val installer by tasks.registering(Exec::class) {
             "/DAppNumericVersion=${requireVersion().substringBefore('-')}",
             "/DSourceDir=${dir.path}",
             "/DOutputDir=${outDir.get().asFile.path}",
-            // What the uninstaller deletes when the user asks it to: the data deploy keeps, as file and folder names.
-            "/DAppData=${appDataFiles.joinToString(";") { it.removeSuffix("/**") }}",
+            // What the uninstaller deletes: AppCache always, AppData when the user asks it to; file and folder names.
+            "/DAppData=${appDataFiles.map { it.removeSuffix("/**") }.filterNot { it in appCacheFiles }.joinToString(";")}",
+            "/DAppCache=${appCacheFiles.joinToString(";")}",
         ) + listOfNotNull(packagedMfi.orNull?.let { "/DDemoMfiFile=${it.absolutePath}" }) + script.asFile.path)
     }
 }

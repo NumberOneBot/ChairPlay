@@ -134,7 +134,7 @@ class MfiPackaging(unittest.TestCase):
         for bundled in [False, True]:
             output = self.root / ('bundled' if bundled else 'plain')
             args = [os.environ['TEST_ISCC'], '/Q', '/DAppVersion=0.0.0', f'/DSourceDir={image}',
-                    f'/DOutputDir={output}', '/DAppData=offline-mfi']
+                    f'/DOutputDir={output}', '/DAppData=offline-mfi', '/DAppCache=logs']
             if bundled:
                 args += [f'/DDemoMfiFile={bundle}']
             run(*args, source)

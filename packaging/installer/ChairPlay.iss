@@ -1,11 +1,12 @@
 ; ChairPlay's installer, built by `./gradlew installer -Pchairplay.version=X.Y.Z` (gradle/installer.gradle.kts), which
-; passes AppVersion, SourceDir (the jpackage app image), OutputDir and AppData (the app's data, ';' between names).
+; passes AppVersion, SourceDir (the jpackage app image), OutputDir, AppData (the user's data) and AppCache (data the
+; app makes again by itself), each with ';' between names.
 ;
 ; ChairPlay keeps its data next to its exe (settings, controls and window files, identity.properties, pairings\,
 ; offline-mfi\, carplay-icon.png, logs\, screenshots\, ChairPlay.lock, and cache\ with the USB GPS developer tools).
 ; Optional DemoMfiFile supplies an encrypted demo pair under runtime\lib\. The installer deletes only the
 ; program folders app\, runtime\ and helper\ before an update: a lost identity or pairing makes the iPhone see a new car.
-; Uninstalling asks whether to delete the data too, No by default and in a silent run.
+; Uninstalling deletes AppCache and asks whether to delete AppData too, No by default and in a silent run.
 
 #ifndef AppVersion
   #error Pass the version: ISCC /DAppVersion=X.Y.Z
@@ -22,6 +23,9 @@
 #endif
 #ifndef AppData
   #error Pass the app's data: ISCC /DAppData=settings.properties;pairings;...
+#endif
+#ifndef AppCache
+  #error Pass the app's caches: ISCC /DAppCache=webview2;logs;...
 #endif
 
 [Setup]
@@ -195,13 +199,13 @@ begin
   WaitUntilClosed();
 end;
 
-// The data the build names ({#AppData}), each a file or a folder in {app}; then {app} itself if nothing else is left.
-procedure DeleteData();
+// Names the build passes, ';' between them, each a file or a folder in {app}.
+procedure DeleteNames(Names: String);
 var
-  Names, Name, Path: String;
+  Name, Path: String;
   Split: Integer;
 begin
-  Names := '{#AppData}' + ';';
+  Names := Names + ';';
   while Names <> '' do begin
     Split := Pos(';', Names);
     Name := Copy(Names, 1, Split - 1);
@@ -214,14 +218,17 @@ begin
         DeleteFile(Path);
     end;
   end;
-  RemoveDir(ExpandConstant('{app}'));
 end;
 
+// Then {app} itself if nothing else is left.
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   if CurUninstallStep = usUninstall then
     CloseRunningForUninstall();
-  if CurUninstallStep = usPostUninstall then
+  if CurUninstallStep = usPostUninstall then begin
+    DeleteNames('{#AppCache}');
     if SuppressibleMsgBox(DeleteDataQuestion, mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES then
-      DeleteData();
+      DeleteNames('{#AppData}');
+    RemoveDir(ExpandConstant('{app}'));
+  end;
 end;
