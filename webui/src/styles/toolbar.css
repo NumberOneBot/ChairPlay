@@ -221,11 +221,3 @@
   outline: 1.5px solid color-mix(in srgb, var(--orange) 86%, black);
   outline-offset: 1.5px;
 }
-
-/* Connect when Get started's last step points to it: a ring and a glow in the accent colour */
-.shell .tb .btn.primary.lit {
-  box-shadow:
-    0 0 0 2px var(--bar),
-    0 0 0 4px color-mix(in srgb, var(--accent) 55%, transparent),
-    0 0 16px 4px color-mix(in srgb, var(--accent) 45%, transparent);
-}
