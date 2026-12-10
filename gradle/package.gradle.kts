@@ -77,8 +77,10 @@ val imageJars by tasks.registering(Sync::class) {
 val jpackageImage by tasks.registering(Exec::class) {
     group = "distribution"
     description = "Builds build/jpackage/ChairPlay with the launcher ChairPlay.exe."
-    dependsOn("installDist", imageJars)
+    dependsOn("installDist", imageJars, "buildInfo")
     val imageInput = layout.buildDirectory.dir("jpackage-input")
+    // The jar's build-info.properties again beside the exe, so another app (Bridge) knows the build without starting it.
+    val buildInfoFile = layout.buildDirectory.file("generated/build-info/build-info.properties")
     val launcher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
     val installDir = layout.buildDirectory.dir("install/chairplay")
     val outDir = layout.buildDirectory.dir("jpackage")
@@ -122,6 +124,7 @@ val jpackageImage by tasks.registering(Exec::class) {
             from(installDir.get().file("LICENSE-speexdsp"))
             from(layout.projectDirectory.file("LICENSE"))
             from(thirdParty)
+            from(buildInfoFile)
             from(upstream.dir("docs/licenses/dependencies")) { into("licenses") }
             from(notices) { into("licenses") }
             into(outDir.get().dir("ChairPlay"))
