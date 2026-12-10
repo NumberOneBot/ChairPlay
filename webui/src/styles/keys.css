@@ -232,7 +232,7 @@
   height: 14px;
 }
 
-/* Reset all carries the same arrow round */
+/* Restore defaults carries the same arrow round, Clear all Lucide's eraser */
 .shell .keys-all .btn svg {
   width: 12px;
   height: 12px;

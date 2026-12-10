@@ -175,6 +175,7 @@
 :where(:root[data-skin='fluent']) .shell .page-inner .keys-all {
   background: none;
   box-shadow: none;
+  border-top: none;
 }
 
 /* The USB setup's foot, on the card's grey rather than the window's */

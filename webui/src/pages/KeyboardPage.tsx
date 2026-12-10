@@ -4,6 +4,7 @@ import { InputRow } from './InputRow'
 import { Group, Message, Row, Segmented, Switch } from '../shell/controls'
 import { Field } from '../shell/fields'
 import { ReconnectIcon } from '../shell/icons'
+import { EraserIcon } from '../shell/lucideIcons'
 import type { Settings } from '../shell/useSettings'
 import type { KeyBindings } from '../shell/useKeyBindings'
 import { useInputWait } from './useInputWait'
@@ -59,6 +60,7 @@ export function KeyboardPage({
 
   const value = (key: string) => data.settings[key] ?? ''
   const changedActions = Object.entries(data.actions).filter(([, action]) => action.keys.join() !== action.defaults.join())
+  const boundActions = Object.entries(data.actions).filter(([, action]) => action.keys.join() !== action.fixed.join())
   const numberField = (key: string, label: string) => (
     <Field
       label={label}
@@ -171,7 +173,24 @@ export function KeyboardPage({
           }
         >
           <ReconnectIcon />
-          Reset all
+          Restore defaults
+        </button>
+        <span className="gap" />
+        {/* Every binding off but the pinned keys, for a ChairPlay with none in global mode (owner, 2026-12-11) */}
+        <button
+          type="button"
+          className="btn small"
+          data-testid="keys-clear-all"
+          disabled={boundActions.length === 0}
+          title={
+            boundActions.length === 0
+              ? 'Only Escape, Enter, and the media keys are bound'
+              : 'Remove every binding but Escape, Enter, and the media keys'
+          }
+          onClick={() => void save(Object.fromEntries(boundActions.map(([key, action]) => [key, action.fixed.join(', ')])))}
+        >
+          <EraserIcon />
+          Clear all
         </button>
       </Row>
     </div>
