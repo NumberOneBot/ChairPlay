@@ -131,6 +131,22 @@ describe('Input page', () => {
     await waitFor(() => expect(backend.controlsSaved).toEqual([{ [action]: saved }]))
   })
 
+  // The app refuses a key or button on Steering with input.properties' own words: the wait keeps it from being sent.
+  it('keeps waiting on Steering through a key and a button, then saves the axis', async () => {
+    const backend = new FakeBackend()
+    await inputPage(backend)
+    pressAdd('key.steering')
+    await screen.findByTestId('input-wait')
+    fireEvent.keyDown(window, { code: 'KeyH' })
+    await waitFor(() => expect(backend.captureRequests).toBe(2))
+    backend.captured('Pad A')
+    await waitFor(() => expect(backend.captureRequests).toBe(3))
+    expect(screen.getByTestId('input-wait')).toBeTruthy()
+    expect(backend.controlsSaved).toEqual([])
+    backend.captured('Pad RightX-')
+    await waitFor(() => expect(backend.controlsSaved).toEqual([{ 'key.steering': 'Pad LeftX, Pad RightX' }]))
+  })
+
   it('removes an input with the x on its chip, without starting a wait', async () => {
     const backend = new FakeBackend()
     await inputPage(backend)

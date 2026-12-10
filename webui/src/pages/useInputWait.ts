@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Backend, ControlsData } from '../api'
-import { wholeAxis } from './inputNames'
+import { isAxis, wholeAxis } from './inputNames'
 import { bindingName, isModifier } from './keyNames'
 
 /** Why a fixed key stays where it is. */
@@ -58,6 +58,11 @@ export function useInputWait(
         ([key, action]) => key !== wait.action && action.fixed.some((fixed) => fixed.toLowerCase() === lower),
       )
       if (owner) return setNotice(FIXED_REASON[lower])
+      // The app would refuse it in input.properties' words; a new wait asks the app for the next input again.
+      if (wait.action === 'key.steering' && !isAxis(name)) {
+        setWait({ ...wait })
+        return setNotice("Keys and buttons don't steer")
+      }
       const before = current.actions[wait.action].keys
       const names = [...before]
       if (wait.index === null) names.push(name)

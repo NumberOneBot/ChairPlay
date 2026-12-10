@@ -37,7 +37,7 @@ export function InputRow(props: {
     <div className="input-wait-veil">
       <div className="input-wait-panel" role="dialog" aria-label={props.label}>
         <div className="input-wait-action">{props.label}</div>
-        <div>Press a key or button, or move an axis</div>
+        <div>{id === 'key.steering' ? 'Move a stick or a wheel' : 'Press a key or button, or move an axis'}</div>
         <div className="input-wait-hint">Esc cancels</div>
         {props.notice && <div className="errtext">{props.notice}</div>}
       </div>

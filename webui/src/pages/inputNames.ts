@@ -92,6 +92,11 @@ export function wholeAxis(name: string): string {
   return name.replace(/^(Pad (?:Left|Right)[XY])[+-]$/, '$1').replace(/^(Joy \S+ Axis \d+)[+-]( rest 0)$/, '$1$2')
 }
 
+/** Whether [name] is a stick, trigger, or joystick axis, as the app's InputNames reads one. */
+export function isAxis(name: string): boolean {
+  return /^Pad (?:LT|RT|(?:Left|Right)[XY][+-]?)$/.test(name) || /^Joy \S+ Axis \d+/.test(name)
+}
+
 /** How the page shows [name]: a keyboard key gets no device; a name the page cannot read shows as it is. */
 export function inputLook(name: string, devices: Record<string, string> = {}): InputLook {
   const look = bareLook(name, devices)
