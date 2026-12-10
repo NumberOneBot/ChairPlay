@@ -9,29 +9,45 @@
   gap: 4px;
 }
 
-.shell .keys-row:hover,
-.shell .keys-row:focus-within {
-  background: color-mix(in srgb, var(--text) 3.5%, transparent);
+/*
+ * The hovered row's tint is a plate of its own, round at all four corners: as the row's background it took the row's
+ * corners, which Fluent's cards set (only the first row's top and the last's bottom round), as a notice's did (owner,
+ * 2026-12-11). Not while the row holds the input's waiting screen: isolated, the screen's z-index stayed in the row
+ * and the cards after it drew over it.
+ */
+.shell .keys-row:not(:has(.input-wait-veil)) {
+  isolation: isolate;
 }
 
-/* A keycap as iOS's own keyboard draws one: the fields' flat gray, no outline, and a dark line of shadow under it */
+.shell .keys-row:is(:hover, :focus-within)::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--text) 3.5%, transparent);
+  content: '';
+}
+
+/* A keycap as the site draws one (ChairPlay-site's prose kbd): a raised face, a line round it, twice as thick under it
+   (owner, 2026-12-11) */
 .shell .kbd {
   display: inline-flex;
   align-items: center;
   height: 22px;
   padding: 0 6px;
-  border: 0;
+  border: 1px solid color-mix(in srgb, var(--text) 20%, transparent);
+  border-bottom-width: 2px;
   border-radius: 6px;
-  background-color: color-mix(in srgb, var(--fill) 24%, transparent);
-  box-shadow: inset 0 -1px 0 rgb(0 0 0 / 45%);
+  background-color: var(--raised);
   color: var(--text);
   font: 12px var(--ui);
   white-space: nowrap;
   cursor: default;
 }
 
+/* Hovered, its face stays and its line darkens (owner, 2026-12-11) */
 .shell button.kbd:hover {
-  background-color: color-mix(in srgb, var(--fill) 32%, transparent);
+  border-color: color-mix(in srgb, var(--text) 45%, transparent);
 }
 
 /* The x that removes a chip: over its top-right corner, so the chip does not grow */
@@ -42,18 +58,20 @@
 .shell .kbd-x {
   display: none;
   position: absolute;
-  /* Room for a cross as large as Reset's arrow and Add's plus (owner, 2026-12-01) */
-  top: -8px;
-  right: -8px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
+  /* Add's shape, 4 px smaller, centred on the chip's corner as before; the hovered chip's line round it, even (owner,
+     2026-12-11) */
+  top: -9px;
+  right: -9px;
+  width: 20px;
+  height: 20px;
+  border: 1px solid color-mix(in srgb, var(--text) 45%, transparent);
+  border-radius: 6px;
   /* Over the next chip, which came after it and covered half of it with its translucent fill (owner, 2026-12-01) */
   z-index: 2;
   /* Coloured by what it does: removing red, adding green, resetting orange, on the glyph (owner, 2026-12-01) */
-  /* Dark under the red, which a light ground washed out (owner, 2026-12-01) */
-  background: var(--bg);
-  box-shadow: 0 0 0 1px var(--line);
+  /* The keycap's own face: dark under the red on a dark theme (owner, 2026-12-01), the key's white on a light one, where
+     the theme's grey ground showed as a dark spot on it (owner, 2026-12-11) */
+  background: var(--raised);
   color: var(--red);
 }
 
@@ -107,6 +125,7 @@
 
 /* Waiting for its key: tinted as a button that is on */
 .shell .kbd.wait {
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
   background-color: color-mix(in srgb, var(--accent) 20%, transparent);
   color: var(--accent-text);
 }
@@ -130,7 +149,6 @@
   gap: 10px;
   max-width: 480px;
   padding: 26px 40px;
-  border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--raised);
   color: var(--text);
@@ -152,8 +170,8 @@
 /* A fixed key: no fill and no shadow, as it cannot be pressed; a small lock after its name */
 .shell .kbd.lock {
   gap: 4px;
+  border-color: transparent;
   background-color: transparent;
-  box-shadow: none;
   color: var(--muted);
 }
 
@@ -163,30 +181,46 @@
   opacity: 0.7;
 }
 
-.shell .add {
-  position: relative;
+/* Add and Reset are one kind of button: a flat square, bare until hovered or pressed (owner, 2026-12-11) */
+.shell .add,
+.shell .reset {
   display: none;
   align-items: center;
   justify-content: center;
-  /* A keycap as the chips beside it are, their size and the dark line under them, so the frames line up (owner, 2026-12-01) */
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   padding: 0;
   border: 0;
   border-radius: 6px;
-  background: color-mix(in srgb, var(--fill) 24%, transparent);
-  box-shadow: inset 0 -1px 0 rgb(0 0 0 / 45%);
-  color: var(--green);
-  cursor: default;
+  background: none;
 }
 
-.shell .keys-row:hover .add,
-.shell .keys-row:focus-within .add {
+.shell .keys-row:hover :is(.add, .reset),
+.shell .keys-row:focus-within :is(.add, .reset) {
   display: inline-flex;
 }
 
+/* Hovered or pressed, the keycaps' face, white on a light theme, and the glyph in its full color (owner, 2026-12-11) */
+.shell :is(.add, .reset):is(:hover, :active) {
+  background: var(--raised);
+}
+
 .shell .add:hover {
-  background: color-mix(in srgb, var(--fill) 32%, transparent);
+  color: var(--green);
+}
+
+.shell .reset:hover {
+  color: var(--orange);
+}
+
+/* Their glyphs lighter than the green and orange themselves (owner, 2026-12-11) */
+.shell .add {
+  position: relative;
+  /* 2 px over the 22 px keycaps, taken from no line: shown on hover only, it grew the row and moved an error under it */
+  margin-block: -1px;
+  /* As far from the chips as they are from the label: its 14 px less the row's 4 px gap (owner, 2026-12-11) */
+  margin-left: 10px;
+  color: color-mix(in srgb, var(--green), white 35%);
 }
 
 .shell .off {
@@ -204,27 +238,8 @@
   position: absolute;
   top: 50%;
   left: 4px;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: 0;
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--fill) 24%, var(--bg));
-  color: var(--orange);
+  color: color-mix(in srgb, var(--orange), white 35%);
   transform: translateY(-50%);
-  cursor: pointer;
-}
-
-.shell .keys-row:hover .reset,
-.shell .keys-row:focus-within .reset {
-  display: inline-flex;
-}
-
-.shell .reset:hover {
-  background: color-mix(in srgb, var(--fill) 32%, var(--bg));
 }
 
 .shell .reset svg {
@@ -232,12 +247,12 @@
   height: 14px;
 }
 
-/* Restore defaults carries the same arrow round, Clear all Lucide's eraser */
+/* Restore defaults carries the same arrow round, Clear all Lucide's eraser; both in the button's text color (owner,
+   2026-12-11) */
 .shell .keys-all .btn svg {
   width: 12px;
   height: 12px;
   margin-right: 6px;
-  color: var(--orange);
 }
 
 .shell .gap {

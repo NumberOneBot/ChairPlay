@@ -171,6 +171,18 @@
   --down: var(--margin-below);
 }
 
+/*
+ * The Keyboard page's row buttons by Fluent's rows (keys.css): Add as far from the chips as they are from the label (its
+ * 10 px less the 4 px gap), Reset as far from the row's left as from its top and bottom in a 40 px row (owner, 2026-12-11)
+ */
+:where(:root[data-skin='fluent']) .shell .add {
+  margin-left: 6px;
+}
+
+:where(:root[data-skin='fluent']) .shell .reset {
+  left: 8px;
+}
+
 /* Reset all, for every binding on the page, under the cards rather than on the last (as the mock draws it) */
 :where(:root[data-skin='fluent']) .shell .page-inner .keys-all {
   background: none;
