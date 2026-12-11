@@ -85,9 +85,6 @@ internal object TitleBar {
         api.DwmSetWindowAttribute(window, DWMWA_USE_IMMERSIVE_DARK_MODE, IntByReference(if (light == null) 1 else 0), Int.SIZE_BYTES)
         api.DwmSetWindowAttribute(window, DWMWA_CAPTION_COLOR, IntByReference(light?.let(::colorRef) ?: BLACK), Int.SIZE_BYTES)
         api.DwmSetWindowAttribute(window, DWMWA_TEXT_COLOR, IntByReference(if (light == null) WHITE else BLACK), Int.SIZE_BYTES)
-        // Windows animates a minimize with the painted bar apart from the web view under it (owner, 2026-12-08): every
-        // ChairPlay window minimizes and comes back without the animation.
-        api.DwmSetWindowAttribute(window, DWMWA_TRANSITIONS_FORCEDISABLED, IntByReference(1), Int.SIZE_BYTES)
         User32.INSTANCE.RedrawWindow(HWND(window), null, null, WinDef.DWORD((RDW_INVALIDATE or RDW_FRAME).toLong()))
     }
 
@@ -141,7 +138,6 @@ internal object TitleBar {
         user32.SetWindowPos(window, null, 0, 0, 0, 0, SWP_NOMOVE or SWP_NOSIZE or SWP_NOZORDER or SWP_NOACTIVATE or SWP_FRAMECHANGED)
     }
 
-    private const val DWMWA_TRANSITIONS_FORCEDISABLED = 3
     private const val DWMWA_USE_IMMERSIVE_DARK_MODE = 20
     private const val DWMWA_CAPTION_COLOR = 35
     private const val DWMWA_TEXT_COLOR = 36
