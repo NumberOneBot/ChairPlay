@@ -215,7 +215,7 @@ begin
       if DirExists(Path) then
         DelTree(Path, True, True, True)
       else
-        DeleteFile(Path);
+        DelTree(Path, False, True, False);  // a file, or the files a wildcard names (input.*.properties)
     end;
   end;
 end;
