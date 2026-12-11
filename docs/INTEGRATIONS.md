@@ -315,6 +315,7 @@ These snippets use [`bridge_layout.h`](../native/bridge/bridge_layout.h), whose 
 #define CPB_TELEMETRY_DARK 4096u
 #define CPB_TELEMETRY_TOUCH 8192u
 #define CPB_TELEMETRY_GAUGES 16384u
+#define CPB_TELEMETRY_PROFILE 32768u
 
 #define CPB_BUTTON_LEFT 1u
 #define CPB_BUTTON_RIGHT 2u
