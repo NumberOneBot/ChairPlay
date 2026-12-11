@@ -75,7 +75,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     DesktopMfi(config.mfiDirectory().toPath()).checkUserAtStartup()
     appLog.level = config.logLevel
     val controlsConfig = ControlsConfig.load(dir)
-    log(controlsConfig.summary())
+    controlsConfig.report(::log) { appLog.log(LogLevel.WARNING, it) }
     log(config.displaySummary())
     log(CarPlayConfig.summary())
     val windows = AppWindows(dir, config, MainTitle.opening(config))
@@ -150,7 +150,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     }, window::repaint, ::log, uiWindows, appControls.page, window.asUiMainWindow(), onBindings = { saved ->
         bindings.set(saved)
         window.repaint()
-        log(saved.summary())
+        saved.report(::log) { appLog.log(LogLevel.WARNING, it) }
     }, readFirewall = { Platforms.current.firewall.status(config.uiServer.firewallPort) }, altscreenWindow = altscreen.asUiMainWindow { altView.on },
         altscreenFrame = UiSafeAreaFrame { top, bottom, left, right, width, height ->
             altView.bring()
@@ -186,7 +186,6 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     appControls.controlsPass = { controlsWindow.repaint() }
     appControls.gaugeSize = { ui.saveSettings(mapOf("gps.gauges" to driving.settings.gauges.other().key)) }
     appControls.gaugesShow = { ui.saveSettings(mapOf("gps.gauges.show" to (!driving.settings.gaugesShown).toString())) }
-    appControls.globalJoysticks = { ui.saveControls(mapOf(ControlsConfig.GLOBAL_JOYSTICKS to (!bindings.get().globalJoysticks).toString())) }
     windowMenus(ui, appControls, windows, uiWindows)
     altscreen.onVisibility = {
         ui.windowsChanged()

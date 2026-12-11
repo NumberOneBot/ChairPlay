@@ -11,7 +11,7 @@ internal val CONTROLS_TEMPLATE: ConfigTemplate by lazy {
             "#\n" +
             "# action=keys, separated by commas; leave it empty to turn the action off.\n" +
             "# Keys: 'A'-'Z', '0'-'9', 'F1'-'F25', 'Left', 'Right', 'Up', 'Down', 'Enter', 'Space', 'Tab', 'Escape',\n" +
-            "# 'Backspace', 'Insert', 'Delete', 'Home', 'End', 'PageUp', 'PageDown', 'KP_0'-'KP_9' (Num Enter is Enter),\n" +
+            "# 'Backspace', 'Insert', 'Delete', 'Home', 'End', 'PageUp', 'PageDown', 'KP_0'-'KP_9', 'KP_Enter',\n" +
             "# 'KP_Add', 'KP_Subtract', 'Minus', 'Equal', 'Comma', 'Period', 'Slash', ... named after their place on\n" +
             "# a US keyboard, so letters work in any layout. A raw GLFW key code is written '#290'.\n" +
             "# The keyboard's track keys, 'MediaPrevious', 'MediaPlayPause' and 'MediaNext', always do what they say.\n" +
@@ -35,8 +35,7 @@ internal val CONTROLS_TEMPLATE: ConfigTemplate by lazy {
             ),
             SettingBlock("Use the same shortcuts in other apps too; the other app still receives every key.", ControlsConfig.GLOBAL to "false"),
             SettingBlock(
-                "Let gamepad and wheel inputs act in other apps too, except Settings; the other app still receives them.\n" +
-                    "'key.global.joysticks' switches it from any app.",
+                "Let gamepad and wheel inputs act in other apps too; the other app still receives them.",
                 ControlsConfig.GLOBAL_JOYSTICKS to "false",
             ),
             SettingBlock("Mouse wheel: 'knob' turns the knob (scrolling down is forward), 'none' ignores the wheel.", ControlsConfig.WHEEL to "knob"),

@@ -77,12 +77,12 @@ class ControlsFileTest {
         val result = saved(controls.save(mapOf("key.siri" to "Space")))
 
         assertEquals(mapOf("key.siri" to "Space"), result.changes)
-        assertEquals(listOf("Enter", "Pad A"), result.config.keys(ControlAction.SELECT))
+        assertEquals(listOf("Pad A"), result.config.keys(ControlAction.SELECT))
     }
 
     @Test
     fun `a save keeps the user's own lines and turns written defaults into comments`() {
-        val controls = file("# mine\nkey.home=Home, F6\nkey.back=Escape, Backspace, Pad B\n")
+        val controls = file("# mine\nkey.home=Home, F6\nkey.back=Backspace, Pad B\n")
 
         saved(controls.save(mapOf("key.siri" to "S, F2")))
 
@@ -95,7 +95,7 @@ class ControlsFileTest {
         val controls = file()
         val before = Files.readString(path)
 
-        for ((key, value) in listOf("key.home" to "Escape", "key.home" to "Nope", "wheel.action" to "sideways")) {
+        for ((key, value) in listOf("key.home" to "MediaNext", "key.home" to "Nope", "wheel.action" to "sideways")) {
             val refused = controls.save(mapOf(key to value)) as ControlsSave.Refused
             assertEquals(key, refused.key)
         }

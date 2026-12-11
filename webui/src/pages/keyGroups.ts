@@ -53,7 +53,6 @@ export const keyGroups = (): [group: string, actions: [key: string, label: strin
       ['key.screenshot', 'Screenshot', 'Save the CarPlay screen as a PNG file in the screenshots folder'],
       ['key.fullscreen', 'Full screen', 'Toggle full screen for the focused CarPlay or AltScreen window'],
       ['key.drive', 'Drive mode', 'Drive the GPS car with the drive mode controls, until pressed again'],
-      ['key.global.joysticks', 'Global controllers', 'Let gamepad and wheel inputs act while another app has focus, or stop them; this input acts there either way'],
     ],
   ],
   [

@@ -27,10 +27,10 @@ describe('Clear all keys', () => {
     const actions = backend.bindings!.actions
     for (const action of Object.values(actions)) action.keys = [...action.fixed]
     actions['key.home'].keys = ['F2', 'Joystick 1 Button 3']
-    actions['key.back'].keys = ['Escape', 'Backspace']
+    actions['key.media.next'].keys = ['MediaNext', 'F9']
 
     fireEvent.click(await keyboard(backend))
 
-    await waitFor(() => expect(backend.controlsSaved).toEqual([{ 'key.home': '', 'key.back': 'Escape' }]))
+    await waitFor(() => expect(backend.controlsSaved).toEqual([{ 'key.home': '', 'key.media.next': 'MediaNext' }]))
   })
 })

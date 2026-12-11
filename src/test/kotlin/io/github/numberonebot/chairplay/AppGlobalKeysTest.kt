@@ -37,20 +37,27 @@ class AppGlobalKeysTest {
         assertFalse((sent.last() as Control.Knob).input.select)
     }
 
-    // Enter and Escape, the keys pinned to Select and Back, act only in ChairPlay's windows (owner, 2026-11-11); Num Enter
-    // is Enter (owner, 2026-11-29).
-    @Test fun `the pinned Enter and Escape never act from another app`() {
+    // Settings is an action as any other: its key acts from another app too (owner, 2026-12-11).
+    @Test fun `the settings' key acts from another app`() {
         app.pass()
-        for (pinned in listOf(GLFW_KEY_ENTER, GLFW_KEY_KP_ENTER, GLFW_KEY_ESCAPE)) {
-            for (mods in listOf(0, GLFW_MOD_SHIFT)) {
-                key(pinned, GLFW_PRESS, mods)
-                assertFalse(app.owns(pinned))
-                key(pinned, GLFW_RELEASE, mods)
-            }
+        key(GLFW_KEY_F1, GLFW_PRESS)
+        app.pass()
+        assertEquals(Control.Settings, sent.single())
+    }
+
+    // Enter, Escape and Num Enter are free by default: pressed in another app they do nothing; a profile that binds Enter
+    // to Select makes it select from a game (owner, 2026-12-11).
+    @Test fun `Enter acts from another app only when bound`() {
+        app.pass()
+        for (free in listOf(GLFW_KEY_ENTER, GLFW_KEY_ESCAPE, GLFW_KEY_KP_ENTER)) {
+            key(free, GLFW_PRESS)
+            key(free, GLFW_RELEASE)
         }
         app.pass()
         assertTrue(sent.isEmpty())
-        key(GLFW_KEY_SPACE, GLFW_PRESS)
+        config = ControlsConfig.parse("global.enabled=true\nkey.select=Enter")
+        app.pass()
+        key(GLFW_KEY_ENTER, GLFW_PRESS)
         app.pass()
         assertTrue((sent.single() as Control.Knob).input.select)
     }

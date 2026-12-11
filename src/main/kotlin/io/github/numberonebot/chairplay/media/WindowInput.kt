@@ -1,6 +1,5 @@
 package io.github.numberonebot.chairplay.media
 
-import io.github.numberonebot.chairplay.input.ControlsConfig
 import io.github.numberonebot.chairplay.input.PointerEvent
 import io.github.numberonebot.chairplay.input.Size
 import io.github.numberonebot.chairplay.input.toFramebuffer
@@ -42,7 +41,7 @@ internal fun installWindowInput(
         glfwGetCursorPos(window, x, y)
         emit(x[0], y[0])
     }
-    glfwSetKeyCallback(window) { _, code, _, action, mods -> key(ControlsConfig.bindingKey(code), action, mods) }
+    glfwSetKeyCallback(window) { _, code, _, action, mods -> key(code, action, mods) }
     hooks.mediaKeys(window, key)
     glfwSetCharCallback(window) { _, codePoint -> character(codePoint) }
     glfwSetWindowFocusCallback(window) { _, focused -> focusChanged(focused) }

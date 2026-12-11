@@ -144,8 +144,8 @@ class UiControllerTest : UiControllerFixture() {
 
         val actions = controls["actions"] as Map<*, *>
         assertEquals(
-            mapOf("keys" to listOf("Escape", "Backspace", "Pad B"), "defaults" to listOf("Escape", "Backspace", "Pad B"), "fixed" to listOf("Escape")),
-            actions["key.back"],
+            mapOf("keys" to listOf("MediaNext", "F9"), "defaults" to listOf("MediaNext", "F9"), "fixed" to listOf("MediaNext")),
+            actions["key.media.next"],
         )
         assertEquals(emptyMap<String, String>(), controls["devices"])
         assertEquals(mapOf("keys" to listOf("Home"), "defaults" to listOf("Home"), "fixed" to emptyList<String>()), actions["key.home"])
@@ -203,7 +203,7 @@ class UiControllerTest : UiControllerFixture() {
     fun `a binding the start would refuse is refused`() {
         val ui = controller(bindings = keyboard())
 
-        val result = ui.saveControls(mapOf("key.home" to "Escape"))
+        val result = ui.saveControls(mapOf("key.home" to "MediaNext"))
 
         assertEquals(setOf("key.home"), result.errors.keys)
         assertEquals(emptyList<ControlsConfig>(), applied)

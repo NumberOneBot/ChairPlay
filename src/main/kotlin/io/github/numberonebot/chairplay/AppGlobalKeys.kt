@@ -15,7 +15,7 @@ internal class AppGlobalKeys(
 ) : AutoCloseable {
     private val router = GlobalKeyRouter()
     private val leases = KeyboardFocusLease()
-    val keys = KeyControls(config)
+    val keys = KeyControls(source = config)
     private val held = HashMap<Int, Boolean>()
     private var applied: ControlsConfig? = null
     private var previousSession: Any? = null
@@ -55,11 +55,10 @@ internal class AppGlobalKeys(
             } else if (source == null) {
                 val current = ++generation
                 val callbacks = GlobalKeyboardCallbacks(
-                    key = { physical, phase, mods, background ->
+                    key = { key, phase, mods, background ->
                         if (generation == current) {
-                            val key = ControlsConfig.bindingKey(physical)
-                            // Enter and Escape, pinned to Select and Back, and the settings' key stay with the app that has the focus.
-                            val global = background && config().globalKey(key, mods)
+                            // The keyboard's track keys, pinned to their actions, stay with the app that has the focus.
+                            val global = background && key !in ControlsConfig.PINNED_KEYS
                             router.key(key, phase, mods, enabled && ready && global && !leases.active())
                             wake()
                         }

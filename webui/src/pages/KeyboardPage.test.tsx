@@ -164,8 +164,8 @@ describe('Input page', () => {
 
   it('gives a locked input no x', async () => {
     await inputPage(new FakeBackend())
-    expect(absent('remove-key.select-0')).toBe(true)
-    expect(screen.getByTestId('remove-key.select-1')).toBeTruthy()
+    expect(absent('remove-key.media.next-0')).toBe(true)
+    expect(screen.getByTestId('remove-key.media.next-1')).toBeTruthy()
   })
 
   it('takes five inputs on a row and no more', async () => {

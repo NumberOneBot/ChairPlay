@@ -15,7 +15,7 @@ export function GlobalShortcuts({ data, state, save, error }: {
           onChange={(enabled) => void save({ 'global.enabled': String(enabled) })} />
       </Row>
       <Row className="hint-row">
-        <span className="hint">Use these shortcuts while another app has focus, except Enter, Esc, the media keys, and Settings; that app also receives the keys</span>
+        <span className="hint">Use these shortcuts while another app has focus, except the media keys; that app also receives the keys</span>
       </Row>
       {problem && <Row><span className="errtext" role="alert">{problem}</span></Row>}
     </>
@@ -38,7 +38,7 @@ export function GlobalJoysticks({ data, state, save, error }: {
           onChange={(enabled) => void save({ 'global.joysticks': String(enabled) })} />
       </Row>
       <Row className="hint-row">
-        <span className="hint">Use the gamepad and wheel inputs while another app has focus, except Settings; that app also receives them</span>
+        <span className="hint">Use the gamepad and wheel inputs while another app has focus; that app also receives them</span>
       </Row>
       {error && <Row><span className="errtext" role="alert">{error}</span></Row>}
     </>

@@ -5,8 +5,6 @@ import { bindingName, isModifier } from './keyNames'
 
 /** Why a fixed key stays where it is. */
 export const FIXED_REASON: Record<string, string> = {
-  escape: 'Esc always goes back',
-  enter: 'Enter always selects',
   mediaprevious: "The keyboard's Previous track key always goes back a track",
   mediaplaypause: "The keyboard's Play/Pause key always plays or pauses",
   medianext: "The keyboard's Next track key always skips a track",

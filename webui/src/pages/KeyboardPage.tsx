@@ -16,8 +16,8 @@ import { WhenSupported } from '../i18n/platform'
 /**
  * The input bindings of input.properties (keys, gamepad and wheel buttons, axes), the wheel, and the key repeat.
  * Changes apply at once. A chip clicked waits for the next input and takes it; + waits for one more; a right-click
- * removes one. An input another action has moves here; Esc cancels the wait; Escape always goes back and Enter always
- * selects, so their chips are locked. The route id stays "keyboard".
+ * removes one. An input another action has moves here; Esc cancels the wait; the keyboard's track keys always do what
+ * they say, so their chips are locked. The route id stays "keyboard".
  */
 export function KeyboardPage({
   state,
@@ -184,8 +184,8 @@ export function KeyboardPage({
           disabled={boundActions.length === 0}
           title={
             boundActions.length === 0
-              ? 'Only Escape, Enter, and the media keys are bound'
-              : 'Remove every binding but Escape, Enter, and the media keys'
+              ? 'Only the media keys are bound'
+              : 'Remove every binding but the media keys'
           }
           onClick={() => void save(Object.fromEntries(boundActions.map(([key, action]) => [key, action.fixed.join(', ')])))}
         >

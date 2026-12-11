@@ -44,8 +44,6 @@ sealed interface Control {
     data object GaugesShow : Control
     /** Switches a game's car display between CarPlay and the car's own screen (BridgeScreen.toggle); nothing goes to the iPhone. */
     data object CarScreenToggle : Control
-    /** Switches global.joysticks and saves it; nothing goes to the iPhone. */
-    data object GlobalJoysticks : Control
     /** A game's CarPlay button: its car display shows CarPlay again (BridgeScreen); nothing goes to the iPhone. */
     data object CarPlayScreen : Control
     /** A game's car button: its car display shows the car's own screen (BridgeScreen); nothing goes to the iPhone. */
@@ -59,10 +57,11 @@ sealed interface Control {
  * key stepping on every [ControlsConfig.repeatEvery]-th repeat as upstream's CarPlayRemoteKeys does.
  * A key is released by its code alone, so letting go of a modifier first cannot leave a button held, nor can a
  * binding changed while the key is down. [source] gives the bindings in force, which the Keyboard page's saves replace.
+ * A [window]'s keys are a ChairPlay window's, where Enter and Esc select and go back before any binding.
  * Called on the GL thread only.
  */
-class KeyControls(private val source: () -> ControlsConfig) {
-    constructor(config: ControlsConfig = ControlsConfig.DEFAULT) : this({ config })
+class KeyControls(private val window: Boolean = false, private val source: () -> ControlsConfig) {
+    constructor(config: ControlsConfig = ControlsConfig.DEFAULT) : this(false, { config })
 
     private val config get() = source()
 
@@ -73,8 +72,7 @@ class KeyControls(private val source: () -> ControlsConfig) {
     private var zoomScrolled = 0.0
 
     /**
-     * Whether a ChairPlay window has the focus. A joystick acts over another app only with global.joysticks on, and
-     * then not for an action that is not global; the input that switches global.joysticks acts either way.
+     * Whether a ChairPlay window has the focus. A joystick acts over another app only with global.joysticks on.
      */
     var windowFocused: () -> Boolean = { true }
 
@@ -87,12 +85,15 @@ class KeyControls(private val source: () -> ControlsConfig) {
 
     /** [action] is GLFW_PRESS, GLFW_REPEAT or GLFW_RELEASE; [mods] GLFW's modifier bits. */
     fun key(key: Int, action: Int, mods: Int): Control? =
-        handle(key, action) { config.bindings[KeyBinding(key, mods and ControlsConfig.MOD_MASK)] }
+        handle(key, action) {
+            val binding = KeyBinding(key, mods and ControlsConfig.MOD_MASK)
+            (if (window) ControlsConfig.WINDOW_KEYS[binding] else null) ?: config.bindings[binding]
+        }
 
     /** A joystick's input going [down] or up, held by [binding] as a key is held by its code. */
     fun input(binding: InputBinding, down: Boolean): Control? =
         handle(binding, if (down) GLFW_PRESS else GLFW_RELEASE) {
-            config.bindings[binding]?.takeIf { it == ControlAction.JOYSTICKS_GLOBAL || windowFocused() || it.global && config.globalJoysticks }
+            config.bindings[binding]?.takeIf { windowFocused() || config.globalJoysticks }
         }.also {
             if (down && binding in held) joyRepeats[binding] = clock() + config.joystickRepeatDelay * 1_000_000L
             if (!down) joyRepeats.remove(binding)
@@ -203,7 +204,6 @@ private val PRESSED_AGAIN = setOf(ControlAction.KNOB_LEFT, ControlAction.KNOB_RI
 
 /** The most repeats one pass makes up for a joystick input. */
 private const val MAX_CATCH_UP = 10
-
 /** The knob state [action] holds while its key or button is down; null for actions that are no knob hold. */
 internal fun knobHold(action: ControlAction): KnobInput? = when (action) {
     ControlAction.KNOB_LEFT -> KnobInput(x = -KNOB_NUDGE)
@@ -235,6 +235,5 @@ internal fun pressControl(action: ControlAction): Control? = when (action) {
     ControlAction.GAUGES -> Control.GaugeSize
     ControlAction.GAUGES_SHOW -> Control.GaugesShow
     ControlAction.CAR_SCREEN -> Control.CarScreenToggle
-    ControlAction.JOYSTICKS_GLOBAL -> Control.GlobalJoysticks
     else -> null
 }

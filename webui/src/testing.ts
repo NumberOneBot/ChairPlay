@@ -119,8 +119,8 @@ const DEFAULT_KEYS: [string, string[]][] = [
   ['key.knob.down', ['Down', 'Pad Down']],
   ['key.knob.next', ['Tab']],
   ['key.knob.previous', ['Shift+Tab']],
-  ['key.select', ['Enter', 'Space', 'Pad A']],
-  ['key.back', ['Escape', 'Backspace', 'Pad B']],
+  ['key.select', ['Space', 'Pad A']],
+  ['key.back', ['Backspace', 'Pad B']],
   ['key.home', ['Home']],
   ['key.media.previous', ['MediaPrevious', 'F7']],
   ['key.media.playpause', ['MediaPlayPause', 'F8']],
@@ -143,7 +143,6 @@ const DEFAULT_KEYS: [string, string[]][] = [
   ['key.gauges', ['Shift+F10']],
   ['key.gauges.show', ['F10']],
   ['key.car.screen', []],
-  ['key.global.joysticks', []],
   ['key.throttle', ['Up', 'Pad RT']],
   ['key.brake', ['Down', 'Pad LT']],
   ['key.steer.left', ['Left']],
@@ -154,8 +153,6 @@ const DEFAULT_KEYS: [string, string[]][] = [
 /** The bindings as a fresh input.properties has them. */
 /** The keys each action has whatever the file says, as the app reports them. */
 const FIXED_KEYS: Record<string, string[]> = {
-  'key.back': ['Escape'],
-  'key.select': ['Enter'],
   'key.media.previous': ['MediaPrevious'],
   'key.media.playpause': ['MediaPlayPause'],
   'key.media.next': ['MediaNext'],

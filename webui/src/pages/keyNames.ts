@@ -34,8 +34,7 @@ const NAMED: Record<string, string> = {
   Period: 'Period',
   Slash: 'Slash',
   Backquote: 'GraveAccent',
-  // Num Enter is Enter, as Windows has it (owner, 2026-11-29).
-  NumpadEnter: 'Enter',
+  NumpadEnter: 'KP_Enter',
   NumpadAdd: 'KP_Add',
   NumpadSubtract: 'KP_Subtract',
   NumpadMultiply: 'KP_Multiply',
