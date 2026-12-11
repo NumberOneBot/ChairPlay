@@ -15,6 +15,9 @@ interface WebViewBackend {
     fun setBounds(view: Long, width: Int, height: Int)
     fun setVisible(view: Long, visible: Boolean)
 
+    /** Whether the page draws; a view that does not stops its work, and shows its last frame as it draws again. */
+    fun setRendering(view: Long, on: Boolean) {}
+
     /** Gives the page the keyboard. */
     fun focus(view: Long)
 
@@ -39,8 +42,7 @@ class WebViewUnavailable(message: String) : Exception(message)
 
 /**
  * The web UI as the main window's [WindowChild]: it covers the window, and has the keyboard, while [showsUi] says
- * so ([covers]), and hides otherwise, so that CarPlay's picture shows and takes the keys; the window shows and hides
- * it through a fade. [backend] is made in [attach], on the
+ * so ([covers]), and hides otherwise, so that CarPlay's picture shows and takes the keys. [backend] is made in [attach], on the
  * window's thread; when it cannot be (no WebView2 runtime, no DLL), [url] opens in the default browser instead and
  * the log says why. [onEmbedded] hears which of the two it is.
  *
@@ -57,6 +59,7 @@ class EmbeddedUi(
     private val log: (String) -> Unit,
     private val onEmbedded: (Boolean) -> Unit,
     private val takesKeyboard: Boolean = true,
+    private val now: () -> Long = System::nanoTime,
 ) : WindowChild {
     private var web: WebViewBackend? = null
     private var parent = 0L
@@ -64,6 +67,8 @@ class EmbeddedUi(
     private var width = -1
     private var height = -1
     private var visible = false
+    private var rendering = false
+    private var hiddenAt = 0L
 
     override fun attach(nativeWindow: Long) {
         parent = nativeWindow
@@ -93,29 +98,51 @@ class EmbeddedUi(
 
     override val hasKeyboard: Boolean get() = web?.let { it.pageHasFocus(parent) && it.parentInFront(parent) } == true
 
-    override fun layout(width: Int, height: Int, shown: Boolean) {
+    override fun layout(width: Int, height: Int) {
         val made = web ?: return
         if (width != this.width || height != this.height) {
             this.width = width
             this.height = height
             made.setBounds(view, width, height)
         }
-        val show = shown
+        val show = covers
+        val changed = place(made, show)
         if (!takesKeyboard) {
-            if (show != visible) {
-                visible = show
-                made.setVisible(view, show)
-            }
             if (made.pageHasFocus(parent) && !made.mouseHeld()) made.focusParent(parent)
             return
         }
-        if (show != visible) {
-            visible = show
-            made.setVisible(view, show)
+        if (changed) {
             if (show) made.focus(view) else made.focusParent(parent)
         } else if (show && made.parentHasFocus(parent)) {
             made.focus(view)
         }
+    }
+
+    /**
+     * Shows or hides the view; true when that changed. A hidden view shows its last frame again as it comes back, so it
+     * draws on for [DRAWS_HIDDEN_NANOS] after it hides: that frame is then what the page drew next, not what it showed
+     * before (owner, 2026-12-11: the waiting screen flashed as the settings first opened).
+     */
+    private fun place(made: WebViewBackend, show: Boolean): Boolean {
+        if (show && !rendering) {
+            rendering = true
+            made.setRendering(view, true)
+        }
+        val changed = show != visible
+        if (changed) {
+            visible = show
+            if (!show) hiddenAt = now()
+            made.setVisible(view, show)
+        }
+        if (!show && rendering && now() - hiddenAt >= DRAWS_HIDDEN_NANOS) {
+            rendering = false
+            made.setRendering(view, false)
+        }
+        return changed
+    }
+
+    private companion object {
+        const val DRAWS_HIDDEN_NANOS = 500_000_000L
     }
 
     override fun detach() {

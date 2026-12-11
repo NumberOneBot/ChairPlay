@@ -19,6 +19,15 @@ describe('Waiting screen', () => {
     expect(absent('tb-connect')).toBe(true)
   })
 
+  // The hidden view keeps its last frame and shows it again as it comes back: under CarPlay it must be the settings, or
+  // the waiting screen flashes as they first open (owner, 2026-12-11).
+  it('draws the settings, not the waiting screen, while CarPlay covers the window', () => {
+    render(<Shell state={appState({ ...live, screen: 'carplay', waiting: true })} backend={new FakeBackend()} />)
+
+    expect(absent('waiting-settings')).toBe(true)
+    expect(screen.queryByRole('tablist')).not.toBeNull()
+  })
+
   it('opens the settings when asked', () => {
     const backend = new FakeBackend()
     render(<Shell state={appState({ phase: 'starting', waiting: true })} backend={backend} />)

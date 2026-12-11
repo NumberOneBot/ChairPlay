@@ -159,12 +159,11 @@ class ChairPlayUi(
         devices = devices,
     )
 
-    // The firewall's rules take about a second to walk: Get started shows Not checked until they are read. A read that
-    // fails still ends the start's, so the pages' checks read the firewall again.
+    // The setup read once at the start, the firewall's rules last: they take about a second to walk, and Get started
+    // shows Not checked until they are read. A read that fails still ends the start's, so the pages' checks read the
+    // firewall again.
     init {
-        Thread({
-            runCatching(checkFirewall).getOrDefault(FirewallStatus.UNKNOWN).let { if (checks.firewallChecked(it)) controller.setupChanged() }
-        }, "firewall-check").apply { isDaemon = true }.start()
+        Thread({ checks.start(checkFirewall) { controller.setupChanged() } }, "setup-check").apply { isDaemon = true }.start()
     }
 
     /** Tells the page that a window was shown, hidden, or resized. */

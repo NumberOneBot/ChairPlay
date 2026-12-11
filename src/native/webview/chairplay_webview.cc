@@ -105,10 +105,16 @@ CPW_API void cpw_set_bounds(void *handle, int x, int y, int width, int height) {
     MoveWindow(h->widget, x, y, width, height, TRUE);
 }
 
+// Shows or hides the view's window; the page draws on until cpw_set_rendering stops it.
 CPW_API void cpw_set_visible(void *handle, int visible) {
     auto *h = static_cast<host *>(handle);
     ShowWindow(h->widget, visible ? SW_SHOW : SW_HIDE);
-    h->controller->put_IsVisible(visible ? TRUE : FALSE);
+}
+
+// Whether WebView2 draws the page; stopped, it shows its last frame again as it draws once more.
+CPW_API void cpw_set_rendering(void *handle, int on) {
+    auto *h = static_cast<host *>(handle);
+    h->controller->put_IsVisible(on ? TRUE : FALSE);
 }
 
 // Gives the page the keyboard.

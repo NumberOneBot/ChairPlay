@@ -44,33 +44,9 @@ html:has(.shell) {
 }
 
 /*
- * Through black, in step with the window's own fade (Fade.kt, 150 ms each half): going away the page dims at once,
- * faster than the window, so it is black well before the window hides it and the frame the web view keeps hidden is
- * black too (one a little behind showed for a moment as the page came back); coming back it rises at once, over 150 ms
- * as the window's half does: the window shows the web view only once the picture has dimmed, and a hidden view paints
- * nothing, so a wait here would come on top of the window's.
- */
-.shell {
-  transition: opacity 150ms ease;
-  /* A page drawn anew has no opacity to move from: the settings, first shown after the waiting screen, rise as well. */
-  animation: shell-rise 150ms ease;
-}
-
-@keyframes shell-rise {
-  from {
-    opacity: 0;
-  }
-}
-
-.shell.away {
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 100ms ease;
-}
-
-/*
- * Waiting for the connection the app makes on its own: the icon over the status, in the theme as the settings are, so
- * the title bar over it turns with the theme too (owner, 2026-12-02; it was black whatever the theme)
+ * Waiting for the connection the app makes on its own: the icon over the status, black under every dark theme, as the
+ * window's ground and title bar are there, not the settings' grey (owner, 2026-12-11); the light theme's own ground,
+ * so the title bar over it turns with it (owner, 2026-12-02)
  */
 .shell.waiting {
   display: flex;
@@ -79,8 +55,12 @@ html:has(.shell) {
   justify-content: center;
   gap: 14px;
   padding: 0 16px;
-  background: var(--bg);
+  background: #000;
   text-align: center;
+}
+
+:root[data-tint='white'] .shell.waiting {
+  background: var(--bg);
 }
 
 .shell.waiting img {

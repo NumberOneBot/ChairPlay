@@ -44,6 +44,25 @@ class SetupChecksTest {
         assertEquals(listOf("firewall", "wifi", "ethernet", "iphone", "mfi").sorted(), reads.sorted())
     }
 
+    // The settings' first look must not take "not read yet" for "not found" (owner, 2026-12-11: No iPhone paired and MFi
+    // files not found flashed as the settings first opened): the start reads the quick checks before the firewall's walk.
+    @Test
+    fun `the start reads what a check reads first, then the firewall, each telling a change`() {
+        iphone = "iPhone"
+        mfi = true
+        val checks = checks(start = FirewallStatus.UNKNOWN)
+        val seen = mutableListOf<String>()
+
+        checks.start(readFirewall = { seen += "firewall read with mfi=${checks.snapshot.mfiPresent}"; FirewallStatus.MISSING }) {
+            seen += "changed"
+        }
+
+        assertEquals(listOf("changed", "firewall read with mfi=true", "changed"), seen)
+        assertEquals("iPhone", checks.snapshot.pairedIphone)
+        assertEquals(FirewallStatus.MISSING, checks.snapshot.firewall)
+        assertEquals(0, firewallReads())
+    }
+
     // The start reads the firewall after the windows open, not before: its answer takes the place of Not checked at once,
     // without a read of its own.
     @Test

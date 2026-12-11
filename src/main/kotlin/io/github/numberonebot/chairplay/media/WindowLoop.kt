@@ -22,8 +22,7 @@ internal class WindowLoop(private val owner: VideoWindow) {
     private var tracker: PlacementTracker? = null
     // The picture's programs and textures, made once the window's context is current.
     private var gl: PictureGl? = null
-    // The child (the settings over CarPlay) and the HUD (over the AltScreen's picture) each come and go through black.
-    private var childFade: Fade<Boolean>? = null
+    // The HUD (over the AltScreen's picture) and the AltScreen's views come and go through black.
     private var viewFade: Fade<VideoWindow.View>? = null
     private var picture: Size? = null
     private val w = IntArray(1)
@@ -131,7 +130,7 @@ internal class WindowLoop(private val owner: VideoWindow) {
             picture = null
         }
         val gl = checkNotNull(this@WindowLoop.gl)
-        tracker?.let { gl.ground = commands.apply(window, it, uiShown = child?.covers == true, pageShown = childFade?.shown ?: (child?.covers == true)) }
+        tracker?.let { gl.ground = commands.apply(window, it, uiShown = child?.covers == true, pageShown = child?.covers == true) }
         shownRequest.getAndSet(null)?.let { applyShown(window, it) }
         streamRequest.getAndSet(null)?.let { size ->
             minRequest.getAndSet(null)?.let { minSize = it }
@@ -164,9 +163,8 @@ internal class WindowLoop(private val owner: VideoWindow) {
         framebufferSize = Size(w[0], h[0])
         titles.next(framebufferSize, pictureSize)?.let { glfwSetWindowTitle(window, it) }
         resized?.let(onResize)
-        // What the window shows changes through black: the settings over CarPlay, the AltScreen's HUD and its views.
-        val cover = child?.let { visible -> (childFade ?: Fade(visible.covers).also { childFade = it }).apply { update(visible.covers) } }
-        child?.layout(w[0], h[0], cover?.shown ?: true)
+        // The settings cover CarPlay and leave it at once (owner, 2026-12-11); the AltScreen's HUD and views change through black.
+        child?.layout(w[0], h[0])
         val wanted = view
         val content = (viewFade ?: Fade(wanted).also { viewFade = it }).apply { update(wanted, reveal.open()) }
         if (content.shown == wanted) {
@@ -199,7 +197,7 @@ internal class WindowLoop(private val owner: VideoWindow) {
             shown == null -> gl.clear(w[0], h[0])
             else -> gl.draw(shown, w[0], h[0])
         }
-        gl.dim(1f - minOf(cover?.brightness ?: 1f, content.brightness), w[0], h[0])
+        gl.dim(1f - content.brightness, w[0], h[0])
         topLayer?.let { top ->
             if (!topLayerOpen) {
                 top.open()
@@ -262,5 +260,5 @@ internal class WindowLoop(private val owner: VideoWindow) {
     }
 
     /** Whether a fade or the top layer's motion is under way, which needs passes of the loop at the screen's pace. */
-    val animating: Boolean get() = childFade?.moving == true || viewFade?.moving == true || owner.topLayer?.animating == true
+    val animating: Boolean get() = viewFade?.moving == true || owner.topLayer?.animating == true
 }

@@ -24,6 +24,7 @@ internal class WindowsWebView(private val userData: Path, private val debug: Boo
         fun cpw_navigate(view: Pointer, url: WString)
         fun cpw_set_bounds(view: Pointer, x: Int, y: Int, width: Int, height: Int)
         fun cpw_set_visible(view: Pointer, visible: Int)
+        fun cpw_set_rendering(view: Pointer, on: Int)
         fun cpw_focus(view: Pointer)
         fun cpw_destroy(view: Pointer)
     }
@@ -61,6 +62,8 @@ internal class WindowsWebView(private val userData: Path, private val debug: Boo
     override fun setBounds(view: Long, width: Int, height: Int) = api.cpw_set_bounds(Pointer(view), 0, 0, width, height)
 
     override fun setVisible(view: Long, visible: Boolean) = api.cpw_set_visible(Pointer(view), if (visible) 1 else 0)
+
+    override fun setRendering(view: Long, on: Boolean) = api.cpw_set_rendering(Pointer(view), if (on) 1 else 0)
 
     override fun focus(view: Long) = api.cpw_focus(Pointer(view))
 
