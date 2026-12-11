@@ -254,6 +254,8 @@
 /* The profile's deck: the GPS track's transport keys (track.css), five to the deck, as the HUD demo takes three
    (owner, 2026-12-11) */
 .shell .track-keys.profile-keys {
-  grid-template-columns: repeat(5, calc((var(--track-deck) - 4 * 4px) / 5));
+  /* No wider than its row: a wider label column cut Clear all off at the card's edge (owner, 2026-12-11) */
+  width: min(var(--track-deck), 100%);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
