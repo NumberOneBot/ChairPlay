@@ -55,7 +55,7 @@ export function ProfileControls({ data, save, error }: {
           >
             <Field
               label="Profile name"
-              className="w280"
+              className="w280 profile-name"
               value={profile}
               error={error}
               testId="profile-name"

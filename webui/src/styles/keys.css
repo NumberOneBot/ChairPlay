@@ -259,3 +259,9 @@
   grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
+/* The rename field in the profile list's place: its name where the list's stood, the list's 9 px in, not a field's 6
+   (owner, 2026-12-11) */
+.shell input.t.profile-name {
+  padding-left: 9px;
+}
+

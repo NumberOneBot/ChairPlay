@@ -20,14 +20,16 @@
 }
 
 /*
- * Focus: Fluent's 2 px accent line along the bottom, its second pixel an inner shadow, since a 2 px border took a pixel
- * from the fixed-height field and lifted its text (owner, 2026-12-01)
+ * Focus: Fluent's 2 px accent line along the bottom, its second pixel drawn inside the field, since a 2 px border took
+ * a pixel from the fixed-height field and lifted its text (owner, 2026-12-01). That pixel is a straight line in the
+ * background, cut off at the corners as Windows draws it, not an inner shadow, which bent up round them (owner,
+ * 2026-12-11).
  */
 :where(:root[data-skin='fluent']) .shell input.t:focus {
   border-color: var(--f-stroke);
   border-bottom-color: var(--f-accent);
-  background: var(--f-input-focus);
-  box-shadow: inset 0 -1px 0 var(--f-accent);
+  background: linear-gradient(var(--f-accent), var(--f-accent)) left bottom / 100% 1px no-repeat, var(--f-input-focus);
+  box-shadow: none;
 }
 
 /* A field with a fixed start (the settings browser's address): the same box */
@@ -49,8 +51,8 @@
 :where(:root[data-skin='fluent']) .shell .pre:focus-within {
   border-color: var(--f-stroke);
   border-bottom-color: var(--f-accent);
-  background: var(--f-input-focus);
-  box-shadow: inset 0 -1px 0 var(--f-accent);
+  background: linear-gradient(var(--f-accent), var(--f-accent)) left bottom / 100% 1px no-repeat, var(--f-input-focus);
+  box-shadow: none;
 }
 
 
