@@ -46,6 +46,13 @@ describe('Input profiles', () => {
     expect(disabled('profile-copy')).toBe(false)
   })
 
+  it('restores the defaults all at once on Default alone (owner, 2026-12-11)', async () => {
+    const backend = backendWith('ETS2')
+    backend.bindings!.actions['key.home'].keys = ['F2']
+    await inputPage(backend)
+    expect(disabled('keys-reset-all')).toBe(true)
+  })
+
   it('renames in a field in the list’s place, focused with its name selected', async () => {
     const backend = backendWith('ETS2')
     await inputPage(backend)

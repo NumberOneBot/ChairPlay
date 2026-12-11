@@ -88,9 +88,11 @@ export function ProfileControls({ data, save, error }: {
             fixed || held || renaming, () => setRenaming(true))}
           {key('profile-delete', <TrashIcon />, 'Delete', fixed ? 'The Default profile stays' : (locked ?? `Delete the ${profile} profile`),
             fixed || held, () => void save({ 'profile.delete': profile }))}
-          {/* Every action's keys back to the defaults in one save, as each row's Reset does for its own (owner) */}
-          {key('keys-reset-all', <ReconnectIcon />, 'Defaults', changed.length === 0 ? 'All controls are the defaults' : 'Use the defaults for every action',
-            changed.length === 0, () => void save(Object.fromEntries(changed.map(([name, action]) => [name, action.defaults.join(', ')]))))}
+          {/* Every action's keys back to the defaults in one save, as each row's Reset does for its own (owner); on
+              Default alone: another profile keeps its own, its rows' Reset still taking one back (owner, 2026-12-11) */}
+          {key('keys-reset-all', <ReconnectIcon />, 'Defaults', !fixed ? 'Only the Default profile has defaults'
+            : changed.length === 0 ? 'All controls are the defaults' : 'Use the defaults for every action',
+            !fixed || changed.length === 0, () => void save(Object.fromEntries(changed.map(([name, action]) => [name, action.defaults.join(', ')]))))}
           {/* Every binding off but the pinned keys, for a profile with none of the defaults (owner, 2026-12-11) */}
           {key('keys-clear-all', <EraserIcon />, 'Clear all', bound.length === 0 ? 'Only the media keys are bound' : 'Remove every binding but the media keys',
             bound.length === 0, () => void save(Object.fromEntries(bound.map(([name, action]) => [name, action.fixed.join(', ')]))))}
