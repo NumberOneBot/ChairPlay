@@ -165,6 +165,19 @@ class DrivingBridgeControlsTest {
         assertEquals(listOf("ETS2", null, "ATS", null), profiles)
     }
 
+    // bridge.telemetry off while a game holds its profile gives it back, as the look (owner, 2026-12-11: it stayed held).
+    @Test
+    fun `turning the telemetry off gives the game's input profile back`() {
+        val profiles = mutableListOf<String?>()
+        val driving = driving(on.copy(enabled = false)).also { it.game.profile = { name -> profiles += name } }.found()
+        source.record = record(2).copy(profile = "ETS2")
+        driving.step()
+        driving.saved(on.copy(enabled = false, external = false), setOf("bridge.telemetry"))
+        driving.step()
+
+        assertEquals(listOf("ETS2", null), profiles)
+    }
+
     // A game's finger works paused too; a record without it, the game quiet for half a second, or the switch off lifts
     // it, as the knob is let go.
     @Test

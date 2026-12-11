@@ -5,6 +5,7 @@ import io.github.numberonebot.chairplay.bridge.BridgePause
 import io.github.numberonebot.chairplay.bridge.BridgeTouch
 import io.github.numberonebot.chairplay.bridge.External
 import io.github.numberonebot.chairplay.bridge.TelemetryInput
+import io.github.numberonebot.chairplay.bridge.TelemetryRecord
 import io.github.numberonebot.chairplay.config.CarDisplay
 
 /**
@@ -52,10 +53,18 @@ internal class GameTelemetry(private val open: () -> TelemetryInput, private val
         if (!there) return External.Absent
         val said = poll()
         if (said == External.Absent) there = false
-        val fresh = synchronized(lock) { reader?.fresh }
+        give(synchronized(lock) { reader?.fresh })
+        return said
+    }
+
+    /**
+     * What the game says in [fresh] to each part it works; null, a game quiet for half a second or the file closed, lets
+     * go of all it held: the knob, the finger, the look, the input profile and the display. One way for both, so a part
+     * added later is let go on close too (owner, 2026-12-11: the profile was not).
+     */
+    private fun give(fresh: TelemetryRecord?) {
         controls.update(fresh?.controls)
         pause.update(fresh?.paused)
-        // As the knob: a record without them or a game quiet for half a second lifts the finger and gives the look back.
         touch.update(fresh?.touch)
         dark(fresh?.dark)
         val named = fresh?.profile
@@ -68,7 +77,6 @@ internal class GameTelemetry(private val open: () -> TelemetryInput, private val
             lastDisplay = given
             display(given)
         }
-        return said
     }
 
     /** Whether the game's latest record gives the car's place (flag bit 8). */
@@ -84,20 +92,14 @@ internal class GameTelemetry(private val open: () -> TelemetryInput, private val
         else -> DriveControl.GAMEPAD_POLL_SECONDS
     }
 
-    /** bridge.telemetry off: the file closes, and the knob, the finger, the look and the display the game held are let go. */
+    /** bridge.telemetry off: the file closes, and all the game held is let go ([give]). */
     fun close() {
         synchronized(lock) {
             reader?.close()
             reader = null
             there = false
         }
-        controls.update(null)
-        touch.update(null)
-        dark(null)
-        if (lastDisplay != null) {
-            lastDisplay = null
-            display(null)
-        }
+        give(null)
     }
 
     private fun dark(dark: Boolean?) {
