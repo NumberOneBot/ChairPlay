@@ -25,6 +25,9 @@ internal class GameTelemetry(private val open: () -> TelemetryInput, private val
     @Volatile var display: (CarDisplay?) -> Unit = {}
     /** Hears the game's look once per change, on the window loop: dark or light, null as the game gives it back. */
     @Volatile var theme: (Boolean?) -> Unit = {}
+    /** Hears the input profile the game holds once per change, on the window loop; null as it gives it back or goes quiet. */
+    @Volatile var profile: (String?) -> Unit = {}
+    private var lastProfile: String? = null
     // The car display and the look the game sent last; the window loop's thread only.
     private var lastDisplay: CarDisplay? = null
     private var lastDark: Boolean? = null
@@ -55,6 +58,11 @@ internal class GameTelemetry(private val open: () -> TelemetryInput, private val
         // As the knob: a record without them or a game quiet for half a second lifts the finger and gives the look back.
         touch.update(fresh?.touch)
         dark(fresh?.dark)
+        val named = fresh?.profile
+        if (named != lastProfile) {
+            lastProfile = named
+            profile(named)
+        }
         val given = fresh?.display
         if (given != lastDisplay) {
             lastDisplay = given

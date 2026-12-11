@@ -1,9 +1,10 @@
 # ChairPlay 1.2.4
 
-This update adds a way to clear every binding at once, lets Enter, Esc, and Settings work CarPlay from a game, and makes uninstalling leave no logs or caches behind.
+This update adds input profiles and a way to clear every binding at once, lets Enter, Esc, and Settings work CarPlay from a game, and makes uninstalling leave no logs or caches behind.
 
 ## What's changed
 
+- **Input profiles.** The Input page keeps several sets of bindings, chosen under **Bindings**, where they are copied, renamed, and deleted; the mouse and the other settings stay the same for all. Another app can switch to one of them while it runs, for example a game's while you drive, and the one chosen comes back after.
 - **Clear all** on the Keyboard page removes every key, gamepad, and wheel binding but the media keys.
 - **Enter and Esc in games.** Enter and Esc always select and go back in ChairPlay's windows, whatever the bindings say. Elsewhere they are keys as any other, bound to nothing by default: bound to Select and Back on the Input page, they work CarPlay from a game with **Global keyboard shortcuts** on. Num Enter is a key of its own again, also bound to nothing.
 - **Settings from a game.** Settings (F1) acts from another app as any other action, with **Global keyboard shortcuts** or **Global controllers** on.

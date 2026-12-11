@@ -5,7 +5,7 @@ import type { SaveOutcome } from './api'
 export interface ActionKeys {
   keys: string[]
   defaults: string[]
-  /** The keys it has whatever the file says: Escape for Back, Enter for Select. */
+  /** The keys it has whatever the file says: the keyboard's track keys for theirs. */
   fixed: string[]
 }
 
@@ -15,6 +15,10 @@ export interface ControlsData {
   settings: Record<string, string>
   /** The joysticks plugged in now, by GUID: the names a `Joy <guid> …` input is shown by. */
   devices?: Record<string, string>
+  /** The input profiles, Default first; the one whose bindings these are; whether another app holds it. */
+  profiles?: string[]
+  profile?: string
+  held?: boolean
 }
 
 export interface InputBackend {

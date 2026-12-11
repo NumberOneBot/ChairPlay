@@ -41,6 +41,8 @@ data class TelemetryRecord(
     val touch: GameTouch? = null,
     /** Whether the record gives the gauges' speed without a place (flag bit 14), for a game with no coordinates. */
     val gauges: Boolean = false,
+    /** The input profile the app holds while it sends it (flag bit 15); null when not given. */
+    val profile: String? = null,
 ) {
     companion object {
         private const val MAGIC = 0
@@ -83,6 +85,10 @@ data class TelemetryRecord(
         private const val TOUCH_DOWN = 152
         /** The record's size from which the touch is given. */
         private const val SIZE_WITH_TOUCH = 156
+        private const val PROFILE = 156
+        private const val PROFILE_MAX = 32
+        /** The record's size from which the input profile is given. */
+        private const val SIZE_WITH_PROFILE = 188
         private const val FLAG_RPM = 1
         private const val FLAG_GEAR = 2
         private const val FLAG_PAUSED = 4
@@ -98,6 +104,7 @@ data class TelemetryRecord(
         private const val FLAG_DARK = 4096
         private const val FLAG_TOUCH = 8192
         private const val FLAG_GAUGES = 16384
+        private const val FLAG_PROFILE = 32768
         /** A red line at or below 1000 rpm or above 20000 is no engine's (and would number a dial past reading). */
         private const val LOWEST_REDLINE = 1000.0
         private const val HIGHEST_REDLINE = 20000.0
@@ -149,6 +156,8 @@ data class TelemetryRecord(
                 dark = if (flags and FLAG_THEME == 0) null else flags and FLAG_DARK != 0,
                 touch = if (flags and FLAG_TOUCH == 0) null else touch(b),
                 gauges = gauges,
+                profile = BridgeLayout.readText(b, PROFILE, PROFILE_MAX)
+                    .takeIf { flags and FLAG_PROFILE != 0 && b.getShort(SIZE).toInt() and 0xFFFF >= SIZE_WITH_PROFILE && it.isNotEmpty() },
             )
         }
 
@@ -200,7 +209,9 @@ data class TelemetryRecord(
             if (record.dark == true) flags = flags or FLAG_DARK
             if (record.touch != null) flags = flags or FLAG_TOUCH
             if (record.gauges) flags = flags or FLAG_GAUGES
+            if (record.profile != null) flags = flags or FLAG_PROFILE
             b.putInt(FLAGS, flags)
+            record.profile?.let { BridgeLayout.writeText(b, PROFILE, PROFILE_MAX, it) }
             b.putInt(GEAR, record.gear ?: 0)
             b.putDouble(SPEED, record.speed)
             b.putDouble(HEADING, record.headingDegrees)

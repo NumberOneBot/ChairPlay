@@ -89,7 +89,7 @@ struct cpb_status {
 struct cpb_telemetry {
     uint32_t magic;             /*   0 */
     uint16_t version;           /*   4 */
-    uint16_t size;              /*   6: 156 */
+    uint16_t size;              /*   6: 188 */
     uint32_t seq;               /*   8 */
     uint32_t counter;           /*  12 */
     uint32_t flags;             /*  16 */
@@ -116,7 +116,8 @@ struct cpb_telemetry {
     float touch_x;              /* 144: the finger, 0 to 1 of CarPlay's picture from its left */
     float touch_y;              /* 148: 0 to 1 from its top */
     uint32_t touch_down;        /* 152: 1 while the finger is on the screen, 0 lifted */
-    uint8_t reserved[100];      /* 156 */
+    char profile[32];           /* 156: the input profile held while given (flag bit 15), UTF-8, zero-ended */
+    uint8_t reserved[68];       /* 188 */
 };
 
 static_assert(sizeof(struct cpb_status) == 256, "status size");
@@ -174,6 +175,7 @@ static_assert(offsetof(struct cpb_telemetry, display_options) == 140, "display_o
 static_assert(offsetof(struct cpb_telemetry, touch_x) == 144, "touch_x");
 static_assert(offsetof(struct cpb_telemetry, touch_y) == 148, "touch_y");
 static_assert(offsetof(struct cpb_telemetry, touch_down) == 152, "touch_down");
-static_assert(offsetof(struct cpb_telemetry, reserved) == 156, "telemetry reserved");
+static_assert(offsetof(struct cpb_telemetry, profile) == 156, "profile");
+static_assert(offsetof(struct cpb_telemetry, reserved) == 188, "telemetry reserved");
 
 #endif

@@ -2,6 +2,7 @@ package io.github.numberonebot.chairplay.input
 
 import io.github.numberonebot.chairplay.config.readPlain
 import io.github.numberonebot.chairplay.config.writeConfigText
+import java.nio.file.Files
 import java.nio.file.Path
 
 /** What a save of the Keyboard page's changes came to. */
@@ -17,36 +18,94 @@ sealed interface ControlsSave {
  * input.properties as the Keyboard page changes it, written whole from [CONTROLS_TEMPLATE]: a changed action is a plain
  * line, one back at its defaults a comment again. A key that another action has moves at once: that action loses it in
  * the same write. Every change is checked with the start's own parser first, so its reasons read as the file's do.
+ * The actions' keys go to the profile in force, [held] or the one chosen, in its own file ([PROFILE_TEMPLATE]) unless it
+ * is Default; the page copies, renames, and deletes profiles here too (owner, 2026-12-11).
  */
-class ControlsFile(private val dir: Path) {
+class ControlsFile(private val dir: Path, private val held: () -> String? = { HeldProfile.name }) {
     private val path = dir.resolve(ControlsConfig.FILE)
+    private val profiles = InputProfiles(dir)
 
-    /** The bindings as the file has them now. */
-    fun read(): ControlsConfig = ControlsConfig.load(dir)
+    /** The bindings as the files have them now. */
+    fun read(): ControlsConfig = ControlsConfig.load(dir, held())
+
+    /** Every profile's name, Default first. */
+    fun profiles(): List<String> = profiles.names()
 
     @Synchronized
     fun save(changes: Map<String, String>): ControlsSave {
         require(changes.isNotEmpty()) { "nothing to save" }
-        val plain = runCatching { readPlain(path, ControlsConfig.REMEDY) }.getOrElse { return refused(changes, it) }
-        val current = runCatching { ControlsConfig.parse(CONTROLS_TEMPLATE.render(plain)) }.getOrElse { return refused(changes, it) }
         val all = LinkedHashMap(changes)
+        changes[ControlsConfig.PROFILE]?.let { name -> all[ControlsConfig.PROFILE] = profiles.find(name) ?: return noProfile(name) }
+        val current = runCatching { read() }.getOrElse { return refused(changes, it) }
+        // A profile's file holds its keys; Default's are input.properties' own.
+        val own = !InputProfiles.isDefault(current.profile)
+        val general = runCatching { readPlain(path, ControlsConfig.REMEDY) }.getOrElse { return refused(changes, it) }
+        val keys = if (!own) general else runCatching { readPlain(profiles.file(current.profile), ControlsConfig.REMEDY) }.getOrElse { return refused(changes, it) }
         for ((key, value) in changes) {
             val action = ControlAction.entries.firstOrNull { it.key == key } ?: continue
             val taken = names(value).mapNotNull(InputNames::parse).toSet()
             for (other in ControlAction.entries) {
                 // An action the user never wrote stays unwritten: it gives the key up by the user's line winning.
-                if (other == action || other.drive != action.drive || other.key in changes || (other.key !in plain && other.key !in all)) continue
-                val keys = all[other.key]?.let(::names) ?: current.keys(other)
-                val kept = keys.filter { InputNames.parse(it) !in taken }
-                if (kept.size != keys.size) all[other.key] = kept.joinToString(", ")
+                if (other == action || other.drive != action.drive || other.key in changes || (other.key !in keys && other.key !in all)) continue
+                val old = all[other.key]?.let(::names) ?: current.keys(other)
+                val kept = old.filter { InputNames.parse(it) !in taken }
+                if (kept.size != old.size) all[other.key] = kept.joinToString(", ")
             }
         }
-        // The exact text that will be written is what is checked: a value equal to its default goes back to a comment.
-        val text = CONTROLS_TEMPLATE.render(LinkedHashMap(plain).apply { putAll(all) })
-        val config = runCatching { ControlsConfig.parse(text) }.getOrElse { return refused(changes, it) }
-        writeConfigText(path, text)
-        return ControlsSave.Saved(config, all)
+        val isKey = { key: String -> own && key.startsWith(ControlsConfig.KEY_PREFIX) }
+        val newGeneral = general + all.filterKeys { !isKey(it) }
+        val newKeys = keys.filterKeys { it.startsWith(ControlsConfig.KEY_PREFIX) } + all.filterKeys(isKey)
+        // The settings as the start would read them, checked before anything is written.
+        val merged = if (own) newGeneral.filterKeys { !it.startsWith(ControlsConfig.KEY_PREFIX) } + newKeys else newGeneral
+        runCatching { ControlsConfig.parse(CONTROLS_TEMPLATE.render(merged)) }.getOrElse { return refused(changes, it) }
+        writeConfigText(path, CONTROLS_TEMPLATE.render(newGeneral))
+        if (own) writeConfigText(profiles.file(current.profile), PROFILE_TEMPLATE.render(newKeys))
+        return ControlsSave.Saved(read(), all)
     }
+
+    /** A new profile with [from]'s keys alone, named by [InputProfiles.copyName], and chosen. */
+    @Synchronized
+    fun copy(from: String): ControlsSave {
+        val source = profiles.find(from) ?: return noProfile(from)
+        val name = profiles.copyName(source)
+        val keys = readPlain(profiles.file(source), ControlsConfig.REMEDY).filterKeys { it.startsWith(ControlsConfig.KEY_PREFIX) }
+        writeConfigText(profiles.file(name), PROFILE_TEMPLATE.render(keys))
+        return save(mapOf(ControlsConfig.PROFILE to name))
+    }
+
+    /** [from] named [to], chosen still if it was; not Default, not one another app holds, not onto another's name. */
+    @Synchronized
+    fun rename(from: String, to: String): ControlsSave {
+        val source = profiles.find(from) ?: return noProfile(from)
+        locked(source)?.let { return it }
+        profiles.problem(to, except = source)?.let { return ControlsSave.Refused(ControlsConfig.PROFILE, it) }
+        val name = to.trim()
+        // Through a name of its own, as Windows takes a change of case alone for the same file.
+        val passing = dir.resolve("input.$name.renaming")
+        Files.move(profiles.file(source), passing)
+        Files.move(passing, profiles.file(name))
+        return if (chosen().equals(source, ignoreCase = true)) save(mapOf(ControlsConfig.PROFILE to name)) else ControlsSave.Saved(read(), emptyMap())
+    }
+
+    /** Deletes [name]'s file; not Default's, not one another app holds. The chosen one gives way to Default. */
+    @Synchronized
+    fun delete(name: String): ControlsSave {
+        val source = profiles.find(name) ?: return noProfile(name)
+        locked(source)?.let { return it }
+        Files.delete(profiles.file(source))
+        return if (chosen().equals(source, ignoreCase = true)) save(mapOf(ControlsConfig.PROFILE to InputProfiles.DEFAULT))
+        else ControlsSave.Saved(read(), emptyMap())
+    }
+
+    private fun chosen(): String? = readPlain(path, ControlsConfig.REMEDY)[ControlsConfig.PROFILE]?.trim()
+
+    private fun locked(profile: String): ControlsSave.Refused? = when {
+        InputProfiles.isDefault(profile) -> ControlsSave.Refused(ControlsConfig.PROFILE, "Default is the profile in input.properties")
+        held()?.equals(profile, ignoreCase = true) == true -> ControlsSave.Refused(ControlsConfig.PROFILE, "Another app uses this profile")
+        else -> null
+    }
+
+    private fun noProfile(name: String) = ControlsSave.Refused(ControlsConfig.PROFILE, "No input profile is named $name")
 
     private fun names(value: String) = value.split(',').map(String::trim).filter(String::isNotEmpty)
 

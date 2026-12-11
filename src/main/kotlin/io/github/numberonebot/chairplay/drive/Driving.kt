@@ -66,7 +66,7 @@ class Driving(
     @Volatile var location: LocationLink? = null
 
     // A game's telemetry while bridge.telemetry is on, its controls sent whatever the GPS does.
-    private val game = GameTelemetry(telemetry) { wake() }
+    internal val game = GameTelemetry(telemetry) { wake() }
 
     /** The game's controls, which the app sends as the keys' ([BridgeControls.send]). */
     val bridgeControls get() = game.controls

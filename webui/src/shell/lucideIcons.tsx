@@ -1,4 +1,47 @@
 // Icons taken as they are from Lucide (https://lucide.dev, ISC, notices/Lucide-ISC.txt).
+import type { ReactNode } from 'react'
+
+/** Lucide's icons as the app draws them: a stroke in the text's color. */
+function Lucide({ children }: { children: ReactNode }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {children}
+    </svg>
+  )
+}
+
+/** Lucide's copy: Copy a profile on the Input page. */
+export function CopyIcon() {
+  return (
+    <Lucide>
+      <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+    </Lucide>
+  )
+}
+
+/** Lucide's pencil: Rename a profile. */
+export function PencilIcon() {
+  return (
+    <Lucide>
+      <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+      <path d="m15 5 4 4" />
+    </Lucide>
+  )
+}
+
+/** Lucide's trash-2: Delete a profile. */
+export function TrashIcon() {
+  return (
+    <Lucide>
+      <path d="M10 11v6" />
+      <path d="M14 11v6" />
+      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+      <path d="M3 6h18" />
+      <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+    </Lucide>
+  )
+}
 
 /** Lucide's eraser: Clear all on the Keyboard page. */
 export function EraserIcon() {

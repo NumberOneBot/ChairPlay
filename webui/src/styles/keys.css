@@ -247,22 +247,13 @@
   height: 14px;
 }
 
-/* Restore defaults carries the same arrow round, Clear all Lucide's eraser; both in the button's text color (owner,
-   2026-12-11) */
-.shell .keys-all .btn svg {
-  width: 12px;
-  height: 12px;
-  margin-right: 6px;
-}
-
 .shell .gap {
   width: 6px;
 }
 
-/* Reset all keys, apart from the last group as groups are from each other: their space and line, with no title */
-.shell .keys-all {
-  margin-top: 16px;
-  padding-top: 8px;
-  border-top: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+/* The profile's deck: the GPS track's transport keys (track.css), five to the deck, as the HUD demo takes three
+   (owner, 2026-12-11) */
+.shell .track-keys.profile-keys {
+  grid-template-columns: repeat(5, calc((var(--track-deck) - 4 * 4px) / 5));
 }
 

@@ -6,6 +6,7 @@ import io.github.numberonebot.chairplay.input.Control
 import io.github.numberonebot.chairplay.input.ControlAction
 import io.github.numberonebot.chairplay.input.ControlPad
 import io.github.numberonebot.chairplay.input.ControlsConfig
+import io.github.numberonebot.chairplay.input.HeldProfile
 import io.github.numberonebot.chairplay.input.KeyControls
 import io.github.numberonebot.chairplay.input.KnobOwners
 import io.github.numberonebot.chairplay.input.PageKeys
@@ -84,6 +85,8 @@ internal class AppControls(
             }
             changed()  // the Display page holds its fields, or opens them, at once
         }
+        // A game's input profile holds while it sends it, the chosen one back after (owner, 2026-12-11).
+        driving.game.profile = { name -> HeldProfile.hold(name, config.dir, bindings, ::log).also { changed() } }
     }
 
     // The keys a page with the keyboard hands on, held and repeated apart from the window's own.
@@ -286,6 +289,8 @@ internal class AppControls(
             "playing" to playing(),
             "globalKeyboard" to global.state(),
             "globalJoysticks" to bindings.get().globalJoysticks,
+            "profile" to bindings.get().profile,
+            "profileHeld" to bindings.get().held,
         )
     }
 }

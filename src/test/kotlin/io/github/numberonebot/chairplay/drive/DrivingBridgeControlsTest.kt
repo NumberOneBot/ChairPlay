@@ -149,6 +149,22 @@ class DrivingBridgeControlsTest {
         assertEquals(listOf(true, false, null, true, null, false, null), themes)
     }
 
+    // A game's input profile goes to the app once per change; a record without it or the game quiet for half a second
+    // gives it back (null), as its look (owner, 2026-12-11).
+    @Test
+    fun `a game's input profile is told once per change and given back`() {
+        val profiles = mutableListOf<String?>()
+        val driving = driving(on.copy(enabled = false)).also { it.game.profile = { name -> profiles += name } }.found()
+        for ((counter, name) in listOf("ETS2", "ETS2", null, "ATS").withIndex()) {
+            source.record = record(counter + 2).copy(profile = name)
+            driving.step()
+        }
+        at(0.6)
+        driving.step()
+
+        assertEquals(listOf("ETS2", null, "ATS", null), profiles)
+    }
+
     // A game's finger works paused too; a record without it, the game quiet for half a second, or the switch off lifts
     // it, as the knob is let go.
     @Test

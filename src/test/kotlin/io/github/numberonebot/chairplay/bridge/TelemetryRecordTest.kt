@@ -236,6 +236,21 @@ class TelemetryRecordTest {
         }
     }
 
+    // An input profile (bit 15): its name at 156, up to 32 bytes of UTF-8, read only in a record of 188 bytes or more; the
+    // app holds it while it sends it (owner, 2026-12-11).
+    @Test
+    fun `telemetry names an input profile with flag bit 15 in a record of 188 bytes`() {
+        fun profile(size: Int = 188, flags: Int = PROFILE) = TelemetryRecord.parse(telemetry(flags).also {
+            it.putShort(6, size.toShort())
+            BridgeLayout.writeText(it, 156, 32, "ETS2")
+        })!!.profile
+        assertEquals("ETS2", profile())
+        assertNull(profile(size = 156))
+        assertNull(profile(flags = 0))
+        val named = TelemetryRecord(1, false, null, 0.0, 0.0, 0.0, 0.0, null, "Bridge test", position = false, profile = "My wheel")
+        assertEquals(named, TelemetryRecord.parse(buffer().also { TelemetryRecord.write(named, it) }))
+    }
+
     @Test
     fun `write then parse gives a record of controls alone back`() {
         val r = TelemetryRecord(
@@ -263,7 +278,7 @@ class TelemetryRecordTest {
         assertEquals(r, TelemetryRecord.parse(b))
         assertEquals(8, b.order(ByteOrder.LITTLE_ENDIAN).getInt(16) and 8)
         assertEquals(8250f, b.getFloat(60), 0f)
-        assertEquals(156, b.getShort(6).toInt())
+        assertEquals(188, b.getShort(6).toInt())
         val bare = r.copy(gear = null, rpm = null, paused = false, redline = null, throttle = null, brake = null, steerDegrees = null, topSpeed = null)
         TelemetryRecord.write(bare, b)
         assertEquals(bare, TelemetryRecord.parse(b))
@@ -277,5 +292,6 @@ class TelemetryRecordTest {
         const val DARK = 4096
         const val TOUCH = 8192
         const val GAUGES = 16384
+        const val PROFILE = 32768
     }
 }

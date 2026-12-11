@@ -1,0 +1,73 @@
+package io.github.numberonebot.chairplay.input
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.lwjgl.glfw.GLFW.GLFW_KEY_F6
+import org.lwjgl.glfw.GLFW.GLFW_KEY_INSERT
+import org.lwjgl.glfw.GLFW.GLFW_KEY_S
+import java.nio.file.Files
+import java.nio.file.Path
+
+// The bindings in force are a profile's: the one another app holds, else the one chosen; every other setting is
+// input.properties' (owner, 2026-12-11).
+class ControlsConfigProfilesTest {
+    private val dir: Path = Files.createTempDirectory("chairplay-profile-config")
+
+    private fun write(name: String, text: String) = Files.writeString(dir.resolve(name), text)
+
+    @Test
+    fun `the chosen profile binds the keys, input properties keeps the rest`() {
+        write("input.properties", "input.profile=ets2\nkey.siri=F6\nwheel.action=none\n")
+        write("input.ETS2.properties", "key.siri=Insert\n")
+
+        val config = ControlsConfig.load(dir, held = null)
+
+        assertEquals("ETS2", config.profile)
+        assertFalse(config.held)
+        assertEquals(ControlAction.SIRI, config.bindings[KeyBinding(GLFW_KEY_INSERT, 0)])
+        assertNull(config.bindings[KeyBinding(GLFW_KEY_F6, 0)])
+        assertEquals(WheelAction.NONE, config.wheel)
+    }
+
+    @Test
+    fun `a profile another app holds is in force, with both global switches on`() {
+        write("input.properties", "global.enabled=false\nglobal.joysticks=false\n")
+        write("input.ETS2.properties", "key.siri=Insert\n")
+
+        val config = ControlsConfig.load(dir, held = "ETS2")
+
+        assertEquals("ETS2", config.profile)
+        assertTrue(config.held)
+        assertTrue(config.globalEnabled)
+        assertTrue(config.globalJoysticks)
+        assertEquals(ControlAction.SIRI, config.bindings[KeyBinding(GLFW_KEY_INSERT, 0)])
+    }
+
+    @Test
+    fun `a profile with no file changes nothing`() {
+        write("input.properties", "input.profile=Gone\nkey.siri=F6\n")
+
+        val config = ControlsConfig.load(dir, held = "Nope")
+
+        assertEquals("Default", config.profile)
+        assertFalse(config.held)
+        assertFalse(config.globalEnabled)
+        assertEquals(ControlAction.SIRI, config.bindings[KeyBinding(GLFW_KEY_F6, 0)])
+    }
+
+    @Test
+    fun `a profile leaves an action it doesn't name at its defaults, and ignores other settings`() {
+        write("input.properties", "input.profile=ETS2\nkey.home=F6\n")
+        write("input.ETS2.properties", "wheel.action=none\n")
+
+        val config = ControlsConfig.load(dir, held = null)
+
+        assertEquals(ControlAction.SIRI, config.bindings[KeyBinding(GLFW_KEY_S, 0)])
+        assertNull(config.bindings[KeyBinding(GLFW_KEY_F6, 0)])
+        assertEquals(WheelAction.KNOB, config.wheel)
+        assertEquals(listOf("wheel.action"), config.ignored)
+    }
+}

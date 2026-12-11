@@ -3,8 +3,7 @@ import type { AppState, Backend } from '../api'
 import { InputRow } from './InputRow'
 import { Group, Message, Row, Segmented, Switch } from '../shell/controls'
 import { Field } from '../shell/fields'
-import { ReconnectIcon } from '../shell/icons'
-import { EraserIcon } from '../shell/lucideIcons'
+import { ProfileControls } from './ProfileControls'
 import type { Settings } from '../shell/useSettings'
 import type { KeyBindings } from '../shell/useKeyBindings'
 import { useInputWait } from './useInputWait'
@@ -34,14 +33,16 @@ export function KeyboardPage({
   const load = bindings.reload
   const [errors, setErrors] = useState<Record<string, string>>({})
 
-  // The last bindings show at once; this catches a change made since, as by hand in input.properties.
+  // The last bindings show at once; this catches a change made since, as by hand in input.properties, and the profile
+  // another app takes up or gives back.
   useEffect(() => {
     void load()
-  }, [backend])
+  }, [backend, state.controls?.profile, state.controls?.profileHeld])
 
   async function save(changes: Record<string, string>) {
     const outcome = await backend.saveKeyBindings(changes)
-    const keys = Object.keys(changes)
+    // A profile's copy, rename, or delete answers for the profile's own setting, input.profile.
+    const keys = Object.keys(changes).map((key) => (key.startsWith('profile.') ? 'input.profile' : key))
     setErrors((current) => {
       const kept = Object.fromEntries(Object.entries(current).filter(([key]) => !keys.includes(key)))
       return outcome.ok ? kept : { ...kept, ...outcome.errors }
@@ -59,8 +60,6 @@ export function KeyboardPage({
     return <Message tone="warn" head="No key bindings." text="This ChairPlay has no input.properties to change." />
 
   const value = (key: string) => data.settings[key] ?? ''
-  const changedActions = Object.entries(data.actions).filter(([, action]) => action.keys.join() !== action.defaults.join())
-  const boundActions = Object.entries(data.actions).filter(([, action]) => action.keys.join() !== action.fixed.join())
   const numberField = (key: string, label: string) => (
     <Field
       label={label}
@@ -75,6 +74,15 @@ export function KeyboardPage({
 
   return (
     <div className="keyboard">
+      {/* As the CarPlay page's notice for another app's car display */}
+      {data.held && (
+        <Message
+          tone="info"
+          head={`Another app turned on the ${data.profile} profile.`}
+          text="The profile chosen here comes back when it finishes."
+          testId="profile-held"
+        />
+      )}
       {/* As Audio's Music group: the one setting here that waits (keyboard.text.input), named */}
       <Group title="General" note="Type in CarPlay applies at the next connection" />
       <WhenSupported feature="globalKeyboard">
@@ -134,6 +142,8 @@ export function KeyboardPage({
         {numberField('key.repeat.every', 'Turn')}
         <span className="unit">repeats per step</span>
       </Row>
+      {/* The bindings below are the profile's (owner, 2026-12-11) */}
+      <ProfileControls data={data} save={save} error={errors['input.profile']} />
       {keyGroups().map(([group, actions, note]) => (
         <div key={group}>
           <Group title={group} note={note} />
@@ -159,40 +169,6 @@ export function KeyboardPage({
           })}
         </div>
       ))}
-      {/* Every action's keys back to the defaults in one save, as each row's Reset does for its own (owner); set apart
-          from the last group as groups are from each other (owner, 2026-11-13). */}
-      <Row className="keys-all">
-        <button
-          type="button"
-          className="btn small"
-          data-testid="keys-reset-all"
-          disabled={changedActions.length === 0}
-          title={changedActions.length === 0 ? 'All controls are the defaults' : 'Use the defaults for every action'}
-          onClick={() =>
-            void save(Object.fromEntries(changedActions.map(([key, action]) => [key, action.defaults.join(', ')])))
-          }
-        >
-          <ReconnectIcon />
-          Restore defaults
-        </button>
-        <span className="gap" />
-        {/* Every binding off but the pinned keys, for a ChairPlay with none in global mode (owner, 2026-12-11) */}
-        <button
-          type="button"
-          className="btn small"
-          data-testid="keys-clear-all"
-          disabled={boundActions.length === 0}
-          title={
-            boundActions.length === 0
-              ? 'Only the media keys are bound'
-              : 'Remove every binding but the media keys'
-          }
-          onClick={() => void save(Object.fromEntries(boundActions.map(([key, action]) => [key, action.fixed.join(', ')])))}
-        >
-          <EraserIcon />
-          Clear all
-        </button>
-      </Row>
     </div>
   )
 }

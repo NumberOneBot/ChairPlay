@@ -7,6 +7,7 @@ New features and fixed bugs in ChairPlay.
 ### Added
 
 - **Clear all** on the Keyboard page removes every key, gamepad, and wheel binding but the media keys.
+- **Input profiles**: sets of bindings, chosen under **Bindings** on the Input page, where they are copied, renamed, and deleted. Default's bindings stay in `input.properties`, every other profile's are in `input.<name>.properties`. Another app can hold one while it runs through its telemetry, with both global switches acting as on; see [Integrations](docs/INTEGRATIONS.md#input-profile).
 
 ### Changed
 

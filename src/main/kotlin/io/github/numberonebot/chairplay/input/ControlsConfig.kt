@@ -36,6 +36,9 @@ class ControlsConfig(
     val joystickRepeatRate: Int = 30,
     /** The file's settings the app doesn't know, ignored and named in a warning ([report]). */
     val ignored: List<String> = emptyList(),
+    /** The input profile whose bindings these are, and whether another app holds it ([load]). */
+    val profile: String = InputProfiles.DEFAULT,
+    val held: Boolean = false,
 ) {
     /**
      * The first key bound to [action], as the file names it ("Escape", "Ctrl+Up"), for a button's label; null for none.
@@ -73,6 +76,9 @@ class ControlsConfig(
         const val GLOBAL_JOYSTICKS = "global.joysticks"
         internal const val JOY_DELAY = "joystick.repeat.delay"
         internal const val JOY_RATE = "joystick.repeat.rate"
+        const val PROFILE = "input.profile"
+        /** What every action's setting starts with: a profile's file holds only these. */
+        internal const val KEY_PREFIX = "key."
         private val MODIFIERS = mapOf("shift" to GLFW_MOD_SHIFT, "ctrl" to GLFW_MOD_CONTROL, "alt" to GLFW_MOD_ALT)
         internal const val MOD_MASK = GLFW_MOD_SHIFT or GLFW_MOD_CONTROL or GLFW_MOD_ALT
 
@@ -104,16 +110,39 @@ class ControlsConfig(
         // Lazy: parse needs KEY_NAMES, which is initialised below.
         val DEFAULT: ControlsConfig by lazy { parse(Properties()) }
 
-        /** Reads [FILE] in [dir], writing it first when it is missing or stale (a default written plainly, an old description). */
-        fun load(dir: Path): ControlsConfig = parse(renderConfig(dir.resolve(FILE), CONTROLS_TEMPLATE, REMEDY))
+        /**
+         * Reads [FILE] in [dir], writing it first when it is missing or stale (a default written plainly, an old
+         * description). The keys are a profile's: [held], the one another app holds, when it has a file, else the one
+         * chosen in [PROFILE], else Default's, [FILE]'s own; one held turns both global switches on (owner, 2026-12-11).
+         */
+        fun load(dir: Path, held: String? = HeldProfile.name): ControlsConfig {
+            val settings = properties(renderConfig(dir.resolve(FILE), CONTROLS_TEMPLATE, REMEDY))
+            val profiles = InputProfiles(dir)
+            val holding = held?.let(profiles::find)
+            val profile = holding ?: settings.getProperty(PROFILE)?.let(profiles::find) ?: InputProfiles.DEFAULT
+            val elsewhere = mutableListOf<String>()
+            if (!InputProfiles.isDefault(profile)) {
+                val keys = properties(renderConfig(profiles.file(profile), PROFILE_TEMPLATE, REMEDY))
+                settings.stringPropertyNames().filter { it.startsWith(KEY_PREFIX) }.forEach(settings::remove)
+                for (key in keys.stringPropertyNames()) if (key.startsWith(KEY_PREFIX)) settings[key] = keys[key] else elsewhere += key
+            }
+            if (holding != null) settings.putAll(mapOf(GLOBAL to "true", GLOBAL_JOYSTICKS to "true"))
+            return parse(settings, profile, holding != null, elsewhere)
+        }
 
         /** [FILE]'s [text] as the start reads it; a mistake throws with the setting named. */
-        internal fun parse(text: String): ControlsConfig = parse(Properties().apply { load(StringReader(text)) })
+        internal fun parse(text: String): ControlsConfig = parse(properties(text))
 
-        private fun parse(settings: Properties): ControlsConfig {
-            val known = ControlAction.entries.map { it.key }.toSet() + setOf(REPEAT, ZOOM_REPEAT, WHEEL, INVERT, NOTCHES, GLOBAL, GLOBAL_JOYSTICKS, JOY_DELAY, JOY_RATE)
+        private fun properties(text: String) = Properties().apply { load(StringReader(text)) }
+
+        /** [elsewhere]: the settings a profile's file has that only [FILE] can hold, ignored as unknown ones are. */
+        private fun parse(
+            settings: Properties, profile: String = InputProfiles.DEFAULT, held: Boolean = false, elsewhere: List<String> = emptyList(),
+        ): ControlsConfig {
+            val known = ControlAction.entries.map { it.key }.toSet() +
+                setOf(REPEAT, ZOOM_REPEAT, WHEEL, INVERT, NOTCHES, GLOBAL, GLOBAL_JOYSTICKS, JOY_DELAY, JOY_RATE, PROFILE)
             // One the app doesn't know, as an action taken out since, is ignored (owner, 2026-12-11).
-            val ignored = settings.stringPropertyNames().filter { it !in known }.sorted()
+            val ignored = (settings.stringPropertyNames().filter { it !in known } + elsewhere).sorted()
             val bindings = LinkedHashMap<InputBinding, ControlAction>()
             val driveBindings = LinkedHashMap<InputBinding, ControlAction>()
             val names = HashMap<Pair<Boolean, InputBinding>, String>()
@@ -183,6 +212,8 @@ class ControlsConfig(
                 joystickRepeatDelay = positive(settings, JOY_DELAY, 500),
                 joystickRepeatRate = positive(settings, JOY_RATE, 30),
                 ignored = ignored,
+                profile = profile,
+                held = held,
             )
         }
 

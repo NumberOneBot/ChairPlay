@@ -1,0 +1,79 @@
+package io.github.numberonebot.chairplay.input
+
+import java.nio.file.Files
+import java.nio.file.Path
+import java.util.concurrent.atomic.AtomicReference
+import kotlin.io.path.name
+
+/**
+ * The input profiles in the app folder: sets of bindings, each in input.<name>.properties; Default's are in
+ * input.properties itself (owner, 2026-12-11). A name is what the file is called, so only letters, digits, spaces,
+ * hyphens and underscores, up to 24, can make one.
+ */
+class InputProfiles(private val dir: Path) {
+    fun file(name: String): Path = if (isDefault(name)) dir.resolve(ControlsConfig.FILE) else dir.resolve("input.$name.properties")
+
+    /** Default first, then every profile file's name, ignoring case in their order. */
+    fun names(): List<String> {
+        val found = Files.list(dir).use { files ->
+            files.map { FILE.matchEntire(it.name)?.groupValues?.get(1) }.toList().filterNotNull().filter { NAME.matches(it) }
+        }
+        return listOf(DEFAULT) + found.sortedWith(String.CASE_INSENSITIVE_ORDER)
+    }
+
+    /** The profile's name as its file spells it, ignoring case; null for none. */
+    fun find(name: String): String? = names().firstOrNull { it.equals(name.trim(), ignoreCase = true) }
+
+    fun exists(name: String): Boolean = find(name) != null
+
+    /** Why [name] can't name a profile, or null when it can; [except] is the profile being renamed, which may keep it. */
+    fun problem(name: String, except: String? = null): String? {
+        val trimmed = name.trim()
+        return when {
+            trimmed.isEmpty() -> "Enter a name"
+            trimmed.length > MAX -> "Use $MAX characters at most"
+            !NAME.matches(trimmed) -> "Use letters, digits, spaces, hyphens, and underscores"
+            isDefault(trimmed) -> "Default is the profile in input.properties"
+            find(trimmed)?.takeIf { !it.equals(except, ignoreCase = true) } != null -> "Another profile is named ${find(trimmed)}"
+            else -> null
+        }
+    }
+
+    /** A copy's name: its base, the name without a _number at its end, and the first free number from 2, cut to fit. */
+    fun copyName(from: String): String {
+        val base = from.trim().replace(NUMBERED, "")
+        var number = 2
+        while (true) {
+            val suffix = "_$number"
+            val name = base.take(MAX - suffix.length).trimEnd() + suffix
+            if (!exists(name)) return name
+            number++
+        }
+    }
+
+    companion object {
+        const val DEFAULT = "Default"
+        const val MAX = 24
+        private val NAME = Regex("[\\p{L}\\p{N} _-]{1,$MAX}")
+        private val FILE = Regex("input\\.(.+)\\.properties")
+        private val NUMBERED = Regex("_\\d+$")
+
+        fun isDefault(name: String) = name.trim().equals(DEFAULT, ignoreCase = true)
+    }
+}
+
+/** The profile another app holds through its telemetry while it runs, over the one chosen; null for none. */
+object HeldProfile {
+    @Volatile var name: String? = null
+
+    /**
+     * Holds [held], or lets go with null, and puts the bindings it brings in force in [bindings], read from [dir]; files
+     * that can't be read leave the bindings as they are, said in the [log].
+     */
+    fun hold(held: String?, dir: Path, bindings: AtomicReference<ControlsConfig>, log: (String) -> Unit) {
+        name = held
+        val config = runCatching { ControlsConfig.load(dir, held) }.getOrElse { return log("input profile $held not read: ${it.message}") }
+        bindings.set(config)
+        log(if (config.held) "input profile ${config.profile}, held by another app" else "input profile ${config.profile}")
+    }
+}

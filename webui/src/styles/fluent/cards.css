@@ -183,13 +183,6 @@
   left: 8px;
 }
 
-/* Reset all, for every binding on the page, under the cards rather than on the last (as the mock draws it) */
-:where(:root[data-skin='fluent']) .shell .page-inner .keys-all {
-  background: none;
-  box-shadow: none;
-  border-top: none;
-}
-
 /* The USB setup's foot, on the card's grey rather than the window's */
 :where(:root[data-skin='fluent']) .shell .setup-foot {
   background: var(--f-card);
