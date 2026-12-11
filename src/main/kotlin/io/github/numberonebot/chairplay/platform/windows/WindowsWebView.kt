@@ -20,7 +20,7 @@ import java.nio.file.Path
 internal class WindowsWebView(private val userData: Path, private val debug: Boolean) : WebViewBackend {
     @Suppress("FunctionName")
     private interface Api : Library {
-        fun cpw_create(parent: Pointer, userData: WString, debug: Int, error: ByteArray, capacity: Int): Pointer?
+        fun cpw_create(parent: Pointer, userData: WString, debug: Int, background: Int, error: ByteArray, capacity: Int): Pointer?
         fun cpw_navigate(view: Pointer, url: WString)
         fun cpw_set_bounds(view: Pointer, x: Int, y: Int, width: Int, height: Int)
         fun cpw_set_visible(view: Pointer, visible: Int)
@@ -49,7 +49,9 @@ internal class WindowsWebView(private val userData: Path, private val debug: Boo
     override fun create(parent: Long): Long {
         userData.toFile().mkdirs()
         val error = ByteArray(512)
-        val view = api.cpw_create(Pointer(parent), WString(userData.toString()), if (debug) 1 else 0, error, error.size)
+        // Until the page paints, the ground the window shows under it: its title bar's light one, else black (WindowCommands).
+        val ground = TitleBar.ground(parent) ?: 0x000000
+        val view = api.cpw_create(Pointer(parent), WString(userData.toString()), if (debug) 1 else 0, ground, error, error.size)
             ?: throw WebViewUnavailable(Native.toString(error, "UTF-8").ifEmpty { "WebView2 could not start" })
         return Pointer.nativeValue(view)
     }

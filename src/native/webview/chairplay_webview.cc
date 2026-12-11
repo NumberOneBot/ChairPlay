@@ -39,7 +39,7 @@ void copy_error(const std::string &message, char *error, int capacity) {
 // Creates the web view as a hidden child of [parent] and returns its handle, or null with the reason in [error].
 // [user_data] is the folder WebView2 keeps its profile in; the official loader honours the variable over the
 // library's own choice (%APPDATA%\<exe name>). A missing WebView2 runtime fails here.
-CPW_API void *cpw_create(void *parent, const wchar_t *user_data, int debug, char *error, int capacity) {
+CPW_API void *cpw_create(void *parent, const wchar_t *user_data, int debug, int background, char *error, int capacity) {
     if (user_data && *user_data) SetEnvironmentVariableW(L"WEBVIEW2_USER_DATA_FOLDER", user_data);
     // The library leaves COM to the host when it embeds; WebView2 wants a single-threaded apartment.
     HRESULT init = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
@@ -59,10 +59,11 @@ CPW_API void *cpw_create(void *parent, const wchar_t *user_data, int debug, char
         delete h;
         return nullptr;
     }
-    // Black like the window behind it, until the page paints.
+    // The window's own ground (0xRRGGBB) until the page paints: black, or a light page's light, as the window clears to.
     ICoreWebView2Controller2 *controller2 = nullptr;
     if (SUCCEEDED(h->controller->QueryInterface(IID_Controller2, reinterpret_cast<void **>(&controller2)))) {
-        controller2->put_DefaultBackgroundColor(COREWEBVIEW2_COLOR{255, 0, 0, 0});
+        controller2->put_DefaultBackgroundColor(COREWEBVIEW2_COLOR{
+            255, static_cast<BYTE>(background >> 16), static_cast<BYTE>(background >> 8), static_cast<BYTE>(background)});
         controller2->Release();
     }
     // An app screen, not a browser: no reload, find, print or zoom keys, no context menu outside debugging, and no

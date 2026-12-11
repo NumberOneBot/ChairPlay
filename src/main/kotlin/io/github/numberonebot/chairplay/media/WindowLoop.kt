@@ -74,9 +74,6 @@ internal class WindowLoop(private val owner: VideoWindow) {
         if (dragAnywhere) hooks.dragByPicture(window)
         WindowIcon.apply(window)
         tracker = PlacementTracker(window, restore?.maximized ?: false)
-        if (visible) {
-            if (restore?.maximized == true) glfwMaximizeWindow(window) else glfwShowWindow(window)
-        }
         glfwMakeContextCurrent(window)
         // Draw as soon as a frame is ready instead of waiting for vertical blank, which would add up to a frame.
         glfwSwapInterval(0)
@@ -84,10 +81,18 @@ internal class WindowLoop(private val owner: VideoWindow) {
         installWindowInput(window, hooks, { event, size -> framebufferSize = size; inputHandler(event) },
             { key, action, mods -> keyHandler(key, action, mods) }, { scrollHandler(it) }, { characterHandler(it) }, { focusChanged(it) })
         val gl = PictureGl(commands.ground(window, child?.covers == true)).also { this@WindowLoop.gl = it }
-        // The title bar's ground from the start (black but under a light page), not the system's white till the first frame.
-        glfwGetFramebufferSize(window, w, h)
-        gl.clear(w[0], h[0])
-        glfwSwapBuffers(window)
+        // The title bar's ground from the start (black but under a light page), not the system's white till the first frame:
+        // drawn before the window shows, as OpenGL starts up, and once more as it shows, at a maximized one's new size.
+        fun ground() {
+            glfwGetFramebufferSize(window, w, h)
+            gl.clear(w[0], h[0])
+            glfwSwapBuffers(window)
+        }
+        ground()
+        if (visible) {
+            if (restore?.maximized == true) glfwMaximizeWindow(window) else glfwShowWindow(window)
+            ground()
+        }
         // While an edge is dragged Windows runs its own message loop, and runWindows' passes wait for it to end: the
         // window draws, and lays out the web view, from the repaints Windows asks for meanwhile, or the part it grows
         // by stays white until the mouse lets go.
