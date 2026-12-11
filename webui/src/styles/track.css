@@ -56,8 +56,15 @@
   gap: 4px;
 }
 
+/* The HUD demos: alike, each as wide as the widest label (owner, 2026-12-11): equal fr columns of a grid as wide as its
+   content */
 .shell .track-keys.demos {
-  grid-template-columns: repeat(3, calc((var(--track-deck) - 2 * 4px) / 3));
+  display: inline-grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.shell .track-keys.demos .key {
+  padding-inline: 12px;
 }
 
 .shell .row.track-keys-row {
