@@ -16,6 +16,11 @@ class SpatialSetupTest {
         }
     }
 
+    // Owner 2026-12-13: SoundCloud offered its music as spokenAudio at times, was declined, and nothing played.
+    @Test fun `APAP takes any audio mode, a hint that changes nothing it decodes`() {
+        assertEquals(23, spatialSetup(setup(23) + ("audioMode" to "spokenAudio")).index)
+    }
+
     @Test fun `SoundCheck follows metadata target headroom rounding and peak saturation on every channel`() {
         assertEquals(Math.pow(10.0, -9.0 / 20), spatialSoundCheck(-16f, listOf(-6.5f, -1f, 0.96875f)), 1e-6)
         assertEquals(Math.pow(10.0, 1.0 / 20), spatialSoundCheck(-16f, listOf(-18f, -1.8125f, -1.78125f)), 1e-6)
