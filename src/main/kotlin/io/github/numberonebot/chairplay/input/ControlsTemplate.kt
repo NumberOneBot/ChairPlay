@@ -44,8 +44,8 @@ internal val CONTROLS_TEMPLATE: ConfigTemplate by lazy {
                     "keys in input.<name>.properties, the Input page's copies.",
                 ControlsConfig.PROFILE to InputProfiles.DEFAULT,
             ),
-            SettingBlock("A held key-bound knob turn steps on every N-th key repeat.", ControlsConfig.REPEAT to "3"),
-            SettingBlock("A held AltScreen zoom key steps on every N-th key repeat; '0' steps once a press.", ControlsConfig.ZOOM_REPEAT to "10"),
+            SettingBlock("A held knob turn, knob tilt, or volume key or button steps on every N-th repeat.", ControlsConfig.REPEAT to "3"),
+            SettingBlock("A held AltScreen zoom key or button steps on every N-th repeat; '0' steps once a press.", ControlsConfig.ZOOM_REPEAT to "10"),
             SettingBlock(
                 "A held gamepad or wheel input repeats after this many milliseconds, this many times a second; the keyboard\n" +
                     "repeats as Windows' keyboard settings say.",

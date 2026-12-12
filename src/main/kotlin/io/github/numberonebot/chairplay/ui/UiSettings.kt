@@ -222,10 +222,6 @@ internal class UiSettings(
                 "wheel.action" to if (config.wheel == WheelAction.NONE) "none" else "knob",
                 "wheel.invert" to config.wheelInvert.toString(),
                 "wheel.notches.per.step" to config.notchesPerStep.toString(),
-                "key.repeat.every" to config.repeatEvery.toString(),
-                "key.zoom.repeat.every" to config.zoomRepeatEvery.toString(),
-                "joystick.repeat.delay" to config.joystickRepeatDelay.toString(),
-                "joystick.repeat.rate" to config.joystickRepeatRate.toString(),
             ),
         )
     }

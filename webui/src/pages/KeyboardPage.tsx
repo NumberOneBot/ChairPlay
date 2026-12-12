@@ -60,7 +60,7 @@ export function KeyboardPage({
     return <Message tone="warn" head="No key bindings." text="This ChairPlay has no input.properties to change." />
 
   const value = (key: string) => data.settings[key] ?? ''
-  const numberField = (key: string, label: string) => (
+  const numberField = (key: string, label: string, disabled = false) => (
     <Field
       label={label}
       className="n3"
@@ -69,8 +69,10 @@ export function KeyboardPage({
       error={errors[key]}
       onCommit={(text) => save({ [key]: text })}
       testId={key}
+      disabled={disabled}
     />
   )
+  const wheelOff = value('wheel.action') === 'none'
 
   return (
     <div className="keyboard">
@@ -107,42 +109,25 @@ export function KeyboardPage({
             ['none', 'Off'],
           ]}
           onChange={(chosen) => void save({ 'wheel.action': chosen })}
+          testId="wheel.action"
         />
+        {errors['wheel.action'] && <span className="errtext">{errors['wheel.action']}</span>}
+      </Row>
+      {/* The step and the direction, the knob's turn's two parts, in one row (owner, 2026-12-12) */}
+      <Row label="Knob step" title={wheelOff ? 'Choose Knob first' : 'Wheel notches for one knob step, and which way the knob turns'}>
+        {numberField('wheel.notches.per.step', 'Knob step', wheelOff)}
+        <span className="unit">notches</span>
         <span className="gap" />
         <Switch
           label="Invert"
           checked={value('wheel.invert') === 'true'}
           onChange={(checked) => void save({ 'wheel.invert': String(checked) })}
+          disabled={wheelOff}
+          testId="wheel.invert"
         />
-        {errors['wheel.action'] && <span className="errtext">{errors['wheel.action']}</span>}
       </Row>
-      <Row label="Wheel step" title="Wheel notches for one knob step">
-        {numberField('wheel.notches.per.step', 'Wheel step')}
-        <span className="unit">notches</span>
-      </Row>
-      {/* A held key repeats some 30 times a second: these steps take every Nth repeat (owner, 2026-11-11). A held gamepad
-          or wheel input repeats by its own delay and rate, the keyboard as Windows says (owner, 2026-11-30). */}
-      <Group title="Held inputs" />
-      <Row label="Controller delay" title="How long a gamepad or wheel input is held before it repeats; the keyboard repeats as Windows' keyboard settings say">
-        {numberField('joystick.repeat.delay', 'Controller delay')}
-        <span className="unit">ms</span>
-      </Row>
-      <Row label="Controller rate" title="How many times a second a held gamepad or wheel input repeats">
-        {numberField('joystick.repeat.rate', 'Controller rate')}
-        <span className="unit">per second</span>
-      </Row>
-      <Row
-        label="AltScreen zoom"
-        title="Holding a zoom key, the AltScreen map zooms one step every N key repeats; more is slower, and 0 zooms once a press"
-      >
-        {numberField('key.zoom.repeat.every', 'AltScreen zoom')}
-        <span className="unit">repeats per step</span>
-      </Row>
-      <Row label="Turn" title="Holding Turn forward or Turn back, the knob turns one step every N key repeats; more is slower">
-        {numberField('key.repeat.every', 'Turn')}
-        <span className="unit">repeats per step</span>
-      </Row>
-      {/* The bindings below are the profile's (owner, 2026-12-11) */}
+      {/* Held inputs' repeats (key.repeat.every, key.zoom.repeat.every, joystick.repeat.*) are input.properties' only,
+          their defaults Windows' keyboard repeat (owner, 2026-12-12). The bindings below are the profile's (owner, 2026-12-11) */}
       <ProfileControls data={data} save={save} error={errors['input.profile']} />
       {keyGroups().map(([group, actions, note]) => (
         <div key={group}>

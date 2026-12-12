@@ -8,6 +8,8 @@ New features and fixed bugs in ChairPlay.
 
 - **Clear all** on the Keyboard page removes every key, gamepad, and wheel binding but the media keys.
 - **Input profiles**: sets of bindings, chosen under **Bindings** on the Input page, where they are copied, renamed, and deleted. Default's bindings stay in `input.properties`, every other profile's are in `input.<name>.properties`. Another app can hold one while it runs through its telemetry, with both global switches acting as on; see [Integrations](docs/INTEGRATIONS.md#input-profile).
+- **Always on top** for the controls window, in the Windows group of the Application page.
+- An app can send a mouse wheel's notches over a picture of CarPlay through its telemetry (`wheel_notches`), and ChairPlay turns the knob by them with the Input page's wheel settings; see [Integrations](docs/INTEGRATIONS.md#controls).
 
 ### Changed
 
@@ -20,6 +22,7 @@ New features and fixed bugs in ChairPlay.
 ### Removed
 
 - The input that switched **Global controllers** from any app (`key.global.joysticks`). The switch stays on the Input page.
+- The held inputs' repeat fields on the Input page. Their four settings stay in `input.properties`.
 
 ## 1.2.3 - 2026-12-10
 

@@ -151,8 +151,7 @@ class UiControllerTest : UiControllerFixture() {
         assertEquals(mapOf("keys" to listOf("Home"), "defaults" to listOf("Home"), "fixed" to emptyList<String>()), actions["key.home"])
         assertEquals(ControlAction.entries.map { it.key }, actions.keys.toList())
         assertEquals(
-            mapOf("wheel.action" to "knob", "wheel.invert" to "false", "wheel.notches.per.step" to "1", "key.repeat.every" to "3",
-                "key.zoom.repeat.every" to "10", "joystick.repeat.delay" to "500", "joystick.repeat.rate" to "30",
+            mapOf("wheel.action" to "knob", "wheel.invert" to "false", "wheel.notches.per.step" to "1",
                 "global.enabled" to "false", "global.joysticks" to "false"),
             controls["settings"],
         )

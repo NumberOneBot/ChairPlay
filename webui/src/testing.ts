@@ -174,12 +174,8 @@ export function controlsData(): ControlsData {
       'wheel.action': 'knob',
       'wheel.invert': 'false',
       'wheel.notches.per.step': '1',
-      'key.repeat.every': '3',
       'global.enabled': 'false',
       'global.joysticks': 'false',
-      'joystick.repeat.delay': '500',
-      'joystick.repeat.rate': '30',
-      'key.zoom.repeat.every': '10',
     },
   }
 }
