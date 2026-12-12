@@ -123,6 +123,11 @@
   opacity: 0.6;
 }
 
+/* The mouse is upright: as wide as itself, so its gap to the name is the pad's */
+.shell .kbd .device.mouse {
+  width: 7px;
+}
+
 /* Waiting for its key: tinted as a button that is on */
 .shell .kbd.wait {
   border-color: color-mix(in srgb, var(--accent) 40%, transparent);

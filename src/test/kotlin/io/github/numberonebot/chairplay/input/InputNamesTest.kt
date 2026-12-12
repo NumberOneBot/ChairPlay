@@ -12,7 +12,7 @@ class InputNamesTest {
     @Test
     fun `every name reads back as written`() {
         val names = listOf(
-            "Pad A", "Pad Start", "Pad Left", "Pad LT", "Pad RT", "Pad LeftX+", "Pad LeftY-", "Pad RightX",
+            "Pad A", "Pad Start", "Pad Left", "Pad LT", "Pad RT", "Pad LeftX+", "Pad LeftY-", "Pad RightX", "Pad LeftStick", "Pad RightStick",
             "Joy $guid Button 3", "Joy $guid Hat 0 Up", "Joy $guid Axis 2+ rest -1", "Joy $guid Axis 1- rest 0", "Joy $guid Axis 4 rest 0",
         )
         for (name in names) {
@@ -20,6 +20,13 @@ class InputNamesTest {
             assertEquals(name, InputNames.name(binding))
         }
         assertEquals(JoyAxis(guid, 2, 1, -1f), InputNames.parse("joy $guid axis 2+ REST -1"))
+        // The mouse's buttons but the left one, which touches (owner, 2026-12-12).
+        for (name in listOf("Mouse Right", "Mouse Middle", "Mouse Back", "Mouse Forward")) {
+            assertEquals(name, InputNames.name(InputNames.parse(name) ?: error("no binding for $name")))
+        }
+        assertEquals(MouseButton(GLFW_MOUSE_BUTTON_4), InputNames.parse("mouse back"))
+        assertNull(InputNames.parse("Mouse Left"))
+        assertNull(InputNames.parse("Mouse 6"))
         val key = InputNames.parse("Ctrl+F5") ?: error("no key")
         assertEquals(key, InputNames.parse(InputNames.name(key)))
     }

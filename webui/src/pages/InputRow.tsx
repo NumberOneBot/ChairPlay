@@ -2,9 +2,9 @@ import type { ActionKeys } from '../api'
 import { keyLabel } from '../ControlsScreen'
 import { Row } from '../shell/controls'
 import { LockIcon, ReconnectIcon } from '../shell/icons'
-import { PadIcon, WheelIcon } from '../shell/inputIcons'
+import { MouseIcon, PadIcon, WheelIcon } from '../shell/inputIcons'
 import { inputLook } from './inputNames'
-import { FIXED_REASON, type Wait } from './useInputWait'
+import { ANALOG_ACTIONS, FIXED_REASON, type Wait } from './useInputWait'
 
 /** Up to five inputs an action, keys, buttons and axes together: the + goes at five. */
 export const MOST_KEYS = 5
@@ -37,7 +37,7 @@ export function InputRow(props: {
     <div className="input-wait-veil">
       <div className="input-wait-panel" role="dialog" aria-label={props.label}>
         <div className="input-wait-action">{props.label}</div>
-        <div>{id === 'key.steering' ? 'Move a stick or a wheel' : 'Press a key or button, or move an axis'}</div>
+        <div>{ANALOG_ACTIONS.has(id) ? 'Move a stick or a wheel' : 'Press a key or button, or move an axis'}</div>
         <div className="input-wait-hint">Esc cancels</div>
         {props.notice && <div className="errtext">{props.notice}</div>}
       </div>
@@ -76,6 +76,7 @@ export function InputRow(props: {
           >
             {look.device === 'pad' && <PadIcon />}
             {look.device === 'wheel' && <WheelIcon />}
+            {look.device === 'mouse' && <MouseIcon />}
             {look.text}
             {/* Remove's cross, drawn by the stylesheet (keys.css) */}
             <span

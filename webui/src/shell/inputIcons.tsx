@@ -10,6 +10,19 @@ export function PadIcon() {
   )
 }
 
+/** Lucide's mouse (https://lucide.dev, ISC), filled as the pad's silhouette is, the wheel's slot cut out (owner, 2026-12-12). */
+export function MouseIcon() {
+  return (
+    <svg className="device mouse" viewBox="3.5 0 7 10" aria-hidden="true">
+      <path
+        d="M7 0a3.5 3.5 0 0 1 3.5 3.5v3a3.5 3.5 0 0 1-7 0v-3A3.5 3.5 0 0 1 7 0ZM6.5 2.5v2.5h1V2.5Z"
+        fill="currentColor"
+        fillRule="evenodd"
+      />
+    </svg>
+  )
+}
+
 export function WheelIcon() {
   return (
     <svg className="device" viewBox="0 0 14 10" aria-hidden="true">

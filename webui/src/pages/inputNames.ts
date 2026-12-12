@@ -3,7 +3,7 @@ import { keyLabel } from '../ControlsScreen'
 
 export interface InputLook {
   /** The device before the name; none for a key. */
-  device: 'pad' | 'wheel' | null
+  device: 'pad' | 'wheel' | 'mouse' | null
   text: string
   title: string
 }
@@ -32,6 +32,9 @@ const STICK_ARROWS: Record<string, [string, string]> = {
 }
 
 function pad(rest: string): InputLook {
+  // A stick whole, both its axes (the cockpit cursor's Move, owner 2026-12-12)
+  const whole = /^(Left|Right)Stick$/.exec(rest)
+  if (whole) return { device: 'pad', text: `${whole[1]} stick`, title: `Gamepad: ${whole[1].toLowerCase()} stick` }
   const stick = /^(Left|Right)([XY])([+-]?)$/.exec(rest)
   if (stick) {
     const [, side, axis, sign] = stick
@@ -105,6 +108,8 @@ export function inputLook(name: string, devices: Record<string, string> = {}): I
 }
 
 function bareLook(name: string, devices: Record<string, string>): InputLook {
+  const mouse = /^Mouse (\S+)$/.exec(name)
+  if (mouse) return { device: 'mouse', text: mouse[1], title: `Mouse: ${mouse[1].toLowerCase()} button` }
   const gamepad = /^Pad (\S+)$/.exec(name)
   if (gamepad) return pad(gamepad[1])
   const wheel = /^Joy (\S+) (.+)$/.exec(name)

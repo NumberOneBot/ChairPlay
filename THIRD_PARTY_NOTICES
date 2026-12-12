@@ -40,8 +40,8 @@ JavaCPP Presets for FFmpeg        7.1.1-1.5.12   Apache-2.0 for the bindings    
 React, React DOM, Scheduler       19.3.0,        MIT (React-MIT.txt)              https://react.dev/
   (the start and settings screens  0.28.0
   in chairplay.jar's ui/ folder, bundled by Vite)
-Lucide icons (eraser, in the      2026-12-11     ISC (Lucide-ISC.txt)             https://lucide.dev/
-  settings screens' ui/ folder)
+Lucide icons (eraser, mouse, in  2026-12-11     ISC (Lucide-ISC.txt)             https://lucide.dev/
+  the settings screens' ui/ folder)
 webview library                   0.12.0         MIT (webview-MIT.txt)            https://github.com/webview/webview
   (compiled into chairplay_webview.dll)
 Microsoft WebView2 SDK            1.0.4258.31    BSD-3-Clause-style Microsoft licence (WebView2-SDK-LICENSE.txt;

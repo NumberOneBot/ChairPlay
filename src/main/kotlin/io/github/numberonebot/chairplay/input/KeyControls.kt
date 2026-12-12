@@ -86,6 +86,7 @@ class KeyControls(private val window: Boolean = false, private val source: () ->
     /** [action] is GLFW_PRESS, GLFW_REPEAT or GLFW_RELEASE; [mods] GLFW's modifier bits. */
     fun key(key: Int, action: Int, mods: Int): Control? =
         handle(key, action) {
+            MouseButton.of(key)?.let { return@handle config.bindings[it] }
             val binding = KeyBinding(key, mods and ControlsConfig.MOD_MASK)
             (if (window) ControlsConfig.WINDOW_KEYS[binding] else null) ?: config.bindings[binding]
         }

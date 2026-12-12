@@ -82,7 +82,7 @@ class ControlsFileTest {
 
     @Test
     fun `a save keeps the user's own lines and turns written defaults into comments`() {
-        val controls = file("# mine\nkey.home=Home, F6\nkey.back=Backspace, Pad B\n")
+        val controls = file("# mine\nkey.home=Home, F6\nkey.back=Backspace, Pad B, Mouse Back\n")
 
         saved(controls.save(mapOf("key.siri" to "S, F2")))
 

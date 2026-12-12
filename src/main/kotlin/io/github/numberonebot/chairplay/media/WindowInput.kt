@@ -1,5 +1,6 @@
 package io.github.numberonebot.chairplay.media
 
+import io.github.numberonebot.chairplay.input.MouseButton
 import io.github.numberonebot.chairplay.input.PointerEvent
 import io.github.numberonebot.chairplay.input.Size
 import io.github.numberonebot.chairplay.input.toFramebuffer
@@ -51,7 +52,7 @@ internal fun installWindowInput(
 }
 
 /**
- * The key a mouse button stands for: the back button (XButton1) is Escape, which always goes back whatever the keys
- * are set to. Null for a button that is no key: the left one touches.
+ * The key a mouse button stands for (MouseButton.key), which acts by the bindings (owner, 2026-12-12). Null for a button
+ * that is no key: the left one touches.
  */
-internal fun mouseButtonKey(button: Int): Int? = if (button == GLFW_MOUSE_BUTTON_4) GLFW_KEY_ESCAPE else null
+internal fun mouseButtonKey(button: Int): Int? = if (button in MouseButton.BUTTONS) MouseButton.key(button) else null
