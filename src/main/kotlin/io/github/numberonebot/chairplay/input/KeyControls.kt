@@ -22,6 +22,8 @@ sealed interface Control {
     data object Fullscreen : Control
     /** Shows the settings over CarPlay, as CarPlay's car button does; nothing goes to the iPhone. */
     data object Settings : Control
+    data object AltscreenWindow : Control
+    data object ControlsWindow : Control
     /** Ends the session as closing the window does and starts the connection over. */
     data object Reconnect : Control
     /** Zooms the altscreen's map [steps] times, in when positive (PhoneControl.mapZoom). */
@@ -34,6 +36,8 @@ sealed interface Control {
     data class ShowAltscreenContent(val content: AltscreenContent) : Control
     /** Turns the app's volume [steps] steps up, or down when negative; nothing goes to the iPhone. */
     data class VolumeStep(val steps: Int) : Control
+    /** The game screens' brightness, 5 % a step (GameBrightness); nothing goes to the iPhone. */
+    data class BrightnessStep(val steps: Int) : Control
     /** Mutes or unmutes the app; nothing goes to the iPhone. */
     data object MuteToggle : Control
     /** Turns drive mode on or off: the arrows drive the spoofed GPS car; nothing goes to the iPhone. */
@@ -148,6 +152,8 @@ class KeyControls(private val window: Boolean = false, private val source: () ->
             ControlAction.ALTSCREEN_ZOOM_OUT -> if (steps(key, action, config.zoomRepeatEvery)) Control.MapZoom(-1) else null
             ControlAction.VOLUME_UP -> if (steps(key, action)) Control.VolumeStep(1) else null
             ControlAction.VOLUME_DOWN -> if (steps(key, action)) Control.VolumeStep(-1) else null
+            ControlAction.BRIGHTNESS_UP -> if (steps(key, action)) Control.BrightnessStep(1) else null
+            ControlAction.BRIGHTNESS_DOWN -> if (steps(key, action)) Control.BrightnessStep(-1) else null
             else -> knobHold(bound)?.let { state ->
                 when (action) {
                     GLFW_PRESS -> Control.Knob(state, false)
@@ -228,6 +234,8 @@ internal fun pressControl(action: ControlAction): Control? = when (action) {
     ControlAction.SIRI -> Control.Siri
     ControlAction.SCREENSHOT -> Control.Screenshot
     ControlAction.SETTINGS -> Control.Settings
+    ControlAction.ALTSCREEN_WINDOW -> Control.AltscreenWindow
+    ControlAction.CONTROLS -> Control.ControlsWindow
     ControlAction.RECONNECT -> Control.Reconnect
     ControlAction.ALTSCREEN_CONTENT -> Control.NextAltscreenContent
     ControlAction.ALTSCREEN_CARDS -> Control.NextAltscreenCards

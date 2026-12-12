@@ -135,8 +135,8 @@ export function KeyboardPage({
       {cursorProfile && (
         <Message
           tone="info"
-          head="This profile works the game's cursor."
-          text="While the cursor is on, it adds to the game's profile, its own bindings first, and the game gets none of either profile's inputs."
+          head="Used while the game's cursor is on."
+          text="These bindings are added to the game's profile and win where both bind the same input. The game doesn't get any input from either profile."
           testId="cursor-profile"
         />
       )}

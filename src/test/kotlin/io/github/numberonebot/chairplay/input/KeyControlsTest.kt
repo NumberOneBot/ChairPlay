@@ -46,6 +46,28 @@ class KeyControlsTest {
         assertEquals(Control.Knob(KnobInput(home = true), false), bound.key(MouseButton.key(GLFW_MOUSE_BUTTON_RIGHT), GLFW_PRESS, 0))
     }
 
+    // The game screens' brightness (owner, 2026-12-12): a step a press, and on every third repeat as the volume's.
+    @Test
+    fun `brightness keys step as the volume's do`() {
+        val f9 = KeyBinding(org.lwjgl.glfw.GLFW.GLFW_KEY_F9, 0)
+        val keys = KeyControls(ControlsConfig(mapOf(f9 to ControlAction.BRIGHTNESS_DOWN)))
+        assertEquals(Control.BrightnessStep(-1), keys.key(f9.key, GLFW_PRESS, 0))
+        assertNull(keys.key(f9.key, GLFW_REPEAT, 0))
+        assertNull(keys.key(f9.key, GLFW_REPEAT, 0))
+        assertEquals(Control.BrightnessStep(-1), keys.key(f9.key, GLFW_REPEAT, 0))
+    }
+
+    // Owner 2026-12-12: a binding shows or hides the controls window, as the settings' key does the settings.
+    @Test
+    fun `the controls window's key toggles it once a press`() {
+        val f8 = KeyBinding(org.lwjgl.glfw.GLFW.GLFW_KEY_F8, 0)
+        val keys = KeyControls(ControlsConfig(mapOf(f8 to ControlAction.CONTROLS)))
+        assertEquals(Control.ControlsWindow, keys.key(f8.key, GLFW_PRESS, 0))
+        assertNull(keys.key(f8.key, GLFW_REPEAT, 0))
+        val alt = KeyControls(ControlsConfig(mapOf(f8 to ControlAction.ALTSCREEN_WINDOW)))
+        assertEquals(Control.AltscreenWindow, alt.key(f8.key, GLFW_PRESS, 0))
+    }
+
     // The cockpit cursor is the game's hook's (owner, 2026-12-12): its inputs do nothing in ChairPlay.
     @Test
     fun `the cockpit cursor's inputs do nothing in ChairPlay`() {

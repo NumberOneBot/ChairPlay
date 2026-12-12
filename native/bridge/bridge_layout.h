@@ -85,7 +85,8 @@ struct cpb_status {
     uint32_t screen;            /* 136: whose screen to show: 0 CarPlay's (the texture), 1 the car's own */
     uint32_t ui_port;           /* 140: ChairPlay's local API, http://127.0.0.1:<ui_port>/api/ */
     char app_version[16];       /* 144: ChairPlay's version, X.Y.Z; empty for a development build */
-    uint8_t reserved[96];       /* 160 */
+    uint32_t brightness;        /* 160: the brightness ChairPlay draws the texture at, percent; 0 before any (telemetry's) */
+    uint8_t reserved[92];       /* 164 */
 };
 
 struct cpb_telemetry {
@@ -121,7 +122,9 @@ struct cpb_telemetry {
     char profile[32];           /* 156: the input profile held while given (flag bit 15), UTF-8, zero-ended */
     int32_t wheel_notches;      /* 188: a mouse wheel's notches over CarPlay so far, + down; with the controls (bit 9) */
     char profile_over[32];      /* 192: an input profile held over profile, its inputs first (bit 15), UTF-8, zero-ended */
-    uint8_t reserved[32];       /* 224 */
+    uint32_t brightness;        /* 224: the game screens' brightness to take, percent, 50 to 100; 0: none given */
+    uint32_t brightness_seq;    /* 228: changes with each brightness to take; ChairPlay takes one per change */
+    uint8_t reserved[24];       /* 232 */
 };
 
 static_assert(sizeof(struct cpb_status) == 256, "status size");
@@ -147,7 +150,8 @@ static_assert(offsetof(struct cpb_status, texture_name) == 72, "texture_name");
 static_assert(offsetof(struct cpb_status, screen) == 136, "screen");
 static_assert(offsetof(struct cpb_status, ui_port) == 140, "ui_port");
 static_assert(offsetof(struct cpb_status, app_version) == 144, "app_version");
-static_assert(offsetof(struct cpb_status, reserved) == 160, "status reserved");
+static_assert(offsetof(struct cpb_status, brightness) == 160, "status brightness");
+static_assert(offsetof(struct cpb_status, reserved) == 164, "status reserved");
 
 static_assert(sizeof(struct cpb_telemetry) == 256, "telemetry size");
 static_assert(offsetof(struct cpb_telemetry, magic) == 0, "magic");
@@ -182,6 +186,8 @@ static_assert(offsetof(struct cpb_telemetry, touch_down) == 152, "touch_down");
 static_assert(offsetof(struct cpb_telemetry, profile) == 156, "profile");
 static_assert(offsetof(struct cpb_telemetry, wheel_notches) == 188, "wheel_notches");
 static_assert(offsetof(struct cpb_telemetry, profile_over) == 192, "profile_over");
-static_assert(offsetof(struct cpb_telemetry, reserved) == 224, "telemetry reserved");
+static_assert(offsetof(struct cpb_telemetry, brightness) == 224, "brightness");
+static_assert(offsetof(struct cpb_telemetry, brightness_seq) == 228, "brightness_seq");
+static_assert(offsetof(struct cpb_telemetry, reserved) == 232, "telemetry reserved");
 
 #endif

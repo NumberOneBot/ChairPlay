@@ -230,6 +230,8 @@ private val SETTING_BLOCKS = listOf(
             "'true' or 'false'.",
         "bridge.picture" to "false",
     ),
+    SettingBlock("How ChairPlay's volume and the brightness show over that picture for 2 seconds as they change,\n'pill', 'notch' (on the top edge), or 'off'.", "bridge.osd" to "pill"),
+    SettingBlock("The darkest the brightness of that picture goes, percent, 0 to 95.", "bridge.brightness.min" to "50"),
     SettingBlock(
         "Whether the telemetry another app on this PC sends is received, 'true' or 'false': its knob and\n" +
             "buttons work CarPlay, and with the GPS on, the position, heading, and speed it gives drive the GPS\n" +

@@ -73,6 +73,8 @@ object EditableSettings {
         "display.right.hand.drive" to switch(Applies.RECONNECT),
         "display.safe.draw.outside" to switch(Applies.RECONNECT),
         "bridge.picture" to switch(Applies.NOW),
+        "bridge.osd" to choice("off", "pill", "notch", applies = Applies.NOW),
+        "bridge.brightness.min" to Setting(Applies.NOW) { checkWhole(it, 0..95, "a brightness", "%") },
         "bridge.telemetry" to switch(Applies.NOW),
         "display.corners" to choice("rounded", "square", applies = Applies.RECONNECT),
         "display.touch" to choice("swipe", "tap", "none", applies = Applies.RECONNECT),

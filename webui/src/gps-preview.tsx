@@ -87,6 +87,8 @@ export const SCENES: Record<string, Scene> = {
     },
     devices: { '030000006d04000072c2000000000000': 'Logitech G29 Driving Force Racing Wheel' },
   },
+  // A cockpit cursor's profile: its notice under the profile's buttons (owner, 2026-12-12).
+  'input-cursor': { output: outputs.carplayOff, section: 'Input', inputs: { 'key.cursor': ['Pad RB'] } },
   'experiments-empty': { output: outputs.carplayOff, section: 'Experiments' },
   'experiments-cached': { output: outputs.carplayOff, section: 'Experiments', tools: 16_680_000 },
   ...appScenes,

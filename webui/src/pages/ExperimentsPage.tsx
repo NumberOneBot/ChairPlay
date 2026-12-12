@@ -147,6 +147,29 @@ export function ExperimentsPage({
             onChange={(checked) => settings.save({ 'bridge.telemetry': String(checked) })}
           />
         </Row>
+        {/* The volume and brightness pill over the shared picture (owner, 2026-12-12); nothing to show it on without it */}
+        <Row
+          label="Overlay indicators"
+          title={
+            settings.value('bridge.picture') === 'true'
+              ? 'Show the volume and the brightness over the shared picture for 2 seconds as they change'
+              : 'Turn on Publish as a shared texture first'
+          }
+        >
+          {/* A pill under the top edge or a MacBook's notch on it (owner, 2026-12-12) */}
+          <Segmented
+            label="Overlay indicators"
+            testId="integrations-osd"
+            value={settings.value('bridge.osd') || 'pill'}
+            options={[
+              ['off', 'Off'],
+              ['pill', 'Pill'],
+              ['notch', 'Notch'],
+            ]}
+            disabled={settings.value('bridge.picture') !== 'true'}
+            onChange={(chosen) => settings.save({ 'bridge.osd': chosen })}
+          />
+        </Row>
       </WhenSupported>
       <Group title="HUD demo" note="On the AltScreen's HUD" />
       {/* Track playback's keys, one per demo: the playing one stops it (owner, 2026-12-02, mock A). */}

@@ -16,10 +16,11 @@ import java.nio.ByteOrder
 class FrameOutputSplashTest {
     private var now = 0L
     private val splashes = mutableListOf<Pair<Int, Int>>()
+    private val texts = mutableListOf<String>()
 
     private fun output(sink: FrameSink) = FrameOutput(
         sink, { WindowSize(64, 64) }, { AreaRect(0, 0, 64, 64) }, {}, { now }, worker = { Thread {} },
-        splash = { width, height -> splashes += width to height; ByteBuffer.allocateDirect(width * height * 4) },
+        splash = { width, height, text -> splashes += width to height; texts += text; ByteBuffer.allocateDirect(width * height * 4) },
     )
 
     /** Sharing on, a picture of CarPlay published. */
@@ -123,6 +124,42 @@ class FrameOutputSplashTest {
         output.frame(ScreenKind.MAIN, testFrame())
         output.pass(0)
         assertEquals(2, sink.state)
+    }
+
+    // Owner 2026-12-12: ChairPlay closing says so on the car's screen till its process ends, the hook then dropping it.
+    @Test fun `closing over CarPlay's picture shows Shutting down, still, and keeps it`() {
+        val sink = FakeFrameSink()
+        val output = showing(sink)
+
+        output.closing()
+        output.frame(ScreenKind.MAIN, testFrame())  // the session's last pictures, as it ends
+        output.pass(0)
+        output.active(ScreenKind.MAIN, false)
+        output.pass(0)
+
+        assertEquals(listOf(Splash.SHUTTING_DOWN), texts)
+        assertEquals(3, sink.state)
+        assertEquals(0, sink.count("close"))
+    }
+
+    @Test fun `closing while the car shows its own screen closes the picture at once`() {
+        val sink = FakeFrameSink()
+        val output = showing(sink)
+        output.screen(BridgeScreen.CAR)
+        output.pass(0)
+
+        output.closing()
+
+        assertEquals(emptyList<String>(), texts)
+        assertEquals(1, sink.count("close"))
+    }
+
+    @Test fun `a reconnect's splash says Connecting`() {
+        val output = showing(FakeFrameSink())
+        output.reconnecting()
+        output.active(ScreenKind.MAIN, false)
+        output.pass(0)
+        assertEquals(listOf(Splash.CONNECTING), texts)
     }
 
     @Test fun `the splash is the screen's size in opaque BGRA, black at its edges, something drawn in its middle`() {

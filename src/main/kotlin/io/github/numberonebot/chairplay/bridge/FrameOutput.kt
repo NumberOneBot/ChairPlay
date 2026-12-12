@@ -28,8 +28,8 @@ internal class FrameOutput(
     private val worker: (Runnable) -> Thread = ::daemon,
     /** A fresh converter for each time sharing turns on. */
     private val converters: () -> PictureConverter = ::BgraConverter,
-    /** The splash at a size, as BGRA ([Splash]). */
-    private val splash: (Int, Int) -> ByteBuffer = Splash::picture,
+    /** The splash at a size with its text, as BGRA ([Splash]). */
+    private val splash: (Int, Int, String) -> ByteBuffer = Splash::picture,
 ) : FrameTap, Closeable {
     // Guards the hand-off between the decoder's thread and the worker; nobody holds it during a conversion or a call.
     private val lock = ReentrantLock()
@@ -44,6 +44,7 @@ internal class FrameOutput(
     private var screenDue = false
     // ChairPlay's own reconnect over CarPlay's picture: the stream's end shows the splash in place of waiting.
     private var splashWanted = false
+    private var splashPicture: Pair<WindowSize, ByteBuffer>? = null
     // Till the next stream starts: the old one's late pictures are not shown over the splash.
     @Volatile private var splashHold = false
 
@@ -122,10 +123,23 @@ internal class FrameOutput(
      * game's car screen shows CarPlay's picture, the stream's end shows the splash until CarPlay's next picture.
      */
     fun reconnecting() {
-        lock.withLock {
-            splashWanted = publishing && streamActive && screenShown == BridgeScreen.CARPLAY
-            splashHold = splashWanted
-        }
+        splashOver(Splash.CONNECTING)
+    }
+
+    /**
+     * ChairPlay closes, before the JVM exits (owner, 2026-12-12): over CarPlay's picture the stream ends here for the
+     * picture, its splash saying so kept till the process ends; else the picture closes at once (state 0 for a game).
+     */
+    fun closing() {
+        if (splashOver(Splash.SHUTTING_DOWN)) active(ScreenKind.MAIN, false) else close()
+    }
+
+    /** Whether the stream's end is to show the splash saying [text], drawn here by the caller: over CarPlay's only. */
+    private fun splashOver(text: String): Boolean {
+        val wanted = lock.withLock { publishing && streamActive && screenShown == BridgeScreen.CARPLAY }
+        val picture = if (wanted) screen().let { it to splash(it.width, it.height, text) } else null
+        lock.withLock { splashWanted = picture != null; splashHold = splashWanted; splashPicture = picture }
+        return picture != null
     }
 
     override fun active(screen: ScreenKind, active: Boolean) {
@@ -174,8 +188,8 @@ internal class FrameOutput(
                 if (showSplash) splash()?.let { return fail(it) } else if (splashAt == null) sink.state(WAITING)
             }
             if (job != null) {
-                val error = sink.publish(checkNotNull(job.buffer), job.width, job.height, scaled(job.width, job.height))
-                if (error != null) return fail(error)
+                val area = scaledSafe(safe(), screen(), job.width, job.height)
+                sink.publish(checkNotNull(job.buffer), job.width, job.height, area)?.let { return fail(it) }
                 lastPicture = nanoTime()
                 frozen = false
                 splashAt = null
@@ -193,10 +207,11 @@ internal class FrameOutput(
         }
     }
 
-    /** Publishes the splash at the display's size as a still picture; the sink's error, or null. */
+    /** Publishes the splash drawn for the display's size as a still picture; the sink's error, or null. */
     private fun splash(): String? {
-        val size = screen()
-        sink.publish(splash(size.width, size.height), size.width, size.height, scaled(size.width, size.height))?.let { return it }
+        val (size, picture) = lock.withLock { splashPicture } ?: return null
+        val area = scaledSafe(safe(), size, size.width, size.height)
+        sink.publish(picture, size.width, size.height, area)?.let { return it }
         sink.state(FROZEN)
         frozen = true
         splashAt = nanoTime()
@@ -209,19 +224,6 @@ internal class FrameOutput(
             sink.state(FROZEN)
             frozen = true
         }
-    }
-
-    /** [safe] from the display's pixels into a [width]x[height] picture's, edge by edge. */
-    private fun scaled(width: Int, height: Int): AreaRect {
-        val rect = safe()
-        val display = screen()
-        if (display.width == width && display.height == height) return rect
-        fun along(value: Int, picture: Int, of: Int) = Math.round(value.toDouble() * picture / of).toInt()
-        val left = along(rect.x, width, display.width)
-        val top = along(rect.y, height, display.height)
-        val right = along(rect.x + rect.width, width, display.width)
-        val bottom = along(rect.y + rect.height, height, display.height)
-        return AreaRect(left, top, right - left, bottom - top)
     }
 
     /** Logs [reason] and lets the native side go (state 0 for a game) until sharing is turned off and on; false. */

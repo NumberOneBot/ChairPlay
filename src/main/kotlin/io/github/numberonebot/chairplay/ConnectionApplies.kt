@@ -11,9 +11,10 @@ import io.github.numberonebot.chairplay.ui.ChairPlayUi
  * the next connection: the main window takes the new picture's shape and size, and the AltScreen turns on or off, or
  * takes its new size and the view it starts with.
  */
-internal fun connectionApplies(ui: ChairPlayUi, window: VideoWindow, title: MainTitle, altView: AltscreenView, appGps: AppGps):
+internal fun connectionApplies(ui: ChairPlayUi, window: VideoWindow, title: MainTitle, altView: AltscreenView, appGps: AppGps, audio: AppAudio):
     (DesktopConfig) -> Unit = { now ->
     ui.connected(now)
+    audio.connected(now)
     val size = WindowSize(now.displayWidth, now.displayHeight)
     if (size != window.stream) {
         log("display ${size.width}x${size.height} px from this connection on")

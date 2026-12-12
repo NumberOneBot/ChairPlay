@@ -35,6 +35,7 @@ import java.util.concurrent.atomic.AtomicReference
 internal class AppControls(
     private val bindings: AtomicReference<ControlsConfig>,
     private val volume: Volume,
+    private val brightness: io.github.numberonebot.chairplay.bridge.GameBrightness,
     private val driving: Driving,
     private val config: DesktopConfig,
     private val altView: AltscreenView,
@@ -88,6 +89,8 @@ internal class AppControls(
         }
         // A game's input profile holds while it sends it, the chosen one back after (owner, 2026-12-11).
         driving.game.profile = { name, over -> HeldProfile.hold(name, over, config.dir, bindings, ::log).also { changed() } }
+        // The game screens' brightness the app sets, once per change (owner, 2026-12-12).
+        driving.game.brightness = brightness::given
     }
 
     // The keys a page with the keyboard hands on, held and repeated apart from the window's own.
@@ -128,6 +131,10 @@ internal class AppControls(
     var carScreen: () -> Unit = {}
     /** The settings' key: the settings over CarPlay; set once the UI exists (WindowMenus). */
     var settings: () -> Unit = {}
+    /** The controls window's key: shows or hides it; set once the windows exist (WindowMenus). */
+    var controlsWindow: () -> Unit = {}
+    /** The AltScreen window's key, the same while there is one. */
+    var altscreenWindow: () -> Unit = {}
 
     fun close() {
         global.close()
@@ -138,26 +145,18 @@ internal class AppControls(
     fun send(control: Control?, fullscreen: () -> Unit = this.fullscreen, owner: String = "local", expectedSession: PhoneLink? = active()) {
         control ?: return
         if (active() !== expectedSession) return
-        if (control == Control.Fullscreen) {
-            fullscreen()
-            return
-        }
-        if (control == Control.GaugeSize) {
-            gaugeSize()
-            return
-        }
-        if (control == Control.GaugesShow) {
-            gaugesShow()
-            return
-        }
-        if (control == Control.CarScreenToggle) {
-            carScreenToggle()
-            return
-        }
-        if (control == Control.Screenshot) {
-            screenshots()
-            return
-        }
+        // The app's own controls act here, at once; none reaches the iPhone.
+        when (control) {
+            Control.Fullscreen -> fullscreen()
+            Control.GaugeSize -> gaugeSize()
+            Control.GaugesShow -> gaugesShow()
+            Control.CarScreenToggle -> carScreenToggle()
+            Control.Screenshot -> screenshots()
+            Control.ControlsWindow -> controlsWindow()
+            Control.AltscreenWindow -> altscreenWindow()
+            is Control.BrightnessStep -> brightness.step(control.steps)
+            else -> null
+        }?.let { return }
         if (control is Control.VolumeStep) {
             volume.change(control.steps)
             volumeTitle?.show(volume.level, volume.muted)
@@ -205,8 +204,8 @@ internal class AppControls(
                 is Control.MapZoom -> target.mapZoom(control.steps)
                 Control.NextAltscreenContent, Control.NextAltscreenCards, is Control.ShowAltscreenContent ->
                     altView.step(control, session)
-                Control.Fullscreen, Control.Screenshot, Control.Reconnect, is Control.VolumeStep, Control.MuteToggle, Control.DriveMode, Control.GaugeSize, Control.GaugesShow, Control.CarScreenToggle,
-                Control.CarPlayScreen, Control.CarScreen, Control.Settings -> Unit
+                Control.Fullscreen, Control.Screenshot, Control.Reconnect, is Control.VolumeStep, is Control.BrightnessStep, Control.MuteToggle, Control.DriveMode, Control.GaugeSize, Control.GaugesShow, Control.CarScreenToggle,
+                Control.CarPlayScreen, Control.CarScreen, Control.Settings, Control.ControlsWindow, Control.AltscreenWindow -> Unit
             }
         }
     }

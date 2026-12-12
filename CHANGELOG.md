@@ -8,11 +8,15 @@ New features and fixed bugs in ChairPlay.
 
 - **Clear all** on the Keyboard page removes every key, gamepad, and wheel binding but the media keys.
 - **Input profiles**: sets of bindings, chosen under **Bindings** on the Input page, where they are copied, renamed, and deleted. Default's bindings stay in `input.properties`, every other profile's are in `input.<name>.properties`. Another app can hold one while it runs through its telemetry, with both global switches acting as on; see [Integrations](docs/INTEGRATIONS.md#input-profile).
+- **AltScreen window** and **Controls window** bindings on the Input page show or hide those windows.
 - **Always on top** for the controls window, in the Windows group of the Application page.
 - An app can send a mouse wheel's notches over a picture of CarPlay through its telemetry (`wheel_notches`), and ChairPlay turns the knob by them with the Input page's wheel settings; see [Integrations](docs/INTEGRATIONS.md#controls).
 
 - The mouse's right, middle, back, and forward buttons bind to actions on the Input page, as keys do, in ChairPlay's windows.
 - **Cockpit cursor** bindings for a game through ChairPlay Bridge: a profile that binds **Cursor on or off** also binds **Screen tap** and **Move** (a gamepad's stick whole). While the cursor is on it works over the game's profile, its own bindings first, and the game gets none of either profile's inputs; an app names such a profile in its telemetry's `profile_over`.
+- The volume and the brightness show as a bar over the picture shared with a game for 2 s after they change, as a pill or a notch on its top edge (**Overlay indicators** under **Integrations**).
+- A game's car screen showing CarPlay says Shutting down while ChairPlay closes, instead of going to the car's own screen at once.
+- **Brightness up** and **Brightness down** bindings: ChairPlay darkens the picture it shares with a game, at the brightness an app such as ChairPlay Bridge keeps for that game; see [Integrations](docs/INTEGRATIONS.md#screen-brightness).
 
 ### Changed
 

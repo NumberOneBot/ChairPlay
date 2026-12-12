@@ -18,6 +18,8 @@ Both switches are in the settings, on the **Experiments** page under **Integrati
 | CarPlay picture | Publish as a shared texture | `bridge.picture` | nothing else |
 | Telemetry | Receive from other apps | `bridge.telemetry` | nothing else; the position moves the GPS car only with GPS spoofing on (**Enable spoofing** on the GPS page, `gps.enabled`) |
 
+The **Overlay indicators** row (`bridge.osd`) draws a bar into the shared picture for 2 s when the volume or the [brightness](#screen-brightness) changes: **Pill** (the default) under the picture's top edge, **Notch** on it, or **Off**; it works with **Publish as a shared texture** on.
+
 Both apply at once. The iPhone learns of the spoofed GPS when it connects, so after turning GPS spoofing on, reconnect (Ctrl+R).
 
 ## Common rules
@@ -48,7 +50,7 @@ ChairPlay creates `Local\ChairPlay.Bridge.v1` as it starts, with **Publish as a 
 |---:|---|---|---|
 | 0 | u32 | `magic` | `0x52425043` ("CPBR" in memory) |
 | 4 | u16 | `version` | 1 |
-| 6 | u16 | `size` | Bytes of defined fields: 160 in version 1 (136 before `screen`, 140 before `uiPort`) |
+| 6 | u16 | `size` | Bytes of defined fields: 164 in version 1 (136 before `screen`, 140 before `uiPort`, 160 before `brightness`) |
 | 8 | u32 | `seq` | Seqlock: odd while ChairPlay writes |
 | 12 | u32 | `state` | 0 no picture, 1 waiting for the iPhone, 2 picture flowing, 3 picture still |
 | 16 | u32 | `generation` | Goes up each time ChairPlay makes a new texture |
@@ -68,7 +70,8 @@ ChairPlay creates `Local\ChairPlay.Bridge.v1` as it starts, with **Publish as a 
 | 136 | u32 | `screen` | What the car's display shows: 0 CarPlay (the texture), 1 the car's own screen; see [The car's own screen](#the-cars-own-screen) |
 | 140 | u32 | `uiPort` | The port of ChairPlay's settings page and its local HTTP API, at `http://127.0.0.1:<uiPort>/` |
 | 144 | char[16] | `appVersion` | ChairPlay's version, such as `1.1.3`, UTF-8, zero-ended; empty for a development build |
-| 160 | — | reserved | Zero, up to byte 256 |
+| 160 | u32 | `brightness` | The shared picture's brightness ChairPlay holds, percent, from `bridge.brightness.min` to 100; 0 before it took one from an app; see [Screen brightness](#screen-brightness) |
+| 164 | — | reserved | Zero, up to byte 256 |
 
 `uiPort` and `appVersion` are for an app that starts or works ChairPlay, such as a launcher; read them in a record whose `size` is 160 or more. The API takes requests that name `127.0.0.1:<uiPort>` or `localhost:<uiPort>` in their `Host` header, and a POST only with `Content-Type: application/json`. Its requests are in [Local API](#local-api).
 
@@ -115,7 +118,7 @@ If the device is lost, the status says state 1 with an empty name until the new 
 
 - Format `DXGI_FORMAT_B8G8R8A8_UNORM`, alpha 255, one mip level, bound as a shader resource.
 - Its size is the CarPlay video stream's (for example 800x480): read it from `width` and `height`, or from the texture.
-- It is the iPhone's picture only, with the same colors as in the ChairPlay window and none of ChairPlay's own overlays. While CarPlay connects again, it shows ChairPlay's icon and Connecting on black, for up to 30 s.
+- It is the iPhone's picture only, with the same colors as in the ChairPlay window and none of ChairPlay's own overlays. While CarPlay connects again, it shows ChairPlay's icon and Connecting on black, for up to 30 s; while ChairPlay closes, Shutting down, till its process ends.
 - Only the main CarPlay screen is published, not the AltScreen.
 - ChairPlay writes each new picture into a private texture and copies it into the shared one with one `CopyResource`, then flushes. There is no keyed mutex or other synchronization: nobody waits on anyone, and a reader may rarely see a torn picture. `frameCounter` tells a reader when a new picture arrived.
 
@@ -141,7 +144,7 @@ One app writes at a time. Two writers at once are not supported.
 |---:|---|---|---|
 | 0 | u32 | `magic` | `0x54435043` ("CPCT" in memory); 0 while no app has written |
 | 4 | u16 | `version` | 1 |
-| 6 | u16 | `size` | Bytes of defined fields: 224 in version 1 (96 before the pedals and the wheel, 108 before the top speed, 112 before the controls, 128 before the car's display, 140 before the display's options, 144 before the touch, 156 before the input profile, 188 before the mouse wheel, 192 before the profile over it) |
+| 6 | u16 | `size` | Bytes of defined fields: 232 in version 1 (96 before the pedals and the wheel, 108 before the top speed, 112 before the controls, 128 before the car's display, 140 before the display's options, 144 before the touch, 156 before the input profile, 188 before the mouse wheel, 192 before the profile over it, 224 before the brightness) |
 | 8 | u32 | `seq` | Seqlock: odd while the app writes |
 | 12 | u32 | `counter` | The app adds one with each update; ChairPlay judges freshness by its changes, not by a clock |
 | 16 | u32 | `flags` | Bit 0 (1): `rpm` is given. Bit 1 (2): `gear` is given. Bit 2 (4): paused, for example in a menu or a replay. Bit 3 (8): `redline` is given. Bit 4 (16): `throttle` is given. Bit 5 (32): `brake` is given. Bit 6 (64): `steer_degrees` is given. Bit 7 (128): `top_speed` is given. Bit 8 (256): the position is given: `speed`, `heading`, `latitude`, and `longitude`. Bit 9 (512): the controls are given: `buttons` and the three steps. Bit 10 (1024): the car's display is given: `display_width`, `display_height`, `display_width_mm`, and `display_options`. Bit 11 (2048): the car's theme is given. Bit 12 (4096): the theme is dark, light without it; read only with bit 11. Bit 13 (8192): the touch is given: `touch_x`, `touch_y`, and `touch_down`. Bit 14 (16384): `speed` is given without a place, for the gauges; see [Gauges](#gauges). Bit 15 (32768): `profile` is given; see [Input profile](#input-profile) |
@@ -171,7 +174,9 @@ One app writes at a time. Two writers at once are not supported.
 | 156 | char[32] | `profile` | The input profile ChairPlay uses while the app sends it, UTF-8, zero-ended. Required with bit 15 |
 | 188 | i32 | `wheel_notches` | A mouse wheel's notches over a picture of CarPlay so far: add one for each notch down, take one for each notch up; read with bit 9; see [Controls](#controls) |
 | 192 | char[32] | `profile_over` | An input profile held over `profile`, its bindings first, UTF-8, zero-ended; read with bit 15; see [Input profile](#input-profile) |
-| 224 | — | reserved | Write zero, up to byte 256 |
+| 224 | u32 | `brightness` | The shared picture's brightness for ChairPlay to take, 1 to 100 percent, raised to `bridge.brightness.min`; see [Screen brightness](#screen-brightness) |
+| 228 | u32 | `brightness_seq` | Changes each time `brightness` is to be taken anew |
+| 232 | — | reserved | Write zero, up to byte 256 |
 
 ### Writing
 
@@ -262,6 +267,16 @@ With bit 15, the app names one of ChairPlay's input profiles in `profile`, for e
 - A name no profile has changes nothing; case doesn't count. A profile is a file, `input.<name>.properties` in ChairPlay's folder, holding only `key.*` lines as `input.properties` does; an app may put its own there if none is.
 - ChairPlay reads the profile only in a record whose `size` is 188 or more.
 - `profile_over` names a second profile held over the first, for example a game's cockpit cursor's while it is on: ChairPlay works by both, the second's binding winning where both bind one input, and the Input page shows the second. Read with bit 15 in a record whose `size` is 224 or more.
+
+### Screen brightness
+
+ChairPlay darkens the picture it shares as a texture, for a game's screen that the game draws too bright. The app keeps the value, for example one for each game, and ChairPlay holds it while the app runs; the **Brightness up** and **Brightness down** bindings change it there in steps of 5.
+
+- Put the value in `brightness` and change `brightness_seq` whenever ChairPlay should take it: once as the app starts, and when the player changes it in the app. ChairPlay takes the value once for each `brightness_seq`, so its bindings' changes hold until the next one.
+- ChairPlay gives the value it holds in the status file's `brightness`, for the app to keep.
+- The darkest it goes is `bridge.brightness.min` in ChairPlay's `settings.properties`, 50 % by default; a lower value is raised to it. The API's `GET settings` gives it, blank when the file leaves it at its default, for an app's own control to start at.
+- Without a record, or in a record whose `size` is below 232, the picture is at 100 %.
+- ChairPlay's window always shows the picture at full brightness.
 
 ### What ChairPlay does with the position
 
@@ -370,13 +385,14 @@ struct cpb_status {
     uint32_t screen;            /* 136: whose screen to show: 0 CarPlay's (the texture), 1 the car's own */
     uint32_t ui_port;           /* 140: ChairPlay's local API, http://127.0.0.1:<ui_port>/api/ */
     char app_version[16];       /* 144: ChairPlay's version, X.Y.Z; empty for a development build */
-    uint8_t reserved[96];       /* 160 */
+    uint32_t brightness;        /* 160: the shared picture's brightness held, percent; 0 before one was taken */
+    uint8_t reserved[92];       /* 164 */
 };
 
 struct cpb_telemetry {
     uint32_t magic;             /*   0 */
     uint16_t version;           /*   4 */
-    uint16_t size;              /*   6: 224 */
+    uint16_t size;              /*   6: 232 */
     uint32_t seq;               /*   8 */
     uint32_t counter;           /*  12 */
     uint32_t flags;             /*  16 */
@@ -406,7 +422,9 @@ struct cpb_telemetry {
     char profile[32];           /* 156: the input profile held while given (flag bit 15), UTF-8, zero-ended */
     int32_t wheel_notches;      /* 188: a mouse wheel's notches over CarPlay so far, + down */
     char profile_over[32];      /* 192: a profile held over profile, its bindings first (bit 15) */
-    uint8_t reserved[32];       /* 224 */
+    uint32_t brightness;        /* 224: the shared picture's brightness, 1 to 100 percent */
+    uint32_t brightness_seq;    /* 228: changed for ChairPlay to take brightness anew */
+    uint8_t reserved[24];       /* 232 */
 };
 ```
 

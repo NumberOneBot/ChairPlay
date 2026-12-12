@@ -166,6 +166,12 @@
   --down: var(--margin-below);
 }
 
+/* A notice under a row: Fluent's 5 px row padding above it, filled with the card */
+:where(:root[data-skin='fluent']) .shell .page-inner .row + .alert {
+  --up: 5px;
+  margin-top: 5px;
+}
+
 :where(:root[data-skin='fluent']) .shell .page-inner .row:has(.folder-size) {
   --margin-below: 13px;
   --down: var(--margin-below);

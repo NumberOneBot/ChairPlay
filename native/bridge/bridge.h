@@ -34,6 +34,14 @@ CPB_API void cpb_frame_state(int state);
    open starts at 0; nothing when closed. */
 CPB_API void cpb_frame_screen(int screen);
 
+/* The look of every picture from now on (owner, 2026-12-12): darkened to brightness percent, the premultiplied BGRA
+   pill (w x h, stride w * 4; null for none) blended over at x, y; the last picture is published again under it. 0 or
+   negative. */
+CPB_API int cpb_frame_look(int brightness, const void* pill, int w, int h, int x, int y);
+
+/* Writes the brightness ChairPlay holds, percent, to the status file for an app to keep; nothing when there is none. */
+CPB_API void cpb_status_brightness(int percent);
+
 /* Writes state 0 and an empty texture name, then releases the device and the textures; the status file stays. */
 CPB_API void cpb_frame_close(void);
 

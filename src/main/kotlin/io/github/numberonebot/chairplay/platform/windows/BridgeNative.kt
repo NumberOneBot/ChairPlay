@@ -37,6 +37,15 @@ internal interface BridgeLibrary : Library {
     /** Writes whose screen a game shows to the status file: 0 CarPlay's, 1 the car's own; nothing when closed. */
     fun cpb_frame_screen(screen: Int)
 
+    /**
+     * The look of every picture from now on: darkened to [brightness] percent, the premultiplied BGRA [pill] ([w] x [h],
+     * stride `w * 4`, null for none) blended over at [x], [y]; the last picture is published again under it. 0 or negative.
+     */
+    fun cpb_frame_look(brightness: Int, pill: ByteBuffer?, w: Int, h: Int, x: Int, y: Int): Int
+
+    /** Writes the brightness ChairPlay holds, percent, to the status file for an app to keep; nothing when there is none. */
+    fun cpb_status_brightness(percent: Int)
+
     /** Creates the 256-byte telemetry file when no game has, else opens it without clearing it; 0, else negative. */
     fun cpb_telemetry_open(): Int
 

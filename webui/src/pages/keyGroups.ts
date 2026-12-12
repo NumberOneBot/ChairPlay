@@ -59,10 +59,14 @@ export const keyGroups = (): [group: string, actions: [key: string, label: strin
     'ChairPlay',
     [
       ['key.settings', 'Settings', 'Open the settings, or go back from them'],
+      ['key.altscreen.window', 'AltScreen window', 'Show or hide the AltScreen window, while the AltScreen is on'],
+      ['key.controls', 'Controls window', 'Show or hide the controls window'],
       ['key.reconnect', 'Reconnect', 'End the CarPlay session gracefully and connect again'],
       ['key.screenshot', 'Screenshot', 'Save the CarPlay screen as a PNG file in the screenshots folder'],
       ['key.fullscreen', 'Full screen', 'Toggle full screen for the focused CarPlay or AltScreen window'],
       ['key.drive', 'Drive mode', 'Drive the GPS car with the drive mode controls, until pressed again'],
+      ['key.brightness.up', 'Brightness up', "Make CarPlay on a game's screens brighter"],
+      ['key.brightness.down', 'Brightness down', "Make CarPlay on a game's screens darker"],
     ],
   ],
   [

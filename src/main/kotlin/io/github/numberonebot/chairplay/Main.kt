@@ -118,7 +118,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     // way to the waiting screen instead of its last picture standing still.
     val sessionDropped = AtomicReference<() -> Unit> {}
     fun reconnect() = Thread({ restartBootstrap.get()() }, "reconnect").apply { isDaemon = true }.start()
-    val appControls = AppControls(bindings, audio.volume, driving, config, altView, touchSender, active::get, ::screenshots, reconnect = {
+    val appControls = AppControls(bindings, audio.volume, audio.gameBrightness, driving, config, altView, touchSender, active::get, ::screenshots, reconnect = {
         log("reconnecting at the user's request")
         title.reconnect()
         audio.reconnecting(config)
@@ -256,10 +256,9 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     }
     connection.onStatus = { ui.bringUp(it); appGps.linkStatus(it) }
     connection.onLink = sessions::linked
-    carPlay.onConnection = connectionApplies(ui, window, title, altView, appGps)
+    carPlay.onConnection = connectionApplies(ui, window, title, altView, appGps, audio)
     Runtime.getRuntime().addShutdownHook(Thread {
-        // The window and the shared picture are gone at once; the sound fades over the seconds the session takes to end.
-        audio.closing()
+        // The window and the shared picture are gone (audio.closing below); the sound fades as the session ends.
         appControls.close()
         // A USB simulation ends as an explicit stop's does, within its budget; the switch stays saved.
         appGps.close()
@@ -295,5 +294,6 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
         modeTitle.pass(drive, bindings.get().globalJoysticks, altView.on && altscreen.visible)
     }
     runWindows(window, *listOfNotNull(altscreen, controlsWindow).toTypedArray(), pass = windowPass(driving, appControls, joysticks, modes), opened = { windowsOpen(); appControls.global.pass(); ui.checkUpdatesAtStart() })
+    audio.closing()  // before the exit, not in its hook: the splash it draws starts AWT, which cannot start once the JVM exits
     exitProcess(0)
 }

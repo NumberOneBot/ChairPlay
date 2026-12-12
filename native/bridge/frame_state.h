@@ -7,6 +7,7 @@
 #include <d3d11.h>
 
 #include "bridge_layout.h"
+#include "frame_look.h"
 
 const int CPB_FPS_WINDOW = 256;
 
@@ -32,6 +33,11 @@ struct CpbBridge {
     LONGLONG stamps[CPB_FPS_WINDOW] = {};
     unsigned next_stamp = 0;
     LONGLONG frequency = 1;
+    // The last picture as it came, its safe rect, and the look every publish has (frame_look.h).
+    std::vector<uint8_t> last;
+    int last_w = 0, last_h = 0, last_safe[4] = {};
+    std::vector<uint8_t> composed;
+    CpbLook look;
 };
 
 extern CpbBridge cpb_bridge;

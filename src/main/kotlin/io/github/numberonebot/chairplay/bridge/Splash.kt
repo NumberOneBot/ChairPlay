@@ -11,15 +11,19 @@ import javax.imageio.ImageIO
 
 /**
  * ChairPlay's picture on a game's car screen while CarPlay connects again (owner, 2026-12-08, the mock in
- * desktop-docs): the chair and "Connecting…" in the middle of black, sized by the picture's height.
+ * desktop-docs): the chair and "Connecting…" in the middle of black, sized by the picture's height; "Shutting down…" as
+ * ChairPlay closes.
  */
 internal object Splash {
     private val icon: BufferedImage by lazy {
         Splash::class.java.getResourceAsStream("/icons/chairplay-256.png").use { ImageIO.read(checkNotNull(it) { "the app icon is missing" }) }
     }
 
-    /** The splash as [width]x[height] BGRA, opaque, for FrameSink.publish. */
-    fun picture(width: Int, height: Int): ByteBuffer {
+    /**
+     * The splash saying [text] as [width]x[height] BGRA, opaque, for FrameSink.publish. Never once the JVM exits: AWT,
+     * which measuring the text starts, cannot start then, and the close hung for good (2026-12-12).
+     */
+    fun picture(width: Int, height: Int, text: String = CONNECTING): ByteBuffer {
         val image = BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB)
         val g = image.createGraphics()
         try {
@@ -35,7 +39,7 @@ internal object Splash {
             val top = (height - (iconSize + gap + metrics.ascent + metrics.descent)) / 2
             g.drawImage(icon, (width - iconSize) / 2, top, iconSize, iconSize, null)
             g.color = Color(0xF2, 0xF2, 0xF2)
-            g.drawString(TEXT, (width - metrics.stringWidth(TEXT)) / 2, top + iconSize + gap + metrics.ascent)
+            g.drawString(text, (width - metrics.stringWidth(text)) / 2, top + iconSize + gap + metrics.ascent)
         } finally {
             g.dispose()
         }
@@ -46,5 +50,8 @@ internal object Splash {
         return out
     }
 
-    private const val TEXT = "Connecting…"
+    const val CONNECTING = "Connecting…"
+
+    /** While ChairPlay closes (owner, 2026-12-12). */
+    const val SHUTTING_DOWN = "Shutting down…"
 }

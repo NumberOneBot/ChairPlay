@@ -1,6 +1,7 @@
 package io.github.numberonebot.chairplay.platform.windows
 
 import io.github.numberonebot.chairplay.bridge.FrameSink
+import io.github.numberonebot.chairplay.bridge.GamePill
 import io.github.numberonebot.chairplay.bridge.TelemetrySource
 import io.github.numberonebot.chairplay.config.AreaRect
 import io.github.numberonebot.chairplay.platform.GameBridge
@@ -44,6 +45,17 @@ private object NativeFrameSink : FrameSink {
     override fun close() = BridgeNative.lib.cpb_frame_close()
 
     override fun screen(screen: Int) = BridgeNative.lib.cpb_frame_screen(screen)
+
+    override fun look(brightness: Int, pill: GamePill?): String? {
+        BridgeNative.loadError?.let { return it }
+        val lib = BridgeNative.lib
+        val result = lib.cpb_frame_look(brightness, pill?.bgra, pill?.width ?: 0, pill?.height ?: 0, pill?.x ?: 0, pill?.y ?: 0)
+        return if (result == 0) null else lib.cpb_last_error()
+    }
+
+    override fun brightness(percent: Int) {
+        if (BridgeNative.loadError == null) BridgeNative.lib.cpb_status_brightness(percent)
+    }
 }
 
 private object NativeTelemetrySource : TelemetrySource {

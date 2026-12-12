@@ -3,6 +3,7 @@ package io.github.numberonebot.chairplay.drive
 import io.github.numberonebot.chairplay.bridge.BridgeControls
 import io.github.numberonebot.chairplay.bridge.BridgePause
 import io.github.numberonebot.chairplay.bridge.BridgeTouch
+import io.github.numberonebot.chairplay.bridge.GameBrightnessSet
 import io.github.numberonebot.chairplay.bridge.External
 import io.github.numberonebot.chairplay.bridge.TelemetryInput
 import io.github.numberonebot.chairplay.bridge.TelemetryRecord
@@ -32,6 +33,8 @@ internal class GameTelemetry(private val open: () -> TelemetryInput, private val
      */
     @Volatile var profile: (String?, String?) -> Unit = { _, _ -> }
     private var lastProfile: Pair<String?, String?> = null to null
+    /** Hears each fresh record's brightness to take and whether an app sends at all (GameBrightness.given). */
+    @Volatile var brightness: (GameBrightnessSet?, Boolean) -> Unit = { _, _ -> }
     // The car display and the look the game sent last; the window loop's thread only.
     private var lastDisplay: CarDisplay? = null
     private var lastDark: Boolean? = null
@@ -69,6 +72,7 @@ internal class GameTelemetry(private val open: () -> TelemetryInput, private val
         controls.update(fresh?.controls)
         pause.update(fresh?.paused)
         touch.update(fresh?.touch)
+        brightness(fresh?.brightness, fresh != null)
         dark(fresh?.dark)
         val named = fresh?.profile to fresh?.profileOver
         if (named != lastProfile) {

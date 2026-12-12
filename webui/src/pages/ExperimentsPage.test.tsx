@@ -140,6 +140,22 @@ describe('Experiments page', () => {
     await waitFor(() => expect(backend.saved).toEqual([{ 'bridge.picture': 'true' }]))
   })
 
+  // The volume and brightness over the shared picture (owner, 2026-12-12): a pill by default, or a notch, or off; held
+  // while the picture isn't shared.
+  it('saves how the volume and brightness show over the shared picture, only while it is shared', async () => {
+    const backend = new FakeBackend()
+    await experiments(appState(live), backend)
+    expect(control('integrations-osd-pill', 'radio').hasAttribute('disabled')).toBe(true)
+    cleanup()
+
+    const sharing = new FakeBackend()
+    sharing.data = { ...sharing.data, values: { ...sharing.data.values, 'bridge.picture': 'true' } }
+    await experiments(appState(live), sharing)
+    expect(control('integrations-osd-pill', 'radio').getAttribute('aria-checked')).toBe('true')
+    fireEvent.click(control('integrations-osd-notch', 'radio'))
+    await waitFor(() => expect(sharing.saved).toEqual([{ 'bridge.osd': 'notch' }]))
+  })
+
   // A game's controls work CarPlay without the GPS: the switch waits for nothing (owner, 2026-11-24).
   it('saves receiving telemetry from other apps, with the GPS off too', async () => {
     const backend = new FakeBackend()

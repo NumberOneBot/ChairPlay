@@ -45,6 +45,8 @@ data class TelemetryRecord(
     val profile: String? = null,
     /** A profile held over [profile], its inputs first (a cockpit cursor's over a game's); null when not given. */
     val profileOver: String? = null,
+    /** The game screens' brightness to take, once per change of its sequence (GameBrightness); null when not given. */
+    val brightness: GameBrightnessSet? = null,
 ) {
     companion object {
         private const val MAGIC = 0
@@ -97,6 +99,10 @@ data class TelemetryRecord(
         private const val PROFILE_OVER = 192
         /** The record's size from which a profile held over the first is given. */
         private const val SIZE_WITH_OVER = 224
+        private const val BRIGHTNESS = 224
+        private const val BRIGHTNESS_SEQ = 228
+        /** The record's size from which the brightness to take is given. */
+        private const val SIZE_WITH_BRIGHTNESS = 232
         private const val FLAG_RPM = 1
         private const val FLAG_GEAR = 2
         private const val FLAG_PAUSED = 4
@@ -169,6 +175,8 @@ data class TelemetryRecord(
                     .takeIf { flags and FLAG_PROFILE != 0 && b.getShort(SIZE).toInt() and 0xFFFF >= SIZE_WITH_PROFILE && it.isNotEmpty() },
                 profileOver = BridgeLayout.readText(b, PROFILE_OVER, PROFILE_MAX)
                     .takeIf { flags and FLAG_PROFILE != 0 && b.getShort(SIZE).toInt() and 0xFFFF >= SIZE_WITH_OVER && it.isNotEmpty() },
+                brightness = GameBrightnessSet(b.getInt(BRIGHTNESS), b.getInt(BRIGHTNESS_SEQ))
+                    .takeIf { b.getShort(SIZE).toInt() and 0xFFFF >= SIZE_WITH_BRIGHTNESS && it.percent in GameBrightnessSet.RANGE },
             )
         }
 
@@ -224,6 +232,7 @@ data class TelemetryRecord(
             b.putInt(FLAGS, flags)
             record.profile?.let { BridgeLayout.writeText(b, PROFILE, PROFILE_MAX, it) }
             record.profileOver?.let { BridgeLayout.writeText(b, PROFILE_OVER, PROFILE_MAX, it) }
+            record.brightness?.let { b.putInt(BRIGHTNESS, it.percent); b.putInt(BRIGHTNESS_SEQ, it.seq) }
             b.putInt(GEAR, record.gear ?: 0)
             b.putDouble(SPEED, record.speed)
             b.putDouble(HEADING, record.headingDegrees)

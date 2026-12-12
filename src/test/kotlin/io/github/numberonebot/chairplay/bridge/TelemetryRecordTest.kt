@@ -251,6 +251,24 @@ class TelemetryRecordTest {
         assertEquals(named, TelemetryRecord.parse(buffer().also { TelemetryRecord.write(named, it) }))
     }
 
+    // The game screens' brightness to take (owner, 2026-12-12): its percent at 224 and its sequence at 228, in a record of
+    // 232 bytes or more; 0 or one past 50..100 is none.
+    @Test
+    fun `telemetry gives the brightness to take with its sequence in a record of 232 bytes`() {
+        fun brightness(size: Int = 232, percent: Int = 80) = TelemetryRecord.parse(telemetry(0).also {
+            it.putShort(6, size.toShort())
+            it.putInt(224, percent)
+            it.putInt(228, 7)
+        })!!.brightness
+        assertEquals(GameBrightnessSet(80, 7), brightness())
+        assertNull(brightness(size = 224))
+        assertNull(brightness(percent = 0))
+        assertEquals(GameBrightnessSet(20, 7), brightness(percent = 20))  // ChairPlay raises it to its minimum
+        assertNull(brightness(percent = 120))
+        val set = TelemetryRecord(1, false, null, 0.0, 0.0, 0.0, 0.0, null, "Bridge test", position = false, brightness = GameBrightnessSet(65, 3))
+        assertEquals(set, TelemetryRecord.parse(buffer().also { TelemetryRecord.write(set, it) }))
+    }
+
     // A profile held over the first (a cockpit cursor's over a game's, owner 2026-12-12): its name at 192, read with bit
     // 15 in a record of 224 bytes or more.
     @Test
@@ -305,7 +323,7 @@ class TelemetryRecordTest {
         assertEquals(r, TelemetryRecord.parse(b))
         assertEquals(8, b.order(ByteOrder.LITTLE_ENDIAN).getInt(16) and 8)
         assertEquals(8250f, b.getFloat(60), 0f)
-        assertEquals(224, b.getShort(6).toInt())
+        assertEquals(232, b.getShort(6).toInt())
         val bare = r.copy(gear = null, rpm = null, paused = false, redline = null, throttle = null, brake = null, steerDegrees = null, topSpeed = null)
         TelemetryRecord.write(bare, b)
         assertEquals(bare, TelemetryRecord.parse(b))

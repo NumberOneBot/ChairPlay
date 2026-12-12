@@ -31,6 +31,11 @@
   border-radius: 4px;
 }
 
+/* A notice under a row: as far from it as the next row's control would be, the row's own padding again (owner, 2026-12-12) */
+.shell .row + .alert {
+  margin-top: 4px;
+}
+
 .shell .alert.bad {
   background: var(--bad-bg);
 }
