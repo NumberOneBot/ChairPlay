@@ -1,5 +1,6 @@
 package io.github.numberonebot.chairplay.platform.windows
 
+import io.github.numberonebot.chairplay.appLog
 import io.github.numberonebot.chairplay.input.GlobalKeyboardCallbacks
 import io.github.numberonebot.chairplay.input.GlobalKeyboardSource
 import com.sun.jna.Memory
@@ -58,7 +59,7 @@ internal class WindowsRawKeyboard(private val callbacks: GlobalKeyboardCallbacks
                         }
                         0x0218 -> { blocked = wp.toInt() == 4; releaseAll() } // WM_POWERBROADCAST
                         0x0113 -> reconcile() // WM_TIMER
-                        WM_CLOSE -> user.PostQuitMessage(0)
+                        WM_CLOSE -> { appLog.info("raw keyboard: its window got a close, global input ends"); user.PostQuitMessage(0) }
                     }
                 } catch (failure: Throwable) {
                     running = false

@@ -59,6 +59,15 @@ class ModeTitleTest {
         assertEquals(listOf(null, "D"), alt)
     }
 
+    // Owner 2026-12-12: the main title names the input profile in force, but Default.
+    @Test
+    fun `the main title names an input profile other than Default`() {
+        title.pass(drive = false, controllers = false, altscreenShown = false, profile = "Default")
+        title.pass(drive = false, controllers = false, altscreenShown = false, profile = "ETS2 Cursor")
+        assertEquals(null, main[0])
+        assertEquals(true, main[1]!!.contains("ETS2 Cursor"))
+    }
+
     // Each title set wakes the window loop, whose pass calls this again: a pass with nothing changed sets nothing.
     @Test
     fun `a pass with nothing changed sets no title`() {

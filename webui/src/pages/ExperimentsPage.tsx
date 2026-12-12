@@ -124,17 +124,6 @@ export function ExperimentsPage({
       </Row>
       <WhenSupported feature="gameBridge">
         <Group title="Integrations" note="With other apps on this PC" />
-        <Row
-          label="CarPlay picture"
-          title="Let another app on this PC show the CarPlay picture on its own screen"
-        >
-          <Switch
-            label="Publish as a shared texture"
-            testId="integrations-picture"
-            checked={settings.value('bridge.picture') === 'true'}
-            onChange={(checked) => settings.save({ 'bridge.picture': String(checked) })}
-          />
-        </Row>
         {/* Its controls work without the GPS; its position drives the GPS car only while the GPS is on (owner, 2026-11-24). */}
         <Row
           label="Telemetry"
@@ -145,6 +134,17 @@ export function ExperimentsPage({
             testId="integrations-telemetry"
             checked={settings.value('bridge.telemetry') === 'true'}
             onChange={(checked) => settings.save({ 'bridge.telemetry': String(checked) })}
+          />
+        </Row>
+        <Row
+          label="CarPlay picture"
+          title="Let another app on this PC show the CarPlay picture on its own screen"
+        >
+          <Switch
+            label="Publish as a shared texture"
+            testId="integrations-picture"
+            checked={settings.value('bridge.picture') === 'true'}
+            onChange={(checked) => settings.save({ 'bridge.picture': String(checked) })}
           />
         </Row>
         {/* The volume and brightness pill over the shared picture (owner, 2026-12-12); nothing to show it on without it */}

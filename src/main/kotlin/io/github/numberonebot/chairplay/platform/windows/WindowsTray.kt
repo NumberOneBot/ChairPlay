@@ -1,5 +1,6 @@
 package io.github.numberonebot.chairplay.platform.windows
 
+import io.github.numberonebot.chairplay.appLog
 import com.sun.jna.Native
 import com.sun.jna.Pointer
 import com.sun.jna.Structure
@@ -65,7 +66,7 @@ internal class WindowsTray(
                 when (message) {
                     CALLBACK -> event(hwnd, lp.toInt() and 0xFFFF, wp.toLong())
                     taskbarCreated -> add()
-                    WM_CLOSE -> { notify(NIM_DELETE); user.PostQuitMessage(0) }
+                    WM_CLOSE -> { appLog.info("tray: its window got a close, the tray icon ends"); notify(NIM_DELETE); user.PostQuitMessage(0) }
                 }
                 user.DefWindowProc(hwnd, message, wp, lp)
             }
@@ -106,7 +107,7 @@ internal class WindowsTray(
         try {
             for (line in lines.lines) {
                 if (line == null) raw.AppendMenu(popup, MF_SEPARATOR, null, null)
-                else raw.AppendMenu(popup, if (line.second.available()) MF_STRING else MF_GRAYED, Pointer.createConstant(line.first.toLong()), line.second.label)
+                else raw.AppendMenu(popup, if (line.second.available()) MF_STRING else MF_GRAYED, Pointer.createConstant(line.first.toLong()), line.second.text())
             }
             // Without the foreground the menu would not close on a click elsewhere (TrackPopupMenu's remarks).
             user.SetForegroundWindow(hwnd)

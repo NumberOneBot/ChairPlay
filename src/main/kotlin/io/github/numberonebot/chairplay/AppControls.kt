@@ -129,6 +129,8 @@ internal class AppControls(
     var carPlayScreen: () -> Unit = {}
     /** A game's car button: its car display shows the car's own screen; set once the audio exists. */
     var carScreen: () -> Unit = {}
+    /** The first key bound to [action] now, as a menu names it. */
+    fun keyOf(action: ControlAction): String? = bindings.get().firstKey(action)
     /** The settings' key: the settings over CarPlay; set once the UI exists (WindowMenus). */
     var settings: () -> Unit = {}
     /** The controls window's key: shows or hides it; set once the windows exist (WindowMenus). */

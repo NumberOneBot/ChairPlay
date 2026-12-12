@@ -18,6 +18,7 @@ internal interface WindowsRawApi : StdCallLibrary {
     fun GetSystemMenu(window: HWND, revert: Boolean): Pointer?
     fun AppendMenu(menu: Pointer, flags: Int, id: Pointer?, text: String?): Boolean
     fun EnableMenuItem(menu: Pointer, id: Int, flags: Int): Int
+    fun ModifyMenu(menu: Pointer, position: Int, flags: Int, id: Pointer?, text: String?): Boolean
     fun CreatePopupMenu(): Pointer?
     fun TrackPopupMenu(menu: Pointer, flags: Int, x: Int, y: Int, reserved: Int, window: HWND, rect: Pointer?): Int
     fun DestroyMenu(menu: Pointer): Boolean

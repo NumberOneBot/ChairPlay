@@ -64,7 +64,8 @@ class GameOsdTest {
         fun alpha(x: Int, y: Int) = notch.bgra.get((y * notch.width + x) * 4 + 3).toInt() and 255
         assertEquals(255, alpha(5, 0))  // the flare along the edge, a cusp at its very end
         assertEquals(0, alpha(0, 20))  // beside the body, under the flare
-        assertEquals(255, alpha(122, 39))  // the body's bottom
+        // The body's bottom: drawn at 1280 lines its 40 are 106.67, so its last row here is a soft edge, the one above solid.
+        assertEquals(255, alpha(122, 38))
     }
 
     // Owner 2026-12-12: at the minimum the brightness bar is empty, not half full.

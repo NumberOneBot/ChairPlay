@@ -1,5 +1,6 @@
 package io.github.numberonebot.chairplay.media
 
+import io.github.numberonebot.chairplay.appLog
 import io.github.numberonebot.chairplay.config.WindowSize
 import io.github.numberonebot.chairplay.config.fittedTo
 import io.github.numberonebot.chairplay.config.isVisibleOn
@@ -67,7 +68,9 @@ internal class WindowLoop(private val owner: VideoWindow) {
             glfwSetWindowCloseCallback(window) { handle ->
                 glfwSetWindowShouldClose(handle, false)
                 // The close button hides the window; a close asked from outside (taskkill) ends the app.
-                if (closeWatch?.userClosed() == true) applyShown(handle, false) else onOutsideClose()
+                val user = closeWatch?.userClosed() == true
+                appLog.info("window $title: close asked " + if (user) "by its close button, hidden" else "from outside, the app closes")
+                if (user) applyShown(handle, false) else onOutsideClose()
             }
         }
         if (dragAnywhere) hooks.dragByPicture(window)

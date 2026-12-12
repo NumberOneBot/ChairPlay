@@ -257,16 +257,11 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     connection.onStatus = { ui.bringUp(it); appGps.linkStatus(it) }
     connection.onLink = sessions::linked
     carPlay.onConnection = connectionApplies(ui, window, title, altView, appGps, audio)
+    // The window and the shared picture are gone (audio.closing below); the sound fades as the session ends. A USB
+    // simulation ends as an explicit stop's does, within its budget; the switch stays saved.
     Runtime.getRuntime().addShutdownHook(Thread {
-        // The window and the shared picture are gone (audio.closing below); the sound fades as the session ends.
-        appControls.close()
-        // A USB simulation ends as an explicit stop's does, within its budget; the switch stays saved.
-        appGps.close()
-        driving.close()
-        ui.close()
-        themeWatch.shutdownNow()
-        carPlay.close()
-        touchSender.shutdownNow()
+        closeInSteps("controls" to appControls::close, "GPS" to appGps::close, "driving" to driving::close, "settings UI" to ui::close,
+            "theme watch" to { themeWatch.shutdownNow() }, "CarPlay session" to carPlay::close, "touch sender" to { touchSender.shutdownNow() })
     })
     // A previous run that is still ending its session holds the iPhone's Bluetooth channel: wait for it first.
     Thread({
@@ -291,9 +286,10 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     var driveTold = false
     val modes = { drive: Boolean ->
         if (drive != driveTold) ui.gpsChanged().also { driveTold = drive }
-        modeTitle.pass(drive, bindings.get().globalJoysticks, altView.on && altscreen.visible)
+        bindings.get().let { modeTitle.pass(drive, it.globalJoysticks, altView.on && altscreen.visible, it.profile) }
     }
     runWindows(window, *listOfNotNull(altscreen, controlsWindow).toTypedArray(), pass = windowPass(driving, appControls, joysticks, modes), opened = { windowsOpen(); appControls.global.pass(); ui.checkUpdatesAtStart() })
-    audio.closing()  // before the exit, not in its hook: the splash it draws starts AWT, which cannot start once the JVM exits
+    log("closing: the main window closed")
+    audio.closing()  // before the exit, not in its hook, so its splash is out before the session ends
     exitProcess(0)
 }

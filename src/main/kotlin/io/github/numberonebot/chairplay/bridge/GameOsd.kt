@@ -16,6 +16,8 @@ class GameOsd(
     private val apply: (Int, GamePill?) -> Unit,
     private val style: () -> PillPainter.Style?,
     private val later: (Long, () -> Unit) -> Unit,
+    // Named here, as ChairPlay starts: the painter reads its sprites then, not at the first step.
+    private val paint: (PillPainter.Icon, Double, Int, Int, PillPainter.Style) -> GamePill = PillPainter::paint,
 ) {
     private var brightness = GameBrightness.FULL
     private var pill: GamePill? = null
@@ -42,7 +44,7 @@ class GameOsd(
 
     private fun show(icon: PillPainter.Icon, value: Int) {
         val frame = size()
-        val drawn = style()?.let { PillPainter.paint(icon, value / 100.0, frame.width, frame.height, it) }
+        val drawn = style()?.let { paint(icon, value / 100.0, frame.width, frame.height, it) }
         val (look, token) = synchronized(this) {
             pill = drawn
             (brightness to drawn) to ++shown

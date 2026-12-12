@@ -1,57 +1,31 @@
 package io.github.numberonebot.chairplay.bridge
 
-import java.awt.Color
-import java.awt.Font
-import java.awt.RenderingHints
-import java.awt.image.BufferedImage
-import java.awt.image.DataBufferInt
 import java.nio.ByteBuffer
-import java.nio.ByteOrder
-import javax.imageio.ImageIO
+import java.util.Arrays
 
 /**
- * ChairPlay's picture on a game's car screen while CarPlay connects again (owner, 2026-12-08, the mock in
- * desktop-docs): the chair and "Connecting…" in the middle of black, sized by the picture's height; "Shutting down…" as
- * ChairPlay closes.
+ * ChairPlay's picture on a game's car screen while CarPlay connects again (owner, 2026-12-08) or ChairPlay closes
+ * (2026-12-12): a ready [Sprite], the chair and its text in Segoe UI Variable (desktop-docs/mockups/splash), in the
+ * middle of black, sized by the picture's height.
  */
 internal object Splash {
-    private val icon: BufferedImage by lazy {
-        Splash::class.java.getResourceAsStream("/icons/chairplay-256.png").use { ImageIO.read(checkNotNull(it) { "the app icon is missing" }) }
+    /** The splash of sprite [name] as [width]x[height] BGRA, opaque, for FrameSink.publish. */
+    fun picture(width: Int, height: Int, name: String = CONNECTING): ByteBuffer {
+        val sprite = checkNotNull(sprites()["/splash/$name.bgra"]) { "no splash $name" }.forLines(height)
+        val frame = IntArray(width * height)
+        Arrays.fill(frame, BLACK)
+        sprite.over(frame, width, height, (width - sprite.width) / 2, (height - sprite.height) / 2)
+        return Sprite.bgra(frame)
     }
 
-    /**
-     * The splash saying [text] as [width]x[height] BGRA, opaque, for FrameSink.publish. Never once the JVM exits: AWT,
-     * which measuring the text starts, cannot start then, and the close hung for good (2026-12-12).
-     */
-    fun picture(width: Int, height: Int, text: String = CONNECTING): ByteBuffer {
-        val image = BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB)
-        val g = image.createGraphics()
-        try {
-            g.color = Color.BLACK
-            g.fillRect(0, 0, width, height)
-            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC)
-            g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON)
-            // The mock's proportions: the chair 15 % of the height, then 4.4 % of it, then the text 5 % high.
-            val iconSize = Math.round(height * 0.15f)
-            val gap = Math.round(height * 0.044f)
-            g.font = Font("Segoe UI Semibold", Font.PLAIN, maxOf(1, Math.round(height * 0.05f)))
-            val metrics = g.fontMetrics
-            val top = (height - (iconSize + gap + metrics.ascent + metrics.descent)) / 2
-            g.drawImage(icon, (width - iconSize) / 2, top, iconSize, iconSize, null)
-            g.color = Color(0xF2, 0xF2, 0xF2)
-            g.drawString(text, (width - metrics.stringWidth(text)) / 2, top + iconSize + gap + metrics.ascent)
-        } finally {
-            g.dispose()
-        }
-        // ARGB ints are B, G, R, A in little-endian bytes.
-        val pixels = (image.raster.dataBuffer as DataBufferInt).data
-        val out = ByteBuffer.allocateDirect(width * height * 4).order(ByteOrder.LITTLE_ENDIAN)
-        out.asIntBuffer().put(pixels)
-        return out
-    }
+    private const val BLACK = 0xFF000000.toInt()
 
-    const val CONNECTING = "Connecting…"
+    /** The sprites, by their files in src/main/resources/splash. */
+    const val CONNECTING = "connecting"
 
     /** While ChairPlay closes (owner, 2026-12-12). */
-    const val SHUTTING_DOWN = "Shutting down…"
+    const val SHUTTING_DOWN = "shutting-down"
+
+    // Read in the background from the start (FrameOutput names this object then), not as ChairPlay closes.
+    private val sprites = Sprite.readAhead(listOf(CONNECTING, SHUTTING_DOWN).map { "/splash/$it.bgra" })
 }
