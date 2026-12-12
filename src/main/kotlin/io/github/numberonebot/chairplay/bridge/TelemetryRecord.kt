@@ -43,6 +43,8 @@ data class TelemetryRecord(
     val gauges: Boolean = false,
     /** The input profile the app holds while it sends it (flag bit 15); null when not given. */
     val profile: String? = null,
+    /** A profile held over [profile], its inputs first (a cockpit cursor's over a game's); null when not given. */
+    val profileOver: String? = null,
 ) {
     companion object {
         private const val MAGIC = 0
@@ -92,6 +94,9 @@ data class TelemetryRecord(
         private const val WHEEL_NOTCHES = 188
         /** The record's size from which a mouse wheel's notches are given. */
         private const val SIZE_WITH_WHEEL = 192
+        private const val PROFILE_OVER = 192
+        /** The record's size from which a profile held over the first is given. */
+        private const val SIZE_WITH_OVER = 224
         private const val FLAG_RPM = 1
         private const val FLAG_GEAR = 2
         private const val FLAG_PAUSED = 4
@@ -162,6 +167,8 @@ data class TelemetryRecord(
                 gauges = gauges,
                 profile = BridgeLayout.readText(b, PROFILE, PROFILE_MAX)
                     .takeIf { flags and FLAG_PROFILE != 0 && b.getShort(SIZE).toInt() and 0xFFFF >= SIZE_WITH_PROFILE && it.isNotEmpty() },
+                profileOver = BridgeLayout.readText(b, PROFILE_OVER, PROFILE_MAX)
+                    .takeIf { flags and FLAG_PROFILE != 0 && b.getShort(SIZE).toInt() and 0xFFFF >= SIZE_WITH_OVER && it.isNotEmpty() },
             )
         }
 
@@ -216,6 +223,7 @@ data class TelemetryRecord(
             if (record.profile != null) flags = flags or FLAG_PROFILE
             b.putInt(FLAGS, flags)
             record.profile?.let { BridgeLayout.writeText(b, PROFILE, PROFILE_MAX, it) }
+            record.profileOver?.let { BridgeLayout.writeText(b, PROFILE_OVER, PROFILE_MAX, it) }
             b.putInt(GEAR, record.gear ?: 0)
             b.putDouble(SPEED, record.speed)
             b.putDouble(HEADING, record.headingDegrees)

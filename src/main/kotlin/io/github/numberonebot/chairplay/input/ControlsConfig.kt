@@ -50,6 +50,15 @@ class ControlsConfig(
     /** Every key bound to [action], as the file names them, in its order; the fixed one first when the file lacks it. */
     fun keys(action: ControlAction): List<String> = keyNames[action].orEmpty()
 
+    /**
+     * These bindings over [base]'s: an input bound in both is these ones' (a cockpit cursor's profile over a game's, owner
+     * 2026-12-12). The keys shown and every other setting stay these ones'.
+     */
+    fun over(base: ControlsConfig) = ControlsConfig(
+        base.bindings + bindings, base.driveBindings + driveBindings, repeatEvery, zoomRepeatEvery, wheel, wheelInvert,
+        notchesPerStep, keyNames, globalEnabled, globalJoysticks, joystickRepeatDelay, joystickRepeatRate, ignored, profile, held,
+    )
+
     /** The keys [action] has whatever the file says: the keyboard's track keys for theirs. */
     fun fixedKeys(action: ControlAction): List<String> = FIXED.filter { it.action == action }.map { it.name }
 

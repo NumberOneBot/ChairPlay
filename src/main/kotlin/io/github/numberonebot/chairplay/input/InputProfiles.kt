@@ -68,12 +68,18 @@ object HeldProfile {
 
     /**
      * Holds [held], or lets go with null, and puts the bindings it brings in force in [bindings], read from [dir]; files
-     * that can't be read leave the bindings as they are, said in the [log].
+     * that can't be read leave the bindings as they are, said in the [log]. A profile held [over] it (a cockpit cursor's
+     * over a game's, owner 2026-12-12) adds its bindings, its own inputs first, and is the one the Input page shows.
      */
-    fun hold(held: String?, dir: Path, bindings: AtomicReference<ControlsConfig>, log: (String) -> Unit) {
-        name = held
-        val config = runCatching { ControlsConfig.load(dir, held) }.getOrElse { return log("input profile $held not read: ${it.message}") }
+    fun hold(held: String?, over: String?, dir: Path, bindings: AtomicReference<ControlsConfig>, log: (String) -> Unit) {
+        val top = over?.takeIf { held != null }
+        name = top ?: held
+        var config = runCatching { ControlsConfig.load(dir, held) }.getOrElse { return log("input profile $held not read: ${it.message}") }
+        if (top != null) {
+            config = runCatching { ControlsConfig.load(dir, top).over(config) }.getOrElse { return log("input profile $top not read: ${it.message}") }
+        }
         bindings.set(config)
-        log(if (config.held) "input profile ${config.profile}, held by another app" else "input profile ${config.profile}")
+        val under = if (top != null) " over $held" else ""
+        log(if (config.held) "input profile ${config.profile}$under, held by another app" else "input profile ${config.profile}$under")
     }
 }

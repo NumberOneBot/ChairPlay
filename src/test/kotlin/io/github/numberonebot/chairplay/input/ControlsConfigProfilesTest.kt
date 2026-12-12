@@ -5,7 +5,10 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.lwjgl.glfw.GLFW.GLFW_GAMEPAD_BUTTON_A
+import org.lwjgl.glfw.GLFW.GLFW_GAMEPAD_BUTTON_RIGHT_BUMPER
 import org.lwjgl.glfw.GLFW.GLFW_KEY_F6
+import org.lwjgl.glfw.GLFW.GLFW_KEY_KP_ENTER
 import org.lwjgl.glfw.GLFW.GLFW_KEY_INSERT
 import org.lwjgl.glfw.GLFW.GLFW_KEY_S
 import java.nio.file.Files
@@ -69,5 +72,29 @@ class ControlsConfigProfilesTest {
         assertNull(config.bindings[KeyBinding(GLFW_KEY_F6, 0)])
         assertEquals(WheelAction.KNOB, config.wheel)
         assertEquals(listOf("wheel.action"), config.ignored)
+    }
+
+    // A cockpit cursor's profile, held over a game's, adds to it, its own inputs first (owner, 2026-12-12): what the
+    // player bound for the game works in the cursor too, and the cursor's profile keeps no copy of it.
+    @Test
+    fun `a profile held over a game's adds to it, its own inputs first`() {
+        write("input.properties", "")
+        write("input.ETS2.properties", "key.select=KP_Enter\nkey.siri=Pad A\n")
+        write("input.ETS2 Cursor.properties", "key.cursor=Pad RB\nkey.select=Pad A\n")
+        val bindings = java.util.concurrent.atomic.AtomicReference(ControlsConfig.DEFAULT)
+        try {
+            HeldProfile.hold("ETS2", "ETS2 Cursor", dir, bindings) {}
+            val both = bindings.get()
+            assertEquals("ETS2 Cursor", both.profile)
+            assertEquals("ETS2 Cursor", HeldProfile.name)
+            assertEquals(ControlAction.SELECT, both.bindings[KeyBinding(GLFW_KEY_KP_ENTER, 0)])
+            assertEquals(ControlAction.SELECT, both.bindings[PadButton(GLFW_GAMEPAD_BUTTON_A)])
+            assertEquals(ControlAction.CURSOR, both.bindings[PadButton(GLFW_GAMEPAD_BUTTON_RIGHT_BUMPER)])
+            assertEquals(listOf("Pad A"), both.keys(ControlAction.SELECT))  // the page shows the profile's own
+            HeldProfile.hold("ETS2", null, dir, bindings) {}
+            assertTrue(bindings.get().bindings[PadButton(GLFW_GAMEPAD_BUTTON_RIGHT_BUMPER)] != ControlAction.CURSOR)
+        } finally {
+            HeldProfile.hold(null, null, dir, bindings) {}
+        }
     }
 }

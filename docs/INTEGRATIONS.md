@@ -141,7 +141,7 @@ One app writes at a time. Two writers at once are not supported.
 |---:|---|---|---|
 | 0 | u32 | `magic` | `0x54435043` ("CPCT" in memory); 0 while no app has written |
 | 4 | u16 | `version` | 1 |
-| 6 | u16 | `size` | Bytes of defined fields: 192 in version 1 (96 before the pedals and the wheel, 108 before the top speed, 112 before the controls, 128 before the car's display, 140 before the display's options, 144 before the touch, 156 before the input profile, 188 before the mouse wheel) |
+| 6 | u16 | `size` | Bytes of defined fields: 224 in version 1 (96 before the pedals and the wheel, 108 before the top speed, 112 before the controls, 128 before the car's display, 140 before the display's options, 144 before the touch, 156 before the input profile, 188 before the mouse wheel, 192 before the profile over it) |
 | 8 | u32 | `seq` | Seqlock: odd while the app writes |
 | 12 | u32 | `counter` | The app adds one with each update; ChairPlay judges freshness by its changes, not by a clock |
 | 16 | u32 | `flags` | Bit 0 (1): `rpm` is given. Bit 1 (2): `gear` is given. Bit 2 (4): paused, for example in a menu or a replay. Bit 3 (8): `redline` is given. Bit 4 (16): `throttle` is given. Bit 5 (32): `brake` is given. Bit 6 (64): `steer_degrees` is given. Bit 7 (128): `top_speed` is given. Bit 8 (256): the position is given: `speed`, `heading`, `latitude`, and `longitude`. Bit 9 (512): the controls are given: `buttons` and the three steps. Bit 10 (1024): the car's display is given: `display_width`, `display_height`, `display_width_mm`, and `display_options`. Bit 11 (2048): the car's theme is given. Bit 12 (4096): the theme is dark, light without it; read only with bit 11. Bit 13 (8192): the touch is given: `touch_x`, `touch_y`, and `touch_down`. Bit 14 (16384): `speed` is given without a place, for the gauges; see [Gauges](#gauges). Bit 15 (32768): `profile` is given; see [Input profile](#input-profile) |
@@ -170,7 +170,8 @@ One app writes at a time. Two writers at once are not supported.
 | 152 | u32 | `touch_down` | 1 while the finger is on the screen, 0 when it is lifted |
 | 156 | char[32] | `profile` | The input profile ChairPlay uses while the app sends it, UTF-8, zero-ended. Required with bit 15 |
 | 188 | i32 | `wheel_notches` | A mouse wheel's notches over a picture of CarPlay so far: add one for each notch down, take one for each notch up; read with bit 9; see [Controls](#controls) |
-| 192 | — | reserved | Write zero, up to byte 256 |
+| 192 | char[32] | `profile_over` | An input profile held over `profile`, its bindings first, UTF-8, zero-ended; read with bit 15; see [Input profile](#input-profile) |
+| 224 | — | reserved | Write zero, up to byte 256 |
 
 ### Writing
 
@@ -260,6 +261,7 @@ With bit 15, the app names one of ChairPlay's input profiles in `profile`, for e
 - The profile chosen on the Input page is in force again when a record comes without bit 15, when `counter` stops changing for 0.5 s, and when **Receive from other apps** is turned off.
 - A name no profile has changes nothing; case doesn't count. A profile is a file, `input.<name>.properties` in ChairPlay's folder, holding only `key.*` lines as `input.properties` does; an app may put its own there if none is.
 - ChairPlay reads the profile only in a record whose `size` is 188 or more.
+- `profile_over` names a second profile held over the first, for example a game's cockpit cursor's while it is on: ChairPlay works by both, the second's binding winning where both bind one input, and the Input page shows the second. Read with bit 15 in a record whose `size` is 224 or more.
 
 ### What ChairPlay does with the position
 
@@ -374,7 +376,7 @@ struct cpb_status {
 struct cpb_telemetry {
     uint32_t magic;             /*   0 */
     uint16_t version;           /*   4 */
-    uint16_t size;              /*   6: 192 */
+    uint16_t size;              /*   6: 224 */
     uint32_t seq;               /*   8 */
     uint32_t counter;           /*  12 */
     uint32_t flags;             /*  16 */
@@ -403,7 +405,8 @@ struct cpb_telemetry {
     uint32_t touch_down;        /* 152: 1 while the finger is on the screen, 0 lifted */
     char profile[32];           /* 156: the input profile held while given (flag bit 15), UTF-8, zero-ended */
     int32_t wheel_notches;      /* 188: a mouse wheel's notches over CarPlay so far, + down */
-    uint8_t reserved[64];       /* 192 */
+    char profile_over[32];      /* 192: a profile held over profile, its bindings first (bit 15) */
+    uint8_t reserved[32];       /* 224 */
 };
 ```
 

@@ -154,7 +154,7 @@ class DrivingBridgeControlsTest {
     @Test
     fun `a game's input profile is told once per change and given back`() {
         val profiles = mutableListOf<String?>()
-        val driving = driving(on.copy(enabled = false)).also { it.game.profile = { name -> profiles += name } }.found()
+        val driving = driving(on.copy(enabled = false)).also { it.game.profile = { name, _ -> profiles += name } }.found()
         for ((counter, name) in listOf("ETS2", "ETS2", null, "ATS").withIndex()) {
             source.record = record(counter + 2).copy(profile = name)
             driving.step()
@@ -165,11 +165,24 @@ class DrivingBridgeControlsTest {
         assertEquals(listOf("ETS2", null, "ATS", null), profiles)
     }
 
+    // A profile held over the game's (its cockpit cursor's, owner 2026-12-12) goes with it, once per change of either.
+    @Test
+    fun `a profile held over the game's is told with it, once per change`() {
+        val told = mutableListOf<Pair<String?, String?>>()
+        val driving = driving(on.copy(enabled = false)).also { it.game.profile = { name, over -> told += name to over } }.found()
+        for ((counter, over) in listOf(null, "ETS2 Cursor", "ETS2 Cursor", null).withIndex()) {
+            source.record = record(counter + 2).copy(profile = "ETS2", profileOver = over)
+            driving.step()
+        }
+
+        assertEquals(listOf("ETS2" to null, "ETS2" to "ETS2 Cursor", "ETS2" to null), told)
+    }
+
     // bridge.telemetry off while a game holds its profile gives it back, as the look (owner, 2026-12-11: it stayed held).
     @Test
     fun `turning the telemetry off gives the game's input profile back`() {
         val profiles = mutableListOf<String?>()
-        val driving = driving(on.copy(enabled = false)).also { it.game.profile = { name -> profiles += name } }.found()
+        val driving = driving(on.copy(enabled = false)).also { it.game.profile = { name, _ -> profiles += name } }.found()
         source.record = record(2).copy(profile = "ETS2")
         driving.step()
         driving.saved(on.copy(enabled = false, external = false), setOf("bridge.telemetry"))

@@ -251,6 +251,21 @@ class TelemetryRecordTest {
         assertEquals(named, TelemetryRecord.parse(buffer().also { TelemetryRecord.write(named, it) }))
     }
 
+    // A profile held over the first (a cockpit cursor's over a game's, owner 2026-12-12): its name at 192, read with bit
+    // 15 in a record of 224 bytes or more.
+    @Test
+    fun `telemetry names a profile held over the first in a record of 224 bytes`() {
+        fun over(size: Int = 224) = TelemetryRecord.parse(telemetry(PROFILE).also {
+            it.putShort(6, size.toShort())
+            BridgeLayout.writeText(it, 156, 32, "ETS2")
+            BridgeLayout.writeText(it, 192, 32, "ETS2 Cursor")
+        })!!.profileOver
+        assertEquals("ETS2 Cursor", over())
+        assertNull(over(size = 192))
+        val both = TelemetryRecord(1, false, null, 0.0, 0.0, 0.0, 0.0, null, "Bridge test", position = false, profile = "ETS2", profileOver = "ETS2 Cursor")
+        assertEquals(both, TelemetryRecord.parse(buffer().also { TelemetryRecord.write(both, it) }))
+    }
+
     // A mouse wheel over CarPlay (Bridge's preview, the cockpit cursor): its notches at 188, read in a record of 192 bytes
     // or more, so ChairPlay turns them by its own wheel settings (owner, 2026-12-12).
     @Test
@@ -290,7 +305,7 @@ class TelemetryRecordTest {
         assertEquals(r, TelemetryRecord.parse(b))
         assertEquals(8, b.order(ByteOrder.LITTLE_ENDIAN).getInt(16) and 8)
         assertEquals(8250f, b.getFloat(60), 0f)
-        assertEquals(192, b.getShort(6).toInt())
+        assertEquals(224, b.getShort(6).toInt())
         val bare = r.copy(gear = null, rpm = null, paused = false, redline = null, throttle = null, brake = null, steerDegrees = null, topSpeed = null)
         TelemetryRecord.write(bare, b)
         assertEquals(bare, TelemetryRecord.parse(b))

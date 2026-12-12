@@ -12,7 +12,7 @@ New features and fixed bugs in ChairPlay.
 - An app can send a mouse wheel's notches over a picture of CarPlay through its telemetry (`wheel_notches`), and ChairPlay turns the knob by them with the Input page's wheel settings; see [Integrations](docs/INTEGRATIONS.md#controls).
 
 - The mouse's right, middle, back, and forward buttons bind to actions on the Input page, as keys do, in ChairPlay's windows.
-- **Cockpit cursor** bindings for a game through ChairPlay Bridge: a profile that binds **Cursor on or off** also binds **Screen tap** and **Move** (a gamepad's stick whole), and the game gets none of its inputs while the cursor is on.
+- **Cockpit cursor** bindings for a game through ChairPlay Bridge: a profile that binds **Cursor on or off** also binds **Screen tap** and **Move** (a gamepad's stick whole). While the cursor is on it works over the game's profile, its own bindings first, and the game gets none of either profile's inputs; an app names such a profile in its telemetry's `profile_over`.
 
 ### Changed
 

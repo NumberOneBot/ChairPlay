@@ -87,7 +87,7 @@ internal class AppControls(
             changed()  // the Display page holds its fields, or opens them, at once
         }
         // A game's input profile holds while it sends it, the chosen one back after (owner, 2026-12-11).
-        driving.game.profile = { name -> HeldProfile.hold(name, config.dir, bindings, ::log).also { changed() } }
+        driving.game.profile = { name, over -> HeldProfile.hold(name, over, config.dir, bindings, ::log).also { changed() } }
     }
 
     // The keys a page with the keyboard hands on, held and repeated apart from the window's own.
