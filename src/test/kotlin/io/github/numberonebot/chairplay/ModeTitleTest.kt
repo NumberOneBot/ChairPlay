@@ -68,6 +68,13 @@ class ModeTitleTest {
         assertEquals(true, main[1]!!.contains("ETS2 Cursor"))
     }
 
+    // Owner 2026-12-12: a profile's own bindings say enough; global controllers shows on Default only.
+    @Test
+    fun `global controllers stays out of the title on a profile other than Default`() {
+        title.pass(drive = false, controllers = true, altscreenShown = false, profile = "ETS2")
+        assertEquals(false, main[0]!!.contains("C"))
+    }
+
     // Each title set wakes the window loop, whose pass calls this again: a pass with nothing changed sets nothing.
     @Test
     fun `a pass with nothing changed sets no title`() {
