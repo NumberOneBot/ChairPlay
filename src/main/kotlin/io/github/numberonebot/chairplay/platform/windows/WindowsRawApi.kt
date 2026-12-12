@@ -31,11 +31,18 @@ internal interface WindowsRawApi : StdCallLibrary {
         val deviceSize = 8 + Native.POINTER_SIZE
         val headerSize = 8 + 2 * Native.POINTER_SIZE
 
-        fun device(flags: Int, window: HWND?): Memory = Memory(deviceSize.toLong()).apply {
-            clear(); setShort(0, 1); setShort(2, 6); setInt(4, flags); setPointer(8, window?.pointer)
+        const val KEYBOARD = 6
+        const val MOUSE = 2
+
+        /** A RAWINPUTDEVICE of the generic desktop page: [usage] KEYBOARD or MOUSE. */
+        fun device(flags: Int, window: HWND?, usage: Int = KEYBOARD): Memory = Memory(deviceSize.toLong()).apply {
+            clear(); setShort(0, 1); setShort(2, usage.toShort()); setInt(4, flags); setPointer(8, window?.pointer)
         }
 
-        fun keyboardTarget(): Pointer? {
+        fun keyboardTarget(): Pointer? = target(KEYBOARD)
+        fun mouseTarget(): Pointer? = target(MOUSE)
+
+        private fun target(usage: Int): Pointer? {
             val count = IntByReference()
             check(instance.GetRegisteredRawInputDevices(null, count, deviceSize) != -1) { "Cannot inspect Raw Input registration" }
             if (count.value == 0) return null
@@ -45,7 +52,7 @@ internal interface WindowsRawApi : StdCallLibrary {
                 check(read >= 0) { "Cannot read Raw Input registration" }
                 for (i in 0 until read) {
                     val offset = i.toLong() * deviceSize
-                    if (data.getShort(offset).toInt() == 1 && data.getShort(offset + 2).toInt() == 6) {
+                    if (data.getShort(offset).toInt() == 1 && data.getShort(offset + 2).toInt() == usage) {
                         // A null target still denotes another registration; do not replace it.
                         return data.getPointer(offset + 8) ?: Pointer.createConstant(-1)
                     }

@@ -3,6 +3,7 @@ package io.github.numberonebot.chairplay.platform.windows
 import io.github.numberonebot.chairplay.appLog
 import io.github.numberonebot.chairplay.input.GlobalKeyboardCallbacks
 import io.github.numberonebot.chairplay.input.GlobalKeyboardSource
+import io.github.numberonebot.chairplay.input.MouseButton
 import com.sun.jna.Memory
 import com.sun.jna.Native
 import com.sun.jna.Platform
@@ -15,8 +16,21 @@ import com.sun.jna.ptr.IntByReference
 import org.lwjgl.glfw.GLFW.*
 import java.util.UUID
 
-/** INPUTSINK only observes keys. No hooks, NOLEGACY, registrations of hotkeys, or synthetic key events. */
+/**
+ * INPUTSINK only observes keys, and the mouse's side buttons as their bindings' keys (MouseButton.key; owner,
+ * 2026-12-12: Back and Siri in a game's profile). No hooks, NOLEGACY, registrations of hotkeys, or synthetic key events.
+ */
 internal class WindowsRawKeyboard(private val callbacks: GlobalKeyboardCallbacks) : GlobalKeyboardSource {
+    companion object {
+        /** The side buttons in raw input's usButtonFlags [flags]: GLFW_MOUSE_BUTTON_4 or _5, and whether it went down. */
+        fun sideButtons(flags: Int): List<Pair<Int, Boolean>> = buildList {
+            if (flags and 0x40 != 0) add(GLFW_MOUSE_BUTTON_4 to true)
+            if (flags and 0x80 != 0) add(GLFW_MOUSE_BUTTON_4 to false)
+            if (flags and 0x100 != 0) add(GLFW_MOUSE_BUTTON_5 to true)
+            if (flags and 0x200 != 0) add(GLFW_MOUSE_BUTTON_5 to false)
+        }
+    }
+
     @Volatile private var running = true
     @Volatile private var window: HWND? = null
     private var blocked = false
@@ -27,6 +41,8 @@ internal class WindowsRawKeyboard(private val callbacks: GlobalKeyboardCallbacks
     private val user get() = User32.INSTANCE
     private val raw get() = WindowsRawApi.instance
     private val thread = Thread(::run, "global-keyboard").apply { isDaemon = true }
+    // Read into once per message: the mouse sends one for each move.
+    private val buffer = Memory(4096)
 
     override fun start() { thread.start() }
 
@@ -40,6 +56,7 @@ internal class WindowsRawKeyboard(private val callbacks: GlobalKeyboardCallbacks
         if (!Platform.isWindows()) { callbacks.failed("Global shortcuts need Windows"); return }
         val name = "ChairPlayRawKeys-${UUID.randomUUID()}"
         var registered = false
+        var mouse = false
         var sessionEvents = false
         var instance: HMODULE? = null
         var clazz: WNDCLASSEX? = null
@@ -78,6 +95,11 @@ internal class WindowsRawKeyboard(private val callbacks: GlobalKeyboardCallbacks
                 check(raw.RegisterRawInputDevices(it, 1, WindowsRawApi.deviceSize)) { "Cannot register keyboard input (${Native.getLastError()})" }
             }
             registered = true
+            // The side buttons are a nicety: with the mouse another component's, the keys work without them.
+            if (WindowsRawApi.mouseTarget() == null) {
+                mouse = WindowsRawApi.device(0x100, hwnd, WindowsRawApi.MOUSE).use { raw.RegisterRawInputDevices(it, 1, WindowsRawApi.deviceSize) }
+            }
+            if (!mouse) appLog.info("raw keyboard: the mouse's side buttons are not read in the background")
             sessionEvents = KeyboardSessionApi.instance.WTSRegisterSessionNotification(hwnd, 0)
             check(sessionEvents) { "Cannot monitor Windows session changes (${Native.getLastError()})" }
             check(raw.SetTimer(hwnd, Pointer.createConstant(1), 100, null) != null) { "Cannot monitor held keys" }
@@ -100,6 +122,9 @@ internal class WindowsRawKeyboard(private val callbacks: GlobalKeyboardCallbacks
                 if (registered && runCatching { WindowsRawApi.keyboardTarget() == hwnd.pointer }.getOrDefault(false)) {
                     WindowsRawApi.device(1, null).use { raw.RegisterRawInputDevices(it, 1, WindowsRawApi.deviceSize) }
                 }
+                if (mouse && runCatching { WindowsRawApi.mouseTarget() == hwnd.pointer }.getOrDefault(false)) {
+                    WindowsRawApi.device(1, null, WindowsRawApi.MOUSE).use { raw.RegisterRawInputDevices(it, 1, WindowsRawApi.deviceSize) }
+                }
                 if (sessionEvents) KeyboardSessionApi.instance.WTSUnRegisterSessionNotification(hwnd)
                 raw.KillTimer(hwnd, Pointer.createConstant(1))
                 user.DestroyWindow(hwnd)
@@ -114,9 +139,10 @@ internal class WindowsRawKeyboard(private val callbacks: GlobalKeyboardCallbacks
         val pointer = Pointer(handle.toLong())
         check(raw.GetRawInputData(pointer, 0x10000003, null, size, WindowsRawApi.headerSize) != -1)
         require(size.value in (WindowsRawApi.headerSize + 16)..4096)
-        Memory(size.value.toLong()).use { data ->
+        buffer.let { data ->
             val read = raw.GetRawInputData(pointer, 0x10000003, data, size, WindowsRawApi.headerSize)
             check(read == size.value && read >= WindowsRawApi.headerSize + 16)
+            if (data.getInt(0) == 0) return mouse(data, backgroundDelivery)
             if (data.getInt(0) != 1) return
             val offset = WindowsRawApi.headerSize.toLong()
             var scan = data.getShort(offset).toInt() and 0xffff
@@ -140,6 +166,22 @@ internal class WindowsRawKeyboard(private val callbacks: GlobalKeyboardCallbacks
             val altGr = held(GLFW_KEY_RIGHT_ALT) && (held(GLFW_KEY_LEFT_CONTROL) || held(GLFW_KEY_RIGHT_CONTROL))
             callbacks.key(key, phase, modifiers(), backgroundDelivery && !blocked && !foreground && !altGr)
             if (key == GLFW_KEY_PAUSE && down) { pressed.remove(identity); callbacks.key(key, GLFW_RELEASE, 0, false) }
+        }
+    }
+
+    // RAWMOUSE: usFlags, then usButtonFlags 4 bytes in. Held as keys are, by VK_XBUTTON1 and 2 for a lost release.
+    private fun mouse(data: Pointer, backgroundDelivery: Boolean) {
+        val buttons = sideButtons(data.getShort(WindowsRawApi.headerSize + 4L).toInt() and 0xffff)
+        if (buttons.isEmpty()) return
+        val device = Pointer.nativeValue(data.getPointer(8))
+        val foreground = ownsForeground()
+        for ((button, down) in buttons) {
+            val key = MouseButton.key(button)
+            val identity = device to key
+            val virtual = if (button == GLFW_MOUSE_BUTTON_4) 0x05 else 0x06
+            if (down) pressed[identity] = virtual else pressed.remove(identity)
+            if (!down && pressed.keys.any { it.second == key }) continue
+            callbacks.key(key, if (down) GLFW_PRESS else GLFW_RELEASE, modifiers(), backgroundDelivery && !blocked && !foreground)
         }
     }
 
