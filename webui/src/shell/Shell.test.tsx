@@ -143,7 +143,7 @@ describe('Shell toolbar', () => {
   // The bar names Application for the settings browser's port and network, which wait for a restart.
   it("puts the app's own settings on Application", () => {
     for (const key of ['ui.tint', 'ui.port', 'ui.network', 'window.always.on.top',
-      'window.front.on.call', 'altscreen.always.on.top']) {
+      'window.front.on.call', 'altscreen.always.on.top', 'controls.always.on.top']) {
       expect(sectionOf(key)).toBe('application')
     }
     expect(sectionOf('window.width')).toBe('carplay')

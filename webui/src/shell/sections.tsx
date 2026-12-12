@@ -37,6 +37,7 @@ const APPLICATION_KEYS = new Set([
   'window.front.on.notification',
   'window.tray',
   'altscreen.always.on.top',
+  'controls.always.on.top',
 ])
 
 /** The page a setting of settings.properties or input.properties is on. */

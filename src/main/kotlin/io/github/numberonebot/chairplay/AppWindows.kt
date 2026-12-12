@@ -59,6 +59,7 @@ internal class AppWindows(dir: Path, config: DesktopConfig, mainTitle: String) {
                 shown = runCatching { controlsShown.load(default = config.controlsWindow) }.getOrDefault(config.controlsWindow),
                 pageSized = true,
             ).also {
+                it.commands.setAlwaysOnTop(config.windowBehavior.controlsOnTop)
                 it.onPlacement = { placement ->
                     runCatching { placements.save(placement, CONTROLS_SIZE) }.onFailure { error -> log("controls window place not saved: $error") }
                 }
@@ -96,5 +97,6 @@ internal class AppWindows(dir: Path, config: DesktopConfig, mainTitle: String) {
         changes["window.tray"]?.let { tray.enabled(it == "true") }
         changes["window.always.on.top"]?.let { main.commands.setAlwaysOnTop(it == "true") }
         changes["altscreen.always.on.top"]?.let { altscreen.commands.setAlwaysOnTop(it == "true") }
+        changes["controls.always.on.top"]?.let { controls.commands.setAlwaysOnTop(it == "true") }
     }
 }

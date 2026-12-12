@@ -10,6 +10,9 @@ class WindowBehavior(settings: Properties) {
     val titleBattery = settings.booleanSetting("window.title.battery", false)
     val altscreenOnTop = settings.booleanSetting("altscreen.always.on.top", false)
 
+    /** controls.always.on.top: the Controls window above the others, on its own (owner, 2026-12-11). */
+    val controlsOnTop = settings.booleanSetting("controls.always.on.top", false)
+
     /** window.front.on.call: an incoming call shows the CarPlay window and brings it to the front. */
     val frontOnCall = settings.booleanSetting("window.front.on.call", false)
 

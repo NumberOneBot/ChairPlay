@@ -138,7 +138,7 @@ private val SETTING_BLOCKS = listOf(
     ),
     SettingBlock(
         "Keep each window above other windows. Changes apply immediately.",
-        "window.always.on.top" to "false", "altscreen.always.on.top" to "false",
+        "window.always.on.top" to "false", "altscreen.always.on.top" to "false", "controls.always.on.top" to "false",
     ),
     SettingBlock(
         "'true' shows the iPhone's battery in the CarPlay window's title while a session runs, with a bolt while it\n" +

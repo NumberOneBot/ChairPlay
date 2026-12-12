@@ -11,7 +11,7 @@ afterEach(() => {
 })
 
 const MOVED = ['window.always.on.top', 'window.title.battery', 'window.iphone.notifications', 'window.front.on.call', 'window.front.on.notification',
-  'window.flash.on.notification', 'window.tray', 'altscreen.always.on.top']
+  'window.flash.on.notification', 'window.tray', 'altscreen.always.on.top', 'controls.always.on.top']
 
 /** The shell on the page of tab [tab], once the settings are in. */
 async function page(tab: string, backend: FakeBackend) {
@@ -29,6 +29,7 @@ describe('Windows', () => {
     ['app-carplay-front-on-notification', 'window.front.on.notification'],
     ['app-carplay-flash-on-notification', 'window.flash.on.notification'],
     ['app-altscreen-on-top', 'altscreen.always.on.top'],
+    ['app-controls-on-top', 'controls.always.on.top'],
     ['app-tray', 'window.tray'],
   ])('%s saves only its own window preference without reconnecting', async (testId, key) => {
     const backend = new FakeBackend()

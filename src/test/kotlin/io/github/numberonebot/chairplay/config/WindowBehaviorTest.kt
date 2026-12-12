@@ -20,6 +20,10 @@ class WindowBehaviorTest {
         file.write(mapOf("window.always.on.top" to "false", "altscreen.always.on.top" to "true"))
         assertFalse(restarted.now().windowBehavior.mainOnTop)
         assertTrue(restarted.now().windowBehavior.altscreenOnTop)
+        assertFalse(restarted.now().windowBehavior.controlsOnTop)
+        file.write(mapOf("controls.always.on.top" to "true"))
+        assertTrue(restarted.now().windowBehavior.controlsOnTop)
+        assertFalse(restarted.now().windowBehavior.mainOnTop)
     }
 
     // Bringing the CarPlay window forward on a call is off by default, and read again at each call.
@@ -33,7 +37,7 @@ class WindowBehaviorTest {
     }
 
     @Test fun `each window accepts only a boolean and applies it immediately`() {
-        for (key in listOf("window.always.on.top", "altscreen.always.on.top", "window.front.on.call", "window.tray")) {
+        for (key in listOf("window.always.on.top", "altscreen.always.on.top", "controls.always.on.top", "window.front.on.call", "window.tray")) {
             for (value in listOf("true", "false")) {
                 assertTrue(EditableSettings.validate(mapOf(key to value), emptyMap()).isEmpty())
             }
