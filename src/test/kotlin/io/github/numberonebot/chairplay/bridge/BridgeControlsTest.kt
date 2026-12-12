@@ -76,6 +76,19 @@ class BridgeControlsTest {
         assertEquals(listOf(Control.Knob(KnobInput(wheel = -2), true)), update(knob = 11, zoom = 4, volume = 7))
     }
 
+    // A mouse wheel's notches since the last record go to the app's wheel, which turns them by its settings (owner, 2026-12-12).
+    @Test
+    fun `wheel notches go to the app's wheel by what they moved`() {
+        val notches = mutableListOf<Int>()
+        controls.wheel = { notches += it; Control.Knob(KnobInput(wheel = it * 10), true) }
+        sent.clear()
+        controls.update(GameControls(0, 0, 0, 0, wheelNotches = 5))
+        controls.update(GameControls(0, 0, 0, 0, wheelNotches = 3))
+        controls.update(GameControls(0, 0, 0, 0, wheelNotches = 3))
+        assertEquals(listOf(-2), notches)
+        assertEquals(listOf(Control.Knob(KnobInput(wheel = -20), true)), sent)
+    }
+
     // A counter wraps as a 32-bit integer does: from the largest to the smallest is one step on.
     @Test
     fun `a counter wrapping round steps on`() {

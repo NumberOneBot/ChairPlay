@@ -119,7 +119,8 @@ struct cpb_telemetry {
     float touch_y;              /* 148: 0 to 1 from its top */
     uint32_t touch_down;        /* 152: 1 while the finger is on the screen, 0 lifted */
     char profile[32];           /* 156: the input profile held while given (flag bit 15), UTF-8, zero-ended */
-    uint8_t reserved[68];       /* 188 */
+    int32_t wheel_notches;      /* 188: a mouse wheel's notches over CarPlay so far, + down; with the controls (bit 9) */
+    uint8_t reserved[64];       /* 192 */
 };
 
 static_assert(sizeof(struct cpb_status) == 256, "status size");
@@ -178,6 +179,7 @@ static_assert(offsetof(struct cpb_telemetry, touch_x) == 144, "touch_x");
 static_assert(offsetof(struct cpb_telemetry, touch_y) == 148, "touch_y");
 static_assert(offsetof(struct cpb_telemetry, touch_down) == 152, "touch_down");
 static_assert(offsetof(struct cpb_telemetry, profile) == 156, "profile");
-static_assert(offsetof(struct cpb_telemetry, reserved) == 188, "telemetry reserved");
+static_assert(offsetof(struct cpb_telemetry, wheel_notches) == 188, "wheel_notches");
+static_assert(offsetof(struct cpb_telemetry, reserved) == 192, "telemetry reserved");
 
 #endif

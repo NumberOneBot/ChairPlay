@@ -60,6 +60,7 @@ internal class AppControls(
     init {
         // A game's knob and buttons through the telemetry file go as the keys' do, the knob held apart from theirs.
         driving.bridgeControls.send = { send(it, owner = "bridge") }
+        driving.bridgeControls.wheel = { keys.scroll(-it.toDouble()) }  // scroll's dy is + up
         // A game's pause, its menus, pauses the iPhone's music as a car switched off does.
         driving.bridgePause.send = { send(it) }
         driving.bridgePause.playing = { playing() }

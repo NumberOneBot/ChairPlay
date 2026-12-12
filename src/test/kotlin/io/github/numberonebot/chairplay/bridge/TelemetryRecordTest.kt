@@ -251,10 +251,22 @@ class TelemetryRecordTest {
         assertEquals(named, TelemetryRecord.parse(buffer().also { TelemetryRecord.write(named, it) }))
     }
 
+    // A mouse wheel over CarPlay (Bridge's preview, the cockpit cursor): its notches at 188, read in a record of 192 bytes
+    // or more, so ChairPlay turns them by its own wheel settings (owner, 2026-12-12).
+    @Test
+    fun `telemetry gives a mouse wheel's notches with the controls in a record of 192 bytes`() {
+        fun notches(size: Int) = TelemetryRecord.parse(telemetry(CONTROLS).also {
+            it.putShort(6, size.toShort())
+            it.putInt(188, -4)
+        })!!.controls!!.wheelNotches
+        assertEquals(-4, notches(192))
+        assertEquals(0, notches(188))
+    }
+
     @Test
     fun `write then parse gives a record of controls alone back`() {
         val r = TelemetryRecord(
-            4, false, null, 0.0, 0.0, 0.0, 0.0, null, "Bridge test", position = false, controls = GameControls(1, -7, 2, 0),
+            4, false, null, 0.0, 0.0, 0.0, 0.0, null, "Bridge test", position = false, controls = GameControls(1, -7, 2, 0, wheelNotches = 3),
             display = CarDisplay(1280, 720, 300, rightHandDrive = true, dock = Dock.DRIVER), dark = true,
             touch = GameTouch(0.5, 0.25, true),
         )
@@ -278,7 +290,7 @@ class TelemetryRecordTest {
         assertEquals(r, TelemetryRecord.parse(b))
         assertEquals(8, b.order(ByteOrder.LITTLE_ENDIAN).getInt(16) and 8)
         assertEquals(8250f, b.getFloat(60), 0f)
-        assertEquals(188, b.getShort(6).toInt())
+        assertEquals(192, b.getShort(6).toInt())
         val bare = r.copy(gear = null, rpm = null, paused = false, redline = null, throttle = null, brake = null, steerDegrees = null, topSpeed = null)
         TelemetryRecord.write(bare, b)
         assertEquals(bare, TelemetryRecord.parse(b))

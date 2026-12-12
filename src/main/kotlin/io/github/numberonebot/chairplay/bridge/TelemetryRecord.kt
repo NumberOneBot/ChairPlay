@@ -89,6 +89,9 @@ data class TelemetryRecord(
         private const val PROFILE_MAX = 32
         /** The record's size from which the input profile is given. */
         private const val SIZE_WITH_PROFILE = 188
+        private const val WHEEL_NOTCHES = 188
+        /** The record's size from which a mouse wheel's notches are given. */
+        private const val SIZE_WITH_WHEEL = 192
         private const val FLAG_RPM = 1
         private const val FLAG_GEAR = 2
         private const val FLAG_PAUSED = 4
@@ -151,7 +154,8 @@ data class TelemetryRecord(
                 topSpeed = b.getFloat(TOP_SPEED).toDouble().takeIf { flags and FLAG_TOP_SPEED != 0 && it.isFinite() && it > 0 },
                 position = position,
                 controls = if (flags and FLAG_CONTROLS == 0) null else
-                    GameControls(b.getInt(BUTTONS), b.getInt(KNOB_STEPS), b.getInt(ZOOM_STEPS), b.getInt(VOLUME_STEPS)),
+                    GameControls(b.getInt(BUTTONS), b.getInt(KNOB_STEPS), b.getInt(ZOOM_STEPS), b.getInt(VOLUME_STEPS),
+                        if (b.getShort(SIZE).toInt() and 0xFFFF >= SIZE_WITH_WHEEL) b.getInt(WHEEL_NOTCHES) else 0),
                 display = if (flags and FLAG_DISPLAY == 0) null else display(b),
                 dark = if (flags and FLAG_THEME == 0) null else flags and FLAG_DARK != 0,
                 touch = if (flags and FLAG_TOUCH == 0) null else touch(b),
@@ -229,6 +233,7 @@ data class TelemetryRecord(
                 b.putInt(KNOB_STEPS, it.knobSteps)
                 b.putInt(ZOOM_STEPS, it.zoomSteps)
                 b.putInt(VOLUME_STEPS, it.volumeSteps)
+                b.putInt(WHEEL_NOTCHES, it.wheelNotches)
             }
             record.display?.let {
                 b.putInt(DISPLAY_WIDTH, it.width)
