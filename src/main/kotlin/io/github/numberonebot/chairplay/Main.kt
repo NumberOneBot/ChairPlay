@@ -257,6 +257,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     connection.onStatus = { ui.bringUp(it); appGps.linkStatus(it) }
     connection.onLink = sessions::linked
     carPlay.onConnection = connectionApplies(ui, window, title, altView, appGps, audio)
+    carPlay.onScreens = screenApplies(ui, window, title, audio)
     // The window and the shared picture are gone (audio.closing below); the sound fades as the session ends. A USB
     // simulation ends as an explicit stop's does, within its budget; the switch stays saved.
     Runtime.getRuntime().addShutdownHook(Thread {

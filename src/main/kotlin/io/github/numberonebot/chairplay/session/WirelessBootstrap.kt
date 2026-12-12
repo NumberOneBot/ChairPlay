@@ -62,6 +62,10 @@ class WirelessBootstrap internal constructor(
     @Volatile
     var onConnection: (DesktopConfig) -> Unit = {}
 
+    /** Hears the screens an AirPlay connection takes when they differ from its bring-up's reading (a game's display since). */
+    @Volatile
+    var onScreens: (DesktopConfig) -> Unit = {}
+
     /** Makes the iPhone's GPS for a tunnel that identifies with the spoofed GPS on, as the settings have it then. */
     @Volatile
     var newLocation: (GpsSettings) -> Iap2LocationProvider? = { null }
@@ -165,8 +169,10 @@ class WirelessBootstrap internal constructor(
                 listOf(host) + info.hostAddresses.filter { it != host },
                 sessionConfig.port,
                 { socket ->
-                    // A game's display taken since the reading (Bridge starts ChairPlay as the game drives): the iPhone gets it.
+                    // A game's display taken since the reading (Bridge starts ChairPlay as the game drives): the iPhone gets
+                    // it, and so do the window, its title and the game screens' pill (owner, 2026-12-12).
                     val reading = now.current()
+                    if (reading !== now && !stack.closed) onScreens(reading)
                     val screens = if (reading === now) sessionConfig else CarPlayConfig.airPlayNow(config, reading).copy(btMac = radio)
                     AirPlaySession(socket, screens.copy(port = socket.localPort), config.identity, config.pairings, parts.mfi, sessions, media)
                 },

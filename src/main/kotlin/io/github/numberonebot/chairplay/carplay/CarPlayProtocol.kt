@@ -58,6 +58,11 @@ internal class CarPlayProtocol(
             }
         }
 
+    /** Hears the screens an AirPlay connection takes when a game's display came after the bring-up's reading. */
+    var onScreens: (DesktopConfig) -> Unit
+        get() = bootstrap.onScreens
+        set(value) { bootstrap.onScreens = value }
+
     /** Ends the session, then the data log, then the screens, the microphones and the sound. */
     override fun close() {
         bootstrap.close()

@@ -33,6 +33,11 @@ New features and fixed bugs in ChairPlay.
 - The input that switched **Global controllers** from any app (`key.global.joysticks`). The switch stays on the Input page.
 - The held inputs' repeat fields on the Input page. Their four settings stay in `input.properties`.
 
+### Fixed
+
+- Music from SoundCloud stayed silent at times: ChairPlay turned its stream down when the app marked it as spoken audio.
+- A game's car display that arrived while CarPlay was connecting reached the iPhone, but the CarPlay window and its title kept the Display page's size.
+
 ## 1.2.3 - 2026-12-10
 
 ### Added
