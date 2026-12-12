@@ -31,6 +31,8 @@
 #define CPB_TELEMETRY_GAUGES 16384u
 /* profile is given: ChairPlay uses that input profile's bindings while the app sends it */
 #define CPB_TELEMETRY_PROFILE 32768u
+/* the car is switched on, for its music: as it turns on, ChairPlay plays the iPhone's music if it isn't playing */
+#define CPB_TELEMETRY_PLAY 65536u
 
 /* cpb_telemetry.buttons: held while set. The first seven hold CarPlay's knob, the rest act as they turn on. */
 #define CPB_BUTTON_LEFT 1u

@@ -17,6 +17,7 @@ New features and fixed bugs in ChairPlay.
 - **Cockpit cursor** bindings for a game through ChairPlay Bridge: a profile that binds **Cursor on or off** also binds **Screen tap** and **Move** (a gamepad's stick whole). While the cursor is on it works over the game's profile, its own bindings first, and the game gets none of either profile's inputs; an app names such a profile in its telemetry's `profile_over`.
 - The volume and the brightness show as a bar over the picture shared with a game for 2 s after they change, as a pill or a notch on its top edge (**Overlay indicators** under **Integrations**).
 - A game's car screen showing CarPlay says Shutting down while ChairPlay closes, instead of going to the car's own screen at once.
+- An app can start the iPhone's music as its car is switched on, through its telemetry (bit 16); see [Integrations](docs/INTEGRATIONS.md#pause).
 - **Brightness up** and **Brightness down** bindings: ChairPlay darkens the picture it shares with a game, at the brightness an app such as ChairPlay Bridge keeps for that game; see [Integrations](docs/INTEGRATIONS.md#screen-brightness).
 
 ### Changed

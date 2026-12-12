@@ -47,6 +47,8 @@ data class TelemetryRecord(
     val profileOver: String? = null,
     /** The game screens' brightness to take, once per change of its sequence (GameBrightness); null when not given. */
     val brightness: GameBrightnessSet? = null,
+    /** The app's play (flag bit 16): a car's ignition on, whose turning on plays the music (BridgePause). */
+    val play: Boolean = false,
 ) {
     companion object {
         private const val MAGIC = 0
@@ -119,6 +121,7 @@ data class TelemetryRecord(
         private const val FLAG_TOUCH = 8192
         private const val FLAG_GAUGES = 16384
         private const val FLAG_PROFILE = 32768
+        private const val FLAG_PLAY = 65536
         /** A red line at or below 1000 rpm or above 20000 is no engine's (and would number a dial past reading). */
         private const val LOWEST_REDLINE = 1000.0
         private const val HIGHEST_REDLINE = 20000.0
@@ -150,6 +153,7 @@ data class TelemetryRecord(
             return TelemetryRecord(
                 counter = b.getInt(COUNTER),
                 paused = flags and FLAG_PAUSED != 0,
+                play = flags and FLAG_PLAY != 0,
                 gear = if (flags and FLAG_GEAR != 0) b.getInt(GEAR) else null,
                 speed = speed,
                 headingDegrees = ((heading % 360.0) + 360.0) % 360.0,
@@ -216,6 +220,7 @@ data class TelemetryRecord(
             if (record.rpm != null) flags = flags or FLAG_RPM
             if (record.gear != null) flags = flags or FLAG_GEAR
             if (record.paused) flags = flags or FLAG_PAUSED
+            if (record.play) flags = flags or FLAG_PLAY
             if (record.redline != null) flags = flags or FLAG_REDLINE
             if (record.throttle != null) flags = flags or FLAG_THROTTLE
             if (record.brake != null) flags = flags or FLAG_BRAKE

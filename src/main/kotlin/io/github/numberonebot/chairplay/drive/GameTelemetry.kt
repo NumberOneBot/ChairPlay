@@ -70,7 +70,7 @@ internal class GameTelemetry(private val open: () -> TelemetryInput, private val
      */
     private fun give(fresh: TelemetryRecord?) {
         controls.update(fresh?.controls)
-        pause.update(fresh?.paused)
+        pause.update(fresh?.paused, fresh?.play)
         touch.update(fresh?.touch)
         brightness(fresh?.brightness, fresh != null)
         dark(fresh?.dark)
