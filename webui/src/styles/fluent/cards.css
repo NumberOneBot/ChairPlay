@@ -155,8 +155,9 @@
   background: var(--info-bg);
 }
 
-/* A notice above the page's first group, off any card: out to the cards' edges as the groups go (owner, 2026-12-09) */
-:where(:root[data-skin='fluent']) .shell .page-inner > .alert:not(.grp ~ .alert) {
+/* A notice above the page's first group, off any card: out to the cards' edges as the groups go (owner, 2026-12-09),
+   in the page's root block too (rows.css) */
+:where(:root[data-skin='fluent']) .shell :is(.page-inner, .page-inner > :first-child) > .alert:not(.grp ~ .alert) {
   margin-inline: -15px;
 }
 
@@ -164,6 +165,22 @@
 :where(:root[data-skin='fluent']) .shell .page-inner .alert {
   --margin-below: 10px;
   --down: var(--margin-below);
+}
+
+/* A notice first on its card: as far from the card's top as from its sides, 15 px (owner, 2026-12-12) */
+:where(:root[data-skin='fluent']) .shell .page-inner :is(.grp ~ .alert, .grp ~ :has(> .grp) > .alert):is(.grp + *) {
+  --up: 15px;
+  --top-line:
+    0 -16px 0 var(--edge), -15px -16px 0 var(--edge), 15px -16px 0 var(--edge);
+  /* The header's 15 px margin, which this one's collapses into, and the 5 px more above the notice */
+  margin-top: 20px;
+}
+
+/* A notice over a row: the space Fluent's 40 px rows leave under their 26 px fields, filled with the card (alerts.css) */
+:where(:root[data-skin='fluent']) .shell .page-inner .alert:has(+ .row) {
+  --margin-below: 7px;
+  --down: 7px;
+  margin-bottom: 7px;
 }
 
 /* A notice under a row: Fluent's 5 px row padding above it, filled with the card */

@@ -31,6 +31,18 @@
   border-radius: 4px;
 }
 
+/* A notice first under its group's header: as far below the header's line as it is above a row's control under it
+   (owner, 2026-12-12); Fluent's on a card, fluent/cards.css */
+.shell .grp + .alert {
+  margin-top: 10px;
+}
+
+/* A notice over a row: as far from its control as one row's control is from the next, the space a row leaves under
+   its control (owner, 2026-12-12) */
+.shell .alert:has(+ .row) {
+  margin-bottom: 5px;
+}
+
 /* A notice under a row: as far from it as the next row's control would be, the row's own padding again (owner, 2026-12-12) */
 .shell .row + .alert {
   margin-top: 4px;

@@ -130,16 +130,20 @@ export function KeyboardPage({
       </Row>
       {/* Held inputs' repeats (key.repeat.every, key.zoom.repeat.every, joystick.repeat.*) are input.properties' only,
           their defaults Windows' keyboard repeat (owner, 2026-12-12). The bindings below are the profile's (owner, 2026-12-11) */}
-      <ProfileControls data={data} save={save} error={errors['input.profile']} />
       {/* A profile that binds Cursor is a cursor mode's, told by its binding, not its name (owner, 2026-12-12) */}
-      {cursorProfile && (
-        <Message
-          tone="info"
-          head="Used while the game's cursor is on."
-          text="These bindings are added to the game's profile and win where both bind the same input. The game doesn't get any input from either profile."
-          testId="cursor-profile"
-        />
-      )}
+      <ProfileControls
+        data={data}
+        save={save}
+        error={errors['input.profile']}
+        notice={cursorProfile && (
+          <Message
+            tone="info"
+            head="Used while the game's cursor is on."
+            text="These bindings are added to the game's profile and win where both bind the same input. The game doesn't get any input from either profile."
+            testId="cursor-profile"
+          />
+        )}
+      />
       {keyGroups().filter(([group]) => group !== CURSOR_GROUP || cursorProfile).map(([group, actions, note]) => (
         <div key={group}>
           <Group title={group} note={note} />

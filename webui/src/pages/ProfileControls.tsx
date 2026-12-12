@@ -8,11 +8,13 @@ import { ReconnectIcon } from '../shell/icons'
 import { CopyIcon, EraserIcon, PencilIcon, TrashIcon } from '../shell/lucideIcons'
 
 /** The profile's name and its deck. Renaming, a field of the list's own look takes its place, the name selected. */
-export function ProfileControls({ data, save, error }: {
+export function ProfileControls({ data, save, error, notice }: {
   data: ControlsData
   save: (changes: Record<string, string>) => Promise<boolean>
   /** Why the app refused the last choice, copy, rename, or delete. */
   error?: string
+  /** A notice about the chosen profile, first in the section (owner, 2026-12-12). */
+  notice?: ReactNode
 }) {
   const profile = data.profile ?? 'Default'
   const held = data.held === true
@@ -38,6 +40,7 @@ export function ProfileControls({ data, save, error }: {
   return (
     <>
       <Group title="Bindings" />
+      {notice}
       <Row label="Profile" title={held ? 'Another app chose this profile' : undefined}>
         {renaming ? (
           // Esc leaves the name as it was; a name left as it was ends the renaming, as one saved does.
