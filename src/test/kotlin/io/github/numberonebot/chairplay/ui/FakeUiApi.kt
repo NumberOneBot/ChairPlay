@@ -16,7 +16,13 @@ internal class FakeUiApi : UiApi {
         lock.notifyAll()
     }
 
-    override fun state(): Map<String, Any?> = synchronized(lock) { linkedMapOf("version" to version, "phase" to phase) }
+    /** Thrown by [state] when set: a state the app cannot build. */
+    @Volatile var stateFailure: Throwable? = null
+
+    override fun state(): Map<String, Any?> = synchronized(lock) {
+        stateFailure?.let { throw it }
+        linkedMapOf("version" to version, "phase" to phase)
+    }
     override fun settings(): Map<String, Any?> = mapOf("values" to emptyMap<String, String>())
     override fun saveSettings(changes: Map<String, String>): SaveResult {
         if (changes["window.width"] == "x") return SaveResult(mapOf("window.width" to "bad"), emptyMap())
