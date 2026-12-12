@@ -2,12 +2,15 @@ package io.github.numberonebot.chairplay.input
 
 import io.github.numberonebot.chairplay.phone.KnobInput
 import org.lwjgl.glfw.GLFW.GLFW_GAMEPAD_BUTTON_A
+import org.lwjgl.glfw.GLFW.GLFW_GAMEPAD_BUTTON_RIGHT_BUMPER
 import org.lwjgl.glfw.GLFW.GLFW_GAMEPAD_BUTTON_START
 import org.lwjgl.glfw.GLFW.GLFW_KEY_BACKSPACE
 import org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER
 import org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE
 import org.lwjgl.glfw.GLFW.GLFW_KEY_SPACE
 import org.lwjgl.glfw.GLFW.GLFW_KEY_Q
+import org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_4
+import org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_RIGHT
 import org.lwjgl.glfw.GLFW.GLFW_PRESS
 import org.lwjgl.glfw.GLFW.GLFW_RELEASE
 import org.lwjgl.glfw.GLFW.GLFW_REPEAT
@@ -29,6 +32,29 @@ class KeyControlsTest {
     @Test
     fun `an input bound to nothing does nothing`() {
         assertNull(KeyControls(config).input(JoyButton("g", 3), true))
+    }
+
+    // A mouse button in a ChairPlay window acts by its binding, as a key (owner, 2026-12-12): the back button goes back by
+    // default, the right one does nothing until bound.
+    @Test
+    fun `a window's mouse button acts by its binding`() {
+        val keys = KeyControls(window = true) { ControlsConfig.DEFAULT }
+        assertEquals(Control.Knob(KnobInput(back = true), false), keys.key(MouseButton.key(GLFW_MOUSE_BUTTON_4), GLFW_PRESS, 0))
+        assertEquals(Control.Knob(KnobInput(), false), keys.key(MouseButton.key(GLFW_MOUSE_BUTTON_4), GLFW_RELEASE, 0))
+        assertNull(keys.key(MouseButton.key(GLFW_MOUSE_BUTTON_RIGHT), GLFW_PRESS, 0))
+        val bound = KeyControls(window = true) { ControlsConfig(mapOf(MouseButton(GLFW_MOUSE_BUTTON_RIGHT) to ControlAction.HOME)) }
+        assertEquals(Control.Knob(KnobInput(home = true), false), bound.key(MouseButton.key(GLFW_MOUSE_BUTTON_RIGHT), GLFW_PRESS, 0))
+    }
+
+    // The cockpit cursor is the game's hook's (owner, 2026-12-12): its inputs do nothing in ChairPlay.
+    @Test
+    fun `the cockpit cursor's inputs do nothing in ChairPlay`() {
+        val rb = PadButton(GLFW_GAMEPAD_BUTTON_RIGHT_BUMPER)
+        val keys = KeyControls(window = true) {
+            ControlsConfig(mapOf(rb to ControlAction.CURSOR, MouseButton(GLFW_MOUSE_BUTTON_RIGHT) to ControlAction.CURSOR_TAP))
+        }
+        assertNull(keys.input(rb, true))
+        assertNull(keys.key(MouseButton.key(GLFW_MOUSE_BUTTON_RIGHT), GLFW_PRESS, 0))
     }
 
     private val a = PadButton(GLFW_GAMEPAD_BUTTON_A)

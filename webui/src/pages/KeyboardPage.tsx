@@ -9,7 +9,7 @@ import type { KeyBindings } from '../shell/useKeyBindings'
 import { useInputWait } from './useInputWait'
 import { TextInputSettings } from './TextInputSettings'
 import { GlobalJoysticks, GlobalShortcuts } from './GlobalShortcuts'
-import { keyGroups } from './keyGroups'
+import { CURSOR_GROUP, keyGroups } from './keyGroups'
 import { WhenSupported } from '../i18n/platform'
 
 /**
@@ -73,6 +73,8 @@ export function KeyboardPage({
     />
   )
   const wheelOff = value('wheel.action') === 'none'
+  // A profile that binds Cursor is a cursor mode's, told by its binding, not its name (owner, 2026-12-12).
+  const cursorProfile = (data?.actions['key.cursor']?.keys.length ?? 0) > 0
 
   return (
     <div className="keyboard">
@@ -129,7 +131,16 @@ export function KeyboardPage({
       {/* Held inputs' repeats (key.repeat.every, key.zoom.repeat.every, joystick.repeat.*) are input.properties' only,
           their defaults Windows' keyboard repeat (owner, 2026-12-12). The bindings below are the profile's (owner, 2026-12-11) */}
       <ProfileControls data={data} save={save} error={errors['input.profile']} />
-      {keyGroups().map(([group, actions, note]) => (
+      {/* A profile that binds Cursor is a cursor mode's, told by its binding, not its name (owner, 2026-12-12) */}
+      {cursorProfile && (
+        <Message
+          tone="info"
+          head="This profile works the game's cursor."
+          text="While the cursor is on, the game gets none of the inputs bound here."
+          testId="cursor-profile"
+        />
+      )}
+      {keyGroups().filter(([group]) => group !== CURSOR_GROUP || cursorProfile).map(([group, actions, note]) => (
         <div key={group}>
           <Group title={group} note={note} />
           {actions.map(([key, label, title]) => {

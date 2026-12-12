@@ -11,8 +11,12 @@ New features and fixed bugs in ChairPlay.
 - **Always on top** for the controls window, in the Windows group of the Application page.
 - An app can send a mouse wheel's notches over a picture of CarPlay through its telemetry (`wheel_notches`), and ChairPlay turns the knob by them with the Input page's wheel settings; see [Integrations](docs/INTEGRATIONS.md#controls).
 
+- The mouse's right, middle, back, and forward buttons bind to actions on the Input page, as keys do, in ChairPlay's windows.
+- **Cockpit cursor** bindings for a game through ChairPlay Bridge: a profile that binds **Cursor on or off** also binds **Screen tap** and **Move** (a gamepad's stick whole), and the game gets none of its inputs while the cursor is on.
+
 ### Changed
 
+- The mouse's back button is Back's binding by default instead of a fixed Esc, so it can be bound elsewhere.
 - Uninstalling always deletes what ChairPlay makes again by itself: logs, caches, and the window's web profile. It asks only whether to delete settings, iPhone pairings, and MFi files.
 - Enter and Esc always select and go back in ChairPlay's windows, whatever the bindings say. Elsewhere they are keys as any other, bound to nothing by default: bound to Select and Back, they work CarPlay from a game with **Global keyboard shortcuts** on.
 - Num Enter is a key of its own again, bound to nothing by default.

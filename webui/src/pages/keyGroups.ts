@@ -5,6 +5,16 @@ import { t } from '../i18n/texts'
  * Made as the page renders, after the state named the system the texts are for.
  */
 export const keyGroups = (): [group: string, actions: [key: string, label: string, title?: string][], note?: string][] => [
+  // A game's, through ChairPlay Bridge: first, and only in a profile that binds Cursor (owner, 2026-12-12)
+  [
+    CURSOR_GROUP,
+    [
+      ['key.cursor', 'Cursor on or off', "Turn the cursor in the game's cab on or off"],
+      ['key.cursor.tap', 'Screen tap', 'Tap CarPlay under the cursor; hold and move to drag'],
+      ['key.cursor.move', 'Move', 'The stick that moves the cursor'],
+    ],
+    "A game's cursor in its cab, through ChairPlay Bridge",
+  ],
   [
     'CarPlay',
     [
@@ -67,3 +77,6 @@ export const keyGroups = (): [group: string, actions: [key: string, label: strin
     'Replace the bindings above while drive mode is on',
   ],
 ]
+
+/** The group of a game's cockpit cursor, shown only in a profile that binds Cursor. */
+export const CURSOR_GROUP = 'Cockpit cursor'

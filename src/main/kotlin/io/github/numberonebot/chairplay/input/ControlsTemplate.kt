@@ -12,7 +12,8 @@ internal val PROFILE_TEMPLATE: ConfigTemplate by lazy {
         "# ChairPlay key bindings of one input profile, chosen on the Input page. A line that starts with # is the\n" +
             "# default; remove the # and change the value to set your own. Settings other than the keys are in input.properties.\n" +
             CONTROLS_TEMPLATE.header.substringAfter("back.\n"),
-        CONTROLS_TEMPLATE.blocks.filter { block -> block.entries.all { (key) -> key.startsWith(ControlsConfig.KEY_PREFIX) } },
+        CONTROLS_TEMPLATE.blocks.filter { block -> block.entries.all { (key) -> key.startsWith(ControlsConfig.KEY_PREFIX) } } +
+            ControlAction.entries.filter { it.game }.map { SettingBlock(it.description, it.key to it.defaults) },
     )
 }
 
@@ -38,7 +39,7 @@ internal val CONTROLS_TEMPLATE: ConfigTemplate by lazy {
             "# A whole axis, without + or -, is for 'key.steering' only. An axis on 'key.throttle' or 'key.brake'\n" +
             "# presses the pedal as far as it is pushed; on any other action it presses past half its travel.\n" +
             "# The Input page in the settings writes these names for you.\n\n",
-        ControlAction.entries.map { SettingBlock(it.description, it.key to it.defaults) } + listOf(
+        ControlAction.entries.filter { !it.game }.map { SettingBlock(it.description, it.key to it.defaults) } + listOf(
             SettingBlock(
                 "The input profile in force while no other app holds one: 'Default' binds the keys above, another the\n" +
                     "keys in input.<name>.properties, the Input page's copies.",

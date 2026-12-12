@@ -36,6 +36,30 @@ describe('Input page', () => {
     await waitFor(() => expect(backend.controlsSaved).toEqual([{ 'key.siri': 'S, X' }]))
   })
 
+  // The mouse's buttons but the left one, which clicks the page (owner, 2026-12-12).
+  it.each([
+    [2, 'Mouse Right'],
+    [1, 'Mouse Middle'],
+    [3, 'Mouse Back'],
+    [4, 'Mouse Forward'],
+  ])('takes mouse button %s pressed on the page as %s', async (button, name) => {
+    const backend = new FakeBackend()
+    await inputPage(backend)
+    pressAdd('key.siri')
+    await screen.findByTestId('input-wait')
+    fireEvent.mouseDown(window, { button })
+    await waitFor(() => expect(backend.controlsSaved).toEqual([{ 'key.siri': `S, ${name}` }]))
+  })
+
+  it('leaves the left mouse button to the page while it waits', async () => {
+    const backend = new FakeBackend()
+    await inputPage(backend)
+    pressAdd('key.siri')
+    await screen.findByTestId('input-wait')
+    fireEvent.mouseDown(window, { button: 0 })
+    expect(backend.controlsSaved).toEqual([])
+  })
+
   it('cancels the app wait with Esc and saves nothing', async () => {
     const backend = new FakeBackend()
     const cancel = vi.spyOn(backend, 'cancelCapture')

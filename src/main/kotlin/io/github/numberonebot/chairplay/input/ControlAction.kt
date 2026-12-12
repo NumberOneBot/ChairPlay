@@ -5,11 +5,11 @@ package io.github.numberonebot.chairplay.input
  * the file leaves out gives up a default input the file binds to another action: the user's line always wins (owner,
  * 2026-11-29). A [drive] action
  * works only in drive mode and is bound apart from the others, so the arrows can tilt the knob and work the pedals; an
- * [analog] one takes only axes.
+ * [analog] one takes only axes. A [game] one is a game's through ChairPlay Bridge: bound in a profile, not in Default.
  */
 enum class ControlAction(
     val key: String, val defaults: String, val description: String,
-    val drive: Boolean = false, val analog: Boolean = false,
+    val drive: Boolean = false, val analog: Boolean = false, val game: Boolean = false,
 ) {
     KNOB_LEFT("key.knob.left", "Left, Pad Left", "tilt the knob left: focus moves left"),
     KNOB_RIGHT("key.knob.right", "Right, Pad Right", "tilt the knob right"),
@@ -18,7 +18,7 @@ enum class ControlAction(
     KNOB_NEXT("key.knob.next", "Tab", "turn the knob one step forward"),
     KNOB_PREVIOUS("key.knob.previous", "Shift+Tab", "turn the knob one step back"),
     SELECT("key.select", "Space, Pad A", "knob select"),
-    BACK("key.back", "Backspace, Pad B", "back"),
+    BACK("key.back", "Backspace, Pad B, Mouse Back", "back"),
     HOME("key.home", "Home", "CarPlay home screen"),
     MEDIA_PREVIOUS("key.media.previous", "MediaPrevious, F7", "previous track"),
     MEDIA_PLAY_PAUSE("key.media.playpause", "MediaPlayPause, F8", "play or pause"),
@@ -41,6 +41,10 @@ enum class ControlAction(
     GAUGES("key.gauges", "Shift+F10, Pad Back","switch the GPS car's gauges between large and small, and save it"),
     GAUGES_SHOW("key.gauges.show", "F10", "show or hide the GPS car's gauges"),
     CAR_SCREEN("key.car.screen", "", "switch a game's car display between CarPlay and the car's own screen"),
+    // A game's cockpit cursor, worked by the game's hook through ChairPlay Bridge, not by ChairPlay (owner, 2026-12-12).
+    CURSOR("key.cursor", "", "turn a game's cockpit cursor on and off", game = true),
+    CURSOR_TAP("key.cursor.tap", "", "tap CarPlay under a game's cockpit cursor; held while it moves, a drag", game = true),
+    CURSOR_MOVE("key.cursor.move", "", "move a game's cockpit cursor by a gamepad's stick (Pad LeftStick or Pad RightStick)", analog = true, game = true),
     THROTTLE("key.throttle", "Up, Pad RT", "accelerate the GPS car, in drive mode", drive = true),
     BRAKE("key.brake", "Down, Pad LT", "brake the GPS car, in drive mode", drive = true),
     STEER_LEFT("key.steer.left", "Left", "steer the GPS car left, in drive mode", drive = true),

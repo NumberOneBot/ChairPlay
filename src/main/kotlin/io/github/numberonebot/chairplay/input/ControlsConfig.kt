@@ -158,8 +158,8 @@ class ControlsConfig(
                     val binding = InputNames.parse(name) ?: throw IllegalArgumentException(
                         "$FILE: ${action.key} = $value: \"$name\" is not an input; use a name such as F5, Ctrl+S, #290 or Pad A",
                     )
-                    val axis = binding is PadAxis || binding is JoyAxis
-                    val whole = (binding as? PadAxis)?.sign == 0 || (binding as? JoyAxis)?.sign == 0
+                    val axis = binding is PadAxis || binding is JoyAxis || binding is PadStick
+                    val whole = (binding as? PadAxis)?.sign == 0 || (binding as? JoyAxis)?.sign == 0 || binding is PadStick
                     if (action.analog && !axis || whole && !action.analog) throw IllegalArgumentException(
                         "$FILE: ${action.key} = $value: $name " +
                             if (action.analog) "is not an axis; ${action.key} takes only an axis" else "is a whole axis; only an analog action takes one",

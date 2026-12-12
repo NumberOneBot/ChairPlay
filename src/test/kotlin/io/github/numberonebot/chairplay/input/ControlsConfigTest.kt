@@ -28,7 +28,7 @@ class ControlsConfigTest {
         val loaded = ControlsConfig.load(dir)
 
         val text = Files.readString(dir.resolve(ControlsConfig.FILE))
-        for (action in ControlAction.entries) assertTrue("${action.key} missing", "\n#${action.key}=" in text)
+        for (action in ControlAction.entries.filter { !it.game }) assertTrue("${action.key} missing", "\n#${action.key}=" in text)
         assertEquals(emptyMap<String, String>(), plainOf(dir))
         assertEquals(ControlsConfig.DEFAULT.bindings, loaded.bindings)
         assertEquals(ControlsConfig.DEFAULT.bindings, ControlsConfig.load(dir).bindings)
@@ -255,6 +255,34 @@ class ControlsConfigTest {
         assertTrue(error?.message.orEmpty(), "key.steering" in error?.message.orEmpty())
         val sign0 = runCatching { ControlsConfig.load(dirWith("key.throttle = Pad LeftX")) }.exceptionOrNull()
         assertTrue(sign0?.message.orEmpty(), "key.throttle" in sign0?.message.orEmpty())
+    }
+
+    // A game's cockpit cursor (owner, 2026-12-12): its inputs come from a game's profile, none by default; Move takes a
+    // whole stick, both its axes in one input.
+    @Test
+    fun `the cockpit cursor's actions load from a game's profile`() {
+        val loaded = ControlsConfig.load(
+            dirWith("key.cursor = Mouse Right, Pad RB", "key.cursor.tap = Pad RS", "key.cursor.move = Pad RightStick"),
+        )
+
+        assertEquals(ControlAction.CURSOR, loaded.bindings[MouseButton(GLFW_MOUSE_BUTTON_RIGHT)])
+        assertEquals(ControlAction.CURSOR, loaded.bindings[PadButton(GLFW_GAMEPAD_BUTTON_RIGHT_BUMPER)])
+        assertEquals(ControlAction.CURSOR_TAP, loaded.bindings[PadButton(GLFW_GAMEPAD_BUTTON_RIGHT_THUMB)])
+        assertEquals(ControlAction.CURSOR_MOVE, loaded.bindings[PadStick(PadStick.RIGHT)])
+        assertTrue(runCatching { ControlsConfig.load(dirWith("key.cursor.move = Pad A")) }.isFailure)
+        assertTrue(runCatching { ControlsConfig.load(dirWith("key.select = Pad RightStick")) }.isFailure)
+        for (action in listOf(ControlAction.CURSOR, ControlAction.CURSOR_TAP, ControlAction.CURSOR_MOVE)) {
+            assertEquals(emptyList<String>(), ControlsConfig.DEFAULT.keys(action))
+        }
+    }
+
+    // A game's actions are a profile's, not Default's: input.properties leaves them out (owner, 2026-12-12).
+    @Test
+    fun `a game's actions are written in a profile's file, not in input_properties`() {
+        val keys = { template: io.github.numberonebot.chairplay.config.ConfigTemplate -> template.blocks.flatMap { it.entries.map { (key) -> key } } }
+        assertTrue("key.cursor" !in keys(CONTROLS_TEMPLATE))
+        assertTrue(listOf("key.cursor", "key.cursor.tap", "key.cursor.move").all { it in keys(PROFILE_TEMPLATE) })
+        assertTrue("key.select" in keys(PROFILE_TEMPLATE))
     }
 
     @Test
