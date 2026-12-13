@@ -9,7 +9,7 @@ export const keyGroups = (): [group: string, actions: [key: string, label: strin
   [
     CURSOR_GROUP,
     [
-      ['key.cursor', 'Cursor on or off', 'Turn the cursor over CarPlay on or off'],
+      ['key.cursor', 'Cursor', 'Turn the cursor over CarPlay on or off'],
       ['key.cursor.tap', 'Screen tap', 'Tap CarPlay under the cursor; hold and move to drag'],
       ['key.cursor.move', 'Move', 'The stick that moves the cursor'],
     ],

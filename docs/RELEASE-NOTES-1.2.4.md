@@ -5,7 +5,7 @@ This update adds 3D audio for headphones, cursor bindings, and input profiles, l
 ## What's changed
 
 - **3D audio.** With headphones and an app that sends the player's head through ChairPlay's telemetry, the music plays from the car's door speakers round you as you turn and lean, and from outside the car when you lean out of its window. Its binding on the Input page turns it on and off.
-- **Cursor bindings.** An input profile binds **Cursor on or off**, **Screen tap**, and **Move** (a gamepad's stick) for an app that shows a cursor over CarPlay's picture. While the cursor is on, its bindings work over the app's own profile.
+- **Cursor bindings.** An input profile binds **Cursor**, **Screen tap**, and **Move** (a gamepad's stick) for an app that shows a cursor over CarPlay's picture. While the cursor is on, its bindings work over the app's own profile.
 - **On the shared picture.** The volume and the brightness show as a pill or a notch over the picture shared with another app for 2 s as they change; **Brightness up** and **Brightness down** bindings darken CarPlay there. It says Shutting down while ChairPlay closes, and the app can start the iPhone's music as its car is switched on.
 - **Input profiles.** The Input page keeps several sets of bindings, chosen under **Bindings**, where they are copied, renamed, and deleted; the mouse and the other settings stay the same for all. Another app can switch to one of them while it runs, for example its own while you drive, and the one chosen comes back after.
 - **Clear all** on the Keyboard page removes every key, gamepad, and wheel binding but the media keys.

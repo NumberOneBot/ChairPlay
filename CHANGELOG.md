@@ -14,7 +14,7 @@ New features and fixed bugs in ChairPlay.
 - An app can send a mouse wheel's notches over a picture of CarPlay through its telemetry (`wheel_notches`), and ChairPlay turns the knob by them with the Input page's wheel settings; see [Integrations](docs/INTEGRATIONS.md#controls).
 
 - The mouse's right, middle, back, and forward buttons bind to actions on the Input page, as keys do, in ChairPlay's windows, and the back and forward buttons in other apps too with **Global keyboard shortcuts** on.
-- **Cursor** bindings for an app that shows a cursor over CarPlay's picture: a profile that binds **Cursor on or off** also binds **Screen tap** and **Move** (a gamepad's stick whole). While the cursor is on it works over the app's profile, its own bindings first; an app names such a profile in its telemetry's `profile_over`.
+- **Cursor** bindings for an app that shows a cursor over CarPlay's picture: a profile that binds **Cursor** also binds **Screen tap** and **Move** (a gamepad's stick whole). While the cursor is on it works over the app's profile, its own bindings first; an app names such a profile in its telemetry's `profile_over`.
 - The volume and the brightness show as a bar over the picture shared with another app for 2 s after they change, as a pill or a notch on its top edge (**Overlay indicators** under **Integrations**).
 - The picture shared with another app says Shutting down while ChairPlay closes, instead of going to the car's own screen at once.
 - An app can start the iPhone's music as its car is switched on, through its telemetry (bit 16); see [Integrations](docs/INTEGRATIONS.md#pause).
