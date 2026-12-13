@@ -7,29 +7,30 @@ New features and fixed bugs in ChairPlay.
 ### Added
 
 - **Clear all** on the Keyboard page removes every key, gamepad, and wheel binding but the media keys.
-- **Input profiles**: sets of bindings, chosen under **Bindings** on the Input page, where they are copied, renamed, and deleted. Default's bindings stay in `input.properties`, every other profile's are in `input.<name>.properties`. Another app can hold one while it runs through its telemetry, with both global switches acting as on; see [Integrations](docs/INTEGRATIONS.md#input-profile).
+- **Input profiles**: sets of bindings, chosen under **Bindings** on the Input page, where they are copied, renamed, and deleted. Default's bindings stay in `input.properties`, every other profile's are in `input.<name>.properties`. Their names take up to 15 Latin letters, digits, spaces, hyphens, and underscores. Another app can hold one while it runs through its telemetry, with both global switches acting as on; see [Integrations](docs/INTEGRATIONS.md#input-profile).
 - **AltScreen window** and **Controls window** bindings on the Input page show or hide those windows.
 - The CarPlay window's title names the input profile in force when it isn't Default, and the window's and the tray icon's menus show each item's key.
 - **Always on top** for the controls window, in the Windows group of the Application page.
 - An app can send a mouse wheel's notches over a picture of CarPlay through its telemetry (`wheel_notches`), and ChairPlay turns the knob by them with the Input page's wheel settings; see [Integrations](docs/INTEGRATIONS.md#controls).
 
-- The mouse's right, middle, back, and forward buttons bind to actions on the Input page, as keys do, in ChairPlay's windows.
-- **Cockpit cursor** bindings for a game through ChairPlay Bridge: a profile that binds **Cursor on or off** also binds **Screen tap** and **Move** (a gamepad's stick whole). While the cursor is on it works over the game's profile, its own bindings first, and the game gets none of either profile's inputs; an app names such a profile in its telemetry's `profile_over`.
-- The volume and the brightness show as a bar over the picture shared with a game for 2 s after they change, as a pill or a notch on its top edge (**Overlay indicators** under **Integrations**).
-- A game's car screen showing CarPlay says Shutting down while ChairPlay closes, instead of going to the car's own screen at once.
+- The mouse's right, middle, back, and forward buttons bind to actions on the Input page, as keys do, in ChairPlay's windows, and the back and forward buttons in other apps too with **Global keyboard shortcuts** on.
+- **Cursor** bindings for an app that shows a cursor over CarPlay's picture: a profile that binds **Cursor on or off** also binds **Screen tap** and **Move** (a gamepad's stick whole). While the cursor is on it works over the app's profile, its own bindings first; an app names such a profile in its telemetry's `profile_over`.
+- The volume and the brightness show as a bar over the picture shared with another app for 2 s after they change, as a pill or a notch on its top edge (**Overlay indicators** under **Integrations**).
+- The picture shared with another app says Shutting down while ChairPlay closes, instead of going to the car's own screen at once.
 - An app can start the iPhone's music as its car is switched on, through its telemetry (bit 16); see [Integrations](docs/INTEGRATIONS.md#pause).
-- **Brightness up** and **Brightness down** bindings: ChairPlay darkens the picture it shares with a game, at the brightness an app such as ChairPlay Bridge keeps for that game; see [Integrations](docs/INTEGRATIONS.md#screen-brightness).
-- **3D audio** for headphones: with an app that sends the player's head through its telemetry, such as ChairPlay Bridge with Euro Truck Simulator 2, the music sounds from the car's door speakers round the player as the head turns and leans, and from outside the cab when it leans out of the window. Its binding on the Input page turns it on and off, shown over the game's screen as the volume is; see [Integrations](docs/INTEGRATIONS.md#the-players-head).
+- **Brightness up** and **Brightness down** bindings: ChairPlay darkens the picture it shares with another app, at the brightness that app keeps for it; see [Integrations](docs/INTEGRATIONS.md#screen-brightness).
+- **3D audio** for headphones: with an app that sends the player's head through its telemetry, the music sounds from the car's door speakers round the player as the head turns and leans, and from outside the car when it leans out of the window. Its binding on the Input page turns it on and off, shown over the shared picture as the volume is; see [Integrations](docs/INTEGRATIONS.md#the-players-head).
 
 ### Changed
 
 - The mouse's back button is Back's binding by default instead of a fixed Esc, so it can be bound elsewhere.
 - Uninstalling always deletes what ChairPlay makes again by itself: logs, caches, and the window's web profile. It asks only whether to delete settings, iPhone pairings, and MFi files.
-- Enter and Esc always select and go back in ChairPlay's windows, whatever the bindings say. Elsewhere they are keys as any other, bound to nothing by default: bound to Select and Back, they work CarPlay from a game with **Global keyboard shortcuts** on.
+- Enter and Esc always select and go back in ChairPlay's windows, whatever the bindings say. Elsewhere they are keys as any other, bound to nothing by default: bound to Select and Back, they work CarPlay from another app with **Global keyboard shortcuts** on.
 - Num Enter is a key of its own again, bound to nothing by default.
-- Back on the CarPlay home screen stays in CarPlay, so pressing it again and again to leave a menu no longer opens the settings or a game's car screen; **Back button leaves CarPlay** under **Car button** on the CarPlay page brings the old way back. The car button works as before.
+- Back on the CarPlay home screen stays in CarPlay, so pressing it again and again to leave a menu no longer opens the settings or the car's own screen; **Back button leaves CarPlay** under **Car button** on the CarPlay page brings the old way back. The car button works as before.
 - Settings (F1) acts from another app as any other action, with **Global keyboard shortcuts** or **Global controllers** on.
 - A setting ChairPlay doesn't know in `input.properties` is ignored, with a warning in the log, instead of stopping the start.
+- Switching between the settings and CarPlay is instant, without the fade.
 
 ### Removed
 
@@ -39,7 +40,9 @@ New features and fixed bugs in ChairPlay.
 ### Fixed
 
 - Music from SoundCloud stayed silent at times: ChairPlay turned its stream down when the app marked it as spoken audio.
-- A game's car display that arrived while CarPlay was connecting reached the iPhone, but the CarPlay window and its title kept the Display page's size.
+- A car display from another app that arrived while CarPlay was connecting reached the iPhone, but the CarPlay window and its title kept the Display page's size.
+- The settings' first opening flashed false warnings or the waiting screen for a moment.
+- ChairPlay's windows flashed a wrong ground as they opened.
 
 ## 1.2.3 - 2026-12-10
 
