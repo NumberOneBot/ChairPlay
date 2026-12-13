@@ -19,7 +19,7 @@ New features and fixed bugs in ChairPlay.
 - The picture shared with another app says Shutting down while ChairPlay closes, instead of going to the car's own screen at once.
 - An app can start the iPhone's music as its car is switched on, through its telemetry (bit 16); see [Integrations](docs/INTEGRATIONS.md#pause).
 - **Brightness up** and **Brightness down** bindings: ChairPlay darkens the picture it shares with another app, at the brightness that app keeps for it; see [Integrations](docs/INTEGRATIONS.md#screen-brightness).
-- **3D audio** for headphones: with an app that sends the player's head through its telemetry, the music sounds from the car's door speakers round the player as the head turns and leans, and from outside the car when it leans out of the window. Its binding on the Input page turns it on and off, shown over the shared picture as the volume is; see [Integrations](docs/INTEGRATIONS.md#the-players-head).
+- **Binaural 3D** audio for headphones: with an app that sends the player's head through its telemetry, the music sounds from the car's door speakers round the player as the head turns and leans, and from outside the car when it leans out of the window. Its binding on the Input page turns it on and off, shown over the shared picture as the volume is; see [Integrations](docs/INTEGRATIONS.md#the-players-head).
 
 ### Changed
 

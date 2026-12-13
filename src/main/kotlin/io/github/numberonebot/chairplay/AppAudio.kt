@@ -167,7 +167,7 @@ internal class AppAudio(dir: Path, config: DesktopConfig, private val window: Vi
             headAlways.set(it.headAlways)
             // The pill shows the switch from the key or from Bridge's page, on the game screens.
             if (headOnNow.getAndSet(it.head) != it.head) osd.head(it.head)
-            log("3D audio ${if (it.head) "on" else "off"}, cab speakers at rest ${if (it.headAlways) "on" else "off"}")
+            log("Binaural 3D ${if (it.head) "on" else "off"}, cab speakers at rest ${if (it.headAlways) "on" else "off"}")
         }
         if (saved.keys.any { it.startsWith("display.") || it.startsWith("bridge.") }) {
             runCatching { config.now() }.onSuccess { now ->

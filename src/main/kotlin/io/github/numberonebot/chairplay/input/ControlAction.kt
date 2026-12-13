@@ -45,7 +45,7 @@ enum class ControlAction(
     GAUGES("key.gauges", "Shift+F10, Pad Back","switch the GPS car's gauges between large and small, and save it"),
     GAUGES_SHOW("key.gauges.show", "F10", "show or hide the GPS car's gauges"),
     CAR_SCREEN("key.car.screen", "", "switch a game's car display between CarPlay and the car's own screen"),
-    HEAD("key.head", "", "turn 3D audio on or off (audio.head) and save it"),
+    HEAD("key.head", "", "turn Binaural 3D on or off (audio.head) and save it"),
     // A game's cockpit cursor, worked by the game's hook through ChairPlay Bridge, not by ChairPlay (owner, 2026-12-12).
     CURSOR("key.cursor", "", "turn a game's cockpit cursor on and off", game = true),
     CURSOR_TAP("key.cursor.tap", "", "tap CarPlay under a game's cockpit cursor; held while it moves, a drag", game = true),

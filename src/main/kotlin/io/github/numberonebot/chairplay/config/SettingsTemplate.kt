@@ -83,7 +83,7 @@ private val SETTING_BLOCKS = listOf(
     ),
     SettingBlock(
         "Music playback: 'buffered' (AAC and APAC when available) or 'standard'. Reconnect to apply.\n" +
-            "audio.head: 3D audio, the music in the cab around a game's head while it sends one; audio.head.always:\n" +
+            "audio.head: Binaural 3D, the music in the cab around a game's head while it sends one; audio.head.always:\n" +
             "the cab's speakers at rest too, as you look ahead.",
         "audio.music.mode" to "buffered", "audio.head" to "true", "audio.head.always" to "true",
     ),
