@@ -16,8 +16,8 @@ class HeadStageTest {
     private fun tone(frames: Int) = ShortArray(2 * frames) { (8000 * sin(2 * PI * 440 * (it / 2) / 48_000)).toInt().toShort() }
 
     @Test
-    fun `16-bit stereo passes as sent at rest and turns with the head`() {
-        var scene: HeadScene? = HeadScene(HeadPose.REST, null)
+    fun `16-bit stereo passes as sent with no head and turns with the head`() {
+        var scene: HeadScene? = null
         val stage = HeadStage(48_000, 2) { scene }
         val sent = tone(4096)
         val atRest = sent.copyOf().also { block -> repeat(4) { stage.apply(block) } }

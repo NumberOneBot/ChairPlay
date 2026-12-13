@@ -3,21 +3,20 @@ package io.github.numberonebot.chairplay.media.head
 import io.github.numberonebot.chairplay.bridge.HeadPose
 import io.github.numberonebot.chairplay.bridge.HeadScene
 import kotlin.math.abs
-import kotlin.math.acos
 import kotlin.math.asin
-import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
- * The music's head stage, the last step before the sound device: stereo 16-bit PCM changed in place by how the player's
- * head moved from its rest pose (owner, 2026-12-09). At rest, with no head, or a mono stream, the sound is left as it
- * came, bit for bit. Otherwise each speaker reaches each ear by [HeadGeometry]'s paths: delayed and scaled by its way's
- * change from rest, and filtered by the change of the ear's HRTF from the ear's own speaker at rest, as a minimum-phase
- * relative filter ([MinimumPhase]); the cab's equalizer joins that filter for a way out by a window. Dry: no room
- * sound (owner, 2026-12-09). A new pose crossfades from the old one over
- * the block, so a turn never clicks; the stage adds no latency of its own.
+ * The music's head stage, the last step before the sound device: stereo 16-bit PCM changed in place by where the
+ * player's head is in the cab (owner, 2026-12-09). With no head, or a mono stream, the sound is left as it came, bit for
+ * bit. Otherwise each speaker reaches each ear by [HeadGeometry]'s paths, at rest too (owner, 2026-12-13: the scene is
+ * always the speakers in the box): delayed and scaled by its way's change from the head's default place, and filtered by
+ * the change of the ear's HRTF from the ear's own speaker at rest, as a minimum-phase relative filter ([MinimumPhase]),
+ * with the rest's correction ([RestEqualizer]); the cab's equalizer joins that filter for a way out by a window. Dry: no
+ * room sound (owner, 2026-12-09). A new pose crossfades from the old one over the block, so a turn never clicks; the
+ * stage adds no latency of its own.
  */
 internal class HeadRenderer(private val sampleRate: Int, private val table: HrtfTable = HrtfTable.KEMAR) {
     private class Tap(val channel: Int, val gain: Float, val delay: Double)
@@ -38,13 +37,13 @@ internal class HeadRenderer(private val sampleRate: Int, private val table: Hrtf
      * a way or a rest place turns over [DEGREES], or the head moves over [METERS] (owner, 2026-12-13: a game's head never
      * stays still, and each new design costs as much as the block's sound).
      */
-    private class Design(val scene: HeadScene, val always: Boolean, val rest: List<Direction>, val paths: List<SoundPath>) {
+    private class Design(val scene: HeadScene, val rest: List<Direction>, val paths: List<SoundPath>) {
         private val directions get() = rest + paths.map { it.direction }
 
         fun near(o: Design): Boolean {
             val a = scene.pose
             val b = o.scene.pose
-            return always == o.always && scene.cab == o.scene.cab && paths.size == o.paths.size &&
+            return scene.cab == o.scene.cab && paths.size == o.paths.size &&
                 paths.map { it.eq != null } == o.paths.map { it.eq != null } &&
                 hypot(hypot(a.x - b.x, a.y - b.y), a.z - b.z) <= METERS &&
                 directions.zip(o.directions).all { (p, q) -> abs(turn(p.azimuth - q.azimuth)) <= DEGREES && abs(p.elevation - q.elevation) <= DEGREES }
@@ -52,15 +51,13 @@ internal class HeadRenderer(private val sampleRate: Int, private val table: Hrtf
 
         private fun turn(degrees: Double) = (degrees + 540.0) % 360.0 - 180.0
     }
-    private val seats = HeadSeat()
     /** The rest's correction ([RestEqualizer]) and the rest it was made for. */
     private var restEq: Pair<Design, Array<DoubleArray>>? = null
 
-    /** The rest's correction for [design] seated at [seat], made again as the rest moves; none unless the speakers sound at rest. */
-    private fun equalizer(design: Design, seat: HeadPose): Array<DoubleArray>? {
-        if (!design.always) return null
+    /** The rest's correction for [design]'s cab: the head at its default place, made again when the cab changes. */
+    private fun equalizer(design: Design): Array<DoubleArray> {
         val cab = design.scene.cab
-        val rest = Design(design.scene.copy(pose = seat), true, design.rest, HeadGeometry.paths(seat, cab, seat))
+        val rest = Design(design.scene.copy(pose = HeadPose.REST), design.rest, HeadGeometry.paths(HeadPose.REST, cab))
         restEq?.let { (made, eq) -> if (made.near(rest)) return eq }
         val eq = RestEqualizer.correction(impulses(routes(rest, null), 2 * (BINS - 1)), BINS, sampleRate)
         restEq = rest to eq
@@ -85,24 +82,17 @@ internal class HeadRenderer(private val sampleRate: Int, private val table: Hrtf
         return out
     }
 
-    /**
-     * Changes the first [length] bytes of [pcm] (interleaved, [channels] of them) for [scene]; null: no head. Its [HeadScene.always]:
-     * the speakers heard by both ears even at rest, the music out of the head (owner, 2026-12-13); else at the seat the
-     * sound is as sent.
-     */
+    /** Changes the first [length] bytes of [pcm] (interleaved, [channels] of them) for [scene]; null: no head. */
     fun process(pcm: ByteArray, length: Int, channels: Int, scene: HeadScene?) {
-        val always = scene?.always ?: false
         if (channels != 2) return
         val frames = length / 4
         if (frames == 0) return
         load(pcm, frames)
-        val seat = scene?.let { seats.update(it.pose, frames.toDouble() / sampleRate) }
-        val design = if (scene == null || seat == null || (!always && seats.rests(scene.pose, seat))) null else
-            Design(scene, always, HeadGeometry.restDirections(scene.cab, seat), HeadGeometry.paths(scene.pose, scene.cab, seat))
+        val design = scene?.let { Design(it, HeadGeometry.restDirections(it.cab), HeadGeometry.paths(it.pose, it.cab)) }
         val routes = when {
             design == null -> null
             designed?.near(design) == true -> current
-            else -> routes(design, equalizer(design, seat!!))
+            else -> routes(design, equalizer(design))
         }
         if (routes !== current || design == null) designed = design
         val old = current
@@ -167,48 +157,31 @@ internal class HeadRenderer(private val sampleRate: Int, private val table: Hrtf
     }
 
     /**
-     * The routes for [design]'s head at its seat: each path's taps (its delays from the shortest way, when shorter than at
-     * rest) and filters. Each ear's filter is the change of its HRTF from its own speaker at rest. Each ear hears a path
-     * by its share of the pan, which gives a speaker at its rest place to its own ear alone, so the rest stays bit for
-     * bit; as the path turns from there ([farEar]), or [always], the far ear comes in, up to its whole HRTF, behind the
-     * near one by the head's interaural delay (owner, 2026-12-13: turned away, the far ear heard nothing). [eq]: each
-     * ear's rest correction, dB a bin, joined to all its filters.
+     * The routes for [design]'s head: each path's taps (its delays from the shortest way, when shorter than at rest) and
+     * filters. Each ear's filter is the change of its HRTF from its own speaker at rest; both ears hear every path, the
+     * far one behind the near one by the head's interaural delay (owner, 2026-12-13: turned away, the far ear heard
+     * nothing). [eq]: each ear's rest correction, dB a bin, joined to all its filters.
      */
     private fun routes(design: Design, eq: Array<DoubleArray>?): List<Route> {
-        val (always, rest, paths) = Triple(design.always, design.rest, design.paths)
+        val (rest, paths) = design.rest to design.paths
         // The left ear's own speaker is the left one; the right ear hears from an azimuth as the left ear from its mirror.
         val reference = listOf(rest[0].azimuth to rest[0].elevation, -rest[1].azimuth to rest[1].elevation)
             .map { (az, el) -> DoubleArray(BINS) { table.leftLevel(az, el, hz(it)) } }
         val earliest = minOf(0.0, paths.flatMap { it.feeds }.minOf { it.extraMeters })
         return paths.flatMap { path ->
-            val far = if (always) 1.0 else farEar(path)
-            val edge = minOf(sin(Math.toRadians(HeadGeometry.SPEAKER_DEGREES)), path.rest?.lateral?.let(::abs) ?: 1.0)
-            val (panLeft, panRight) = HeadGeometry.earShares(path.lateral, edge)
-            val left = filter(path, path.azimuth, reference[0], path.weight * (panLeft + (1 - panLeft) * far), eq?.get(0))
-            val right = filter(path, -path.azimuth, reference[1], path.weight * (panRight + (1 - panRight) * far), eq?.get(1))
+            val left = filter(path, path.azimuth, reference[0], path.weight, eq?.get(0))
+            val right = filter(path, -path.azimuth, reference[1], path.weight, eq?.get(1))
             fun taps(extra: Double) = path.feeds.map { f ->
                 val delay = ((f.extraMeters - earliest) / SOUND_SPEED * sampleRate + extra).coerceIn(0.0, maxDelay.toDouble())
                 Tap(f.channel, f.gain.toFloat(), delay)
             }
-            val itd = far * interauralSeconds(path.lateral) * sampleRate
+            val itd = interauralSeconds(path.lateral) * sampleRate
             when {
                 itd < 0.01 -> listOf(Route(taps(0.0), left, right))
                 path.lateral < 0 -> listOf(Route(taps(0.0), left, null), Route(taps(itd), null, right)) // from the left
                 else -> listOf(Route(taps(itd), left, null), Route(taps(0.0), null, right))
             }
         }
-    }
-
-    /**
-     * How far the far ear hears [path], 0 to 1: 0 for a speaker at its rest place, rising as its direction turns from
-     * there to whole at [FAR_EAR_DEGREES]; a way out through the cab's wall is never a rest place.
-     */
-    private fun farEar(path: SoundPath): Double {
-        val rest = path.rest ?: return 1.0
-        val cos = cos(Math.toRadians(path.elevation)) * cos(Math.toRadians(rest.elevation)) * cos(Math.toRadians(path.azimuth - rest.azimuth)) +
-            sin(Math.toRadians(path.elevation)) * sin(Math.toRadians(rest.elevation))
-        val t = (Math.toDegrees(acos(cos.coerceIn(-1.0, 1.0))) / FAR_EAR_DEGREES).coerceIn(0.0, 1.0)
-        return t * t * (3 - 2 * t)
     }
 
     /** Woodworth's interaural delay for a sound [lateral] of the way to one side (its sine), s. */
@@ -245,8 +218,6 @@ internal class HeadRenderer(private val sampleRate: Int, private val table: Hrtf
         /** How far a relative filter may cut or boost, dB: a measured notch's depth, and a near ear's gain. */
         private const val LEAST_DB = -40.0
         private const val MOST_DB = 15.0
-        /** How far a speaker's direction turns from its rest place before the far ear hears it whole, degrees. */
-        private const val FAR_EAR_DEGREES = 60.0
         /** Woodworth's head radius, m. */
         private const val HEAD_RADIUS = 0.0875
         /** A way's turn that makes the filters again, degrees, and the head's move, m: a degree's at a metre. */

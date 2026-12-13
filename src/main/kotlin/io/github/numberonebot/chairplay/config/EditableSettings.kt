@@ -124,7 +124,6 @@ object EditableSettings {
         "audio.duck.db" to Setting(Applies.NOW, check = ::checkDuckDecibels),
         "audio.duck.iphone" to switch(Applies.NOW),
         "audio.head" to switch(Applies.NOW),
-        "audio.head.always" to switch(Applies.NOW),
         // The next block of an alternate-stream sound plays so.
         "audio.alt.volume" to Setting(Applies.NOW) { checkWhole(it, 0..100, "a volume", "%") },
         // The data log opens as the app starts.

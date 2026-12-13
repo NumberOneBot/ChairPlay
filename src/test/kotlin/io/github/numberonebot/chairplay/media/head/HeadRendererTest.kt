@@ -57,30 +57,30 @@ class HeadRendererTest {
     }
 
     @Test
-    fun `at rest, with no head, or in mono the sound is the original bit for bit`() {
-        val r = HeadRenderer(rate)
-        for (scene in listOf(null, HeadScene(HeadPose.REST, windows), HeadScene(HeadPose.REST, null))) {
-            val original = pcm(block, noise(1), noise(2))
-            val played = original.copyOf()
-            r.process(played, played.size, 2, scene)
-            assertArrayEquals(original, played)
-        }
+    fun `with no head or in mono the sound is the original bit for bit`() {
+        val original = pcm(block, noise(1), noise(2))
+        val played = original.copyOf()
+        HeadRenderer(rate).process(played, played.size, 2, null)
+        assertArrayEquals(original, played)
         val mono = ByteArray(2048) { it.toByte() }
         HeadRenderer(rate).process(mono, mono.size, 1, scene(heading = 1.0))
         assertArrayEquals(ByteArray(2048) { it.toByte() }, mono)
     }
 
+    // Owner 2026-12-13: the scene is always the cab's speakers from the head's default place. A head held still
+    // elsewhere looking ahead (a camera outside, a seat moved in the game) keeps its distance's level: no seat is learned.
     @Test
-    fun `back at rest after a turn, the sound is the original again from the block after the crossfade`() {
+    fun `a head held still away from its default place keeps its level`() {
+        val behind = HeadScene(HeadPose(0.0, 0.0, 0.6, 0.0, 0.0, 0.0), windows)
+        // 375 Hz: 8 whole periods a block, so each block's level is the same while nothing changes.
+        val tone = { i: Int -> (8000 * sin(2 * PI * 375 * i / rate)).toInt() }
         val r = HeadRenderer(rate)
-        for (scene in listOf(scene(heading = 0.8), HeadScene(HeadPose.REST, windows))) {
-            val b = pcm(block, noise(3), noise(4))
-            r.process(b, b.size, 2, scene)
+        val levels = (0 until (8.0 * rate / block).toInt()).map { n ->
+            val b = pcm(block, { tone(n * block + it) }, { tone(n * block + it) })
+            r.process(b, b.size, 2, behind)
+            energy(b, 0) + energy(b, 1)
         }
-        val original = pcm(block, noise(5), noise(6))
-        val played = original.copyOf()
-        r.process(played, played.size, 2, HeadScene(HeadPose.REST, windows))
-        assertArrayEquals(original, played)
+        assertEquals(levels[2], levels.last(), levels[2] * 0.01)
     }
 
     @Test
@@ -199,7 +199,7 @@ class HeadRendererTest {
     // its bass a little warmer, and a loud track's peaks are rounded, never cut.
     @Test
     fun `at rest with the cab's speakers each ear is as loud as the music, its bass warmer, and loud bass never clips`() {
-        val rest = HeadScene(HeadPose.REST, windows, always = true)
+        val rest = HeadScene(HeadPose.REST, windows)
         val bass = sineThrough(100.0, 8000, rest).first
         val mid = sineThrough(2000.0, 8000, rest).first
         for (ear in 0..1) {

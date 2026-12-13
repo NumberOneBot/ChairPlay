@@ -4,18 +4,15 @@ import io.github.numberonebot.chairplay.bridge.CabBox
 import io.github.numberonebot.chairplay.bridge.CabinEq
 import io.github.numberonebot.chairplay.bridge.HeadPose
 import io.github.numberonebot.chairplay.bridge.HeadScene
-import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.random.Random
 
-/** The seat, the cab's door speakers, and the music out of the head at rest (owner, 2026-12-13). */
-class HeadSeatTest {
+/** The cab's door speakers, and the music out of the head at rest (owner, 2026-12-13). */
+class HeadCabTest {
     private val rate = 48_000
     private val block = 1024
     private val cab = CabBox(-0.44, 1.9, -1.0, 1.0, -1.5, 1.0, CabinEq(-4.0, -7.0, -15.0, 500.0, 4500.0))
-    // ETS2 looking ahead, the seat as the owner set it: 10 cm back, 8 mm down, 8° down.
-    private val seated = HeadPose(0.0, -0.008, 0.098, 0.0, -0.14, 0.0)
 
     private fun pcm(left: (Int) -> Int, right: (Int) -> Int) = ByteArray(4 * block).also { b ->
         for (i in 0 until block) {
@@ -38,15 +35,6 @@ class HeadSeatTest {
         return last
     }
 
-    @Test
-    fun `looking ahead from the game's seat, the music is as sent once the seat is taken`() {
-        val r = HeadRenderer(rate)
-        play(r, HeadScene(seated, cab), 8.0) { pcm(noise(1), noise(2)) }
-        val sent = pcm(noise(3), noise(4))
-        val played = sent.copyOf().also { r.process(it, it.size, 2, HeadScene(seated, cab)) }
-        assertArrayEquals(sent, played)
-    }
-
     // The speakers stand in the cab, not round the head: leaning to the driver's door brings it nearer and the far one
     // further off.
     @Test
@@ -65,7 +53,7 @@ class HeadSeatTest {
 
     @Test
     fun `out of the head, the far ear hears each speaker at rest too`() {
-        val left = play(HeadRenderer(rate), HeadScene(HeadPose.REST, cab, always = true), 0.1) { pcm(noise(6), { 0 }) }
+        val left = play(HeadRenderer(rate), HeadScene(HeadPose.REST, cab), 0.1) { pcm(noise(6), { 0 }) }
         assertTrue("right ${energy(left, 1)}, left ${energy(left, 0)}", energy(left, 1) > 0.01 * energy(left, 0))
     }
 }
