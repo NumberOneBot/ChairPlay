@@ -144,7 +144,7 @@ One app writes at a time. Two writers at once are not supported.
 |---:|---|---|---|
 | 0 | u32 | `magic` | `0x54435043` ("CPCT" in memory); 0 while no app has written |
 | 4 | u16 | `version` | 1 |
-| 6 | u16 | `size` | Bytes of defined fields: 232 in version 1 (96 before the pedals and the wheel, 108 before the top speed, 112 before the controls, 128 before the car's display, 140 before the display's options, 144 before the touch, 156 before the input profile, 188 before the mouse wheel, 192 before the profile over it, 224 before the brightness) |
+| 6 | u16 | `size` | Bytes of defined fields: 200 in version 1 (96 before the pedals and the wheel, 108 before the top speed, 112 before the controls, 128 before the car's display, 140 before the display's options, 144 before the touch, 156 before the input profile, 172 before the mouse wheel, 176 before the profile over it, 192 before the brightness) |
 | 8 | u32 | `seq` | Seqlock: odd while the app writes |
 | 12 | u32 | `counter` | The app adds one with each update; ChairPlay judges freshness by its changes, not by a clock |
 | 16 | u32 | `flags` | Bit 0 (1): `rpm` is given. Bit 1 (2): `gear` is given. Bit 2 (4): paused, for example in a menu or a replay. Bit 3 (8): `redline` is given. Bit 4 (16): `throttle` is given. Bit 5 (32): `brake` is given. Bit 6 (64): `steer_degrees` is given. Bit 7 (128): `top_speed` is given. Bit 8 (256): the position is given: `speed`, `heading`, `latitude`, and `longitude`. Bit 9 (512): the controls are given: `buttons` and the three steps. Bit 10 (1024): the car's display is given: `display_width`, `display_height`, `display_width_mm`, and `display_options`. Bit 11 (2048): the car's theme is given. Bit 12 (4096): the theme is dark, light without it; read only with bit 11. Bit 13 (8192): the touch is given: `touch_x`, `touch_y`, and `touch_down`. Bit 14 (16384): `speed` is given without a place, for the gauges; see [Gauges](#gauges). Bit 15 (32768): `profile` is given; see [Input profile](#input-profile). Bit 16 (65536): the car is switched on, for its music; see [Pause](#pause) |
@@ -171,12 +171,12 @@ One app writes at a time. Two writers at once are not supported.
 | 144 | f32 | `touch_x` | The finger's place across CarPlay's picture, 0 at its left edge to 1 at its right; see [Touch](#touch) |
 | 148 | f32 | `touch_y` | The finger's place down the picture, 0 at its top edge to 1 at its bottom |
 | 152 | u32 | `touch_down` | 1 while the finger is on the screen, 0 when it is lifted |
-| 156 | char[32] | `profile` | The input profile ChairPlay uses while the app sends it, UTF-8, zero-ended. Required with bit 15 |
-| 188 | i32 | `wheel_notches` | A mouse wheel's notches over a picture of CarPlay so far: add one for each notch down, take one for each notch up; read with bit 9; see [Controls](#controls) |
-| 192 | char[32] | `profile_over` | An input profile held over `profile`, its bindings first, UTF-8, zero-ended; read with bit 15; see [Input profile](#input-profile) |
-| 224 | u32 | `brightness` | The shared picture's brightness for ChairPlay to take, 1 to 100 percent, raised to `bridge.brightness.min`; see [Screen brightness](#screen-brightness) |
-| 228 | u32 | `brightness_seq` | Changes each time `brightness` is to be taken anew |
-| 232 | — | reserved | Write zero, up to byte 256 |
+| 156 | char[16] | `profile` | The input profile ChairPlay uses while the app sends it: Latin letters, digits, spaces, hyphens, and underscores, 15 at most, zero-ended. Required with bit 15 |
+| 172 | i32 | `wheel_notches` | A mouse wheel's notches over a picture of CarPlay so far: add one for each notch down, take one for each notch up; read with bit 9; see [Controls](#controls) |
+| 176 | char[16] | `profile_over` | An input profile held over `profile`, its bindings first, as `profile` is written; read with bit 15; see [Input profile](#input-profile) |
+| 192 | u32 | `brightness` | The shared picture's brightness for ChairPlay to take, 1 to 100 percent, raised to `bridge.brightness.min`; see [Screen brightness](#screen-brightness) |
+| 196 | u32 | `brightness_seq` | Changes each time `brightness` is to be taken anew |
+| 200 | — | reserved | Write zero, up to byte 256 |
 
 ### Writing
 
@@ -267,8 +267,8 @@ With bit 15, the app names one of ChairPlay's input profiles in `profile`, for e
 - Keep the bit and the name in every update while the profile should hold, for example while the player sits in a car.
 - The profile chosen on the Input page is in force again when a record comes without bit 15, when `counter` stops changing for 0.5 s, and when **Receive from other apps** is turned off.
 - A name no profile has changes nothing; case doesn't count. A profile is a file, `input.<name>.properties` in ChairPlay's folder, holding only `key.*` lines as `input.properties` does; an app may put its own there if none is.
-- ChairPlay reads the profile only in a record whose `size` is 188 or more.
-- `profile_over` names a second profile held over the first, for example a game's cockpit cursor's while it is on: ChairPlay works by both, the second's binding winning where both bind one input, and the Input page shows the second. Read with bit 15 in a record whose `size` is 224 or more.
+- ChairPlay reads the profile only in a record whose `size` is 172 or more.
+- `profile_over` names a second profile held over the first, for example a game's cockpit cursor's while it is on: ChairPlay works by both, the second's binding winning where both bind one input, and the Input page shows the second. Read with bit 15 in a record whose `size` is 192 or more.
 
 ### Screen brightness
 
@@ -277,7 +277,7 @@ ChairPlay darkens the picture it shares as a texture, for a game's screen that t
 - Put the value in `brightness` and change `brightness_seq` whenever ChairPlay should take it: once as the app starts, and when the player changes it in the app. ChairPlay takes the value once for each `brightness_seq`, so its bindings' changes hold until the next one.
 - ChairPlay gives the value it holds in the status file's `brightness`, for the app to keep.
 - The darkest it goes is `bridge.brightness.min` in ChairPlay's `settings.properties`, 50 % by default; a lower value is raised to it. The API's `GET settings` gives it, blank when the file leaves it at its default, for an app's own control to start at.
-- Without a record, or in a record whose `size` is below 232, the picture is at 100 %.
+- Without a record, or in a record whose `size` is below 200, the picture is at 100 %.
 - ChairPlay's window always shows the picture at full brightness.
 
 ### What ChairPlay does with the position
@@ -394,7 +394,7 @@ struct cpb_status {
 struct cpb_telemetry {
     uint32_t magic;             /*   0 */
     uint16_t version;           /*   4 */
-    uint16_t size;              /*   6: 232 */
+    uint16_t size;              /*   6: 200 */
     uint32_t seq;               /*   8 */
     uint32_t counter;           /*  12 */
     uint32_t flags;             /*  16 */
@@ -421,12 +421,12 @@ struct cpb_telemetry {
     float touch_x;              /* 144: the finger, 0 to 1 of CarPlay's picture from its left */
     float touch_y;              /* 148: 0 to 1 from its top */
     uint32_t touch_down;        /* 152: 1 while the finger is on the screen, 0 lifted */
-    char profile[32];           /* 156: the input profile held while given (flag bit 15), UTF-8, zero-ended */
-    int32_t wheel_notches;      /* 188: a mouse wheel's notches over CarPlay so far, + down */
-    char profile_over[32];      /* 192: a profile held over profile, its bindings first (bit 15) */
-    uint32_t brightness;        /* 224: the shared picture's brightness, 1 to 100 percent */
-    uint32_t brightness_seq;    /* 228: changed for ChairPlay to take brightness anew */
-    uint8_t reserved[24];       /* 232 */
+    char profile[16];           /* 156: the input profile held while given (flag bit 15), ASCII, zero-ended */
+    int32_t wheel_notches;      /* 172: a mouse wheel's notches over CarPlay so far, + down */
+    char profile_over[16];      /* 176: a profile held over profile, its bindings first (bit 15) */
+    uint32_t brightness;        /* 192: the shared picture's brightness, 1 to 100 percent */
+    uint32_t brightness_seq;    /* 196: changed for ChairPlay to take brightness anew */
+    uint8_t reserved[56];       /* 200 */
 };
 ```
 

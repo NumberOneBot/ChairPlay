@@ -92,19 +92,20 @@ data class TelemetryRecord(
         /** The record's size from which the touch is given. */
         private const val SIZE_WITH_TOUCH = 156
         private const val PROFILE = 156
-        private const val PROFILE_MAX = 32
+        /** A profile name's field: 15 Latin characters and the zero (InputProfiles.MAX, owner 2026-12-13). */
+        private const val PROFILE_MAX = 16
         /** The record's size from which the input profile is given. */
-        private const val SIZE_WITH_PROFILE = 188
-        private const val WHEEL_NOTCHES = 188
+        private const val SIZE_WITH_PROFILE = 172
+        private const val WHEEL_NOTCHES = 172
         /** The record's size from which a mouse wheel's notches are given. */
-        private const val SIZE_WITH_WHEEL = 192
-        private const val PROFILE_OVER = 192
+        private const val SIZE_WITH_WHEEL = 176
+        private const val PROFILE_OVER = 176
         /** The record's size from which a profile held over the first is given. */
-        private const val SIZE_WITH_OVER = 224
-        private const val BRIGHTNESS = 224
-        private const val BRIGHTNESS_SEQ = 228
+        private const val SIZE_WITH_OVER = 192
+        private const val BRIGHTNESS = 192
+        private const val BRIGHTNESS_SEQ = 196
         /** The record's size from which the brightness to take is given. */
-        private const val SIZE_WITH_BRIGHTNESS = 232
+        private const val SIZE_WITH_BRIGHTNESS = 200
         private const val FLAG_RPM = 1
         private const val FLAG_GEAR = 2
         private const val FLAG_PAUSED = 4

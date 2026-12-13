@@ -29,10 +29,11 @@ class InputProfilesTest {
     }
 
     @Test
-    fun `a name is 1 to 24 letters, digits, spaces, hyphens and underscores, not Default, not another's`() {
+    // Owner 2026-12-13: Latin only, 15 characters, so a name fits a 16-byte telemetry field with its zero.
+    fun `a name is 1 to 15 Latin letters, digits, spaces, hyphens and underscores, not Default, not another's`() {
         make("ETS2")
-        for (good in listOf("My wheel", "Евро-грузовик_2", "A")) assertNull(good, profiles.problem(good))
-        for (bad in listOf("", "   ", "a".repeat(25), "a/b", "a.b", "..", "Default", "default", "ets2")) assertNotNull(bad, profiles.problem(bad))
+        for (good in listOf("My wheel", "Euro-truck_2", "A", "a".repeat(15))) assertNull(good, profiles.problem(good))
+        for (bad in listOf("", "   ", "a".repeat(16), "Евро", "a/b", "a.b", "..", "Default", "default", "ets2")) assertNotNull(bad, profiles.problem(bad))
         assertNull("renaming to itself in another case", profiles.problem("ets2", except = "ETS2"))
     }
 
@@ -43,7 +44,7 @@ class InputProfilesTest {
         assertEquals("ETS2_3", profiles.copyName("ETS2"))
         assertEquals("ETS2_3", profiles.copyName("ETS2_2"))
         assertEquals("Default_2", profiles.copyName("Default"))
-        assertEquals(24, profiles.copyName("b".repeat(24)).length)
-        assertNull(profiles.problem(profiles.copyName("b".repeat(24))))
+        assertEquals(15, profiles.copyName("b".repeat(15)).length)
+        assertNull(profiles.problem(profiles.copyName("b".repeat(15))))
     }
 }

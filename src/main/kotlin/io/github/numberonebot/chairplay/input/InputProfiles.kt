@@ -32,7 +32,7 @@ class InputProfiles(private val dir: Path) {
         return when {
             trimmed.isEmpty() -> "Enter a name"
             trimmed.length > MAX -> "Use $MAX characters at most"
-            !NAME.matches(trimmed) -> "Use letters, digits, spaces, hyphens, and underscores"
+            !NAME.matches(trimmed) -> "Use Latin letters, digits, spaces, hyphens, and underscores"
             isDefault(trimmed) -> "Default is the profile in input.properties"
             find(trimmed)?.takeIf { !it.equals(except, ignoreCase = true) } != null -> "Another profile is named ${find(trimmed)}"
             else -> null
@@ -53,8 +53,9 @@ class InputProfiles(private val dir: Path) {
 
     companion object {
         const val DEFAULT = "Default"
-        const val MAX = 24
-        private val NAME = Regex("[\\p{L}\\p{N} _-]{1,$MAX}")
+        // Latin only and 15 at most, so a name fits the telemetry's 16-byte profile fields with its zero (owner, 2026-12-13).
+        const val MAX = 15
+        private val NAME = Regex("[A-Za-z0-9 _-]{1,$MAX}")
         private val FILE = Regex("input\\.(.+)\\.properties")
         private val NUMBERED = Regex("_\\d+$")
 
