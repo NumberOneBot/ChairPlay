@@ -26,7 +26,7 @@ New features and fixed bugs in ChairPlay.
 - Uninstalling always deletes what ChairPlay makes again by itself: logs, caches, and the window's web profile. It asks only whether to delete settings, iPhone pairings, and MFi files.
 - Enter and Esc always select and go back in ChairPlay's windows, whatever the bindings say. Elsewhere they are keys as any other, bound to nothing by default: bound to Select and Back, they work CarPlay from a game with **Global keyboard shortcuts** on.
 - Num Enter is a key of its own again, bound to nothing by default.
-- Back on the CarPlay home screen stays in CarPlay, so pressing it again and again to leave a menu no longer opens the settings or a game's car screen; **Back leaves CarPlay** on the CarPlay page brings the old way back. The car button works as before.
+- Back on the CarPlay home screen stays in CarPlay, so pressing it again and again to leave a menu no longer opens the settings or a game's car screen; **Back button leaves CarPlay** under **Car button** on the CarPlay page brings the old way back. The car button works as before.
 - Settings (F1) acts from another app as any other action, with **Global keyboard shortcuts** or **Global controllers** on.
 - A setting ChairPlay doesn't know in `input.properties` is ignored, with a warning in the log, instead of stopping the start.
 

@@ -191,10 +191,13 @@ export function CarPlayPage({ state, backend, settings }: { state: AppState; bac
           cornersFromGame,
         )}
       </Row>
-      <Row title="Show ChairPlay's button on the CarPlay home screen. It opens these settings, or a game's car screen">
+      {/* What leaves CarPlay for the settings or a game's car screen: the button, and Back on the home screen (owner,
+          2026-12-13). */}
+      <Group title="Car button" note="Opens the settings or a game's car screen" />
+      <Row label="Home screen" title="Show ChairPlay's button, the armchair, on the CarPlay home screen">
         {/* Blank in the file is on, as the app reads it. */}
         <Switch
-          label="Car button"
+          label="Show the car button"
           checked={settings.value('car.button') !== 'false'}
           onChange={(on) => settings.save({ 'car.button': String(on) })}
           testId="carplay-car-button"
@@ -205,12 +208,12 @@ export function CarPlayPage({ state, backend, settings }: { state: AppState; bac
       <Row
         title={
           settings.value('car.button') === 'false'
-            ? 'Turn on Car button first'
+            ? 'Turn on Show the car button first'
             : 'Let Back on the CarPlay home screen leave CarPlay, as the car button does'
         }
       >
         <Switch
-          label="Back leaves CarPlay"
+          label="Back button leaves CarPlay"
           checked={settings.value('car.button.back') === 'true'}
           disabled={settings.value('car.button') === 'false'}
           onChange={(on) => settings.save({ 'car.button.back': String(on) })}
