@@ -12,7 +12,7 @@ import kotlin.math.sin
  * The music's head stage, the last step before the sound device: stereo 16-bit PCM changed in place by where the
  * player's head is in the cab (owner, 2026-12-09). With no head, or a mono stream, the sound is left as it came, bit for
  * bit. Otherwise each speaker reaches each ear by [HeadGeometry]'s paths, at rest too (owner, 2026-12-13: the scene is
- * always the speakers in the box): delayed and scaled by its way's change from the head's default place, and filtered by
+ * always the speakers in the box): delayed and scaled by its way's change from the seat ([HeadSeat]), and filtered by
  * the change of the ear's HRTF from the ear's own speaker at rest, as a minimum-phase relative filter ([MinimumPhase]),
  * with the rest's correction ([RestEqualizer]); the cab's equalizer joins that filter for a way out by a window. Dry: no
  * room sound (owner, 2026-12-09). A new pose crossfades from the old one over the block, so a turn never clicks; the
@@ -51,13 +51,14 @@ internal class HeadRenderer(private val sampleRate: Int, private val table: Hrtf
 
         private fun turn(degrees: Double) = (degrees + 540.0) % 360.0 - 180.0
     }
+    private val seats = HeadSeat()
     /** The rest's correction ([RestEqualizer]) and the rest it was made for. */
     private var restEq: Pair<Design, Array<DoubleArray>>? = null
 
-    /** The rest's correction for [design]'s cab: the head at its default place, made again when the cab changes. */
-    private fun equalizer(design: Design): Array<DoubleArray> {
+    /** The rest's correction for [design] seated at [seat], made again as the rest moves. */
+    private fun equalizer(design: Design, seat: HeadPose): Array<DoubleArray> {
         val cab = design.scene.cab
-        val rest = Design(design.scene.copy(pose = HeadPose.REST), design.rest, HeadGeometry.paths(HeadPose.REST, cab))
+        val rest = Design(design.scene.copy(pose = seat), design.rest, HeadGeometry.paths(seat, cab, seat))
         restEq?.let { (made, eq) -> if (made.near(rest)) return eq }
         val eq = RestEqualizer.correction(impulses(routes(rest, null), 2 * (BINS - 1)), BINS, sampleRate)
         restEq = rest to eq
@@ -88,11 +89,12 @@ internal class HeadRenderer(private val sampleRate: Int, private val table: Hrtf
         val frames = length / 4
         if (frames == 0) return
         load(pcm, frames)
-        val design = scene?.let { Design(it, HeadGeometry.restDirections(it.cab), HeadGeometry.paths(it.pose, it.cab)) }
+        val seat = scene?.let { seats.update(it.pose, frames.toDouble() / sampleRate, HeadGeometry.inside(it.pose, it.cab)) }
+        val design = scene?.let { Design(it, HeadGeometry.restDirections(it.cab, seat!!), HeadGeometry.paths(it.pose, it.cab, seat)) }
         val routes = when {
             design == null -> null
             designed?.near(design) == true -> current
-            else -> routes(design, equalizer(design))
+            else -> routes(design, equalizer(design, seat!!))
         }
         if (routes !== current || design == null) designed = design
         val old = current

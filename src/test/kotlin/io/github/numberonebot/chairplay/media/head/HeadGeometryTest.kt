@@ -6,6 +6,7 @@ import io.github.numberonebot.chairplay.bridge.HeadPose
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.sqrt
 
 /** HeadGeometry: the cab's box, past any face of which the head is in the street (owner, 2026-12-13). */
 class HeadGeometryTest {
@@ -22,6 +23,21 @@ class HeadGeometryTest {
             Triple(0.0, 0.0, -1.6), Triple(0.0, 0.0, 1.1))) {
             assertEquals("past a face at $x $y $z", 1.0, street(x, y, z), 1e-9)
         }
+    }
+
+    /** Each speaker's feed out by the street times its way, over its way at rest: 1 where the level is 1/distance. */
+    private fun overDistance(z: Double): List<Double> {
+        val street = HeadGeometry.paths(HeadPose(0.0, 0.0, z, 0.0, 0.0, 0.0), cab).single { it.eq != null }
+        val rest = listOf(sqrt(0.25 + 0.55 * 0.55 + 0.35 * 0.35), sqrt(1.8 * 1.8 + 0.55 * 0.55 + 0.35 * 0.35))
+        return street.feeds.map { it.gain * (it.extraMeters + rest[it.channel]) / rest[it.channel] }
+    }
+
+    // Owner 2026-12-13: the cameras following the truck from afar (behind, above, cinematic) were too quiet; within 3 m
+    // of the cab the level is 1/distance as before, past it it falls 3 dB a doubling, not 6.
+    @Test
+    fun `past 3 m from the cab the street falls 3 dB a doubling`() {
+        for (g in overDistance(1.0 + 2.5)) assertEquals(1.0, g, 1e-9)
+        for (g in overDistance(1.0 + 12.0)) assertEquals(2.0, g, 1e-9)  // sqrt(12 / 3)
     }
 
     // As the game's own sound, the change is made within 5 cm of the face, not at once.

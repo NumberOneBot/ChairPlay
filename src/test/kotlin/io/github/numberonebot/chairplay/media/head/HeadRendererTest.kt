@@ -67,11 +67,11 @@ class HeadRendererTest {
         assertArrayEquals(ByteArray(2048) { it.toByte() }, mono)
     }
 
-    // Owner 2026-12-13: the scene is always the cab's speakers from the head's default place. A head held still
-    // elsewhere looking ahead (a camera outside, a seat moved in the game) keeps its distance's level: no seat is learned.
+    // Owner 2026-12-13: a game's camera outside the cab, held still looking ahead, keeps its distance's level: the seat
+    // is learned only inside the cab.
     @Test
-    fun `a head held still away from its default place keeps its level`() {
-        val behind = HeadScene(HeadPose(0.0, 0.0, 0.6, 0.0, 0.0, 0.0), windows)
+    fun `a camera held still outside the cab keeps its level`() {
+        val behind = HeadScene(HeadPose(0.0, 0.0, 3.0, 0.0, 0.0, 0.0), windows)
         // 375 Hz: 8 whole periods a block, so each block's level is the same while nothing changes.
         val tone = { i: Int -> (8000 * sin(2 * PI * 375 * i / rate)).toInt() }
         val r = HeadRenderer(rate)

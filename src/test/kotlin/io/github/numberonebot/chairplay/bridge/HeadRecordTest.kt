@@ -63,11 +63,18 @@ class HeadRecordTest {
         assertNull(TelemetryRecord.parse(record(box = cab.copy(eq = eq.copy(lowHz = 7000.0))))!!.cab)
     }
 
+    // Owner 2026-12-13: a game's camera is the head too, behind the car or 90 m off for a cinematic view.
+    @Test
+    fun `a head up to 1000 m off is given, further is not`() {
+        assertEquals(90.0, TelemetryRecord.parse(record().also { it.putFloat(208, 90f) })!!.head!!.z, 1e-6)
+        assertNull(TelemetryRecord.parse(record().also { it.putFloat(208, 1001f) })!!.head)
+    }
+
     @Test
     fun `a head not finite or far off, and a box that does not hold it, are not given`() {
         assertNull(TelemetryRecord.parse(record().also { it.putFloat(200, Float.NaN) })!!.head)
         assertNull(TelemetryRecord.parse(record().also { it.putFloat(212, Float.POSITIVE_INFINITY) })!!.head)
-        assertNull(TelemetryRecord.parse(record().also { it.putFloat(204, 5f) })!!.head)
+        assertNull(TelemetryRecord.parse(record().also { it.putFloat(204, 2000f) })!!.head)
         assertNull(TelemetryRecord.parse(record(box = cab.copy(left = 0.2)))!!.cab)
         assertNull(TelemetryRecord.parse(record(box = cab.copy(top = -0.5)))!!.cab)
         assertNull(TelemetryRecord.parse(record(box = cab.copy(front = 0.5)))!!.cab)

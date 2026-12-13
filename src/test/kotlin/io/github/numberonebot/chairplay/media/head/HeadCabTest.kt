@@ -51,6 +51,29 @@ class HeadCabTest {
         assertTrue("near $nearGain, far $farGain", nearGain > 1.05 && farGain < 0.95)
     }
 
+    // Owner 2026-12-13: looking ahead, ETS2's head sits 10 cm back and 8° down from its default place. The seat is
+    // learned there inside the cab (taken from the default place instead, the cab whistled and gurgled as the head
+    // moved); a camera outside, still and looking ahead, never moves it.
+    @Test
+    fun `the seat follows the head looking ahead inside the cab, never a camera outside`() {
+        val seated = HeadPose(0.0, -0.008, 0.098, 0.0, -0.14, 0.0)
+        val inCab = HeadSeat()
+        repeat(1500) { inCab.update(seated, 0.02, HeadGeometry.inside(seated, cab)) }  // 30 s, 15 of its time constants
+        assertTrue("seat ${inCab.seat}", kotlin.math.abs(inCab.seat.z - 0.098) < 0.001 && kotlin.math.abs(inCab.seat.pitch + 0.14) < 0.001)
+        val behind = HeadPose(0.0, 3.0, 7.0, 0.0, -0.2, 0.0)
+        val outside = HeadSeat()
+        repeat(400) { outside.update(behind, 0.02, HeadGeometry.inside(behind, cab)) }
+        assertTrue("seat ${outside.seat}", outside.seat == HeadPose.REST)
+    }
+
+    @Test
+    fun `inside is the cab's box, or near the default place without one`() {
+        assertTrue(HeadGeometry.inside(HeadPose(-0.3, 0.2, 0.5, 0.0, 0.0, 0.0), cab))
+        assertTrue(!HeadGeometry.inside(HeadPose(-0.6, 0.0, 0.0, 0.0, 0.0, 0.0), cab))  // out of the driver's window
+        assertTrue(HeadGeometry.inside(HeadPose(0.3, 0.0, 0.2, 0.0, 0.0, 0.0), null))
+        assertTrue(!HeadGeometry.inside(HeadPose(0.0, 0.0, 1.0, 0.0, 0.0, 0.0), null))
+    }
+
     @Test
     fun `out of the head, the far ear hears each speaker at rest too`() {
         val left = play(HeadRenderer(rate), HeadScene(HeadPose.REST, cab), 0.1) { pcm(noise(6), { 0 }) }

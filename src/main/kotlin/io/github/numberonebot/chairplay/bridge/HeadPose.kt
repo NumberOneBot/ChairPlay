@@ -18,8 +18,8 @@ data class HeadPose(val x: Double, val y: Double, val z: Double, val heading: Do
         private const val AT = 200
         /** The record's size from which the head is given. */
         internal const val SIZE_WITH_HEAD = 224
-        /** Further from its default place than this is no head in a car seat. */
-        private const val REACH = 2.0
+        /** Further from its default place than this is no camera round the car (owner, 2026-12-13: a game's camera is the head too). */
+        private const val REACH = 1000.0
 
         /** Finite, within [REACH] of the default place, in a record of [SIZE_WITH_HEAD] bytes or more; else none. */
         internal fun read(b: ByteBuffer, size: Int): HeadPose? {
