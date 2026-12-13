@@ -56,6 +56,7 @@ object EditableSettings {
         "ui.port" to Setting(Applies.RESTART) { if (it.trim().toIntOrNull() in 1..65535) null else "Enter a port from 1 to 65535" },
         "keyboard.text.input" to switch(Applies.RECONNECT),
         "car.button" to switch(Applies.RECONNECT),
+        "car.button.back" to switch(Applies.NOW),
         "device.name" to Setting(Applies.RESTART, check = ::checkDeviceName),
         "iphone.address" to Setting(Applies.RESTART, check = ::checkAddress),
         "iphone.join.seconds" to Setting(Applies.RESTART) { checkPositive(it, "of seconds") },

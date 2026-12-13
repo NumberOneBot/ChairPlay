@@ -34,9 +34,10 @@ private class SessionWire(private val session: AirPlaySession) : CarPlayWire {
 class CarPlayControl internal constructor(private val wire: CarPlayWire) : PhoneControl {
     constructor(session: AirPlaySession) : this(SessionWire(session))
 
-    override fun knob(input: KnobInput, momentary: Boolean) = wire.sendKnob(
-        AirPlayKnobState(input.select, input.home, input.back, input.x, input.y, input.wheel), momentary,
-    )
+    override fun knob(input: KnobInput, momentary: Boolean) {
+        if (input.back) CarBack.pressed()
+        wire.sendKnob(AirPlayKnobState(input.select, input.home, input.back, input.x, input.y, input.wheel), momentary)
+    }
 
     override fun media(key: MediaKey) = wire.sendMedia(
         when (key) {

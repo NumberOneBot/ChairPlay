@@ -34,6 +34,7 @@ const LOOK_KEYS = [
   'display.corners',
   'display.touch',
   'car.button',
+  'car.button.back',
 ]
 
 /** The picture CarPlay draws: its size and frame rate, how large it is, its look, and the safe area. */
@@ -190,7 +191,7 @@ export function CarPlayPage({ state, backend, settings }: { state: AppState; bac
           cornersFromGame,
         )}
       </Row>
-      <Row title="Show ChairPlay's button on the CarPlay home screen. It and Back on the home screen open these settings">
+      <Row title="Show ChairPlay's button on the CarPlay home screen. It opens these settings, or a game's car screen">
         {/* Blank in the file is on, as the app reads it. */}
         <Switch
           label="Car button"
@@ -199,6 +200,22 @@ export function CarPlayPage({ state, backend, settings }: { state: AppState; bac
           testId="carplay-car-button"
         />
         <Changed keys={['car.button']} pending={pending} />
+      </Row>
+      {/* Off, Back pressed again and again past the home screen stays in CarPlay (owner, 2026-12-13). */}
+      <Row
+        title={
+          settings.value('car.button') === 'false'
+            ? 'Turn on Car button first'
+            : 'Let Back on the CarPlay home screen leave CarPlay, as the car button does'
+        }
+      >
+        <Switch
+          label="Back leaves CarPlay"
+          checked={settings.value('car.button.back') === 'true'}
+          disabled={settings.value('car.button') === 'false'}
+          onChange={(on) => settings.save({ 'car.button.back': String(on) })}
+          testId="carplay-car-back"
+        />
       </Row>
       <Group title="Safe area" note="Pixels at each edge" />
       <SafeArea settings={settings} prefix="display.safe" label="Insets" pending={pending} />

@@ -69,8 +69,8 @@ private val SETTING_BLOCKS = listOf(
         "The car button on the CarPlay home screen: its label, and a square image in this folder\n" +
             "(sent at 192 pixels at most). carplay-icon.png is written with ChairPlay's armchair to replace.\n" +
             "car.button 'false' leaves the button out, and Back on the CarPlay home screen then stays in CarPlay;\n" +
-            "applies at the next connection.",
-        "car.button" to "true", "car.label" to DEFAULT_CAR_LABEL, "car.icon" to "carplay-icon.png",
+            "applies at the next connection. car.button.back 'true' lets Back there leave CarPlay as the button does.",
+        "car.button" to "true", "car.button.back" to "false", "car.label" to DEFAULT_CAR_LABEL, "car.icon" to "carplay-icon.png",
     ),
     SettingBlock(
         "Sound devices: 'default' (the Windows default) or a part of a device name that\n" +

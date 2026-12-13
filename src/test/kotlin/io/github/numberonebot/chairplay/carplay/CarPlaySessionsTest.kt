@@ -25,4 +25,24 @@ class CarPlaySessionsTest {
 
         assertEquals(0, asked)
     }
+
+    // Owner 2026-12-13: Back pressed again and again to leave a menu went on past CarPlay's home screen and out of it.
+    @Test
+    fun `a request right after Back stays in CarPlay unless Back may leave it`() {
+        var asked = 0
+        CarBack.pressed()
+        carPlaySessions({ asked++ }, { true }, backLeaves = { false }).onHostUiRequested(idleSession())
+        assertEquals(0, asked)
+        carPlaySessions({ asked++ }, { true }, backLeaves = { true }).onHostUiRequested(idleSession())
+        assertEquals(1, asked)
+    }
+
+    // The car button tapped, a while after any Back: CarPlay leaves as asked.
+    @Test
+    fun `a request long after Back reaches the app`() {
+        var asked = 0
+        CarBack.pressed(System.nanoTime() - 2_000_000_000L)
+        carPlaySessions({ asked++ }, { true }, backLeaves = { false }).onHostUiRequested(idleSession())
+        assertEquals(1, asked)
+    }
 }
