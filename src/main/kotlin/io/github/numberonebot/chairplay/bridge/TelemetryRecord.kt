@@ -49,6 +49,10 @@ data class TelemetryRecord(
     val brightness: GameBrightnessSet? = null,
     /** The app's play (flag bit 16): a car's ignition on, whose turning on plays the music (BridgePause). */
     val play: Boolean = false,
+    /** The player's head (flag bit 17), for the music's head stage; null when not given. */
+    val head: HeadPose? = null,
+    /** The cab's box (flag bit 18); null when not given. */
+    val cab: CabBox? = null,
 ) {
     companion object {
         private const val MAGIC = 0
@@ -123,6 +127,8 @@ data class TelemetryRecord(
         private const val FLAG_GAUGES = 16384
         private const val FLAG_PROFILE = 32768
         private const val FLAG_PLAY = 65536
+        private const val FLAG_HEAD = 131072
+        private const val FLAG_CAB = 262144
         /** A red line at or below 1000 rpm or above 20000 is no engine's (and would number a dial past reading). */
         private const val LOWEST_REDLINE = 1000.0
         private const val HIGHEST_REDLINE = 20000.0
@@ -136,6 +142,7 @@ data class TelemetryRecord(
             if (b.getInt(MAGIC) != BridgeLayout.TELEMETRY_MAGIC) return null
             if (b.getShort(VERSION).toInt() and 0xFFFF != BridgeLayout.VERSION) return null
             val flags = b.getInt(FLAGS)
+            val size = b.getShort(SIZE).toInt() and 0xFFFF
             val position = flags and FLAG_POSITION != 0
             val gauges = flags and FLAG_GAUGES != 0
             fun place(at: Int) = if (position) b.getDouble(at) else 0.0
@@ -182,6 +189,8 @@ data class TelemetryRecord(
                     .takeIf { flags and FLAG_PROFILE != 0 && b.getShort(SIZE).toInt() and 0xFFFF >= SIZE_WITH_OVER && it.isNotEmpty() },
                 brightness = GameBrightnessSet(b.getInt(BRIGHTNESS), b.getInt(BRIGHTNESS_SEQ))
                     .takeIf { b.getShort(SIZE).toInt() and 0xFFFF >= SIZE_WITH_BRIGHTNESS && it.percent in GameBrightnessSet.RANGE },
+                head = if (flags and FLAG_HEAD == 0) null else HeadPose.read(b, size),
+                cab = if (flags and FLAG_CAB == 0) null else CabBox.read(b, size),
             )
         }
 
@@ -235,10 +244,14 @@ data class TelemetryRecord(
             if (record.touch != null) flags = flags or FLAG_TOUCH
             if (record.gauges) flags = flags or FLAG_GAUGES
             if (record.profile != null) flags = flags or FLAG_PROFILE
+            if (record.head != null) flags = flags or FLAG_HEAD
+            if (record.cab != null) flags = flags or FLAG_CAB
             b.putInt(FLAGS, flags)
             record.profile?.let { BridgeLayout.writeText(b, PROFILE, PROFILE_MAX, it) }
             record.profileOver?.let { BridgeLayout.writeText(b, PROFILE_OVER, PROFILE_MAX, it) }
             record.brightness?.let { b.putInt(BRIGHTNESS, it.percent); b.putInt(BRIGHTNESS_SEQ, it.seq) }
+            record.head?.let { HeadPose.write(it, b) }
+            record.cab?.let { CabBox.write(it, b) }
             b.putInt(GEAR, record.gear ?: 0)
             b.putDouble(SPEED, record.speed)
             b.putDouble(HEADING, record.headingDegrees)

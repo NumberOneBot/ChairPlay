@@ -147,6 +147,7 @@ const DEFAULT_KEYS: [string, string[]][] = [
   ['key.gauges', ['Shift+F10']],
   ['key.gauges.show', ['F10']],
   ['key.car.screen', []],
+  ['key.head', []],
   ['key.cursor', []],
   ['key.cursor.tap', []],
   ['key.cursor.move', []],

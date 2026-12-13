@@ -48,6 +48,8 @@ sealed interface Control {
     data object GaugesShow : Control
     /** Switches a game's car display between CarPlay and the car's own screen (BridgeScreen.toggle); nothing goes to the iPhone. */
     data object CarScreenToggle : Control
+    /** Turns 3D audio (audio.head) on or off and saves it; nothing goes to the iPhone. */
+    data object HeadToggle : Control
     /** A game's CarPlay button: its car display shows CarPlay again (BridgeScreen); nothing goes to the iPhone. */
     data object CarPlayScreen : Control
     /** A game's car button: its car display shows the car's own screen (BridgeScreen); nothing goes to the iPhone. */
@@ -244,5 +246,6 @@ internal fun pressControl(action: ControlAction): Control? = when (action) {
     ControlAction.GAUGES -> Control.GaugeSize
     ControlAction.GAUGES_SHOW -> Control.GaugesShow
     ControlAction.CAR_SCREEN -> Control.CarScreenToggle
+    ControlAction.HEAD -> Control.HeadToggle
     else -> null
 }

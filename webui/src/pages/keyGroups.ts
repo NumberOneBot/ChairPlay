@@ -28,7 +28,6 @@ export const keyGroups = (): [group: string, actions: [key: string, label: strin
       ['key.back', 'Back'],
       ['key.home', 'Home', 'CarPlay home screen'],
       ['key.siri', 'Siri'],
-      ['key.car.screen', 'Car screen', "Switch a game's car display between CarPlay and the car's own screen"],
     ],
   ],
   [
@@ -67,6 +66,9 @@ export const keyGroups = (): [group: string, actions: [key: string, label: strin
       ['key.drive', 'Drive mode', 'Drive the GPS car with the drive mode controls, until pressed again'],
       ['key.brightness.up', 'Brightness up', "Make CarPlay on a game's screens brighter"],
       ['key.brightness.down', 'Brightness down', "Make CarPlay on a game's screens darker"],
+      // ChairPlay's own, not the iPhone's (owner, 2026-12-13): with the game's screens' brightness.
+      ['key.car.screen', 'Car screen', "Switch a game's car display between CarPlay and the car's own screen"],
+      ['key.head', '3D audio', "Turn 3D audio on or off: the music from the cab's speakers as you turn your head"],
     ],
   ],
   [

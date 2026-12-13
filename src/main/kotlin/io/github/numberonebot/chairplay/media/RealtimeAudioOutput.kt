@@ -3,6 +3,7 @@ package io.github.numberonebot.chairplay.media
 import com.shilapi.xcertplay.airplay.AudioFormat
 import com.shilapi.xcertplay.airplay.AudioStreamId
 import com.shilapi.xcertplay.media.EchoReference
+import io.github.numberonebot.chairplay.media.head.HeadStage
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
@@ -34,6 +35,8 @@ internal class RealtimeAudioOutput(
     private val startFade: () -> StartFade,
     private val ducking: MediaDucking,
     private val changed: () -> Unit,
+    /** The music as the player's head hears it, the last step before the device; null for every other stream. */
+    private val head: HeadStage? = null,
 ) : AudioOutput {
     override val dropped = AtomicInteger()
     private val counts = HashMap<String, Int>()
@@ -130,6 +133,7 @@ internal class RealtimeAudioOutput(
                 val startGain = (if (media) gain * ducking.gain(now) else gain) * start.gain(now - began)
                 val endGain = (if (media) gain * ducking.gain(end) else gain) * start.gain(end - began)
                 if (startGain < 1f || endGain < 1f) rampSamples(pcm, length, format.channels, startGain, endGain)
+                head?.apply(pcm, length)
                 opened.start()
                 opened.write(pcm, length)
                 writtenFrames += length / frameBytes

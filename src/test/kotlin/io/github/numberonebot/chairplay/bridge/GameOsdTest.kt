@@ -78,6 +78,18 @@ class GameOsdTest {
         assertEquals(255, barStart())
     }
 
+    // Owner 2026-12-13: 3D audio switched shows its name and a switch, on or off, in the volume's pill, for 2 s.
+    @Test
+    fun `3D audio switched shows its own pill, on or off`() {
+        osd.head(true)
+        val on = looks.last().second!!
+        assertEquals(listOf(220, 46, 290, 16), listOf(on.width, on.height, on.x, on.y))
+        osd.head(false)
+        assertNotEquals(on.bgra, looks.last().second!!.bgra)
+        hides.last()()
+        assertNull(looks.last().second)
+    }
+
     @Test
     fun `off shows no pill but keeps the brightness`() {
         style = null

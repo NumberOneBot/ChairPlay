@@ -2,6 +2,7 @@ package io.github.numberonebot.chairplay.media
 
 import com.shilapi.xcertplay.airplay.AudioFormat
 import com.shilapi.xcertplay.airplay.BufferedAudioStream
+import io.github.numberonebot.chairplay.media.head.HeadStage
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
@@ -19,6 +20,8 @@ internal class BufferedMusicOutput(
     private val ducking: MediaDucking,
     private val log: (String) -> Unit,
     private val changed: () -> Unit,
+    /** The music as the player's head hears it, the last step before the device. */
+    private val head: HeadStage? = null,
 ) : AudioOutput {
     @Volatile override var active = true
         private set
@@ -72,6 +75,7 @@ internal class BufferedMusicOutput(
                 val from = gain * ducking.gain(now) * fadeGain(fadeStartNs, now, fadeNs)
                 val to = gain * ducking.gain(end) * fadeGain(fadeStartNs, end, fadeNs)
                 if (from < 1f || to < 1f) rampSamples(pcm, pcm.size, format.channels, from, to)
+                head?.apply(pcm, pcm.size)
                 synchronized(lineLock) {
                     if (!active) return
                     if (!started) { opened.start(); started = true }

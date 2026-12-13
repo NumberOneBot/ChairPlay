@@ -5,6 +5,7 @@ import io.github.numberonebot.chairplay.bridge.BridgePause
 import io.github.numberonebot.chairplay.bridge.BridgeTouch
 import io.github.numberonebot.chairplay.bridge.GameBrightnessSet
 import io.github.numberonebot.chairplay.bridge.External
+import io.github.numberonebot.chairplay.bridge.HeadScene
 import io.github.numberonebot.chairplay.bridge.TelemetryInput
 import io.github.numberonebot.chairplay.bridge.TelemetryRecord
 import io.github.numberonebot.chairplay.config.CarDisplay
@@ -27,6 +28,9 @@ internal class GameTelemetry(private val open: () -> TelemetryInput, private val
     @Volatile var display: (CarDisplay?) -> Unit = {}
     /** Hears the game's look once per change, on the window loop: dark or light, null as the game gives it back. */
     @Volatile var theme: (Boolean?) -> Unit = {}
+    /** The player's head while a fresh record gives one, for the music's head stage on its own thread; else null. */
+    @Volatile var head: HeadScene? = null
+        private set
     /**
      * Hears the input profile the game holds, and one it holds over it (its cockpit cursor's), once per change of either,
      * on the window loop; null as it gives them back or goes quiet.
@@ -72,6 +76,7 @@ internal class GameTelemetry(private val open: () -> TelemetryInput, private val
         controls.update(fresh?.controls)
         pause.update(fresh?.paused, fresh?.play)
         touch.update(fresh?.touch)
+        head = fresh?.head?.let { HeadScene(it, fresh.cab) }
         brightness(fresh?.brightness, fresh != null)
         dark(fresh?.dark)
         val named = fresh?.profile to fresh?.profileOver
@@ -91,11 +96,12 @@ internal class GameTelemetry(private val open: () -> TelemetryInput, private val
 
     /**
      * When the window loop reads the game next: every frame while it sends controls, a paused one too, as its menus are
-     * where they are wanted most; else 20 times a second while it is there, to see it go; null with none.
+     * where they are wanted most, or a head, which the music follows; else 20 times a second while it is there, to see it
+     * go; null with none.
      */
     fun due(): Double? = when {
         !there -> null
-        synchronized(lock) { reader?.fresh?.controls } != null -> DriveControl.FRAME_SECONDS
+        synchronized(lock) { reader?.fresh?.let { it.controls != null || it.head != null } } == true -> DriveControl.FRAME_SECONDS
         else -> DriveControl.GAMEPAD_POLL_SECONDS
     }
 

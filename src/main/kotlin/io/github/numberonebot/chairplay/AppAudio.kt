@@ -4,6 +4,7 @@ import io.github.numberonebot.chairplay.bridge.BridgeScreen
 import io.github.numberonebot.chairplay.bridge.FrameOutput
 import io.github.numberonebot.chairplay.bridge.GameBrightness
 import io.github.numberonebot.chairplay.bridge.GameOsd
+import io.github.numberonebot.chairplay.bridge.HeadScene
 import io.github.numberonebot.chairplay.config.DesktopConfig
 import io.github.numberonebot.chairplay.config.VolumeStore
 import io.github.numberonebot.chairplay.config.WindowSize
@@ -38,6 +39,18 @@ internal class AppAudio(dir: Path, config: DesktopConfig, private val window: Vi
     private val musicStart = AtomicReference(StartFade(config.musicStartSilenceMillis, config.musicStartFadeMillis))
     private val duck = AtomicReference(config.duckSetting)
     private val altVolume = AtomicReference(config.altVolume)
+    private val headOnNow = AtomicReference(config.head)
+    private val headAlways = AtomicReference(config.headAlways)
+
+    /** audio.head as last saved: 3D audio. */
+    val headOn: Boolean get() = headOnNow.get()
+
+    /** A game's head [scene] as the music's head stage takes it: none while 3D audio is off, at rest with audio.head.always. */
+    fun head(scene: HeadScene?): HeadScene? = when {
+        scene == null || !headOnNow.get() -> null
+        headAlways.get() -> scene.copy(always = true)
+        else -> scene
+    }
     // The picture shared with games (bridge.picture), its safe area in the display's pixels; the sink closes it.
     private val display = AtomicReference(config.display)
     private val frameOutput = FrameOutput(
@@ -149,6 +162,12 @@ internal class AppAudio(dir: Path, config: DesktopConfig, private val window: Vi
                 altVolume.set(now.altVolume)
                 log("short sounds play at ${now.altVolume} of the volume")
             }
+        }
+        if ("audio.head" in saved || "audio.head.always" in saved) runCatching { config.now() }.onSuccess {
+            headAlways.set(it.headAlways)
+            // The pill shows the switch from the key or from Bridge's page, on the game screens.
+            if (headOnNow.getAndSet(it.head) != it.head) osd.head(it.head)
+            log("3D audio ${if (it.head) "on" else "off"}, cab speakers at rest ${if (it.headAlways) "on" else "off"}")
         }
         if (saved.keys.any { it.startsWith("display.") || it.startsWith("bridge.") }) {
             runCatching { config.now() }.onSuccess { now ->

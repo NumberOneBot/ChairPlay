@@ -2,6 +2,7 @@ package io.github.numberonebot.chairplay.media.apac
 
 import com.shilapi.xcertplay.airplay.AirPlaySession
 import com.shilapi.xcertplay.airplay.MediaSink
+import io.github.numberonebot.chairplay.bridge.HeadScene
 import java.io.Closeable
 import java.io.IOException
 import io.github.numberonebot.chairplay.platform.Platforms
@@ -17,13 +18,15 @@ class SpatialAudioBridge internal constructor(
     private val resetDuck: () -> Unit,
     private val log: (String) -> Unit,
     private val open: (SpatialPlan) -> SpatialDevice = { Platforms.current.audio.spatial.open(it.device, it.channels) },
+    /** The player's head a game sends, which the music follows in headphones (AudioRenderer.head). */
+    private val head: () -> HeadScene? = { null },
 ) : Closeable {
     private val workers = ConcurrentHashMap.newKeySet<SpatialWorker>()
     internal fun source(key: ByteArray, setup: SpatialSetup): ApapStreamSource {
         val selected = plan()
         resetDuck()
         val worker = SpatialWorker({ open(selected) },
-            { SpatialDecoder(selected.library, it) }, volume, duck, log, setup.soundCheckTargets)
+            { SpatialDecoder(selected.library, it) }, volume, duck, log, setup.soundCheckTargets, head = head)
         workers.add(worker)
         return ApapStreamSource(key, worker, log, setup.audioFormat) { workers.remove(worker) }
     }
