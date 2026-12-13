@@ -1,5 +1,7 @@
 package io.github.numberonebot.chairplay.media.apac
 
+import io.github.numberonebot.chairplay.bridge.HeadScene
+import io.github.numberonebot.chairplay.media.head.HeadStage
 import java.io.Closeable
 import java.io.IOException
 import java.util.ArrayDeque
@@ -29,7 +31,10 @@ internal class SpatialWorker(
     private val targets: Map<Int, Float>,
     private val clock: () -> Long = System::nanoTime,
     private val startDelayNs: Long = 400_000_000L,
+    /** The player's head a game sends; stereo output passes a head stage last (owner, 2026-12-13). */
+    private val head: () -> HeadScene? = { null },
 ) : Closeable {
+    private val stage = HeadStage(48_000, 2, head)
     private data class Delivery(val generation: Long, val unit: ApapAccessUnit)
     private data class Audible(val start: Long, val frames: Int, val time: Long, val multichannelOutput: String?, val spatial: Boolean)
     private val lock = Object()
@@ -168,6 +173,7 @@ internal class SpatialWorker(
                 fun gain(at: Long) = volume() * duck(at) * if (at <= fadeAt) 1f else
                     (1.0 - (at - fadeAt).toDouble() / maxOf(1L, fadeDuration)).coerceIn(0.0, 1.0).toFloat()
                 spatialGain(pcm, output.channels, fromGain * gain(now), metadataGain * gain(end))
+                if (output.channels == 2) stage.apply(pcm)
                 try { output.write(pcm) } catch (error: IOException) {
                     if (epoch != generation || !active) continue else throw error
                 }

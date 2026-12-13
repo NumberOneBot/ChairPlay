@@ -5,10 +5,12 @@ import io.github.numberonebot.chairplay.bridge.CabinEq
 import io.github.numberonebot.chairplay.bridge.HeadPose
 import io.github.numberonebot.chairplay.bridge.HeadScene
 import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.log10
 import kotlin.math.sin
 import kotlin.random.Random
 
@@ -17,7 +19,8 @@ class HeadRendererTest {
     private val block = 1024
     private val windows = CabBox(-0.48, 1.9, -1.2, 0.8, -1.5, 1.0, CabinEq(-4.0, -8.0, -23.0, 500.0, 6500.0))
 
-    private fun scene(x: Double = 0.0, heading: Double = 0.0) = HeadScene(HeadPose(x, 0.0, 0.0, heading, 0.0, 0.0), windows)
+    // The virtual speakers round the seat unless a test gives the cab's box, which puts them in its doors.
+    private fun scene(x: Double = 0.0, heading: Double = 0.0, cab: CabBox? = null) = HeadScene(HeadPose(x, 0.0, 0.0, heading, 0.0, 0.0), cab)
 
     /** Interleaved stereo 16-bit PCM of [frames], each channel from its function of the frame. */
     private fun pcm(frames: Int, left: (Int) -> Int, right: (Int) -> Int) = ByteArray(4 * frames).also { b ->
@@ -88,6 +91,19 @@ class HeadRendererTest {
         assertTrue(energy(back, 0) > 2 * energy(back, 1))
     }
 
+    // Owner 2026-12-13: turned 90° right, both speakers are on the left, and the far ear still hears them, quieter and
+    // later, as a head's shadow lets it; the pan alone had given the right ear nothing.
+    @Test
+    fun `turned away, the far ear hears the speaker too, quieter and later`() {
+        val turned = scene(heading = -PI / 2)
+        val out = settled(turned) { pcm(block, noise(11), { 0 }) }
+        val said = "left ${energy(out, 0)}, right ${energy(out, 1)}"
+        assertTrue(said, energy(out, 1) > 0.01 * energy(out, 0) && energy(out, 1) < 0.5 * energy(out, 0))
+        fun onset(b: ByteArray, channel: Int) = (0 until block).first { abs(sample(b, it, channel)) > 300 }
+        val click = settled(turned) { pcm(block, { if (it == 100) 20000 else 0 }, { 0 }) }
+        assertTrue("left ${onset(click, 0)}, right ${onset(click, 1)}", onset(click, 1) >= onset(click, 0) + 15)
+    }
+
     @Test
     fun `leaning left makes the left speaker louder and earlier`() {
         val lean = scene(x = -0.15)
@@ -103,7 +119,7 @@ class HeadRendererTest {
 
     @Test
     fun `out of the window the music switches within a few centimetres to quieter and duller, and quieter further out`() {
-        fun play(x: Double) = settled(scene(x = x)) { pcm(block, noise(9), noise(10)) }
+        fun play(x: Double) = settled(scene(x = x, cab = windows)) { pcm(block, noise(9), noise(10)) }
         val plane = windows.left
         val inside = play(plane + 0.03)
         val out = play(plane - 0.03)
@@ -155,5 +171,56 @@ class HeadRendererTest {
             // A 440 Hz sine of this amplitude moves at most 461 a sample; the head's gains may double it, a click far more.
             assertTrue("largest step ${steps.max()}", steps.max() < 0.15 * amplitude)
         }
+    }
+
+    /** Each ear's level for a sine of [hz] in both channels, dB from it, after a second, and how many samples clipped. */
+    private fun sineThrough(hz: Double, amplitude: Int, scene: HeadScene): Pair<List<Double>, Int> {
+        val r = HeadRenderer(rate)
+        val ins = DoubleArray(2)
+        val outs = DoubleArray(2)
+        var clipped = 0
+        for (k in 0 until 60) {
+            val tone = { i: Int -> (amplitude * sin(2 * PI * hz * (k * block + i) / rate)).toInt() }
+            val b = pcm(block, tone, tone)
+            r.process(b, b.size, 2, scene)
+            if (k < 45) continue
+            for (i in 0 until block) for (c in 0..1) {
+                val s = sample(b, i, c)
+                if (abs(s) >= Short.MAX_VALUE) clipped++
+                ins[c] += tone(i).toDouble() * tone(i)
+                outs[c] += s.toDouble() * s
+            }
+        }
+        return (0..1).map { 10 * log10(outs[it] / ins[it]) } to clipped
+    }
+
+    // Owner 2026-12-13: with the cab's speakers at rest the far speaker's bass summed into each ear, 4 dB more and a
+    // loud track clipped; then evened out, it lost its warmth and 2 dB. At rest each ear plays as loud as the music,
+    // its bass a little warmer, and a loud track's peaks are rounded, never cut.
+    @Test
+    fun `at rest with the cab's speakers each ear is as loud as the music, its bass warmer, and loud bass never clips`() {
+        val rest = HeadScene(HeadPose.REST, windows, always = true)
+        val bass = sineThrough(100.0, 8000, rest).first
+        val mid = sineThrough(2000.0, 8000, rest).first
+        for (ear in 0..1) {
+            // The far ear's interaural comb stays (a few decibels round 800 Hz).
+            assertTrue("ear $ear: 2 kHz ${mid[ear]} dB", mid[ear] in -1.0..1.0)
+            assertTrue("ear $ear: bass ${bass[ear]} dB, 2 kHz ${mid[ear]} dB", bass[ear] - mid[ear] in 0.5..3.5)
+        }
+        assertEquals(0, sineThrough(100.0, 30000, rest).second)
+    }
+
+    // Owner 2026-12-13: the filters are made again only once a way turns over a degree, as a game's head never stays still.
+    @Test
+    fun `a turn under a degree keeps the sound's filters, over one makes them again`() {
+        val first = pcm(block, noise(21), noise(22))
+        val next = pcm(block, noise(23), noise(24))
+        fun after(turn: Double): ByteArray {
+            val r = HeadRenderer(rate)
+            r.process(first.copyOf(), first.size, 2, scene(heading = 0.4, cab = windows))
+            return next.copyOf().also { r.process(it, it.size, 2, scene(heading = 0.4 + Math.toRadians(turn), cab = windows)) }
+        }
+        assertArrayEquals(after(0.0), after(0.5))
+        assertTrue(!after(0.0).contentEquals(after(2.0)))
     }
 }

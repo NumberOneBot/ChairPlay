@@ -11,7 +11,10 @@ import kotlin.math.roundToInt
  * shape with its Lucide icon, and the bar), sized once for each picture height; nothing is drawn here.
  */
 object PillPainter {
-    enum class Icon(internal val key: String) { VOLUME("volume"), MUTED("muted"), SUN("sun") }
+    /** The sprite's icon; [bar] false: the sprite is whole, its own text and switch in place of the bar (3D audio's). */
+    enum class Icon(internal val key: String, internal val bar: Boolean = true) {
+        VOLUME("volume"), MUTED("muted"), SUN("sun"), HEAD_ON("head-on", false), HEAD_OFF("head-off", false),
+    }
 
     /** bridge.osd's pill or notch. */
     enum class Style(internal val key: String) { PILL("pill"), NOTCH("notch") }
@@ -30,13 +33,15 @@ object PillPainter {
     fun paint(icon: Icon, fraction: Double, frameWidth: Int, frameHeight: Int, style: Style = Style.PILL): GamePill {
         val s = frameHeight / 480.0
         val base = sprite("${style.key}-${icon.key}", frameHeight)
-        val bar = sprite("bar", frameHeight)
         val pixels = base.argb.copyOf()
-        val x = (((if (style == Style.NOTCH) 12 else 0) + 52) * s).roundToInt()
-        val y = (base.height - bar.height) / 2
-        bar.over(pixels, base.width, base.height, x, y, alpha = TRACK_ALPHA)
-        val level = (bar.width * fraction.coerceIn(0.0, 1.0)).roundToInt()
-        if (level > 0) bar.over(pixels, base.width, base.height, x, y, cut = level)
+        if (icon.bar) {
+            val bar = sprite("bar", frameHeight)
+            val x = (((if (style == Style.NOTCH) 12 else 0) + 52) * s).roundToInt()
+            val y = (base.height - bar.height) / 2
+            bar.over(pixels, base.width, base.height, x, y, alpha = TRACK_ALPHA)
+            val level = (bar.width * fraction.coerceIn(0.0, 1.0)).roundToInt()
+            if (level > 0) bar.over(pixels, base.width, base.height, x, y, cut = level)
+        }
         val top = if (style == Style.NOTCH) 0 else (16 * s).roundToInt()
         return GamePill(Sprite.bgra(pixels), base.width, base.height, (frameWidth - base.width) / 2, top)
     }

@@ -112,7 +112,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     // The spoofed GPS's car (gps.*): driven on the window loop by the drive bindings in drive mode (F2); each
     // connection with gps.enabled sends it to the iPhone.
     val driving = Driving(config.gps, ::log, controls = bindings::get)
-    audio.renderer.head = { driving.head }
+    audio.renderer.head = { audio.head(driving.head) }
     // Ctrl+R: set once the bootstrap exists; closing a session talks to the network, so not on the GL thread.
     val restartBootstrap = AtomicReference<() -> Unit> {}
     // Reconnect retires the session unheard: set below, this ends it on the screens as a lost one would, CarPlay giving
@@ -187,6 +187,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     appControls.controlsPass = { controlsWindow.repaint() }
     appControls.gaugeSize = { ui.saveSettings(mapOf("gps.gauges" to driving.settings.gauges.other().key)) }
     appControls.gaugesShow = { ui.saveSettings(mapOf("gps.gauges.show" to (!driving.settings.gaugesShown).toString())) }
+    appControls.headToggle = { ui.saveSettings(mapOf("audio.head" to (!audio.headOn).toString())) }
     windowMenus(ui, appControls, windows, uiWindows)
     altscreen.onVisibility = {
         ui.windowsChanged()

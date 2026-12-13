@@ -299,10 +299,12 @@ ChairPlay darkens the picture it shares as a texture, for a game's screen that t
 
 ### The player's head
 
-With bit 17, the music follows the player's head, for headphones: CarPlay's music sounds as if from two speakers a metre ahead of the head's default place, 30 degrees to each side. Turning, tilting, or moving the head moves them round it, with the head's own filtering of a sound by its direction (HRTF, from MIT KEMAR's measurements). With the head at its default place, looking straight ahead, the music is exactly as the iPhone sends it. Siri, calls, and navigation prompts are not changed.
+With bit 17, the music follows the player's head, for headphones (**3D audio**): CarPlay's music sounds as if from two speakers round the player, with the head's own filtering of a sound by its direction (HRTF, from MIT KEMAR's measurements) and the far ear's delay. Turning, tilting, or moving the head moves them round it. Without bit 18 the speakers stand a metre ahead of the head's default place, 30 degrees to each side; with it they are in the cab's sides, 0.55 m under the head's default place and 0.35 m ahead of it, as a car's door speakers. Siri, calls, and navigation prompts are not changed.
 
 - The head's place and turn are in the car's axes, from where the head sits by default: x to the right, y up, z to the back, in metres; the turn is applied heading first, then pitch, then roll. Euro Truck Simulator 2's `truck.head.offset` is in these axes.
-- Send bit 17 only while the player wants it, for example by a setting of your own: ChairPlay has none, and follows any head it is given.
+- The player's rest is learned from the head: where it stays while it looks ahead, so a seat moved in the game moves it within a few seconds.
+- At rest each ear hears both speakers, the music out of the head, as loud as it is sent and its bass 2 dB warmer; its loudest peaks are rounded rather than cut. With `audio.head.always` set to `false`, the music at rest is exactly as the iPhone sends it, and the far speaker joins as the head turns.
+- Send bit 17 whenever you have the head: the player turns 3D audio on and off in ChairPlay, with `audio.head` or its binding on the Input page, and each change shows over the shared picture as the volume does.
 - With bit 18 too, the cab's box says where the cab ends: a head past any of its faces is in the street, and hears the music from the nearest point of the box, through the cab's equalizer, and quieter the further out it goes. The change is made within 5 cm of the face, as a game's own sound changes when the player leans out. Without bit 18 the head is always inside.
 - The head must be finite and within 2 m of its default place; the box must hold the default place, and its equalizer keep to its ranges. Otherwise each is ignored, and the rest of the record stands.
 - ChairPlay reads the head only in a record whose `size` is 224 or more, and the box only at 241 or more.

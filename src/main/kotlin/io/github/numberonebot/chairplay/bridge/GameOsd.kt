@@ -8,7 +8,7 @@ class GamePill(val bgra: ByteBuffer, val width: Int, val height: Int, val x: Int
 
 /**
  * The look of the game screens' picture (owner, 2026-12-12): the brightness ChairPlay holds, always, and for 2 s after
- * a step of ChairPlay's volume or of the brightness a pill or notch showing it, in [style] (bridge.osd; null, none).
+ * a step of ChairPlay's volume or of the brightness, or 3D audio switched, a pill or notch showing it, in [style] (bridge.osd; null, none).
  * [apply] gets each look ([FrameOutput.look]); [later] runs a hide after the given milliseconds. Safe from any thread.
  */
 class GameOsd(
@@ -32,6 +32,9 @@ class GameOsd(
         synchronized(this) { brightness = percent }
         show(PillPainter.Icon.SUN, (percent - min) * 100 / (GameBrightness.FULL - min).coerceAtLeast(1))
     }
+
+    /** 3D audio (audio.head) switched [on] or off: its name and switch (owner, 2026-12-13). */
+    fun head(on: Boolean) = show(if (on) PillPainter.Icon.HEAD_ON else PillPainter.Icon.HEAD_OFF, 0)
 
     /** The brightness taken without a pill (the app's first value, or none): the picture drawn at it. */
     fun held(percent: Int) {

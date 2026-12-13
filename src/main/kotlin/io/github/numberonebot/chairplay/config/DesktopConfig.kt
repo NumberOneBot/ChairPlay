@@ -130,6 +130,10 @@ class DesktopConfig private constructor(val dir: Path, startedWith: DesktopConfi
         decibelGain(settings.wholeSetting("audio.duck.db", MediaDucking.DEFAULT_DECIBELS, DUCK_DECIBELS).toDouble()),
         settings.booleanSetting("audio.duck.iphone", true),
     )
+    /** audio.head: 3D audio, the music in the cab around a game's head while it sends one (owner, 2026-12-13). */
+    val head: Boolean = settings.booleanSetting("audio.head", true)
+    /** audio.head.always: with a game's head, the music stands in the cab out of the head even at rest (owner, 2026-12-13). */
+    val headAlways: Boolean = settings.booleanSetting("audio.head.always", true)
 
     /**
      * audio.alt.volume: the alternate stream's sounds (notifications, prompts, taps) at this percent of the app's

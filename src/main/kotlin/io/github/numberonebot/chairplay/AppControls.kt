@@ -124,6 +124,8 @@ internal class AppControls(
     var gaugesShow: () -> Unit = {}
     /** The car-screen key: a game's car display switches; set once the audio exists. */
     var carScreenToggle: () -> Unit = {}
+    /** 3D audio on or off, saved (audio.head); set once the UI exists. */
+    var headToggle: () -> Unit = {}
     var fullscreen: () -> Unit = {}
     /** A game's CarPlay button: its car display shows CarPlay again; set once the audio exists. */
     var carPlayScreen: () -> Unit = {}
@@ -153,6 +155,11 @@ internal class AppControls(
             Control.GaugeSize -> gaugeSize()
             Control.GaugesShow -> gaugesShow()
             Control.CarScreenToggle -> carScreenToggle()
+            Control.HeadToggle -> headToggle()
+            Control.Reconnect -> reconnect()
+            Control.Settings -> settings()
+            Control.CarPlayScreen -> carPlayScreen()
+            Control.CarScreen -> carScreen()
             Control.Screenshot -> screenshots()
             Control.ControlsWindow -> controlsWindow()
             Control.AltscreenWindow -> altscreenWindow()
@@ -177,22 +184,6 @@ internal class AppControls(
             }
             return
         }
-        if (control == Control.Reconnect) {
-            reconnect()
-            return
-        }
-        if (control == Control.Settings) {
-            settings()
-            return
-        }
-        if (control == Control.CarPlayScreen) {
-            carPlayScreen()
-            return
-        }
-        if (control == Control.CarScreen) {
-            carScreen()
-            return
-        }
         val session = expectedSession ?: return
         touchSender.execute {
             if (active() !== session) return@execute
@@ -206,7 +197,7 @@ internal class AppControls(
                 is Control.MapZoom -> target.mapZoom(control.steps)
                 Control.NextAltscreenContent, Control.NextAltscreenCards, is Control.ShowAltscreenContent ->
                     altView.step(control, session)
-                Control.Fullscreen, Control.Screenshot, Control.Reconnect, is Control.VolumeStep, is Control.BrightnessStep, Control.MuteToggle, Control.DriveMode, Control.GaugeSize, Control.GaugesShow, Control.CarScreenToggle,
+                Control.Fullscreen, Control.Screenshot, Control.Reconnect, is Control.VolumeStep, is Control.BrightnessStep, Control.MuteToggle, Control.DriveMode, Control.GaugeSize, Control.GaugesShow, Control.CarScreenToggle, Control.HeadToggle,
                 Control.CarPlayScreen, Control.CarScreen, Control.Settings, Control.ControlsWindow, Control.AltscreenWindow -> Unit
             }
         }

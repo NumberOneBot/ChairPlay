@@ -52,7 +52,7 @@ class AudioRenderer internal constructor(
 
     internal fun configureSpatial(plan: () -> io.github.numberonebot.chairplay.media.apac.SpatialPlan) {
         spatialAudio = io.github.numberonebot.chairplay.media.apac.SpatialAudioBridge(
-            plan, volume, ducking::gain, { ducking.reset() }, log)
+            plan, volume, ducking::gain, { ducking.reset() }, log, head = { head() })
     }
 
     /** [echoReference], for a call, receives what this stream plays, for the microphone's echo canceller. */

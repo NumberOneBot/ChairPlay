@@ -138,4 +138,10 @@ class KeyControlsTest {
         keys.input(a, false)
         assertEquals(emptySet<ControlAction>(), keys.holding)
     }
+
+    // Owner 2026-12-13: a key to turn 3D audio on and off in a game.
+    @Test
+    fun `the 3D audio action presses its toggle`() {
+        assertEquals(Control.HeadToggle, pressControl(ControlAction.HEAD))
+    }
 }

@@ -12,49 +12,74 @@ import kotlin.math.sqrt
 /** One speaker's share of a path: its channel (0 left, 1 right), its level, and how much longer its way is than at rest, m. */
 internal data class Feed(val channel: Int, val gain: Double, val extraMeters: Double)
 
+/** A direction from the head in its own axes: degrees clockwise from the nose, degrees up, and its sine to the right. */
+internal data class Direction(val azimuth: Double, val elevation: Double, val lateral: Double)
+
 /**
- * A way the music reaches the head: the speakers [feeds] mixed, from the direction [azimuth] (degrees, clockwise from
- * the nose) and [elevation] (up), [lateral] its share towards the right ear (-1 to 1), through the cab's [eq] when the
- * way leaves the cab by a window, and the whole at [weight].
+ * A way the music reaches the head: the speakers [feeds] mixed, from [direction], through the cab's [eq] when the way
+ * leaves the cab, and the whole at [weight]; [rest] its speaker's direction at rest, null for a way out of the cab.
  */
 internal data class SoundPath(
     val feeds: List<Feed>,
-    val azimuth: Double,
-    val elevation: Double,
-    val lateral: Double,
+    val direction: Direction,
     val eq: CabinEq?,
     val weight: Double,
-)
+    val rest: Direction?,
+) {
+    val azimuth get() = direction.azimuth
+    val elevation get() = direction.elevation
+    val lateral get() = direction.lateral
+}
 
 /**
- * Where the music comes from for a head at [HeadPose]: two speakers standing symmetric round the resting head
- * ([SPEAKER_DEGREES] each side of ahead, [SPEAKER_METERS] away, at ear height), heard straight inside the cab's box;
- * past any of its faces the head is in the street (owner, 2026-12-13), and the music reaches it from the nearest point
- * of the box with the cab's own equalizer, as the game hears its street from inside, mirrored (owner, 2026-12-09). The
- * game switches its sound within about 5 cm; so does this, over [CROSSFADE_METERS] centred on the face.
+ * Where the music comes from for a head at [HeadPose] seated at [seat] (its rest: the player's seat, looking ahead),
+ * all in the cab's axes. With the cab's box, two speakers in its doors, on its sides, [DOOR_DROP] below the head's
+ * default place and [DOOR_AHEAD] before it, as a truck's are (owner, 2026-12-13); without one, two speakers standing
+ * symmetric round the seat ([SPEAKER_DEGREES] each side of ahead, [SPEAKER_METERS] away, at ear height). Past any face
+ * of the box the head is in the street (owner, 2026-12-13): the music reaches it from the nearest point of the box
+ * with the cab's own equalizer, as the game hears its street from inside, mirrored (owner, 2026-12-09). The game
+ * switches its sound within about 5 cm; so does this, over [CROSSFADE_METERS] centred on the face.
  */
 internal object HeadGeometry {
     const val SPEAKER_DEGREES = 30.0
     const val SPEAKER_METERS = 1.0
+    const val DOOR_DROP = -0.55
+    const val DOOR_AHEAD = -0.35
     const val CROSSFADE_METERS = 0.05
     /** The least way from the head to the box, so its direction never turns over at the face. */
     private const val NEAREST_OPENING = 0.02
 
-    private val speakers = listOf(-1, 1).map { side ->
-        val a = Math.toRadians(SPEAKER_DEGREES) * side
-        Vec(SPEAKER_METERS * sin(a), 0.0, -SPEAKER_METERS * cos(a))
+    private fun place(p: HeadPose) = Vec(p.x, p.y, p.z)
+
+    /** The two speakers, left then right, in the cab's axes. */
+    private fun speakers(cab: CabBox?, seat: HeadPose): List<Vec> {
+        if (cab != null) return listOf(Vec(cab.left, DOOR_DROP, DOOR_AHEAD), Vec(cab.right, DOOR_DROP, DOOR_AHEAD))
+        val at = place(seat)
+        return listOf(-1, 1).map { side ->
+            val a = Math.toRadians(SPEAKER_DEGREES) * side
+            Vec(at.x + SPEAKER_METERS * sin(a), at.y, at.z - SPEAKER_METERS * cos(a))
+        }
     }
 
-    /** The ways to the head at [pose]; [cab] null: the head is always inside. */
-    fun paths(pose: HeadPose, cab: CabBox?): List<SoundPath> {
-        val head = Vec(pose.x, pose.y, pose.z)
+    /** Each speaker's direction from the seat, looking ahead: what each ear hears its own speaker from at rest. */
+    fun restDirections(cab: CabBox?, seat: HeadPose): List<Direction> =
+        speakers(cab, seat).map { direction(it - place(seat), HeadPose.REST) }
+
+    /** The ways to the head at [pose] seated at [seat]; [cab] null: the head is always inside. */
+    fun paths(pose: HeadPose, cab: CabBox?, seat: HeadPose = HeadPose.REST): List<SoundPath> {
+        val head = place(pose)
+        val turn = HeadPose(0.0, 0.0, 0.0, pose.heading - seat.heading, pose.pitch - seat.pitch, pose.roll - seat.roll)
+        val speakers = speakers(cab, seat)
+        val restWay = speakers.map { (it - place(seat)).length }
+        val rest = restDirections(cab, seat)
         val (out, face) = outside(head, cab)
         val paths = ArrayList<SoundPath>(3)
         if (out < 1) speakers.forEachIndexed { channel, at ->
             val v = at - head
-            paths += toward(pose, v, listOf(Feed(channel, SPEAKER_METERS / v.length, v.length - SPEAKER_METERS)), null, 1 - out)
+            val feed = Feed(channel, restWay[channel] / v.length, v.length - restWay[channel])
+            paths += SoundPath(listOf(feed), direction(v, turn), null, 1 - out, rest[channel])
         }
-        if (out > 0 && cab != null) paths += throughCab(pose, head, cab, face, out)
+        if (out > 0 && cab != null) paths += throughCab(turn, head, cab, face, out, speakers, restWay)
         return paths
     }
 
@@ -71,7 +96,7 @@ internal object HeadGeometry {
         return t * t * (3 - 2 * t) to face
     }
 
-    private fun throughCab(pose: HeadPose, head: Vec, c: CabBox, face: Int, weight: Double): SoundPath {
+    private fun throughCab(turn: HeadPose, head: Vec, c: CabBox, face: Int, weight: Double, speakers: List<Vec>, restWay: List<Double>): SoundPath {
         val depth = maxOf(0.0, beyond(head, c)[face])
         // The nearest point of the box, on [face] while the head is still inside it (the crossfade's inner half).
         val near = doubleArrayOf(head.x.coerceIn(c.left, c.right), head.y.coerceIn(c.bottom, c.top), head.z.coerceIn(c.front, c.back))
@@ -85,28 +110,23 @@ internal object HeadGeometry {
         offset[axis] = inward * maxOf(depth, NEAREST_OPENING)
         val feeds = speakers.mapIndexed { channel, at ->
             val way = (at - point).length + last
-            Feed(channel, SPEAKER_METERS / way, way - SPEAKER_METERS)
+            Feed(channel, restWay[channel] / way, way - restWay[channel])
         }
-        return toward(pose, Vec(offset[0], offset[1], offset[2]), feeds, c.eq, weight)
+        return SoundPath(feeds, direction(Vec(offset[0], offset[1], offset[2]), turn), c.eq, weight, null)
     }
 
-    /** A path whose sound reaches the head along [v] (cab axes, from the head), turned into the head's own axes. */
-    private fun toward(pose: HeadPose, v: Vec, feeds: List<Feed>, eq: CabinEq?, weight: Double): SoundPath {
-        val h = v.rotateY(-pose.heading).rotateX(-pose.pitch).rotateZ(-pose.roll)
+    /** The direction of [v] (cab axes, from the head) in the axes of a head turned by [turn]. */
+    private fun direction(v: Vec, turn: HeadPose): Direction {
+        val h = v.rotateY(-turn.heading).rotateX(-turn.pitch).rotateZ(-turn.roll)
         val ahead = -h.z
-        return SoundPath(
-            feeds,
-            azimuth = Math.toDegrees(atan2(h.x, ahead)),
-            elevation = Math.toDegrees(atan2(h.y, hypot(h.x, ahead))),
-            lateral = h.x / h.length,
-            eq = eq,
-            weight = weight,
-        )
+        return Direction(Math.toDegrees(atan2(h.x, ahead)), Math.toDegrees(atan2(h.y, hypot(h.x, ahead))), h.x / h.length)
     }
 
-    /** The two ears' shares of a sound from [lateral], equal power, the speakers' own places giving all to one ear. */
-    fun earShares(lateral: Double): Pair<Double, Double> {
-        val edge = sin(Math.toRadians(SPEAKER_DEGREES))
+    /**
+     * The two ears' shares of a sound from [lateral], equal power, all to one ear beyond [edge]: a speaker at its rest
+     * place, whose lateral is [edge] or more, gives all to its own ear.
+     */
+    fun earShares(lateral: Double, edge: Double = sin(Math.toRadians(SPEAKER_DEGREES))): Pair<Double, Double> {
         val p = ((lateral + edge) / (2 * edge)).coerceIn(0.0, 1.0)
         return if (p == 0.0) 1.0 to 0.0 else if (p == 1.0) 0.0 to 1.0 else cos(Math.PI / 2 * p) to sin(Math.PI / 2 * p)
     }

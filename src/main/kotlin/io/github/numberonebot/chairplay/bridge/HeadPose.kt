@@ -92,5 +92,5 @@ data class CabBox(
     }
 }
 
-/** What the music's head stage hears from a game: the head, and the cab's box when the game gives it. */
-data class HeadScene(val pose: HeadPose, val cab: CabBox?)
+/** What the music's head stage hears from a game: the head, the cab's box when the game gives it, and [always], the music out of the head at rest too (ChairPlay's setting). */
+data class HeadScene(val pose: HeadPose, val cab: CabBox?, val always: Boolean = false)
