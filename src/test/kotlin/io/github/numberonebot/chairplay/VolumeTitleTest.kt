@@ -6,10 +6,9 @@ import org.junit.Test
 /** The feedback expires even without input; another press restarts its lifetime, including at a volume limit. */
 class VolumeTitleTest {
     private var now = 0L
-    private var controlsVisible = true
     private val titles = mutableListOf<String?>()
     private val mainTitles = mutableListOf<String?>()
-    private val feedback = VolumeTitle({ controlsVisible }, titles::add, mainTitles::add) { now }
+    private val feedback = VolumeTitle(titles::add, mainTitles::add) { now }
 
     @Test
     fun `idle feedback leaves the title alone and active feedback expires`() {
@@ -53,43 +52,13 @@ class VolumeTitleTest {
     }
 
     @Test
-    fun `hidden controls send feedback to the main window and clear it on expiry`() {
-        controlsVisible = false
+    fun `feedback shows in both windows and clears both on expiry`() {
         feedback.show(65, false)
-        assertTrue(titles.isEmpty())
+        assertNotNull(titles.single())
         assertNotNull(mainTitles.single())
         now += (feedback.pass()!! * 1_000_000_000).toLong() + 1
         assertNull(feedback.pass())
-        assertNull(mainTitles.last())
-    }
-
-    @Test
-    fun `visibility changes move feedback without extending its lifetime`() {
-        feedback.show(65, false)
-        val lifetime = feedback.pass()!!
-        now += (lifetime * 500_000_000).toLong()
-        controlsVisible = false
-        assertTrue(feedback.pass()!! < lifetime)
         assertNull(titles.last())
-        assertNotNull(mainTitles.last())
-        controlsVisible = true
-        assertNotNull(feedback.pass())
-        assertNull(mainTitles.last())
-        assertNotNull(titles.last())
-        now += (lifetime * 500_000_000).toLong() + 1
-        assertNull(feedback.pass())
-        assertNull(titles.last())
-    }
-
-    @Test
-    fun `new feedback after hiding controls clears the old window`() {
-        feedback.show(65, false)
-        controlsVisible = false
-        feedback.show(65, true)
-        assertNull(titles.last())
-        assertNotNull(mainTitles.last())
-        now += (feedback.pass()!! * 1_000_000_000).toLong() + 1
-        assertNull(feedback.pass())
         assertNull(mainTitles.last())
     }
 }

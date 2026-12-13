@@ -227,7 +227,7 @@ internal class AppControls(
 
     fun bindWindows(main: VideoWindow, alt: VideoWindow, controls: VideoWindow, mainVolumeTitle: (String?) -> Unit, appInFront: () -> Boolean, covered: () -> Boolean) {
         global.wake = main::repaint
-        volumeTitle = VolumeTitle({ controls.visible }, { notice ->
+        volumeTitle = VolumeTitle({ notice ->
             controls.setTitle(notice?.let { "Controls · $it" } ?: "Controls")
         }, mainVolumeTitle)
         main.keyHandler = windowKeys(text = true, covered = covered)
