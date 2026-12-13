@@ -2,10 +2,11 @@ package io.github.numberonebot.chairplay.bridge
 
 import java.nio.ByteBuffer
 import kotlin.math.abs
+import kotlin.math.log2
 import kotlin.math.pow
 
 /**
- * The player's head in the car (telemetry flag bit 15): its place from its default one, m, along the cab's axes (x to
+ * The player's head in the car (telemetry flag bit 17): its place from its default one, m, along the cab's axes (x to
  * the right, y up, z to the back), and its turn, radians: [heading] to the left, [pitch] up, [roll] counterclockwise as
  * seen from behind, applied in that order. All zero: the head at its default place, looking straight ahead.
  */
@@ -14,9 +15,9 @@ data class HeadPose(val x: Double, val y: Double, val z: Double, val heading: Do
 
     companion object {
         val REST = HeadPose(0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
-        private const val AT = 156
+        private const val AT = 200
         /** The record's size from which the head is given. */
-        internal const val SIZE_WITH_HEAD = 180
+        internal const val SIZE_WITH_HEAD = 224
         /** Further from its default place than this is no head in a car seat. */
         private const val REACH = 2.0
 
@@ -47,40 +48,49 @@ data class CabinEq(val lowDb: Double, val midDb: Double, val highDb: Double, val
 }
 
 /**
- * The cab's side windows (telemetry flag bit 16), in the head's axes from its default place, m: the planes of the
- * [left] window (x, below 0) and the [right] one (above 0), past which the head is out of the cab; the opening both
- * share, from its [bottom] to its [top] (y) and from its [front] to its [back] (z, the back above the front); and the
- * cab's [eq] for a sound heard through them.
+ * The cab's box (telemetry flag bit 18), in the head's axes from its default place, which it holds, m: its [left] and
+ * [right] sides (x), its [bottom] and [top] (y), its [front] and [back] (z). Past any face the head is in the street
+ * (owner, 2026-12-13); only the sides matter in ETS2, whose cabs keep the head from the others. The cab's [eq] colours
+ * a sound heard from outside.
  */
-data class CabWindows(
+data class CabBox(
     val left: Double, val right: Double, val bottom: Double, val top: Double, val front: Double, val back: Double,
     val eq: CabinEq,
 ) {
     companion object {
-        private const val AT = 180
-        /** The record's size from which the windows are given. */
-        internal const val SIZE_WITH_WINDOWS = 224
+        private const val AT = 224
+        private const val EQ = 236
+        /** The record's size from which the box is given. */
+        internal const val SIZE_WITH_CAB = 241
+
+        /** A crossover's step: 10 Hz times 2^(step/12), a twelfth of an octave. */
+        private fun hz(step: Int) = 10 * 2.0.pow(step / 12.0)
+        private fun step(hz: Double) = Math.round(12 * log2(hz / 10)).toInt().coerceIn(0, 255)
 
         /**
-         * Finite, the planes either side of the default place, the opening not empty, the gains within the game's -80 to
-         * 10 dB, and the crossovers rising within 10 to 22000 Hz; else none.
+         * The faces either side of the default place, the gains within the game's -80 to 10 dB, and the crossovers
+         * rising up to 22000 Hz; else none.
          */
-        internal fun read(b: ByteBuffer, size: Int): CabWindows? {
-            if (size < SIZE_WITH_WINDOWS) return null
-            val v = DoubleArray(11) { b.getFloat(AT + 4 * it).toDouble() }
-            if (v.any { !it.isFinite() }) return null
-            val eq = CabinEq(v[6], v[7], v[8], v[9], v[10])
+        internal fun read(b: ByteBuffer, size: Int): CabBox? {
+            if (size < SIZE_WITH_CAB) return null
+            val m = DoubleArray(6) { b.getShort(AT + 2 * it) / 1000.0 }
+            val eq = CabinEq(b.get(EQ).toDouble(), b.get(EQ + 1).toDouble(), b.get(EQ + 2).toDouble(),
+                hz(b.get(EQ + 3).toInt() and 0xFF), hz(b.get(EQ + 4).toInt() and 0xFF))
             if (listOf(eq.lowDb, eq.midDb, eq.highDb).any { it !in -80.0..10.0 }) return null
-            if (eq.lowHz < 10 || eq.highHz > 22000 || eq.lowHz >= eq.highHz) return null
-            val w = CabWindows(v[0], v[1], v[2], v[3], v[4], v[5], eq)
-            return w.takeIf { it.left < 0 && it.right > 0 && it.bottom < it.top && it.front < it.back }
+            if (eq.highHz > 22000 || eq.lowHz >= eq.highHz) return null
+            return CabBox(m[0], m[1], m[2], m[3], m[4], m[5], eq)
+                .takeIf { it.left < 0 && it.right > 0 && it.bottom < 0 && it.top > 0 && it.front < 0 && it.back > 0 }
         }
 
-        internal fun write(w: CabWindows, b: ByteBuffer) =
-            listOf(w.left, w.right, w.bottom, w.top, w.front, w.back, w.eq.lowDb, w.eq.midDb, w.eq.highDb, w.eq.lowHz, w.eq.highHz)
-                .forEachIndexed { i, v -> b.putFloat(AT + 4 * i, v.toFloat()) }
+        internal fun write(c: CabBox, b: ByteBuffer) {
+            listOf(c.left, c.right, c.bottom, c.top, c.front, c.back)
+                .forEachIndexed { i, v -> b.putShort(AT + 2 * i, Math.round(v * 1000).toInt().toShort()) }
+            listOf(c.eq.lowDb, c.eq.midDb, c.eq.highDb).forEachIndexed { i, v -> b.put(EQ + i, Math.round(v).toInt().toByte()) }
+            b.put(EQ + 3, step(c.eq.lowHz).toByte())
+            b.put(EQ + 4, step(c.eq.highHz).toByte())
+        }
     }
 }
 
-/** What the music's head stage hears from a game: the head, and the cab's windows when the game gives them. */
-data class HeadScene(val pose: HeadPose, val windows: CabWindows?)
+/** What the music's head stage hears from a game: the head, and the cab's box when the game gives it. */
+data class HeadScene(val pose: HeadPose, val cab: CabBox?)

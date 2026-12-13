@@ -77,8 +77,10 @@ val imageJars by tasks.registering(Sync::class) {
 val jpackageImage by tasks.registering(Exec::class) {
     group = "distribution"
     description = "Builds build/jpackage/ChairPlay with the launcher ChairPlay.exe."
-    dependsOn("installDist", imageJars)
+    dependsOn("installDist", imageJars, "buildInfo")
     val imageInput = layout.buildDirectory.dir("jpackage-input")
+    // The jar's build-info.properties again beside the exe, so another app (Bridge) knows the build without starting it.
+    val buildInfoFile = layout.buildDirectory.file("generated/build-info/build-info.properties")
     val launcher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
     val installDir = layout.buildDirectory.dir("install/chairplay")
     val outDir = layout.buildDirectory.dir("jpackage")
@@ -122,6 +124,7 @@ val jpackageImage by tasks.registering(Exec::class) {
             from(installDir.get().file("LICENSE-speexdsp"))
             from(layout.projectDirectory.file("LICENSE"))
             from(thirdParty)
+            from(buildInfoFile)
             from(upstream.dir("docs/licenses/dependencies")) { into("licenses") }
             from(notices) { into("licenses") }
             into(outDir.get().dir("ChairPlay"))
@@ -159,12 +162,12 @@ val jpackageImage by tasks.registering(Exec::class) {
 val appHome: Provider<String> = providers.gradleProperty("chairplay.home")
     .orElse(layout.projectDirectory.dir("dist/ChairPlay").asFile.path)
 
-// The app data, which the app writes next to its exe: settings, controls, window places and car icon, the AirPlay
+// The app data, which the app writes next to its exe: settings, input profiles, controls, window places and car icon, the AirPlay
 // identity, pairings, the MFi files, the data logs, screenshots, the instance lock, and cache\ (the USB GPS developer
 // tools and its cleanup journal). deploy keeps them, and the installer (gradle/installer.gradle.kts) refuses an image
 // holding any of them.
 val appDataFiles = listOf(
-    "settings.properties", "input.properties", "controls.properties", "window.properties", "carplay-icon.png", "identity.properties",
+    "settings.properties", "input.properties", "input.*.properties", "controls.properties", "window.properties", "carplay-icon.png", "identity.properties",
     "pairings/**", "offline-mfi/**", "logs/**", "screenshots/**", "ChairPlay.lock", "webview2/**", "cache/**",
 )
 project.extra["appDataFiles"] = appDataFiles

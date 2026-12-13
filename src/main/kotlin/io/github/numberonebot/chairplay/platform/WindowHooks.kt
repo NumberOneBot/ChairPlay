@@ -51,4 +51,7 @@ interface WindowHooks {
 
     /** Adds [items] after a separator at the end of the window's own menu (its title bar icon's), picked on the GL thread. */
     fun menu(window: Long, items: List<MenuItem>)
+
+    /** Whether the window in front is one of the app's, as the system has it; from any thread. True where it cannot tell. */
+    fun appInFront(): Boolean = true
 }

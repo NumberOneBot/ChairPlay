@@ -20,10 +20,11 @@ import java.nio.file.Path
 internal class WindowsWebView(private val userData: Path, private val debug: Boolean) : WebViewBackend {
     @Suppress("FunctionName")
     private interface Api : Library {
-        fun cpw_create(parent: Pointer, userData: WString, debug: Int, error: ByteArray, capacity: Int): Pointer?
+        fun cpw_create(parent: Pointer, userData: WString, debug: Int, background: Int, error: ByteArray, capacity: Int): Pointer?
         fun cpw_navigate(view: Pointer, url: WString)
         fun cpw_set_bounds(view: Pointer, x: Int, y: Int, width: Int, height: Int)
         fun cpw_set_visible(view: Pointer, visible: Int)
+        fun cpw_set_rendering(view: Pointer, on: Int)
         fun cpw_focus(view: Pointer)
         fun cpw_destroy(view: Pointer)
     }
@@ -33,6 +34,7 @@ internal class WindowsWebView(private val userData: Path, private val debug: Boo
         fun GetFocus(): Pointer?
         fun SetFocus(window: Pointer?): Pointer?
         fun IsChild(parent: Pointer, window: Pointer): Boolean
+        fun GetForegroundWindow(): Pointer?
         fun GetAsyncKeyState(key: Int): Short
     }
 
@@ -48,7 +50,9 @@ internal class WindowsWebView(private val userData: Path, private val debug: Boo
     override fun create(parent: Long): Long {
         userData.toFile().mkdirs()
         val error = ByteArray(512)
-        val view = api.cpw_create(Pointer(parent), WString(userData.toString()), if (debug) 1 else 0, error, error.size)
+        // Until the page paints, the ground the window shows under it: its title bar's light one, else black (WindowCommands).
+        val ground = TitleBar.ground(parent) ?: 0x000000
+        val view = api.cpw_create(Pointer(parent), WString(userData.toString()), if (debug) 1 else 0, ground, error, error.size)
             ?: throw WebViewUnavailable(Native.toString(error, "UTF-8").ifEmpty { "WebView2 could not start" })
         return Pointer.nativeValue(view)
     }
@@ -59,6 +63,8 @@ internal class WindowsWebView(private val userData: Path, private val debug: Boo
 
     override fun setVisible(view: Long, visible: Boolean) = api.cpw_set_visible(Pointer(view), if (visible) 1 else 0)
 
+    override fun setRendering(view: Long, on: Boolean) = api.cpw_set_rendering(Pointer(view), if (on) 1 else 0)
+
     override fun focus(view: Long) = api.cpw_focus(Pointer(view))
 
     override fun focusParent(parent: Long) {
@@ -68,6 +74,8 @@ internal class WindowsWebView(private val userData: Path, private val debug: Boo
     override fun parentHasFocus(parent: Long): Boolean = focus.GetFocus()?.let { Pointer.nativeValue(it) } == parent
 
     override fun pageHasFocus(parent: Long): Boolean = focus.GetFocus()?.let { focus.IsChild(Pointer(parent), it) } ?: false
+
+    override fun parentInFront(parent: Long): Boolean = focus.GetForegroundWindow()?.let { Pointer.nativeValue(it) } == parent
 
     // The high bit: the button is down now.
     override fun mouseHeld(): Boolean =

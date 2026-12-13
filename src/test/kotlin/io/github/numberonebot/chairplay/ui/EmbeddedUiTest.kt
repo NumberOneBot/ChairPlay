@@ -13,6 +13,20 @@ class EmbeddedUiTest {
     private var parentFocused = false
     private var pageFocused = false
     private var mouseHeld = false
+    private var inFront = true
+
+    // Owner 2026-12-09: started behind a game, the page kept its thread's focus and the wheel drove CarPlay over the game.
+    @Test
+    fun `the page has the keyboard only while its window is the one in front`() {
+        val ui = ui()
+        ui.attach(42)
+        pageFocused = true
+
+        inFront = false
+        assertEquals(false, ui.hasKeyboard)
+        inFront = true
+        assertEquals(true, ui.hasKeyboard)
+    }
 
     private val backend = object : WebViewBackend {
         override fun create(parent: Long): Long {
@@ -28,6 +42,9 @@ class EmbeddedUiTest {
         override fun setVisible(view: Long, visible: Boolean) {
             calls += if (visible) "show" else "hide"
         }
+        override fun setRendering(view: Long, on: Boolean) {
+            calls += if (on) "drawing on" else "drawing off"
+        }
         override fun focus(view: Long) {
             calls += "focus view"
             parentFocused = false
@@ -38,14 +55,17 @@ class EmbeddedUiTest {
         }
         override fun parentHasFocus(parent: Long) = parentFocused
         override fun pageHasFocus(parent: Long) = pageFocused
+        override fun parentInFront(parent: Long) = inFront
         override fun mouseHeld() = mouseHeld
         override fun destroy(view: Long) {
             calls += "destroy $view"
         }
     }
 
+    private var clock = 0L
+
     private fun ui(make: () -> WebViewBackend = { backend }) =
-        EmbeddedUi("http://127.0.0.1:1/", { shows }, make, { opened += it }, { logged += it }, { embedded = it })
+        EmbeddedUi("http://127.0.0.1:1/", { shows }, make, { opened += it }, { logged += it }, { embedded = it }, now = { clock })
 
     @Test
     fun `the page opens hidden in the window and shows on the first layout`() {
@@ -54,8 +74,33 @@ class EmbeddedUiTest {
         ui.attach(42)
         ui.layout(1280, 720)
 
-        assertEquals(listOf("create 42", "navigate http://127.0.0.1:1/", "bounds 1280x720", "show", "focus view"), calls)
+        assertEquals(listOf("create 42", "navigate http://127.0.0.1:1/", "bounds 1280x720", "drawing on", "show", "focus view"), calls)
         assertEquals(true, embedded)
+    }
+
+    // The hidden view shows its last frame again as it comes back (owner, 2026-12-11: the waiting screen flashed as the
+    // settings first opened): it keeps drawing half a second after it hides, so that frame is the page's next look.
+    @Test
+    fun `a hidden page keeps drawing half a second, and draws again before it shows`() {
+        val ui = ui()
+        ui.attach(42)
+        ui.layout(1280, 720)
+        calls.clear()
+
+        shows = false
+        ui.layout(1280, 720)
+        clock += 400_000_000
+        ui.layout(1280, 720)
+        assertEquals(listOf("hide", "focus window"), calls)
+        clock += 100_000_000
+        ui.layout(1280, 720)
+        ui.layout(1280, 720)
+        assertEquals(listOf("hide", "focus window", "drawing off"), calls)
+
+        calls.clear()
+        shows = true
+        ui.layout(1280, 720)
+        assertEquals(listOf("drawing on", "show", "focus view"), calls)
     }
 
     // While CarPlay shows, the keys are CarPlay's again.
@@ -70,23 +115,6 @@ class EmbeddedUiTest {
         ui.layout(1280, 720)
         ui.layout(1280, 720)
 
-        assertEquals(listOf("hide", "focus window"), calls)
-    }
-
-    // The window fades through black: the page wants to cover it at once, but shows or hides when the window says.
-    @Test
-    fun `the page says what it wants, and shows or hides when the window says`() {
-        val ui = ui()
-        ui.attach(42)
-        ui.layout(1280, 720)
-        calls.clear()
-
-        shows = false
-        assertEquals(false, ui.covers)
-        ui.layout(1280, 720, shown = true)
-        assertEquals(emptyList<String>(), calls)
-
-        ui.layout(1280, 720, shown = false)
         assertEquals(listOf("hide", "focus window"), calls)
     }
 
@@ -142,7 +170,7 @@ class EmbeddedUiTest {
         val ui = controlsPage()
         ui.attach(42)
         ui.layout(720, 320)
-        assertEquals(listOf("create 42", "navigate http://127.0.0.1:1/controls", "bounds 720x320", "show"), calls)
+        assertEquals(listOf("create 42", "navigate http://127.0.0.1:1/controls", "bounds 720x320", "drawing on", "show"), calls)
         calls.clear()
 
         pageFocused = true

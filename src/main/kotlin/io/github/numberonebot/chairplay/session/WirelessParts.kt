@@ -22,12 +22,16 @@ import io.github.numberonebot.chairplay.bluetooth.toDuplexStream
 import io.github.numberonebot.chairplay.carplay.DataSubscriptions
 import io.github.numberonebot.chairplay.config.DesktopConfig
 import io.github.numberonebot.chairplay.discovery.DesktopBonjour
+import io.github.numberonebot.chairplay.mfi.DemoMfiBundle
 import io.github.numberonebot.chairplay.network.DesktopNetwork
 import io.github.numberonebot.chairplay.platform.Bluetooth
 import io.github.numberonebot.chairplay.platform.Platforms
 import java.io.Closeable
 import java.io.IOException
 import java.net.InetAddress
+import java.nio.file.Files
+import java.nio.file.LinkOption.NOFOLLOW_LINKS
+import java.nio.file.Path
 import java.util.UUID
 
 internal val IAP2_IPHONE_UUID: UUID = UUID.fromString("00000000-deca-fade-deca-deafdecacafe")
@@ -73,13 +77,45 @@ internal fun openIphoneLink(
     return bluetooth.connectRfcomm(iphone.address, IAP2_IPHONE_UUID).toDuplexStream(log)
 }
 
+/** One source per attempt. An invalid part of a user's pair must never select the demo. */
+internal class DesktopMfi(private val directory: Path) {
+    private val demo = directory.resolveSibling("runtime").resolve("lib").resolve(DemoMfiBundle.FILE_NAME)
+
+    private fun userSelected(): Boolean =
+        (!Files.notExists(directory, NOFOLLOW_LINKS) && !Files.isDirectory(directory)) ||
+            listOf("identity.pk8", "certificate.p7b").any { !Files.notExists(directory.resolve(it), NOFOLLOW_LINKS) }
+
+    private fun user(onSignature: (Int) -> Unit): LocalMfiAuthenticationClient = try {
+        LocalMfiAuthenticationClient.load(directory.toFile(), onSignature)
+    } catch (error: Exception) {
+        throw IllegalArgumentException("The user MFi files are incomplete, unreadable, or invalid. " +
+            "Put a matching identity.pk8 and certificate.p7b in $directory", error)
+    }
+
+    fun load(onSignature: (Int) -> Unit = {}): LocalMfiAuthenticationClient {
+        if (userSelected()) return user(onSignature)
+        require(!Files.notExists(demo)) { "MFi files not found. Put identity.pk8 and certificate.p7b in $directory" }
+        return try {
+            val pair = DemoMfiBundle.read(demo)
+            LocalMfiAuthenticationClient.load(pair.identity(), pair.certificate(), onSignature)
+        } catch (error: Exception) {
+            throw IllegalArgumentException("The demo MFi files could not be read. Reinstall ChairPlay or put a matching " +
+                "identity.pk8 and certificate.p7b in $directory", error)
+        }
+    }
+
+    fun checkUserAtStartup() {
+        if (userSelected()) user {}
+    }
+}
+
 /** The parts of this PC: its MFi files, Wi-Fi, Bluetooth radio, Bonjour, and the iPhone paired with it. */
 internal class DesktopParts(
     private val config: DesktopConfig,
     private val log: (String) -> Unit,
     private val bluetooth: Bluetooth = Platforms.current.bluetooth,
 ) : WirelessParts {
-    override val mfi = LocalMfiAuthenticationClient.load(config.mfiDirectory())
+    override val mfi = DesktopMfi(config.mfiDirectory().toPath()).load()
 
     /** Read for each bring-up, so a network changed on the start screen applies with the next connection. */
     override fun network(now: DesktopConfig) = DesktopNetwork(

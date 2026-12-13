@@ -191,7 +191,7 @@
   text-align: left;
 }
 
-/* A button named in a step's text: only whiter than the text round it; the button itself is lit in the toolbar */
+/* A button named in a step's text: only whiter than the text round it */
 .shell .step .ref {
   color: var(--strong);
 }

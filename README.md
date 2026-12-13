@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/NumberOneBot/ChairPlay/releases/latest"><img src="https://img.shields.io/github/v/release/NumberOneBot/ChairPlay?style=flat&amp;label=Latest%20release" alt="Latest release"></a>
-  <a href="https://github.com/NumberOneBot/ChairPlay/releases"><img src="https://img.shields.io/github/downloads/NumberOneBot/ChairPlay/total?style=flat&amp;label=Downloads" alt="Total downloads"></a>
+  <a href="https://github.com/NumberOneBot/ChairPlay/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FNumberOneBot%2FChairPlay%2Frelease-download-stats%2Frelease-downloads.json&amp;query=%24.display&amp;style=flat&amp;label=Downloads&amp;color=brightgreen" alt="Total downloads"></a>
   <a href="https://github.com/NumberOneBot/ChairPlay/graphs/commit-activity"><img src="https://img.shields.io/github/commit-activity/m/NumberOneBot/ChairPlay?style=flat&amp;color=blue" alt="Monthly commit activity"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=flat" alt="License: GPL-3.0"></a>
   <a href="https://www.buymeacoffee.com/alexstrelets"><img src="https://img.shields.io/badge/Support-%E2%9D%A4-ea4aaa?style=flat" alt="Support ❤"></a>
@@ -65,7 +65,7 @@ See the [changelog](CHANGELOG.md) for changes between versions and the [1.2.1 re
 - **Audio:** music, calls, and Siri through your chosen speakers and microphone, with independent volume and buffered music playback. The playing track and its cover show in Windows' media panel, whose buttons control CarPlay.
 - **Calls and notifications:** each incoming call leaves a Windows notification, with **Answer** and **Decline** while it rings. The iPhone's messages (SMS and iMessage) show as Windows notifications over Bluetooth, once you allow them for this PC on the iPhone; other apps' notifications need a Bluetooth LE connection to the iPhone. The CarPlay window's taskbar button flashes on a call or a navigation prompt, and on a notification if you choose, and the window can come to the front. Its title can show the iPhone's battery.
 - **Apple Spatial Audio:** 5.1 from Apple Music and other supported iPhone apps on ordinary 5.1 speakers, with no Dolby Access or Atmos receiver, or an automatic stereo downmix.
-- **GPS simulation** (experimental): set a virtual location and drive with a keyboard, gamepad, or wheel to test navigation, with a speedometer and tachometer in three [styles](docs/images/gauge-styles.png) on the AltScreen. **USB GPS** sets the iPhone's own location over a USB cable, with no 80 km limit, and **Track playback** drives the car along a recorded GPX or VBO trip; two sample tracks come with the app.
+- **GPS simulation**: set a virtual location and drive with a keyboard, gamepad, or wheel to test navigation, with a speedometer and tachometer in three [styles](docs/images/gauge-styles.png) on the AltScreen. **USB GPS** sets the iPhone's own location over a USB cable, with no 80 km limit, and **Track playback** drives the car along a recorded GPX or VBO trip; two sample tracks come with the app.
 
   ![Track playback on the AltScreen: George Russell's pole lap of the 2024 Las Vegas GP from the sample tracks, with the recording's speed, revs, gear, and pedals on the gauges](docs/images/track-playback.webp)
 

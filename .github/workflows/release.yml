@@ -86,7 +86,6 @@ jobs:
         shell: pwsh
         env:
           TEST_ISCC: C:\Program Files (x86)\Inno Setup 6\ISCC.exe
-          TEST_POWERSHELL: pwsh
         run: python packaging/installer/test_mfi.py -v
 
       - name: Test and build the app image
@@ -129,13 +128,13 @@ jobs:
         shell: pwsh
         run: ./packaging/installer/PutSigned.ps1 -Signed (Join-Path $env:RUNNER_TEMP 'signed-image') -Into build/jpackage/ChairPlay
 
-      - name: Prepare optional MFi files
+      - name: Validate and encrypt the optional demo MFi pair
         if: env.BUNDLE_MFI == 'true'
         shell: pwsh
         env:
           MFI_PRIVATE_KEY_B64: ${{ secrets.MFI_PRIVATE_KEY_B64 }}
           MFI_CERTIFICATE_B64: ${{ secrets.MFI_CERTIFICATE_B64 }}
-        run: ./packaging/installer/PrepareMfi.ps1 -Destination (Join-Path $env:RUNNER_TEMP 'chairplay-mfi')
+        run: java -cp 'build/classes/java/main;build/resources/main' packaging/installer/ValidateMfi.java --from-env (Join-Path $env:RUNNER_TEMP 'ifm.bin')
 
       # The portable zip carries the same optional MFi pair as the installer. Both pack the signed image as it is: built
       # again, it would lose its signatures.
@@ -144,21 +143,17 @@ jobs:
         run: |
           $buildArgs = @('installer', 'portableZip', '-x', 'jpackageImage', '-x', 'imageHelper', "-Pchairplay.version=$env:VERSION", "-Pinno.iscc=${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", '--console=plain')
           if ($env:BUNDLE_MFI -eq 'true') {
-            $buildArgs += "-Pinstaller.mfiDir=$(Join-Path $env:RUNNER_TEMP 'chairplay-mfi')"
+            $buildArgs += "-Pinstaller.demoMfi=$(Join-Path $env:RUNNER_TEMP 'ifm.bin')"
           }
           ./gradlew.bat @buildArgs
           if ($LASTEXITCODE -ne 0) { throw 'Packaging failed.' }
 
-      - name: Remove temporary MFi files
+      - name: Remove temporary demo MFi bundle
         if: always() && env.BUNDLE_MFI == 'true'
         shell: pwsh
         run: |
-          $staging = Join-Path $env:RUNNER_TEMP 'chairplay-mfi'
-          foreach ($name in @('identity.pk8', 'certificate.p7b')) {
-            $file = Join-Path $staging $name
-            if (Test-Path -LiteralPath $file) { Remove-Item -LiteralPath $file -Force }
-          }
-          if (Test-Path -LiteralPath $staging) { Remove-Item -LiteralPath $staging -Force }
+          $file = Join-Path $env:RUNNER_TEMP 'ifm.bin'
+          if (Test-Path -LiteralPath $file) { Remove-Item -LiteralPath $file -Force }
 
       - name: Upload the installer for signing
         if: env.SIGN == 'true'

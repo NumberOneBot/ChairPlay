@@ -66,8 +66,8 @@ export function GpsPage({ state, backend, settings }: { state: AppState; backend
   // hand edit only (owner, 2026-11-11).
   return (
     <>
-      <Group title="GPS" />
       <GpsNotices output={output} backend={backend} />
+      <Group title="GPS" />
       <>
         <EnableRow output={output} backend={backend} pending={pending} />
         <MethodRows output={output} backend={backend} pending={pending} />

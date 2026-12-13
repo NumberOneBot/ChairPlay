@@ -46,8 +46,8 @@ export function NoticeBlock({ notice, backend }: { notice: GpsNotice; backend?: 
 }
 
 /**
- * Under the GPS group's header, above the switch, as a section's own warning is (the Wi-Fi network's on Connection):
- * the USB warning there alone, never over other sections. An operation under way shows nothing: the switch waits for it.
+ * Above the GPS group, off its card, as a page's notice (owner, 2026-12-09): the USB warning there alone, never over
+ * other sections. An operation under way shows nothing: the switch waits for it.
  * A file track playback cannot play is said in its own section (TrackPlayback), near Open…, and not here.
  */
 export function GpsNotices({ output, backend }: { output: GpsOutput; backend: Backend }) {

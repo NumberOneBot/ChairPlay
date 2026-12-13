@@ -12,6 +12,7 @@ dist/
 offline-mfi/
 *.pk8
 *.p7b
+ifm.bin
 identity.properties
 
 # The app's data when gradlew run starts it from the project folder: its logs, settings, pairings, and caches.

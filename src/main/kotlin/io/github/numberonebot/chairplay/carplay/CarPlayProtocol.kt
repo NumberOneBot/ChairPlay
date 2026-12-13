@@ -2,6 +2,7 @@ package io.github.numberonebot.chairplay.carplay
 
 import io.github.numberonebot.chairplay.AppAudio
 import io.github.numberonebot.chairplay.config.DesktopConfig
+import io.github.numberonebot.chairplay.config.SettingsFile
 import io.github.numberonebot.chairplay.data.PhoneDataBus
 import io.github.numberonebot.chairplay.drive.Driving
 import io.github.numberonebot.chairplay.input.CarPlayTextInput
@@ -33,7 +34,9 @@ internal class CarPlayProtocol(
     // car.button as the connection running told the iPhone, not as the file has it since: declared before bootstrap.
     @Volatile
     private var carButtonShown = config.carButton
-    private val bootstrap = WirelessBootstrap(config, sink, textInput.listener(carPlaySessions(carButton) { carButtonShown }), data).apply {
+    // car.button.back as the file has it now: read at each request, which is rare, so a change applies at once.
+    private val backLeaves = { SettingsFile(dir.resolve(DesktopConfig.SETTINGS_FILE)).read()["car.button.back"] == "true" }
+    private val bootstrap = WirelessBootstrap(config, sink, textInput.listener(carPlaySessions(carButton, { carButtonShown }, backLeaves)), data).apply {
         // The iPhone's GPS for each connection that identifies with the GPS on, as the settings have it then: the car.
         newLocation = { _ -> CarPlayLocation(driving, ::log, gate = gpsGate) }
     }
@@ -57,6 +60,11 @@ internal class CarPlayProtocol(
                 value(now)
             }
         }
+
+    /** Hears the screens an AirPlay connection takes when a game's display came after the bring-up's reading. */
+    var onScreens: (DesktopConfig) -> Unit
+        get() = bootstrap.onScreens
+        set(value) { bootstrap.onScreens = value }
 
     /** Ends the session, then the data log, then the screens, the microphones and the sound. */
     override fun close() {

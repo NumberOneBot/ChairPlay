@@ -6,6 +6,7 @@ import io.github.numberonebot.chairplay.input.Control
 import io.github.numberonebot.chairplay.input.ControlAction
 import io.github.numberonebot.chairplay.input.ControlPad
 import io.github.numberonebot.chairplay.input.ControlsConfig
+import io.github.numberonebot.chairplay.input.HeldProfile
 import io.github.numberonebot.chairplay.input.KeyControls
 import io.github.numberonebot.chairplay.input.KnobOwners
 import io.github.numberonebot.chairplay.input.PageKeys
@@ -34,6 +35,7 @@ import java.util.concurrent.atomic.AtomicReference
 internal class AppControls(
     private val bindings: AtomicReference<ControlsConfig>,
     private val volume: Volume,
+    private val brightness: io.github.numberonebot.chairplay.bridge.GameBrightness,
     private val driving: Driving,
     private val config: DesktopConfig,
     private val altView: AltscreenView,
@@ -44,7 +46,7 @@ internal class AppControls(
     private val changed: () -> Unit,
 ) {
     /** The windows' keys and wheel as the bindings map them. */
-    val keys = KeyControls { bindings.get() }
+    val keys = KeyControls(window = true) { bindings.get() }
     val textInput = CarPlayTextInput.of(active, touchSender, ::log)
     private val knobOwners = KnobOwners()
     private var knobSession: PhoneLink? = null
@@ -59,6 +61,7 @@ internal class AppControls(
     init {
         // A game's knob and buttons through the telemetry file go as the keys' do, the knob held apart from theirs.
         driving.bridgeControls.send = { send(it, owner = "bridge") }
+        driving.bridgeControls.wheel = { keys.scroll(-it.toDouble()) }  // scroll's dy is + up
         // A game's pause, its menus, pauses the iPhone's music as a car switched off does.
         driving.bridgePause.send = { send(it) }
         driving.bridgePause.playing = { playing() }
@@ -84,6 +87,10 @@ internal class AppControls(
             }
             changed()  // the Display page holds its fields, or opens them, at once
         }
+        // A game's input profile holds while it sends it, the chosen one back after (owner, 2026-12-11).
+        driving.game.profile = { name, over -> HeldProfile.hold(name, over, config.dir, bindings, ::log).also { changed() } }
+        // The game screens' brightness the app sets, once per change (owner, 2026-12-12).
+        driving.game.brightness = brightness::given
     }
 
     // The keys a page with the keyboard hands on, held and repeated apart from the window's own.
@@ -115,8 +122,6 @@ internal class AppControls(
     var gaugeSize: () -> Unit = {}
     /** Shows or hides the gauges and saves it; set once the UI exists. */
     var gaugesShow: () -> Unit = {}
-    /** Switches global.joysticks and saves it, as the Input page does; set once the UI exists. */
-    var globalJoysticks: () -> Unit = {}
     /** The car-screen key: a game's car display switches; set once the audio exists. */
     var carScreenToggle: () -> Unit = {}
     var fullscreen: () -> Unit = {}
@@ -124,8 +129,14 @@ internal class AppControls(
     var carPlayScreen: () -> Unit = {}
     /** A game's car button: its car display shows the car's own screen; set once the audio exists. */
     var carScreen: () -> Unit = {}
+    /** The first key bound to [action] now, as a menu names it. */
+    fun keyOf(action: ControlAction): String? = bindings.get().firstKey(action)
     /** The settings' key: the settings over CarPlay; set once the UI exists (WindowMenus). */
     var settings: () -> Unit = {}
+    /** The controls window's key: shows or hides it; set once the windows exist (WindowMenus). */
+    var controlsWindow: () -> Unit = {}
+    /** The AltScreen window's key, the same while there is one. */
+    var altscreenWindow: () -> Unit = {}
 
     fun close() {
         global.close()
@@ -136,30 +147,18 @@ internal class AppControls(
     fun send(control: Control?, fullscreen: () -> Unit = this.fullscreen, owner: String = "local", expectedSession: PhoneLink? = active()) {
         control ?: return
         if (active() !== expectedSession) return
-        if (control == Control.Fullscreen) {
-            fullscreen()
-            return
-        }
-        if (control == Control.GaugeSize) {
-            gaugeSize()
-            return
-        }
-        if (control == Control.GaugesShow) {
-            gaugesShow()
-            return
-        }
-        if (control == Control.CarScreenToggle) {
-            carScreenToggle()
-            return
-        }
-        if (control == Control.GlobalJoysticks) {
-            globalJoysticks()
-            return
-        }
-        if (control == Control.Screenshot) {
-            screenshots()
-            return
-        }
+        // The app's own controls act here, at once; none reaches the iPhone.
+        when (control) {
+            Control.Fullscreen -> fullscreen()
+            Control.GaugeSize -> gaugeSize()
+            Control.GaugesShow -> gaugesShow()
+            Control.CarScreenToggle -> carScreenToggle()
+            Control.Screenshot -> screenshots()
+            Control.ControlsWindow -> controlsWindow()
+            Control.AltscreenWindow -> altscreenWindow()
+            is Control.BrightnessStep -> brightness.step(control.steps)
+            else -> null
+        }?.let { return }
         if (control is Control.VolumeStep) {
             volume.change(control.steps)
             volumeTitle?.show(volume.level, volume.muted)
@@ -207,8 +206,8 @@ internal class AppControls(
                 is Control.MapZoom -> target.mapZoom(control.steps)
                 Control.NextAltscreenContent, Control.NextAltscreenCards, is Control.ShowAltscreenContent ->
                     altView.step(control, session)
-                Control.Fullscreen, Control.Screenshot, Control.Reconnect, is Control.VolumeStep, Control.MuteToggle, Control.DriveMode, Control.GaugeSize, Control.GaugesShow, Control.CarScreenToggle, Control.GlobalJoysticks,
-                Control.CarPlayScreen, Control.CarScreen, Control.Settings -> Unit
+                Control.Fullscreen, Control.Screenshot, Control.Reconnect, is Control.VolumeStep, is Control.BrightnessStep, Control.MuteToggle, Control.DriveMode, Control.GaugeSize, Control.GaugesShow, Control.CarScreenToggle,
+                Control.CarPlayScreen, Control.CarScreen, Control.Settings, Control.ControlsWindow, Control.AltscreenWindow -> Unit
             }
         }
     }
@@ -235,7 +234,7 @@ internal class AppControls(
     /** Whether [window] is in front, with the focus, or its settings page with the keyboard; from any thread. */
     fun inFront(window: VideoWindow): Boolean = window in focused || window.child?.hasKeyboard == true
 
-    fun bindWindows(main: VideoWindow, alt: VideoWindow, controls: VideoWindow, mainVolumeTitle: (String?) -> Unit, covered: () -> Boolean) {
+    fun bindWindows(main: VideoWindow, alt: VideoWindow, controls: VideoWindow, mainVolumeTitle: (String?) -> Unit, appInFront: () -> Boolean, covered: () -> Boolean) {
         global.wake = main::repaint
         volumeTitle = VolumeTitle({ controls.visible }, { notice ->
             controls.setTitle(notice?.let { "Controls · $it" } ?: "Controls")
@@ -248,7 +247,7 @@ internal class AppControls(
         track(main, textInput::release)
         track(alt)
         track(controls)
-        keys.windowFocused = { focused.isNotEmpty() || inFront(main) }
+        keys.windowFocused = { appInFront() && (focused.isNotEmpty() || inFront(main)) } // the system's word first
         alt.keyHandler = windowKeys(fullscreen = alt::toggleFullscreen) { false }
         controls.keyHandler = windowKeys { false }
     }
@@ -292,6 +291,8 @@ internal class AppControls(
             "playing" to playing(),
             "globalKeyboard" to global.state(),
             "globalJoysticks" to bindings.get().globalJoysticks,
+            "profile" to bindings.get().profile,
+            "profileHeld" to bindings.get().held,
         )
     }
 }

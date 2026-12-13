@@ -76,14 +76,12 @@ export function Shell({ state, backend }: { state: AppState; backend: Backend })
     return () => window.removeEventListener('keydown', onKey)
   }, [backend, showable])
 
-  // Connecting on its own the app waits, black, instead of showing the settings, until CarPlay covers it.
-  if (state.waiting) return <Waiting state={state} backend={backend} />
-
-  // CarPlay is to show: the window hides the page a fade's time later (Fade.kt), so it fades to black meanwhile.
-  const away = state.embedded && state.screen === 'carplay'
+  // Connecting on its own the app waits, black, instead of showing the settings, until CarPlay covers it. Under CarPlay
+  // the hidden view draws the settings: it shows its last frame again as it comes back (owner, 2026-12-11).
+  if (state.waiting && state.screen !== 'carplay') return <Waiting state={state} backend={backend} />
 
   return (
-    <div className={`shell ${away ? 'away' : ''}`}>
+    <div className="shell">
       <Toolbar state={state} backend={backend} guide={steps} />
       {steps ? (
         <div className="body setup-body">

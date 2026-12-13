@@ -63,19 +63,26 @@ class InstallerScriptTest {
         assertTrue(Regex("""SuppressibleMsgBox\(DeleteDataQuestion,[^;]*MB_DEFBUTTON2[^;]*IDNO\)""").containsMatchIn(script))
     }
 
-    // What it deletes is the list the build keeps on deploy, passed in by Gradle, not a second list in the script.
+    // What it deletes is the list the build keeps on deploy, passed in by Gradle, not a second list in the script:
+    // what the app makes again by itself (AppCache) on every uninstall, the rest (AppData) only on Yes.
     @Test
     fun `deletes on request only the data the build names`() {
         val script = File("packaging/installer/ChairPlay.iss").readText()
         assertTrue(script.contains("#ifndef AppData"))
-        assertTrue(script.contains("'{#AppData}'"))
+        assertTrue(script.contains("#ifndef AppCache"))
         // Installation may check individual data files; deletion must use only the build-supplied list.
-        val deletion = script.substringAfter("procedure DeleteData();", "")
+        val deletion = script.substringAfter("procedure DeleteNames(", "")
             .substringBefore("procedure CurUninstallStepChanged")
-        assertTrue("Missing DeleteData procedure", deletion.isNotBlank())
-        for (name in userData) assertFalse("DeleteData names $name", deletion.contains(name))
+        assertTrue("Missing DeleteNames procedure", deletion.isNotBlank())
+        for (name in userData) assertFalse("DeleteNames names $name", deletion.contains(name))
+        val uninstall = script.substringAfter("procedure CurUninstallStepChanged")
+        val cache = uninstall.indexOf("DeleteNames('{#AppCache}')")
+        val question = uninstall.indexOf("SuppressibleMsgBox(DeleteDataQuestion")
+        assertTrue("AppCache is not deleted before the question", cache in 0 until question)
+        assertTrue(uninstall.substring(question).contains("DeleteNames('{#AppData}')"))
         val gradle = File("gradle/installer.gradle.kts").readText()
         assertTrue(Regex(""""/DAppData=\$\{[^}]*appDataFiles""").containsMatchIn(gradle))
+        assertTrue(Regex(""""/DAppCache=\$\{[^}]*appCacheFiles""").containsMatchIn(gradle))
     }
 
     @Test

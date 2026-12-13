@@ -34,10 +34,12 @@ internal class SystemMenu(private val items: List<MenuItem>) {
         val api = WindowsRawApi.instance
         val menu = api.GetSystemMenu(window, false) ?: return
         api.AppendMenu(menu, MF_SEPARATOR, null, null)
-        items.forEachIndexed { index, item -> api.AppendMenu(menu, MF_STRING, Pointer.createConstant(id(index).toLong()), item.label) }
+        items.forEachIndexed { index, item -> api.AppendMenu(menu, MF_STRING, Pointer.createConstant(id(index).toLong()), item.text()) }
         val proc = WinUser.WindowProc { handle, message, wParam, lParam ->
             if (message == WM_SYSCOMMAND && systemCommand(wParam.toLong().toInt())) return@WindowProc LRESULT(0)
             if (message == WM_INITMENUPOPUP) {
+                // Each opening shows the keys bound now: the Input page may have changed them.
+                items.forEachIndexed { i, item -> api.ModifyMenu(menu, id(i), MF_BYCOMMAND or MF_STRING, Pointer.createConstant(id(i).toLong()), item.text()) }
                 for ((id, on) in enabled()) api.EnableMenuItem(menu, id, MF_BYCOMMAND or if (on) MF_ENABLED else MF_GRAYED)
             }
             User32.INSTANCE.CallWindowProc(next, handle, message, wParam, lParam) ?: LRESULT(0)

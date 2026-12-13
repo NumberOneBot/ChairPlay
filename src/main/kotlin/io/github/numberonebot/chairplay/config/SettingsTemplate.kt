@@ -69,8 +69,8 @@ private val SETTING_BLOCKS = listOf(
         "The car button on the CarPlay home screen: its label, and a square image in this folder\n" +
             "(sent at 192 pixels at most). carplay-icon.png is written with ChairPlay's armchair to replace.\n" +
             "car.button 'false' leaves the button out, and Back on the CarPlay home screen then stays in CarPlay;\n" +
-            "applies at the next connection.",
-        "car.button" to "true", "car.label" to DEFAULT_CAR_LABEL, "car.icon" to "carplay-icon.png",
+            "applies at the next connection. car.button.back 'true' lets Back there leave CarPlay as the button does.",
+        "car.button" to "true", "car.button.back" to "false", "car.label" to DEFAULT_CAR_LABEL, "car.icon" to "carplay-icon.png",
     ),
     SettingBlock(
         "Sound devices: 'default' (the Windows default) or a part of a device name that\n" +
@@ -138,7 +138,7 @@ private val SETTING_BLOCKS = listOf(
     ),
     SettingBlock(
         "Keep each window above other windows. Changes apply immediately.",
-        "window.always.on.top" to "false", "altscreen.always.on.top" to "false",
+        "window.always.on.top" to "false", "altscreen.always.on.top" to "false", "controls.always.on.top" to "false",
     ),
     SettingBlock(
         "'true' shows the iPhone's battery in the CarPlay window's title while a session runs, with a bolt while it\n" +
@@ -230,6 +230,8 @@ private val SETTING_BLOCKS = listOf(
             "'true' or 'false'.",
         "bridge.picture" to "false",
     ),
+    SettingBlock("How ChairPlay's volume and the brightness show over that picture for 2 seconds as they change,\n'pill', 'notch' (on the top edge), or 'off'.", "bridge.osd" to "pill"),
+    SettingBlock("The darkest the brightness of that picture goes, percent, 0 to 95.", "bridge.brightness.min" to "50"),
     SettingBlock(
         "Whether the telemetry another app on this PC sends is received, 'true' or 'false': its knob and\n" +
             "buttons work CarPlay, and with the GPS on, the position, heading, and speed it gives drive the GPS\n" +

@@ -47,6 +47,56 @@
     width: min(280px, calc(100% - 52px));
   }
 
+  /*
+   * A key row: Add and Reset on the label's line, right after it, the keys on the next (owner, 2026-12-11; Reset at the
+   * left end covered the first keycap once the label stood over the keys). The controls' box gives up its own so they
+   * can sit apart: a zero-high break of the row's width starts the keys' line. Label and keys stand inside the hovered
+   * row's plate, which they touched at its left edge.
+   */
+  .shell .keys-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 4px;
+    row-gap: 4px;
+    padding-inline: 8px;
+  }
+
+  .shell .keys-row > .ctl {
+    display: contents;
+  }
+
+  .shell .keys-row > .ctl::before {
+    flex-basis: 100%;
+    order: 2;
+    content: '';
+  }
+
+  .shell .keys-row > .ctl > * {
+    order: 3;
+  }
+
+  /* As high as the buttons beside it, so they don't grow the line when the row is hovered */
+  .shell .keys-row > label {
+    padding: 0;
+    line-height: 24px;
+  }
+
+  .shell .keys-row > .ctl > :is(.add, .reset) {
+    order: 1;
+    margin: 0;
+  }
+
+  /* Add keeps its own position: relative, which its drawn cross stands in */
+  .shell .keys-row > .ctl > .reset {
+    position: static;
+    transform: none;
+  }
+
+  .shell .keys-row > .ctl > .add {
+    margin-left: 4px;
+  }
+
   .shell .about-head {
     grid-template-columns: auto minmax(0, 1fr);
   }

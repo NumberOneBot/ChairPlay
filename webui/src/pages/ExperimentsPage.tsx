@@ -124,6 +124,18 @@ export function ExperimentsPage({
       </Row>
       <WhenSupported feature="gameBridge">
         <Group title="Integrations" note="With other apps on this PC" />
+        {/* Its controls work without the GPS; its position drives the GPS car only while the GPS is on (owner, 2026-11-24). */}
+        <Row
+          label="Telemetry"
+          title="Take the CarPlay knob and buttons, and the GPS car's position, from the telemetry another app sends"
+        >
+          <Switch
+            label="Receive from other apps"
+            testId="integrations-telemetry"
+            checked={settings.value('bridge.telemetry') === 'true'}
+            onChange={(checked) => settings.save({ 'bridge.telemetry': String(checked) })}
+          />
+        </Row>
         <Row
           label="CarPlay picture"
           title="Let another app on this PC show the CarPlay picture on its own screen"
@@ -135,16 +147,27 @@ export function ExperimentsPage({
             onChange={(checked) => settings.save({ 'bridge.picture': String(checked) })}
           />
         </Row>
-        {/* Its controls work without the GPS; its position drives the GPS car only while the GPS is on (owner, 2026-11-24). */}
+        {/* The volume and brightness pill over the shared picture (owner, 2026-12-12); nothing to show it on without it */}
         <Row
-          label="Telemetry"
-          title="Take the CarPlay knob and buttons, and the GPS car's position, from the telemetry another app sends"
+          label="Overlay indicators"
+          title={
+            settings.value('bridge.picture') === 'true'
+              ? 'Show the volume and the brightness over the shared picture for 2 seconds as they change'
+              : 'Turn on Publish as a shared texture first'
+          }
         >
-          <Switch
-            label="Receive from other apps"
-            testId="integrations-telemetry"
-            checked={settings.value('bridge.telemetry') === 'true'}
-            onChange={(checked) => settings.save({ 'bridge.telemetry': String(checked) })}
+          {/* A pill under the top edge or a MacBook's notch on it (owner, 2026-12-12) */}
+          <Segmented
+            label="Overlay indicators"
+            testId="integrations-osd"
+            value={settings.value('bridge.osd') || 'pill'}
+            options={[
+              ['off', 'Off'],
+              ['pill', 'Pill'],
+              ['notch', 'Notch'],
+            ]}
+            disabled={settings.value('bridge.picture') !== 'true'}
+            onChange={(chosen) => settings.save({ 'bridge.osd': chosen })}
           />
         </Row>
       </WhenSupported>

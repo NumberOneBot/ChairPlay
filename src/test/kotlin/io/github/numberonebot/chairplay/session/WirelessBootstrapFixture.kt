@@ -76,7 +76,11 @@ abstract class WirelessBootstrapFixture {
         val altscreens = LinkedBlockingQueue<Holder>()
         /** The Wi-Fi network each bring-up read with the screens. */
         val ssids = LinkedBlockingQueue<String>()
+        /** The screens each AirPlay connection took since its bring-up's reading (a game's display). */
+        val screens = LinkedBlockingQueue<WindowSize>()
         val dir: Path = Files.createTempDirectory("chairplay-bootstrap")
+        /** The settings the bootstrap reads, made once the test's are written. */
+        lateinit var config: DesktopConfig
         private val previousPort = AtomicInteger()
         private val advertisedPorts = LinkedBlockingQueue<Int>()
         private val bootstrap = dir.let { dir ->
@@ -91,7 +95,8 @@ abstract class WirelessBootstrapFixture {
                     sessions.onDebugLog(message)
                 }
             }
-            WirelessBootstrap(DesktopConfig(dir), sink, listener, tap) {
+            config = DesktopConfig(dir)
+            WirelessBootstrap(config, sink, listener, tap) {
                 if (stacks.incrementAndGet() > 1) previousPortFree.set(bindable(loopback, previousPort.get()))
                 FakeParts(info(listOf(loopback)), onNetworkStart = { onNetworkStart(dir) }) { config ->
                     previousPort.set(config.port)
@@ -110,6 +115,7 @@ abstract class WirelessBootstrapFixture {
                     altscreens.add(Holder(now.altscreen?.size))
                     now.wifi?.let { wifi -> ssids.add(wifi.ssid) }
                 }
+                it.onScreens = { now -> screens.add(WindowSize(now.displayWidth, now.displayHeight)) }
             }
         }
 

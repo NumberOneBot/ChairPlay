@@ -44,6 +44,15 @@ describe('CarPlay page, a game\'s car display', () => {
       gameDisplay: { width: 2160, height: 1182, widthMm: 355, heightMm: 194, rightHandDrive: true, dock, held },
     })
 
+  // Owner 2026-12-09: the page says the game holds some of its controls, not only each control's tooltip.
+  it('says the game holds some settings while it gives its display, and no more once it is gone', async () => {
+    await carplay(driving('driver'))
+    expect(screen.queryByTestId('game-holds-display')).not.toBeNull()
+    cleanup()
+    await carplay(driving('driver', false))
+    expect(screen.queryByTestId('game-holds-display')).toBeNull()
+  })
+
   it("opens the fields once the game is gone, still showing the game's display, no preset chosen", async () => {
     await carplay(driving('driver', false))
 

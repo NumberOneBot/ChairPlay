@@ -44,7 +44,6 @@
   border-radius: 8px;
   overflow: hidden;
   background-color: color-mix(in srgb, var(--fill) 24%, transparent);
-  cursor: pointer;
   vertical-align: middle;
 }
 

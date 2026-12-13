@@ -1,5 +1,6 @@
 package io.github.numberonebot.chairplay
 
+import io.github.numberonebot.chairplay.input.ControlAction
 import io.github.numberonebot.chairplay.platform.MenuItem
 import io.github.numberonebot.chairplay.ui.ChairPlayUi
 import io.github.numberonebot.chairplay.ui.UiWindow
@@ -13,15 +14,19 @@ import io.github.numberonebot.chairplay.ui.UiWindow
 internal fun windowMenus(ui: ChairPlayUi, controls: AppControls, windows: AppWindows, uiWindows: Map<String, UiWindow>) {
     // The key toggles, as F does full screen; a menu's item, chosen by sight, only opens them.
     controls.settings = ui::toggleSettings
-    // The windows in the toolbar's order, AltScreen before Controls (owner, 2026-12-02).
+    // Their keys show a window or hide it (owner, 2026-12-12), the AltScreen's only while there is one.
+    fun toggle(name: String) = uiWindows.getValue(name).let { if (it.available) it.setShown(!it.visible) }
+    controls.controlsWindow = { toggle("controls") }
+    controls.altscreenWindow = { toggle("altscreen") }
+    // The windows in the toolbar's order, AltScreen before Controls (owner, 2026-12-02); each with its key now.
     val items = listOf(
-        MenuItem("Settings") { ui.showSettings() },
-        windowItem("AltScreen", uiWindows.getValue("altscreen")),
-        windowItem("Controls", uiWindows.getValue("controls")),
+        MenuItem("Settings", key = { controls.keyOf(ControlAction.SETTINGS) }) { ui.showSettings() },
+        windowItem("AltScreen", uiWindows.getValue("altscreen")) { controls.keyOf(ControlAction.ALTSCREEN_WINDOW) },
+        windowItem("Controls", uiWindows.getValue("controls")) { controls.keyOf(ControlAction.CONTROLS) },
     )
     windows.main.commands.menu = items
     windows.tray.menu = items
 }
 
-private fun windowItem(label: String, window: UiWindow) =
-    MenuItem(label, available = { window.available }) { if (window.available) window.setShown(true) }
+private fun windowItem(label: String, window: UiWindow, key: () -> String?) =
+    MenuItem(label, available = { window.available }, key = key) { if (window.available) window.setShown(true) }

@@ -14,8 +14,8 @@ internal fun spatialSetup(stream: Map<String, Any?>): SpatialSetup {
     val index = rawIndex.toInt()
     if (index !in listOf(23, 65) || stream["packetFormatAPAP"] != true ||
         (stream["shk"] as? ByteArray)?.size != 32 || apapInteger(stream["spf"]) != 1024L ||
+        // audioMode (default, spokenAudio: SoundCloud's at times, owner 2026-12-13) is a hint; the stream is the same.
         stream["audioType"] != "media" || stream["isMedia"]?.let { it != true } == true ||
-        stream["audioMode"]?.let { it != "default" } == true ||
         apapInteger(stream["audioFormat"]) != if (index == 23) AAC_LC_48K_STEREO else 0L) invalid()
     if (stream["ct"]?.let { apapInteger(it) != if (index == 23) 4L else 0L } == true) invalid()
     val targets = (stream["soundCheckMediaKind"] as? Map<*, *>)?.entries?.associate { (key, value) ->

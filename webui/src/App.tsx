@@ -23,7 +23,7 @@ export function App() {
   const [state, setState] = useState<AppState | null>(null)
   const [lost, setLost] = useState(false)
   // ChairPlay's window opens the page at ?window (ChairPlayUi.kt). Any other page is a browser tab: never in the
-  // window, nor waiting there, black. Esc, the fade as CarPlay covers the window, and Open (the browser) are the window's.
+  // window, nor waiting there, black. Esc and Open (the browser) are the window's.
   const windowPage = useMemo(() => new URLSearchParams(window.location.search).has('window'), [])
 
   useEffect(

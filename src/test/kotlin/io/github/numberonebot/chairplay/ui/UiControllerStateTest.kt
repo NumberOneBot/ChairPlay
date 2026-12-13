@@ -102,9 +102,7 @@ class UiControllerStateTest : UiControllerFixture() {
         val checks = SetupChecks({ null }, { null }, { FirewallStatus.MISSING }, FirewallStatus.MISSING,
             mfiPresent = { reads++; mfiFilesPresent(dir.resolve("offline-mfi")) })
         val ui = controller(checks = checks)
-        Files.createDirectories(dir.resolve("offline-mfi"))
-        Files.writeString(dir.resolve("offline-mfi/identity.pk8"), "x")
-        Files.writeString(dir.resolve("offline-mfi/certificate.p7b"), "x")
+        io.github.numberonebot.chairplay.session.writeMfiFiles(dir.resolve("offline-mfi").toFile())
         val mfi = { (ui.state()["setup"] as Map<*, *>)["mfiPresent"] }
 
         assertEquals("not looked for yet", false, mfi())

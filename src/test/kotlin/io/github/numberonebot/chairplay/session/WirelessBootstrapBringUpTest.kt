@@ -3,6 +3,7 @@ package io.github.numberonebot.chairplay.session
 import com.shilapi.xcertplay.airplay.AirPlaySessionListener
 import com.shilapi.xcertplay.airplay.MediaSink
 import io.github.numberonebot.chairplay.carplay.PhoneDataTap
+import io.github.numberonebot.chairplay.config.CarDisplay
 import io.github.numberonebot.chairplay.config.DesktopConfig
 import io.github.numberonebot.chairplay.config.SettingsFile
 import io.github.numberonebot.chairplay.config.WindowSize
@@ -49,6 +50,21 @@ class WirelessBootstrapBringUpTest : WirelessBootstrapFixture() {
             assertEquals(1440, next.cluster?.widthPixels)
             assertEquals(WindowSize(800, 480), harness.displays.poll(10, TimeUnit.SECONDS))
             assertEquals(WindowSize(1440, 540), harness.altscreens.poll(10, TimeUnit.SECONDS)!!.size)
+        }
+    }
+
+    // Owner 2026-12-12: a game's display came half a second after the reading; the iPhone got it, but the window's title
+    // and the game screens' pill kept the file's 1280x720, the pill off centre on the 1168x560 picture.
+    @Test(timeout = 30_000)
+    fun `a game's display taken after the reading reaches the app as the iPhone connects`() {
+        Harness().use { harness ->
+            val port = harness.nextPort()
+            assertEquals(WindowSize(1280, 720), harness.displays.poll(10, TimeUnit.SECONDS))
+            harness.config.takeGameDisplay(CarDisplay(1168, 560, 223))
+
+            RtspClient(harness.loopback, port).use { assertOk(it.request("OPTIONS", "*")) }
+
+            assertEquals(WindowSize(1168, 560), harness.screens.poll(10, TimeUnit.SECONDS))
         }
     }
 

@@ -64,9 +64,10 @@ class UiServer(
                 handle(exchange)
             } catch (error: IOException) {
                 // The page went away mid-answer.
-            } catch (error: Exception) {
-                log("UI request ${exchange.requestURI.path} failed: $error")
-                runCatching { json(exchange, 500, mapOf("error" to "internal error")) }
+            } catch (error: Throwable) {
+                log("UI request ${exchange.requestURI.path} failed: ${error.stackTraceToString().trimEnd()}")
+                // An Error gets no answer: the page, finding none, asks again rather than taking the reply for a state.
+                if (error is Exception) runCatching { json(exchange, 500, mapOf("error" to "internal error")) }
             } finally {
                 exchange.close()
             }

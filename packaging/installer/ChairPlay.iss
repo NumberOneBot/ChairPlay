@@ -1,11 +1,12 @@
 ; ChairPlay's installer, built by `./gradlew installer -Pchairplay.version=X.Y.Z` (gradle/installer.gradle.kts), which
-; passes AppVersion, SourceDir (the jpackage app image), OutputDir and AppData (the app's data, ';' between names).
+; passes AppVersion, SourceDir (the jpackage app image), OutputDir, AppData (the user's data) and AppCache (data the
+; app makes again by itself), each with ';' between names.
 ;
 ; ChairPlay keeps its data next to its exe (settings, controls and window files, identity.properties, pairings\,
 ; offline-mfi\, carplay-icon.png, logs\, screenshots\, ChairPlay.lock, and cache\ with the USB GPS developer tools).
-; Optional MfiSourceDir supplies an initial MFi pair. Otherwise the installer ships no user data and deletes only the
+; Optional DemoMfiFile supplies an encrypted demo pair under runtime\lib\. The installer deletes only the
 ; program folders app\, runtime\ and helper\ before an update: a lost identity or pairing makes the iPhone see a new car.
-; Uninstalling asks whether to delete the data too, No by default and in a silent run.
+; Uninstalling deletes AppCache and asks whether to delete AppData too, No by default and in a silent run.
 
 #ifndef AppVersion
   #error Pass the version: ISCC /DAppVersion=X.Y.Z
@@ -22,6 +23,9 @@
 #endif
 #ifndef AppData
   #error Pass the app's data: ISCC /DAppData=settings.properties;pairings;...
+#endif
+#ifndef AppCache
+  #error Pass the app's caches: ISCC /DAppCache=webview2;logs;...
 #endif
 
 [Setup]
@@ -66,9 +70,8 @@ Type: filesandordirs; Name: "{app}\helper"
 
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
-#ifdef MfiSourceDir
-Source: "{#MfiSourceDir}\identity.pk8"; DestDir: "{app}\offline-mfi"; Flags: onlyifdoesntexist uninsneveruninstall; Check: InstallBundledMfi
-Source: "{#MfiSourceDir}\certificate.p7b"; DestDir: "{app}\offline-mfi"; Flags: onlyifdoesntexist uninsneveruninstall; Check: InstallBundledMfi
+#ifdef DemoMfiFile
+Source: "{#DemoMfiFile}"; DestDir: "{app}\runtime\lib"; DestName: "ifm.bin"; Flags: ignoreversion
 #endif
 
 [Icons]
@@ -103,16 +106,6 @@ external 'CreateFileW@kernel32.dll stdcall';
 
 function CloseHandle(hObject: THandle): Boolean;
 external 'CloseHandle@kernel32.dll stdcall';
-
-#ifdef MfiSourceDir
-var
-  BundledMfiAllowed: Boolean;
-
-function InstallBundledMfi(): Boolean;
-begin
-  Result := BundledMfiAllowed;
-end;
-#endif
 
 // A running ChairPlay holds ChairPlay.lock open from start to the end of its graceful shutdown, so opening it with no
 // sharing fails with a sharing violation. A missing file or folder means no run.
@@ -189,14 +182,6 @@ end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
-#ifdef MfiSourceDir
-  // Decide once for the whole pair, before either file is copied. Never complete a different user's partial pair.
-  BundledMfiAllowed :=
-    not FileExists(ExpandConstant('{app}\offline-mfi\identity.pk8')) and
-    not FileExists(ExpandConstant('{app}\offline-mfi\certificate.p7b')) and
-    not DirExists(ExpandConstant('{app}\offline-mfi\identity.pk8')) and
-    not DirExists(ExpandConstant('{app}\offline-mfi\certificate.p7b'));
-#endif
   CloseRunning();
   if WaitUntilClosed() then
     Result := ''
@@ -214,13 +199,13 @@ begin
   WaitUntilClosed();
 end;
 
-// The data the build names ({#AppData}), each a file or a folder in {app}; then {app} itself if nothing else is left.
-procedure DeleteData();
+// Names the build passes, ';' between them, each a file or a folder in {app}.
+procedure DeleteNames(Names: String);
 var
-  Names, Name, Path: String;
+  Name, Path: String;
   Split: Integer;
 begin
-  Names := '{#AppData}' + ';';
+  Names := Names + ';';
   while Names <> '' do begin
     Split := Pos(';', Names);
     Name := Copy(Names, 1, Split - 1);
@@ -230,17 +215,20 @@ begin
       if DirExists(Path) then
         DelTree(Path, True, True, True)
       else
-        DeleteFile(Path);
+        DelTree(Path, False, True, False);  // a file, or the files a wildcard names (input.*.properties)
     end;
   end;
-  RemoveDir(ExpandConstant('{app}'));
 end;
 
+// Then {app} itself if nothing else is left.
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   if CurUninstallStep = usUninstall then
     CloseRunningForUninstall();
-  if CurUninstallStep = usPostUninstall then
+  if CurUninstallStep = usPostUninstall then begin
+    DeleteNames('{#AppCache}');
     if SuppressibleMsgBox(DeleteDataQuestion, mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES then
-      DeleteData();
+      DeleteNames('{#AppData}');
+    RemoveDir(ExpandConstant('{app}'));
+  end;
 end;

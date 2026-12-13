@@ -29,10 +29,14 @@
 #define CPB_TELEMETRY_TOUCH 8192u
 /* speed (and the gauges' inputs) given without a place: the gauges follow the game, the GPS car stays */
 #define CPB_TELEMETRY_GAUGES 16384u
+/* profile is given: ChairPlay uses that input profile's bindings while the app sends it */
+#define CPB_TELEMETRY_PROFILE 32768u
+/* the car is switched on, for its music: as it turns on, ChairPlay plays the iPhone's music if it isn't playing */
+#define CPB_TELEMETRY_PLAY 65536u
 /* the player's head: head_x to head_roll, for the music in headphones */
-#define CPB_TELEMETRY_HEAD 32768u
-/* the cab's side windows: window_left to window_high_hz */
-#define CPB_TELEMETRY_WINDOWS 65536u
+#define CPB_TELEMETRY_HEAD 131072u
+/* the cab's box: cab_left to cab_high_step, past whose sides the head is in the street */
+#define CPB_TELEMETRY_CAB 262144u
 
 /* cpb_telemetry.buttons: held while set. The first seven hold CarPlay's knob, the rest act as they turn on. */
 #define CPB_BUTTON_LEFT 1u
@@ -87,13 +91,14 @@ struct cpb_status {
     uint32_t screen;            /* 136: whose screen to show: 0 CarPlay's (the texture), 1 the car's own */
     uint32_t ui_port;           /* 140: ChairPlay's local API, http://127.0.0.1:<ui_port>/api/ */
     char app_version[16];       /* 144: ChairPlay's version, X.Y.Z; empty for a development build */
-    uint8_t reserved[96];       /* 160 */
+    uint32_t brightness;        /* 160: the brightness ChairPlay draws the texture at, percent; 0 before any (telemetry's) */
+    uint8_t reserved[92];       /* 164 */
 };
 
 struct cpb_telemetry {
     uint32_t magic;             /*   0 */
     uint16_t version;           /*   4 */
-    uint16_t size;              /*   6: 156 */
+    uint16_t size;              /*   6: 188 */
     uint32_t seq;               /*   8 */
     uint32_t counter;           /*  12 */
     uint32_t flags;             /*  16 */
@@ -120,27 +125,34 @@ struct cpb_telemetry {
     float touch_x;              /* 144: the finger, 0 to 1 of CarPlay's picture from its left */
     float touch_y;              /* 148: 0 to 1 from its top */
     uint32_t touch_down;        /* 152: 1 while the finger is on the screen, 0 lifted */
-    /* The head from its default place, m, in the cab's axes: x to the right, y up, z to the back. */
-    float head_x;               /* 156 */
-    float head_y;               /* 160 */
-    float head_z;               /* 164 */
-    float head_heading;         /* 168: radians, + to the left; applied first */
-    float head_pitch;           /* 172: radians, + up */
-    float head_roll;            /* 176: radians, + counterclockwise as seen from behind */
-    /* The side windows, m, in the same axes from the head's default place. */
-    float window_left;          /* 180: the left window's plane, x below 0 */
-    float window_right;         /* 184: the right window's plane, x above 0 */
-    float window_bottom;        /* 188: the opening's lowest y */
-    float window_top;           /* 192: its highest y */
-    float window_front;         /* 196: its front, z (below window_back) */
-    float window_back;          /* 200: its back, z */
-    /* How the cab colours a sound passing through its windows: a three-band equalizer, crossovers 24 dB an octave. */
-    float window_low_db;        /* 204: below window_low_hz, -80 to 10 dB */
-    float window_mid_db;        /* 208: between the crossovers */
-    float window_high_db;       /* 212: above window_high_hz */
-    float window_low_hz;        /* 216: 10 to 22000, below window_high_hz */
-    float window_high_hz;       /* 220 */
-    uint8_t reserved[32];       /* 224 */
+    /* Profile names are Latin letters, digits, spaces, hyphens, and underscores, 15 at most (owner, 2026-12-13). */
+    char profile[16];           /* 156: the input profile held while given (flag bit 15), ASCII, zero-ended */
+    int32_t wheel_notches;      /* 172: a mouse wheel's notches over CarPlay so far, + down; with the controls (bit 9) */
+    char profile_over[16];      /* 176: an input profile held over profile, its inputs first (bit 15), ASCII, zero-ended */
+    uint32_t brightness;        /* 192: the game screens' brightness to take, percent, 50 to 100; 0: none given */
+    uint32_t brightness_seq;    /* 196: changes with each brightness to take; ChairPlay takes one per change */
+    /* The head from its default place, m, in the cab's axes: x to the right, y up, z to the back (flag bit 17). */
+    float head_x;               /* 200 */
+    float head_y;               /* 204 */
+    float head_z;               /* 208 */
+    float head_heading;         /* 212: radians, + to the left; applied first */
+    float head_pitch;           /* 216: radians, + up */
+    float head_roll;            /* 220: radians, + counterclockwise as seen from behind */
+    /* The cab's box, mm in the same axes from the head's default place, which it holds (flag bit 18): past any of its
+       faces the head is in the street (owner, 2026-12-13). */
+    int16_t cab_left;           /* 224: x, below 0 */
+    int16_t cab_right;          /* 226: x, above 0 */
+    int16_t cab_bottom;         /* 228: y, below 0 */
+    int16_t cab_top;            /* 230: y, above 0 */
+    int16_t cab_front;          /* 232: z, below 0 */
+    int16_t cab_back;           /* 234: z, above 0 */
+    /* How the cab colours a sound passing through it: a three-band equalizer, crossovers 24 dB an octave. */
+    int8_t cab_low_db;          /* 236: below the low crossover, -80 to 10 dB */
+    int8_t cab_mid_db;          /* 237: between the crossovers */
+    int8_t cab_high_db;         /* 238: above the high crossover */
+    uint8_t cab_low_step;       /* 239: the low crossover, 10 Hz * 2^(step/12), up to 22000 Hz */
+    uint8_t cab_high_step;      /* 240: the high crossover, above the low */
+    uint8_t reserved[15];       /* 241 */
 };
 
 static_assert(sizeof(struct cpb_status) == 256, "status size");
@@ -166,7 +178,8 @@ static_assert(offsetof(struct cpb_status, texture_name) == 72, "texture_name");
 static_assert(offsetof(struct cpb_status, screen) == 136, "screen");
 static_assert(offsetof(struct cpb_status, ui_port) == 140, "ui_port");
 static_assert(offsetof(struct cpb_status, app_version) == 144, "app_version");
-static_assert(offsetof(struct cpb_status, reserved) == 160, "status reserved");
+static_assert(offsetof(struct cpb_status, brightness) == 160, "status brightness");
+static_assert(offsetof(struct cpb_status, reserved) == 164, "status reserved");
 
 static_assert(sizeof(struct cpb_telemetry) == 256, "telemetry size");
 static_assert(offsetof(struct cpb_telemetry, magic) == 0, "magic");
@@ -198,12 +211,17 @@ static_assert(offsetof(struct cpb_telemetry, display_options) == 140, "display_o
 static_assert(offsetof(struct cpb_telemetry, touch_x) == 144, "touch_x");
 static_assert(offsetof(struct cpb_telemetry, touch_y) == 148, "touch_y");
 static_assert(offsetof(struct cpb_telemetry, touch_down) == 152, "touch_down");
-static_assert(offsetof(struct cpb_telemetry, head_x) == 156, "head_x");
-static_assert(offsetof(struct cpb_telemetry, head_roll) == 176, "head_roll");
-static_assert(offsetof(struct cpb_telemetry, window_left) == 180, "window_left");
-static_assert(offsetof(struct cpb_telemetry, window_back) == 200, "window_back");
-static_assert(offsetof(struct cpb_telemetry, window_low_db) == 204, "window_low_db");
-static_assert(offsetof(struct cpb_telemetry, window_high_hz) == 220, "window_high_hz");
-static_assert(offsetof(struct cpb_telemetry, reserved) == 224, "telemetry reserved");
+static_assert(offsetof(struct cpb_telemetry, profile) == 156, "profile");
+static_assert(offsetof(struct cpb_telemetry, wheel_notches) == 172, "wheel_notches");
+static_assert(offsetof(struct cpb_telemetry, profile_over) == 176, "profile_over");
+static_assert(offsetof(struct cpb_telemetry, brightness) == 192, "brightness");
+static_assert(offsetof(struct cpb_telemetry, brightness_seq) == 196, "brightness_seq");
+static_assert(offsetof(struct cpb_telemetry, head_x) == 200, "head_x");
+static_assert(offsetof(struct cpb_telemetry, head_roll) == 220, "head_roll");
+static_assert(offsetof(struct cpb_telemetry, cab_left) == 224, "cab_left");
+static_assert(offsetof(struct cpb_telemetry, cab_back) == 234, "cab_back");
+static_assert(offsetof(struct cpb_telemetry, cab_low_db) == 236, "cab_low_db");
+static_assert(offsetof(struct cpb_telemetry, cab_high_step) == 240, "cab_high_step");
+static_assert(offsetof(struct cpb_telemetry, reserved) == 241, "telemetry reserved");
 
 #endif

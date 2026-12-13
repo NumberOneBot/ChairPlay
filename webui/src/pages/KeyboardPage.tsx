@@ -3,20 +3,20 @@ import type { AppState, Backend } from '../api'
 import { InputRow } from './InputRow'
 import { Group, Message, Row, Segmented, Switch } from '../shell/controls'
 import { Field } from '../shell/fields'
-import { ReconnectIcon } from '../shell/icons'
+import { ProfileControls } from './ProfileControls'
 import type { Settings } from '../shell/useSettings'
 import type { KeyBindings } from '../shell/useKeyBindings'
 import { useInputWait } from './useInputWait'
 import { TextInputSettings } from './TextInputSettings'
 import { GlobalJoysticks, GlobalShortcuts } from './GlobalShortcuts'
-import { keyGroups } from './keyGroups'
+import { CURSOR_GROUP, keyGroups } from './keyGroups'
 import { WhenSupported } from '../i18n/platform'
 
 /**
  * The input bindings of input.properties (keys, gamepad and wheel buttons, axes), the wheel, and the key repeat.
  * Changes apply at once. A chip clicked waits for the next input and takes it; + waits for one more; a right-click
- * removes one. An input another action has moves here; Esc cancels the wait; Escape always goes back and Enter always
- * selects, so their chips are locked. The route id stays "keyboard".
+ * removes one. An input another action has moves here; Esc cancels the wait; the keyboard's track keys always do what
+ * they say, so their chips are locked. The route id stays "keyboard".
  */
 export function KeyboardPage({
   state,
@@ -33,14 +33,16 @@ export function KeyboardPage({
   const load = bindings.reload
   const [errors, setErrors] = useState<Record<string, string>>({})
 
-  // The last bindings show at once; this catches a change made since, as by hand in input.properties.
+  // The last bindings show at once; this catches a change made since, as by hand in input.properties, and the profile
+  // another app takes up or gives back.
   useEffect(() => {
     void load()
-  }, [backend])
+  }, [backend, state.controls?.profile, state.controls?.profileHeld])
 
   async function save(changes: Record<string, string>) {
     const outcome = await backend.saveKeyBindings(changes)
-    const keys = Object.keys(changes)
+    // A profile's copy, rename, or delete answers for the profile's own setting, input.profile.
+    const keys = Object.keys(changes).map((key) => (key.startsWith('profile.') ? 'input.profile' : key))
     setErrors((current) => {
       const kept = Object.fromEntries(Object.entries(current).filter(([key]) => !keys.includes(key)))
       return outcome.ok ? kept : { ...kept, ...outcome.errors }
@@ -58,8 +60,7 @@ export function KeyboardPage({
     return <Message tone="warn" head="No key bindings." text="This ChairPlay has no input.properties to change." />
 
   const value = (key: string) => data.settings[key] ?? ''
-  const changedActions = Object.entries(data.actions).filter(([, action]) => action.keys.join() !== action.defaults.join())
-  const numberField = (key: string, label: string) => (
+  const numberField = (key: string, label: string, disabled = false) => (
     <Field
       label={label}
       className="n3"
@@ -68,11 +69,24 @@ export function KeyboardPage({
       error={errors[key]}
       onCommit={(text) => save({ [key]: text })}
       testId={key}
+      disabled={disabled}
     />
   )
+  const wheelOff = value('wheel.action') === 'none'
+  // A profile that binds Cursor is a cursor mode's, told by its binding, not its name (owner, 2026-12-12).
+  const cursorProfile = (data?.actions['key.cursor']?.keys.length ?? 0) > 0
 
   return (
     <div className="keyboard">
+      {/* As the CarPlay page's notice for another app's car display */}
+      {data.held && (
+        <Message
+          tone="info"
+          head={`Another app turned on the ${data.profile} profile.`}
+          text="The profile chosen here comes back when it finishes."
+          testId="profile-held"
+        />
+      )}
       {/* As Audio's Music group: the one setting here that waits (keyboard.text.input), named */}
       <Group title="General" note="Type in CarPlay applies at the next connection" />
       <WhenSupported feature="globalKeyboard">
@@ -97,42 +111,40 @@ export function KeyboardPage({
             ['none', 'Off'],
           ]}
           onChange={(chosen) => void save({ 'wheel.action': chosen })}
+          testId="wheel.action"
         />
+        {errors['wheel.action'] && <span className="errtext">{errors['wheel.action']}</span>}
+      </Row>
+      {/* The step and the direction, the knob's turn's two parts, in one row (owner, 2026-12-12) */}
+      <Row label="Knob step" title={wheelOff ? 'Choose Knob first' : 'Wheel notches for one knob step, and which way the knob turns'}>
+        {numberField('wheel.notches.per.step', 'Knob step', wheelOff)}
+        <span className="unit">notches</span>
         <span className="gap" />
         <Switch
           label="Invert"
           checked={value('wheel.invert') === 'true'}
           onChange={(checked) => void save({ 'wheel.invert': String(checked) })}
+          disabled={wheelOff}
+          testId="wheel.invert"
         />
-        {errors['wheel.action'] && <span className="errtext">{errors['wheel.action']}</span>}
       </Row>
-      <Row label="Wheel step" title="Wheel notches for one knob step">
-        {numberField('wheel.notches.per.step', 'Wheel step')}
-        <span className="unit">notches</span>
-      </Row>
-      {/* A held key repeats some 30 times a second: these steps take every Nth repeat (owner, 2026-11-11). A held gamepad
-          or wheel input repeats by its own delay and rate, the keyboard as Windows says (owner, 2026-11-30). */}
-      <Group title="Held inputs" />
-      <Row label="Controller delay" title="How long a gamepad or wheel input is held before it repeats; the keyboard repeats as Windows' keyboard settings say">
-        {numberField('joystick.repeat.delay', 'Controller delay')}
-        <span className="unit">ms</span>
-      </Row>
-      <Row label="Controller rate" title="How many times a second a held gamepad or wheel input repeats">
-        {numberField('joystick.repeat.rate', 'Controller rate')}
-        <span className="unit">per second</span>
-      </Row>
-      <Row
-        label="AltScreen zoom"
-        title="Holding a zoom key, the AltScreen map zooms one step every N key repeats; more is slower, and 0 zooms once a press"
-      >
-        {numberField('key.zoom.repeat.every', 'AltScreen zoom')}
-        <span className="unit">repeats per step</span>
-      </Row>
-      <Row label="Turn" title="Holding Turn forward or Turn back, the knob turns one step every N key repeats; more is slower">
-        {numberField('key.repeat.every', 'Turn')}
-        <span className="unit">repeats per step</span>
-      </Row>
-      {keyGroups().map(([group, actions, note]) => (
+      {/* Held inputs' repeats (key.repeat.every, key.zoom.repeat.every, joystick.repeat.*) are input.properties' only,
+          their defaults Windows' keyboard repeat (owner, 2026-12-12). The bindings below are the profile's (owner, 2026-12-11) */}
+      {/* A profile that binds Cursor is a cursor mode's, told by its binding, not its name (owner, 2026-12-12) */}
+      <ProfileControls
+        data={data}
+        save={save}
+        error={errors['input.profile']}
+        notice={cursorProfile && (
+          <Message
+            tone="info"
+            head="Used while the game's cursor is on."
+            text="These bindings are added to the game's profile and win where both bind the same input. The game doesn't get any input from either profile."
+            testId="cursor-profile"
+          />
+        )}
+      />
+      {keyGroups().filter(([group]) => group !== CURSOR_GROUP || cursorProfile).map(([group, actions, note]) => (
         <div key={group}>
           <Group title={group} note={note} />
           {actions.map(([key, label, title]) => {
@@ -157,23 +169,6 @@ export function KeyboardPage({
           })}
         </div>
       ))}
-      {/* Every action's keys back to the defaults in one save, as each row's Reset does for its own (owner); set apart
-          from the last group as groups are from each other (owner, 2026-11-13). */}
-      <Row className="keys-all">
-        <button
-          type="button"
-          className="btn small"
-          data-testid="keys-reset-all"
-          disabled={changedActions.length === 0}
-          title={changedActions.length === 0 ? 'All controls are the defaults' : 'Use the defaults for every action'}
-          onClick={() =>
-            void save(Object.fromEntries(changedActions.map(([key, action]) => [key, action.defaults.join(', ')])))
-          }
-        >
-          <ReconnectIcon />
-          Reset all
-        </button>
-      </Row>
     </div>
   )
 }

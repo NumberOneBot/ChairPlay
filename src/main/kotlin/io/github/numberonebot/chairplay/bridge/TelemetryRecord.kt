@@ -41,10 +41,18 @@ data class TelemetryRecord(
     val touch: GameTouch? = null,
     /** Whether the record gives the gauges' speed without a place (flag bit 14), for a game with no coordinates. */
     val gauges: Boolean = false,
-    /** The player's head (flag bit 15), for the music's head stage; null when not given. */
+    /** The input profile the app holds while it sends it (flag bit 15); null when not given. */
+    val profile: String? = null,
+    /** A profile held over [profile], its inputs first (a cockpit cursor's over a game's); null when not given. */
+    val profileOver: String? = null,
+    /** The game screens' brightness to take, once per change of its sequence (GameBrightness); null when not given. */
+    val brightness: GameBrightnessSet? = null,
+    /** The app's play (flag bit 16): a car's ignition on, whose turning on plays the music (BridgePause). */
+    val play: Boolean = false,
+    /** The player's head (flag bit 17), for the music's head stage; null when not given. */
     val head: HeadPose? = null,
-    /** The cab's side windows (flag bit 16); null when not given. */
-    val windows: CabWindows? = null,
+    /** The cab's box (flag bit 18); null when not given. */
+    val cab: CabBox? = null,
 ) {
     companion object {
         private const val MAGIC = 0
@@ -87,6 +95,21 @@ data class TelemetryRecord(
         private const val TOUCH_DOWN = 152
         /** The record's size from which the touch is given. */
         private const val SIZE_WITH_TOUCH = 156
+        private const val PROFILE = 156
+        /** A profile name's field: 15 Latin characters and the zero (InputProfiles.MAX, owner 2026-12-13). */
+        private const val PROFILE_MAX = 16
+        /** The record's size from which the input profile is given. */
+        private const val SIZE_WITH_PROFILE = 172
+        private const val WHEEL_NOTCHES = 172
+        /** The record's size from which a mouse wheel's notches are given. */
+        private const val SIZE_WITH_WHEEL = 176
+        private const val PROFILE_OVER = 176
+        /** The record's size from which a profile held over the first is given. */
+        private const val SIZE_WITH_OVER = 192
+        private const val BRIGHTNESS = 192
+        private const val BRIGHTNESS_SEQ = 196
+        /** The record's size from which the brightness to take is given. */
+        private const val SIZE_WITH_BRIGHTNESS = 200
         private const val FLAG_RPM = 1
         private const val FLAG_GEAR = 2
         private const val FLAG_PAUSED = 4
@@ -102,8 +125,10 @@ data class TelemetryRecord(
         private const val FLAG_DARK = 4096
         private const val FLAG_TOUCH = 8192
         private const val FLAG_GAUGES = 16384
-        private const val FLAG_HEAD = 32768
-        private const val FLAG_WINDOWS = 65536
+        private const val FLAG_PROFILE = 32768
+        private const val FLAG_PLAY = 65536
+        private const val FLAG_HEAD = 131072
+        private const val FLAG_CAB = 262144
         /** A red line at or below 1000 rpm or above 20000 is no engine's (and would number a dial past reading). */
         private const val LOWEST_REDLINE = 1000.0
         private const val HIGHEST_REDLINE = 20000.0
@@ -136,6 +161,7 @@ data class TelemetryRecord(
             return TelemetryRecord(
                 counter = b.getInt(COUNTER),
                 paused = flags and FLAG_PAUSED != 0,
+                play = flags and FLAG_PLAY != 0,
                 gear = if (flags and FLAG_GEAR != 0) b.getInt(GEAR) else null,
                 speed = speed,
                 headingDegrees = ((heading % 360.0) + 360.0) % 360.0,
@@ -151,13 +177,20 @@ data class TelemetryRecord(
                 topSpeed = b.getFloat(TOP_SPEED).toDouble().takeIf { flags and FLAG_TOP_SPEED != 0 && it.isFinite() && it > 0 },
                 position = position,
                 controls = if (flags and FLAG_CONTROLS == 0) null else
-                    GameControls(b.getInt(BUTTONS), b.getInt(KNOB_STEPS), b.getInt(ZOOM_STEPS), b.getInt(VOLUME_STEPS)),
+                    GameControls(b.getInt(BUTTONS), b.getInt(KNOB_STEPS), b.getInt(ZOOM_STEPS), b.getInt(VOLUME_STEPS),
+                        if (b.getShort(SIZE).toInt() and 0xFFFF >= SIZE_WITH_WHEEL) b.getInt(WHEEL_NOTCHES) else 0),
                 display = if (flags and FLAG_DISPLAY == 0) null else display(b),
                 dark = if (flags and FLAG_THEME == 0) null else flags and FLAG_DARK != 0,
                 touch = if (flags and FLAG_TOUCH == 0) null else touch(b),
                 gauges = gauges,
+                profile = BridgeLayout.readText(b, PROFILE, PROFILE_MAX)
+                    .takeIf { flags and FLAG_PROFILE != 0 && b.getShort(SIZE).toInt() and 0xFFFF >= SIZE_WITH_PROFILE && it.isNotEmpty() },
+                profileOver = BridgeLayout.readText(b, PROFILE_OVER, PROFILE_MAX)
+                    .takeIf { flags and FLAG_PROFILE != 0 && b.getShort(SIZE).toInt() and 0xFFFF >= SIZE_WITH_OVER && it.isNotEmpty() },
+                brightness = GameBrightnessSet(b.getInt(BRIGHTNESS), b.getInt(BRIGHTNESS_SEQ))
+                    .takeIf { b.getShort(SIZE).toInt() and 0xFFFF >= SIZE_WITH_BRIGHTNESS && it.percent in GameBrightnessSet.RANGE },
                 head = if (flags and FLAG_HEAD == 0) null else HeadPose.read(b, size),
-                windows = if (flags and FLAG_WINDOWS == 0) null else CabWindows.read(b, size),
+                cab = if (flags and FLAG_CAB == 0) null else CabBox.read(b, size),
             )
         }
 
@@ -197,6 +230,7 @@ data class TelemetryRecord(
             if (record.rpm != null) flags = flags or FLAG_RPM
             if (record.gear != null) flags = flags or FLAG_GEAR
             if (record.paused) flags = flags or FLAG_PAUSED
+            if (record.play) flags = flags or FLAG_PLAY
             if (record.redline != null) flags = flags or FLAG_REDLINE
             if (record.throttle != null) flags = flags or FLAG_THROTTLE
             if (record.brake != null) flags = flags or FLAG_BRAKE
@@ -209,11 +243,15 @@ data class TelemetryRecord(
             if (record.dark == true) flags = flags or FLAG_DARK
             if (record.touch != null) flags = flags or FLAG_TOUCH
             if (record.gauges) flags = flags or FLAG_GAUGES
+            if (record.profile != null) flags = flags or FLAG_PROFILE
             if (record.head != null) flags = flags or FLAG_HEAD
-            if (record.windows != null) flags = flags or FLAG_WINDOWS
+            if (record.cab != null) flags = flags or FLAG_CAB
             b.putInt(FLAGS, flags)
+            record.profile?.let { BridgeLayout.writeText(b, PROFILE, PROFILE_MAX, it) }
+            record.profileOver?.let { BridgeLayout.writeText(b, PROFILE_OVER, PROFILE_MAX, it) }
+            record.brightness?.let { b.putInt(BRIGHTNESS, it.percent); b.putInt(BRIGHTNESS_SEQ, it.seq) }
             record.head?.let { HeadPose.write(it, b) }
-            record.windows?.let { CabWindows.write(it, b) }
+            record.cab?.let { CabBox.write(it, b) }
             b.putInt(GEAR, record.gear ?: 0)
             b.putDouble(SPEED, record.speed)
             b.putDouble(HEADING, record.headingDegrees)
@@ -231,6 +269,7 @@ data class TelemetryRecord(
                 b.putInt(KNOB_STEPS, it.knobSteps)
                 b.putInt(ZOOM_STEPS, it.zoomSteps)
                 b.putInt(VOLUME_STEPS, it.volumeSteps)
+                b.putInt(WHEEL_NOTCHES, it.wheelNotches)
             }
             record.display?.let {
                 b.putInt(DISPLAY_WIDTH, it.width)

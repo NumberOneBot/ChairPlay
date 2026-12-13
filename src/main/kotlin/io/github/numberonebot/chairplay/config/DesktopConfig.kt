@@ -34,7 +34,7 @@ fun mainWindowTitle(stream: WindowSize, status: String? = null): String =
  * written by the user, `identity.properties` generated on first use, and one file per iPhone
  * pairing in `pairings/`, the desktop counterpart of upstream's AirPlayPersistence.
  */
-class DesktopConfig private constructor(private val dir: Path, startedWith: DesktopConfig?) : GameDisplays {
+class DesktopConfig private constructor(val dir: Path, startedWith: DesktopConfig?) : GameDisplays {
     constructor(dir: Path) : this(dir, null)
 
     // As the app starts the file gains what it lacks; read again later ([now]), it is taken as it is.

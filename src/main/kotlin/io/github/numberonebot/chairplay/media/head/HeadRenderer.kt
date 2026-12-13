@@ -96,7 +96,7 @@ internal class HeadRenderer(private val sampleRate: Int, private val table: Hrtf
 
     /** The routes for [scene]: each path's taps (its delays from the shortest way, when shorter than at rest) and filters. */
     private fun routes(scene: HeadScene): List<Route> {
-        val paths = HeadGeometry.paths(scene.pose, scene.windows)
+        val paths = HeadGeometry.paths(scene.pose, scene.cab)
         val earliest = minOf(0.0, paths.flatMap { it.feeds }.minOf { it.extraMeters })
         return paths.map { path ->
             val (leftShare, rightShare) = HeadGeometry.earShares(path.lateral)

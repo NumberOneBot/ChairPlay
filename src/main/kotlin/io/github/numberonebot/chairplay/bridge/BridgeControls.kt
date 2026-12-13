@@ -6,8 +6,11 @@ import io.github.numberonebot.chairplay.input.knobHold
 import io.github.numberonebot.chairplay.input.pressControl
 import io.github.numberonebot.chairplay.phone.KnobInput
 
-/** The controls a game sends (telemetry flag bit 9): the buttons it holds now, and three counters it adds steps to. */
-data class GameControls(val buttons: Int, val knobSteps: Int, val zoomSteps: Int, val volumeSteps: Int)
+/**
+ * The controls a game sends (telemetry flag bit 9): the buttons it holds now, three counters it adds steps to, and a
+ * mouse wheel's notches over CarPlay (+ down), which the app's wheel settings turn into the knob's steps.
+ */
+data class GameControls(val buttons: Int, val knobSteps: Int, val zoomSteps: Int, val volumeSteps: Int, val wheelNotches: Int = 0)
 
 /**
  * A game's controls as the app's, each record against the one before it, [send] as the keys' are: the knob's tilts,
@@ -18,6 +21,8 @@ data class GameControls(val buttons: Int, val knobSteps: Int, val zoomSteps: Int
  */
 class BridgeControls {
     @Volatile var send: (Control) -> Unit = {}
+    /** A mouse wheel's notches (+ down) as the app's own wheel turns them (KeyControls.scroll); null: nothing. */
+    @Volatile var wheel: (Int) -> Control? = { null }
 
     private var last: GameControls? = null
 
@@ -39,6 +44,7 @@ class BridgeControls {
         (now.knobSteps - was.knobSteps).takeIf { it != 0 }?.let { send(Control.Knob(KnobInput(wheel = it), true)) }
         (now.zoomSteps - was.zoomSteps).takeIf { it != 0 }?.let { send(Control.MapZoom(it)) }
         (now.volumeSteps - was.volumeSteps).takeIf { it != 0 }?.let { send(Control.VolumeStep(it)) }
+        (now.wheelNotches - was.wheelNotches).takeIf { it != 0 }?.let { wheel(it)?.let(send) }
     }
 
     /** The knob as the held buttons hold it, merged as KnobOwners merges its owners'. */

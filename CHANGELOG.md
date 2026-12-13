@@ -6,12 +6,50 @@ New features and fixed bugs in ChairPlay.
 
 ### Added
 
+- **Clear all** on the Keyboard page removes every key, gamepad, and wheel binding but the media keys.
+- **Input profiles**: sets of bindings, chosen under **Bindings** on the Input page, where they are copied, renamed, and deleted. Default's bindings stay in `input.properties`, every other profile's are in `input.<name>.properties`. Another app can hold one while it runs through its telemetry, with both global switches acting as on; see [Integrations](docs/INTEGRATIONS.md#input-profile).
+- **AltScreen window** and **Controls window** bindings on the Input page show or hide those windows.
+- The CarPlay window's title names the input profile in force when it isn't Default, and the window's and the tray icon's menus show each item's key.
+- **Always on top** for the controls window, in the Windows group of the Application page.
+- An app can send a mouse wheel's notches over a picture of CarPlay through its telemetry (`wheel_notches`), and ChairPlay turns the knob by them with the Input page's wheel settings; see [Integrations](docs/INTEGRATIONS.md#controls).
+
+- The mouse's right, middle, back, and forward buttons bind to actions on the Input page, as keys do, in ChairPlay's windows.
+- **Cockpit cursor** bindings for a game through ChairPlay Bridge: a profile that binds **Cursor on or off** also binds **Screen tap** and **Move** (a gamepad's stick whole). While the cursor is on it works over the game's profile, its own bindings first, and the game gets none of either profile's inputs; an app names such a profile in its telemetry's `profile_over`.
+- The volume and the brightness show as a bar over the picture shared with a game for 2 s after they change, as a pill or a notch on its top edge (**Overlay indicators** under **Integrations**).
+- A game's car screen showing CarPlay says Shutting down while ChairPlay closes, instead of going to the car's own screen at once.
+- An app can start the iPhone's music as its car is switched on, through its telemetry (bit 16); see [Integrations](docs/INTEGRATIONS.md#pause).
+- **Brightness up** and **Brightness down** bindings: ChairPlay darkens the picture it shares with a game, at the brightness an app such as ChairPlay Bridge keeps for that game; see [Integrations](docs/INTEGRATIONS.md#screen-brightness).
+
+### Changed
+
+- The mouse's back button is Back's binding by default instead of a fixed Esc, so it can be bound elsewhere.
+- Uninstalling always deletes what ChairPlay makes again by itself: logs, caches, and the window's web profile. It asks only whether to delete settings, iPhone pairings, and MFi files.
+- Enter and Esc always select and go back in ChairPlay's windows, whatever the bindings say. Elsewhere they are keys as any other, bound to nothing by default: bound to Select and Back, they work CarPlay from a game with **Global keyboard shortcuts** on.
+- Num Enter is a key of its own again, bound to nothing by default.
+- Back on the CarPlay home screen stays in CarPlay, so pressing it again and again to leave a menu no longer opens the settings or a game's car screen; **Back button leaves CarPlay** under **Car button** on the CarPlay page brings the old way back. The car button works as before.
+- Settings (F1) acts from another app as any other action, with **Global keyboard shortcuts** or **Global controllers** on.
+- A setting ChairPlay doesn't know in `input.properties` is ignored, with a warning in the log, instead of stopping the start.
+
+### Removed
+
+- The input that switched **Global controllers** from any app (`key.global.joysticks`). The switch stays on the Input page.
+- The held inputs' repeat fields on the Input page. Their four settings stay in `input.properties`.
+
+### Fixed
+
+- Music from SoundCloud stayed silent at times: ChairPlay turned its stream down when the app marked it as spoken audio.
+- A game's car display that arrived while CarPlay was connecting reached the iPhone, but the CarPlay window and its title kept the Display page's size.
+
+## 1.2.3 - 2026-12-10
+
+### Added
+
 - **iPhone messages** (SMS and iMessage) show as Windows notifications while the iPhone is connected over Bluetooth, with CarPlay running or not. Allow them once on the iPhone: Settings › Bluetooth, the info button next to this PC; if the switch isn't there, turn the iPhone's Bluetooth off and on while ChairPlay runs. Messages that arrive while ChairPlay is closed aren't shown later. **Show iPhone notifications** on the Application page turns them off, and **Flash taskbar › On a notification** makes them flash the CarPlay window's taskbar button for a few seconds.
 - **iPhone notifications** from other apps show the same way where the iPhone has a Bluetooth LE connection to the PC. One delivered quietly on the iPhone goes to the notification center without popping up.
 - The iPhone's track, artist, album, and cover show in Windows' media panel while CarPlay plays: over the volume flyout, in quick settings, and on the lock screen. Its previous, play/pause, and next buttons control CarPlay.
 - **Show iPhone battery in the title** on the Application page puts the iPhone's charge in the CarPlay window's title while CarPlay runs, with a bolt on the charger.
 - While CarPlay connects again, the CarPlay picture shared with other apps shows ChairPlay's icon and Connecting on black, for up to 30 s, instead of the last session's picture.
-- While another app gives the car's display, the Display page shows its size, with the page's own fields held until the app stops giving it. A value saved on the page after that puts ChairPlay's own settings in force again. See [Integrations](docs/INTEGRATIONS.md).
+- While another app gives the car's display, the CarPlay page shows its size, with its own display fields held and a notice at its top until the app stops giving it. The app can also ask for rounded corners, which apply over **Corners** as its driver side and dock do. A value saved on the page after that puts ChairPlay's own settings in force again. See [Integrations](docs/INTEGRATIONS.md).
 - Another app can bring ChairPlay's main window to the front through ChairPlay's local API, from the taskbar or the system tray too. The local API is now described in [Integrations](docs/INTEGRATIONS.md#local-api).
 
 ### Changed
@@ -19,12 +57,16 @@ New features and fixed bugs in ChairPlay.
 - **Forget** on the Connection page also removes the iPhone's pairing in Windows. To pair again, forget this PC on the iPhone too, in Settings › Bluetooth and in Settings › General › CarPlay.
 - **Bring to front › On a notification** follows the iPhone's messages and notifications instead of the notification's sound, and no longer reacts to Siri.
 - Fluent is the default skin, with the System theme, which follows Windows' light or dark mode. A skin chosen before stays.
-- Another app's driver side and dock apply only while **Dock** on the Display page is Auto, and its theme only while **Theme** on the CarPlay page is System.
+- Another app's driver side and dock apply only while **Dock** on the CarPlay page is Auto, and its theme only while **Theme** on the CarPlay page is System.
+- ChairPlay closes in about a second instead of some 8: it no longer waits until its network announcement has said goodbye several times.
 
 ### Fixed
 
 - After Windows woke from sleep, the CarPlay window could draw in wrong colors until ChairPlay restarted.
 - Minimizing or restoring a ChairPlay window tore its title bar from the page under it for a moment. The windows now skip Windows' animation.
+- Gamepad and wheel inputs could act on CarPlay while another app was in front, as if **Global controllers** were on, when ChairPlay had started behind it.
+
+[Release notes](docs/RELEASE-NOTES-1.2.3.md) · [Changes since v1.2.2](https://github.com/NumberOneBot/ChairPlay/compare/v1.2.2...v1.2.3)
 
 ## 1.2.2 - 2026-12-05
 

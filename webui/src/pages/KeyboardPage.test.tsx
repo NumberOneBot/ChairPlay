@@ -36,6 +36,30 @@ describe('Input page', () => {
     await waitFor(() => expect(backend.controlsSaved).toEqual([{ 'key.siri': 'S, X' }]))
   })
 
+  // The mouse's buttons but the left one, which clicks the page (owner, 2026-12-12).
+  it.each([
+    [2, 'Mouse Right'],
+    [1, 'Mouse Middle'],
+    [3, 'Mouse Back'],
+    [4, 'Mouse Forward'],
+  ])('takes mouse button %s pressed on the page as %s', async (button, name) => {
+    const backend = new FakeBackend()
+    await inputPage(backend)
+    pressAdd('key.siri')
+    await screen.findByTestId('input-wait')
+    fireEvent.mouseDown(window, { button })
+    await waitFor(() => expect(backend.controlsSaved).toEqual([{ 'key.siri': `S, ${name}` }]))
+  })
+
+  it('leaves the left mouse button to the page while it waits', async () => {
+    const backend = new FakeBackend()
+    await inputPage(backend)
+    pressAdd('key.siri')
+    await screen.findByTestId('input-wait')
+    fireEvent.mouseDown(window, { button: 0 })
+    expect(backend.controlsSaved).toEqual([])
+  })
+
   it('cancels the app wait with Esc and saves nothing', async () => {
     const backend = new FakeBackend()
     const cancel = vi.spyOn(backend, 'cancelCapture')
@@ -131,6 +155,22 @@ describe('Input page', () => {
     await waitFor(() => expect(backend.controlsSaved).toEqual([{ [action]: saved }]))
   })
 
+  // The app refuses a key or button on Steering with input.properties' own words: the wait keeps it from being sent.
+  it('keeps waiting on Steering through a key and a button, then saves the axis', async () => {
+    const backend = new FakeBackend()
+    await inputPage(backend)
+    pressAdd('key.steering')
+    await screen.findByTestId('input-wait')
+    fireEvent.keyDown(window, { code: 'KeyH' })
+    await waitFor(() => expect(backend.captureRequests).toBe(2))
+    backend.captured('Pad A')
+    await waitFor(() => expect(backend.captureRequests).toBe(3))
+    expect(screen.getByTestId('input-wait')).toBeTruthy()
+    expect(backend.controlsSaved).toEqual([])
+    backend.captured('Pad RightX-')
+    await waitFor(() => expect(backend.controlsSaved).toEqual([{ 'key.steering': 'Pad LeftX, Pad RightX' }]))
+  })
+
   it('removes an input with the x on its chip, without starting a wait', async () => {
     const backend = new FakeBackend()
     await inputPage(backend)
@@ -148,8 +188,8 @@ describe('Input page', () => {
 
   it('gives a locked input no x', async () => {
     await inputPage(new FakeBackend())
-    expect(absent('remove-key.select-0')).toBe(true)
-    expect(screen.getByTestId('remove-key.select-1')).toBeTruthy()
+    expect(absent('remove-key.media.next-0')).toBe(true)
+    expect(screen.getByTestId('remove-key.media.next-1')).toBeTruthy()
   })
 
   it('takes five inputs on a row and no more', async () => {

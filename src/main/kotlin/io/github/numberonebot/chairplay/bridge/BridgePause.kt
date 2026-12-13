@@ -16,10 +16,26 @@ class BridgePause {
     private var paused = false
     // Whether the music stands paused by this.
     private var ours = false
+    private var lastPlay: Boolean? = null
+    private var wantPlay = false
 
-    /** The game's pause in its latest fresh record; null with none (a game quiet or gone), which changes nothing. */
-    fun update(paused: Boolean?) {
-        if (paused == null || paused == this.paused) return
+    /** The game's pause and play in its latest fresh record; null with none (a game quiet or gone), which changes nothing. */
+    fun update(paused: Boolean?, play: Boolean? = null) {
+        val resumed = pause(paused)
+        // The app's play (flag bit 16, as a car's ignition: owner, 2026-12-13) turning on plays the music not playing,
+        // once the pause lets it; the first record's is no turn. Music the pause played again is left as it is.
+        if (play == false) wantPlay = false
+        if (play == true && lastPlay == false) wantPlay = true
+        if (play != null) lastPlay = play
+        if (wantPlay && !this.paused) {
+            wantPlay = false
+            if (!resumed && !playing()) send(TOGGLE)
+        }
+    }
+
+    /** The game's pause; true when this played the music again now. */
+    private fun pause(paused: Boolean?): Boolean {
+        if (paused == null || paused == this.paused) return false
         this.paused = paused
         if (paused) {
             if (playing()) {
@@ -28,8 +44,12 @@ class BridgePause {
             }
         } else if (ours) {
             ours = false
-            if (!playing()) send(TOGGLE)
+            if (!playing()) {
+                send(TOGGLE)
+                return true
+            }
         }
+        return false
     }
 
     private companion object {

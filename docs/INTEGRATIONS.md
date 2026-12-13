@@ -18,6 +18,8 @@ Both switches are in the settings, on the **Experiments** page under **Integrati
 | CarPlay picture | Publish as a shared texture | `bridge.picture` | nothing else |
 | Telemetry | Receive from other apps | `bridge.telemetry` | nothing else; the position moves the GPS car only with GPS spoofing on (**Enable spoofing** on the GPS page, `gps.enabled`) |
 
+The **Overlay indicators** row (`bridge.osd`) draws a bar into the shared picture for 2 s when the volume or the [brightness](#screen-brightness) changes: **Pill** (the default) under the picture's top edge, **Notch** on it, or **Off**; it works with **Publish as a shared texture** on.
+
 Both apply at once. The iPhone learns of the spoofed GPS when it connects, so after turning GPS spoofing on, reconnect (Ctrl+R).
 
 ## Common rules
@@ -48,7 +50,7 @@ ChairPlay creates `Local\ChairPlay.Bridge.v1` as it starts, with **Publish as a 
 |---:|---|---|---|
 | 0 | u32 | `magic` | `0x52425043` ("CPBR" in memory) |
 | 4 | u16 | `version` | 1 |
-| 6 | u16 | `size` | Bytes of defined fields: 160 in version 1 (136 before `screen`, 140 before `uiPort`) |
+| 6 | u16 | `size` | Bytes of defined fields: 164 in version 1 (136 before `screen`, 140 before `uiPort`, 160 before `brightness`) |
 | 8 | u32 | `seq` | Seqlock: odd while ChairPlay writes |
 | 12 | u32 | `state` | 0 no picture, 1 waiting for the iPhone, 2 picture flowing, 3 picture still |
 | 16 | u32 | `generation` | Goes up each time ChairPlay makes a new texture |
@@ -68,7 +70,8 @@ ChairPlay creates `Local\ChairPlay.Bridge.v1` as it starts, with **Publish as a 
 | 136 | u32 | `screen` | What the car's display shows: 0 CarPlay (the texture), 1 the car's own screen; see [The car's own screen](#the-cars-own-screen) |
 | 140 | u32 | `uiPort` | The port of ChairPlay's settings page and its local HTTP API, at `http://127.0.0.1:<uiPort>/` |
 | 144 | char[16] | `appVersion` | ChairPlay's version, such as `1.1.3`, UTF-8, zero-ended; empty for a development build |
-| 160 | — | reserved | Zero, up to byte 256 |
+| 160 | u32 | `brightness` | The shared picture's brightness ChairPlay holds, percent, from `bridge.brightness.min` to 100; 0 before it took one from an app; see [Screen brightness](#screen-brightness) |
+| 164 | — | reserved | Zero, up to byte 256 |
 
 `uiPort` and `appVersion` are for an app that starts or works ChairPlay, such as a launcher; read them in a record whose `size` is 160 or more. The API takes requests that name `127.0.0.1:<uiPort>` or `localhost:<uiPort>` in their `Host` header, and a POST only with `Content-Type: application/json`. Its requests are in [Local API](#local-api).
 
@@ -91,7 +94,7 @@ ChairPlay decides what the car's display shows as a car's head unit does, and sa
 
 | Event | `screen` |
 |---|---|
-| CarPlay's car button (the first app on its home screen, ChairPlay's armchair here), or Back on CarPlay's home screen. With **Car button** off on the CarPlay page, CarPlay has no such button and Back there stays in CarPlay: neither changes `screen` | 1: the car's own screen |
+| CarPlay's car button (the first app on its home screen, ChairPlay's armchair here), or Back on CarPlay's home screen with **Back button leaves CarPlay** on (it is off by default, and Back there stays in CarPlay). With **Show the car button** off under **Car button** on the CarPlay page, CarPlay has no such button and Back there stays in CarPlay: neither changes `screen` | 1: the car's own screen |
 | The app's car button (bit 15 of the telemetry's `buttons`, see [Controls](#controls)) | 1: the car's own screen |
 | Siri or a phone call, while the car's own screen shows | 0 for as long as it lasts, then 1 again, as CarPlay borrows a car's screen |
 | The app's CarPlay button (bit 14 of the telemetry's `buttons`, see [Controls](#controls)) | 0: CarPlay |
@@ -115,7 +118,7 @@ If the device is lost, the status says state 1 with an empty name until the new 
 
 - Format `DXGI_FORMAT_B8G8R8A8_UNORM`, alpha 255, one mip level, bound as a shader resource.
 - Its size is the CarPlay video stream's (for example 800x480): read it from `width` and `height`, or from the texture.
-- It is the iPhone's picture only, with the same colors as in the ChairPlay window and none of ChairPlay's own overlays. While CarPlay connects again, it shows ChairPlay's icon and Connecting on black, for up to 30 s.
+- It is the iPhone's picture only, with the same colors as in the ChairPlay window and none of ChairPlay's own overlays. While CarPlay connects again, it shows ChairPlay's icon and Connecting on black, for up to 30 s; while ChairPlay closes, Shutting down, till its process ends.
 - Only the main CarPlay screen is published, not the AltScreen.
 - ChairPlay writes each new picture into a private texture and copies it into the shared one with one `CopyResource`, then flushes. There is no keyed mutex or other synchronization: nobody waits on anyone, and a reader may rarely see a torn picture. `frameCounter` tells a reader when a new picture arrived.
 
@@ -141,10 +144,10 @@ One app writes at a time. Two writers at once are not supported.
 |---:|---|---|---|
 | 0 | u32 | `magic` | `0x54435043` ("CPCT" in memory); 0 while no app has written |
 | 4 | u16 | `version` | 1 |
-| 6 | u16 | `size` | Bytes of defined fields: 224 in version 1 (96 before the pedals and the wheel, 108 before the top speed, 112 before the controls, 128 before the car's display, 140 before the display's options, 144 before the touch, 156 before the head, 180 before the windows) |
+| 6 | u16 | `size` | Bytes of defined fields: 241 in version 1 (96 before the pedals and the wheel, 108 before the top speed, 112 before the controls, 128 before the car's display, 140 before the display's options, 144 before the touch, 156 before the input profile, 172 before the mouse wheel, 176 before the profile over it, 192 before the brightness, 200 before the head, 224 before the cab's box) |
 | 8 | u32 | `seq` | Seqlock: odd while the app writes |
 | 12 | u32 | `counter` | The app adds one with each update; ChairPlay judges freshness by its changes, not by a clock |
-| 16 | u32 | `flags` | Bit 0 (1): `rpm` is given. Bit 1 (2): `gear` is given. Bit 2 (4): paused, for example in a menu or a replay. Bit 3 (8): `redline` is given. Bit 4 (16): `throttle` is given. Bit 5 (32): `brake` is given. Bit 6 (64): `steer_degrees` is given. Bit 7 (128): `top_speed` is given. Bit 8 (256): the position is given: `speed`, `heading`, `latitude`, and `longitude`. Bit 9 (512): the controls are given: `buttons` and the three steps. Bit 10 (1024): the car's display is given: `display_width`, `display_height`, `display_width_mm`, and `display_options`. Bit 11 (2048): the car's theme is given. Bit 12 (4096): the theme is dark, light without it; read only with bit 11. Bit 13 (8192): the touch is given: `touch_x`, `touch_y`, and `touch_down`. Bit 14 (16384): `speed` is given without a place, for the gauges; see [Gauges](#gauges). Bit 15 (32768): the player's head is given: `head_x` to `head_roll`; see [The player's head](#the-players-head). Bit 16 (65536): the car's side windows are given: `window_left` to `window_high_hz` |
+| 16 | u32 | `flags` | Bit 0 (1): `rpm` is given. Bit 1 (2): `gear` is given. Bit 2 (4): paused, for example in a menu or a replay. Bit 3 (8): `redline` is given. Bit 4 (16): `throttle` is given. Bit 5 (32): `brake` is given. Bit 6 (64): `steer_degrees` is given. Bit 7 (128): `top_speed` is given. Bit 8 (256): the position is given: `speed`, `heading`, `latitude`, and `longitude`. Bit 9 (512): the controls are given: `buttons` and the three steps. Bit 10 (1024): the car's display is given: `display_width`, `display_height`, `display_width_mm`, and `display_options`. Bit 11 (2048): the car's theme is given. Bit 12 (4096): the theme is dark, light without it; read only with bit 11. Bit 13 (8192): the touch is given: `touch_x`, `touch_y`, and `touch_down`. Bit 14 (16384): `speed` is given without a place, for the gauges; see [Gauges](#gauges). Bit 15 (32768): `profile` is given; see [Input profile](#input-profile). Bit 16 (65536): the car is switched on, for its music; see [Pause](#pause). Bit 17 (131072): the player's head is given: `head_x` to `head_roll`; see [The player's head](#the-players-head). Bit 18 (262144): the cab's box is given: `cab_left` to `cab_high_step` |
 | 20 | i32 | `gear` | −1 reverse, 0 neutral, 1 and up forward gears |
 | 24 | f64 | `speed` | m/s, signed: below 0 is reversing. Required with bit 8 or bit 14 |
 | 32 | f64 | `heading` | Degrees clockwise from true north, 0 to 360. Required with bit 8 |
@@ -168,24 +171,29 @@ One app writes at a time. Two writers at once are not supported.
 | 144 | f32 | `touch_x` | The finger's place across CarPlay's picture, 0 at its left edge to 1 at its right; see [Touch](#touch) |
 | 148 | f32 | `touch_y` | The finger's place down the picture, 0 at its top edge to 1 at its bottom |
 | 152 | u32 | `touch_down` | 1 while the finger is on the screen, 0 when it is lifted |
-| 156 | f32 | `head_x` | The player's head from its default place, m, to the right; see [The player's head](#the-players-head) |
-| 160 | f32 | `head_y` | Up, m |
-| 164 | f32 | `head_z` | To the back, m |
-| 168 | f32 | `head_heading` | The head's turn, radians, above 0 to the left |
-| 172 | f32 | `head_pitch` | Its tilt, radians, above 0 up |
-| 176 | f32 | `head_roll` | Its roll, radians, above 0 counterclockwise as seen from behind |
-| 180 | f32 | `window_left` | The left side window's plane, m from the head's default place along x, below 0 |
-| 184 | f32 | `window_right` | The right side window's plane, above 0 |
-| 188 | f32 | `window_bottom` | The windows' opening: its lowest point, m along y |
-| 192 | f32 | `window_top` | Its highest point |
-| 196 | f32 | `window_front` | Its front end, m along z (below `window_back`) |
-| 200 | f32 | `window_back` | Its back end |
-| 204 | f32 | `window_low_db` | How the cab colours a sound through its windows, as a three-band equalizer: the gain below `window_low_hz`, dB, −80 to 10 |
-| 208 | f32 | `window_mid_db` | The gain between the two crossovers |
-| 212 | f32 | `window_high_db` | The gain above `window_high_hz` |
-| 216 | f32 | `window_low_hz` | The low crossover, Hz, 10 to 22000, below `window_high_hz`; both crossovers fall 24 dB an octave |
-| 220 | f32 | `window_high_hz` | The high crossover, Hz |
-| 224 | — | reserved | Write zero, up to byte 256 |
+| 156 | char[16] | `profile` | The input profile ChairPlay uses while the app sends it: Latin letters, digits, spaces, hyphens, and underscores, 15 at most, zero-ended. Required with bit 15 |
+| 172 | i32 | `wheel_notches` | A mouse wheel's notches over a picture of CarPlay so far: add one for each notch down, take one for each notch up; read with bit 9; see [Controls](#controls) |
+| 176 | char[16] | `profile_over` | An input profile held over `profile`, its bindings first, as `profile` is written; read with bit 15; see [Input profile](#input-profile) |
+| 192 | u32 | `brightness` | The shared picture's brightness for ChairPlay to take, 1 to 100 percent, raised to `bridge.brightness.min`; see [Screen brightness](#screen-brightness) |
+| 196 | u32 | `brightness_seq` | Changes each time `brightness` is to be taken anew |
+| 200 | f32 | `head_x` | The player's head from its default place, m, to the right; see [The player's head](#the-players-head) |
+| 204 | f32 | `head_y` | Up, m |
+| 208 | f32 | `head_z` | To the back, m |
+| 212 | f32 | `head_heading` | The head's turn, radians, above 0 to the left |
+| 216 | f32 | `head_pitch` | Its tilt, radians, above 0 up |
+| 220 | f32 | `head_roll` | Its roll, radians, above 0 counterclockwise as seen from behind |
+| 224 | i16 | `cab_left` | The cab's box, mm from the head's default place, which it holds: its left side along x, below 0 |
+| 226 | i16 | `cab_right` | Its right side, above 0 |
+| 228 | i16 | `cab_bottom` | Its floor along y, below 0 |
+| 230 | i16 | `cab_top` | Its roof, above 0 |
+| 232 | i16 | `cab_front` | Its front along z, below 0 |
+| 234 | i16 | `cab_back` | Its back, above 0 |
+| 236 | i8 | `cab_low_db` | How the cab colours a sound passing through it, as a three-band equalizer: the gain below the low crossover, dB, −80 to 10 |
+| 237 | i8 | `cab_mid_db` | The gain between the two crossovers |
+| 238 | i8 | `cab_high_db` | The gain above the high crossover |
+| 239 | u8 | `cab_low_step` | The low crossover: 10 Hz × 2^(step/12), up to 22000 Hz; both crossovers fall 24 dB an octave |
+| 240 | u8 | `cab_high_step` | The high crossover, above the low one |
+| 241 | — | reserved | Write zero, up to byte 256 |
 
 ### Writing
 
@@ -229,18 +237,21 @@ With bit 9, the app works CarPlay as ChairPlay's keys do, whether or not GPS spo
 
 - Set a bit while the button is down and clear it when it is let go, every update. ChairPlay sees what is held at each read, so keep a bit set for at least 50 ms: a press shorter than one read can be missed.
 - The steps are counters, not presses: on each step add one to the field (or take one), and keep the sum. ChairPlay turns the knob, zooms, or steps the volume by the difference since its last read, so no step is lost however fast an encoder turns. They wrap round as 32-bit integers.
+- A mouse wheel over a picture of CarPlay goes in `wheel_notches`, a counter like the steps: add one for each notch down, take one for each notch up. ChairPlay turns the knob by it as it turns its own window's wheel, with the wheel settings of the **Keyboard** page. Read in a record whose `size` is 192 or more.
 - What the first record ChairPlay reads holds and counts is the starting point: nothing happens for it.
 - With the app paused (bit 2) the controls still work: a game's menu is where they are wanted most.
 
 ### Pause
 
 Set bit 2 in your menus, while the player chooses a car, and in replays, as if the car were switched off. While it is set, ChairPlay pauses the iPhone's music if it plays, and plays it again when the bit clears, if ChairPlay paused it; music the player starts meanwhile is left as it is. Calls and navigation prompts go on. With bit 8, the GPS car also stops (see below).
+
+Set bit 16 while the car is switched on, if the player wants its music to start with it. When the bit turns on, ChairPlay plays the iPhone's music if it isn't playing, once bit 2 is clear; music that ChairPlay plays again as bit 2 clears isn't played a second time. A bit already set in the first record ChairPlay reads isn't a turn on.
 - When `counter` stops changing for 0.5 s, or **Receive from other apps** is turned off, ChairPlay lets go of what the app held; the next record is a starting point again.
 - The knob the app holds is apart from the keys': letting go of one does not let go of the other.
 
 ### The car's display
 
-With bit 10, the app sets the display CarPlay draws for: its picture's size, the display's physical width, from which the iPhone picks CarPlay's scale (its height follows the picture's aspect), the side the driver sits on, where CarPlay puts its dock, and whether its corners are rounded. ChairPlay takes them over its own **Display**, **Driver side**, **Dock**, and **Corners** settings, without changing those, until it restarts or a display value is saved on its Display page; while the app gives the display, that page shows it with its fields held. The driver side and the dock apply only while ChairPlay's **Dock** is Auto. CarPlay takes a new display only as it connects, so each change ends the running session and connects again, which takes a few seconds.
+With bit 10, the app sets the display CarPlay draws for: its picture's size, the display's physical width, from which the iPhone picks CarPlay's scale (its height follows the picture's aspect), the side the driver sits on, where CarPlay puts its dock, and whether its corners are rounded. ChairPlay takes them over its own **Display**, **Driver side**, **Dock**, and **Corners** settings, without changing those, until it restarts or a display value is saved on its CarPlay page; while the app gives the display, that page shows it with its fields held and a notice at its top. The driver side and the dock apply only while ChairPlay's **Dock** is Auto. CarPlay takes a new display only as it connects, so each change ends the running session and connects again, which takes a few seconds.
 
 - Write the car's display as driving starts, not in menus or while the player looks through cars: each change reconnects CarPlay, a change of the driver side or the dock alone too.
 - Keep writing it with every update: ChairPlay acts only on a change.
@@ -266,16 +277,36 @@ With bit 13, the app touches CarPlay's picture as a click in ChairPlay's window 
 - One finger at a time: a click in ChairPlay's window lifts the app's finger, and the app's next press or move lifts the window's.
 - The status file's `width` and `height` show the picture's new size once the iPhone sends it.
 
+### Input profile
+
+With bit 15, the app names one of ChairPlay's input profiles in `profile`, for example the one made for its game. While the app sends it, ChairPlay's keys, gamepad, and wheel work by that profile's bindings, and act while another app has the focus, whatever **Global keyboard shortcuts** and **Global controllers** say. The Input page shows the profile held, with its choice locked.
+
+- Keep the bit and the name in every update while the profile should hold, for example while the player sits in a car.
+- The profile chosen on the Input page is in force again when a record comes without bit 15, when `counter` stops changing for 0.5 s, and when **Receive from other apps** is turned off.
+- A name no profile has changes nothing; case doesn't count. A profile is a file, `input.<name>.properties` in ChairPlay's folder, holding only `key.*` lines as `input.properties` does; an app may put its own there if none is.
+- ChairPlay reads the profile only in a record whose `size` is 172 or more.
+- `profile_over` names a second profile held over the first, for example a game's cockpit cursor's while it is on: ChairPlay works by both, the second's binding winning where both bind one input, and the Input page shows the second. Read with bit 15 in a record whose `size` is 192 or more.
+
+### Screen brightness
+
+ChairPlay darkens the picture it shares as a texture, for a game's screen that the game draws too bright. The app keeps the value, for example one for each game, and ChairPlay holds it while the app runs; the **Brightness up** and **Brightness down** bindings change it there in steps of 5.
+
+- Put the value in `brightness` and change `brightness_seq` whenever ChairPlay should take it: once as the app starts, and when the player changes it in the app. ChairPlay takes the value once for each `brightness_seq`, so its bindings' changes hold until the next one.
+- ChairPlay gives the value it holds in the status file's `brightness`, for the app to keep.
+- The darkest it goes is `bridge.brightness.min` in ChairPlay's `settings.properties`, 50 % by default; a lower value is raised to it. The API's `GET settings` gives it, blank when the file leaves it at its default, for an app's own control to start at.
+- Without a record, or in a record whose `size` is below 200, the picture is at 100 %.
+- ChairPlay's window always shows the picture at full brightness.
+
 ### The player's head
 
-With bit 15, the music follows the player's head, for headphones: CarPlay's music sounds as if from two speakers a metre ahead of the head's default place, 30 degrees to each side. Turning, tilting, or moving the head moves them round it, with the head's own filtering of a sound by its direction (HRTF, from MIT KEMAR's measurements). With the head at its default place, looking straight ahead, the music is exactly as the iPhone sends it. Siri, calls, and navigation prompts are not changed.
+With bit 17, the music follows the player's head, for headphones: CarPlay's music sounds as if from two speakers a metre ahead of the head's default place, 30 degrees to each side. Turning, tilting, or moving the head moves them round it, with the head's own filtering of a sound by its direction (HRTF, from MIT KEMAR's measurements). With the head at its default place, looking straight ahead, the music is exactly as the iPhone sends it. Siri, calls, and navigation prompts are not changed.
 
 - The head's place and turn are in the car's axes, from where the head sits by default: x to the right, y up, z to the back, in metres; the turn is applied heading first, then pitch, then roll. Euro Truck Simulator 2's `truck.head.offset` is in these axes.
-- Send bit 15 only while the player wants it, for example by a setting of your own: ChairPlay has none, and follows any head it is given.
-- With bit 16 too, the side windows' planes say where the cab ends: a head past one hears the music from inside through the window's opening, through the cab's equalizer, and quieter the further out it goes. The change is made within 5 cm of the plane, as a game's own sound changes when the player leans out. Without bit 16 the head is always inside.
-- The head must be finite and within 2 m of its default place; the windows' planes must lie either side of the default place and the opening must not be empty. Otherwise each is ignored, and the rest of the record stands.
-- ChairPlay reads the head only in a record whose `size` is 180 or more, and the windows only at 224 or more.
-- When a record comes without bit 15, or `counter` stops changing for 0.5 s, the music crossfades back to as sent.
+- Send bit 17 only while the player wants it, for example by a setting of your own: ChairPlay has none, and follows any head it is given.
+- With bit 18 too, the cab's box says where the cab ends: a head past any of its faces is in the street, and hears the music from the nearest point of the box, through the cab's equalizer, and quieter the further out it goes. The change is made within 5 cm of the face, as a game's own sound changes when the player leans out. Without bit 18 the head is always inside.
+- The head must be finite and within 2 m of its default place; the box must hold the default place, and its equalizer keep to its ranges. Otherwise each is ignored, and the rest of the record stands.
+- ChairPlay reads the head only in a record whose `size` is 224 or more, and the box only at 241 or more.
+- When a record comes without bit 17, or `counter` stops changing for 0.5 s, the music crossfades back to as sent.
 - The head is heard after the sound already queued for the device: about 70 to 90 ms with **Playback mode** Standard, 160 to 230 ms with Buffered: choose Standard for music that follows the head closely.
 
 ### What ChairPlay does with the position
@@ -334,8 +365,7 @@ These snippets use [`bridge_layout.h`](../native/bridge/bridge_layout.h), whose 
 #define CPB_TELEMETRY_DARK 4096u
 #define CPB_TELEMETRY_TOUCH 8192u
 #define CPB_TELEMETRY_GAUGES 16384u
-#define CPB_TELEMETRY_HEAD 32768u
-#define CPB_TELEMETRY_WINDOWS 65536u
+#define CPB_TELEMETRY_PROFILE 32768u
 
 #define CPB_BUTTON_LEFT 1u
 #define CPB_BUTTON_RIGHT 2u
@@ -386,13 +416,14 @@ struct cpb_status {
     uint32_t screen;            /* 136: whose screen to show: 0 CarPlay's (the texture), 1 the car's own */
     uint32_t ui_port;           /* 140: ChairPlay's local API, http://127.0.0.1:<ui_port>/api/ */
     char app_version[16];       /* 144: ChairPlay's version, X.Y.Z; empty for a development build */
-    uint8_t reserved[96];       /* 160 */
+    uint32_t brightness;        /* 160: the shared picture's brightness held, percent; 0 before one was taken */
+    uint8_t reserved[92];       /* 164 */
 };
 
 struct cpb_telemetry {
     uint32_t magic;             /*   0 */
     uint16_t version;           /*   4 */
-    uint16_t size;              /*   6: 224 */
+    uint16_t size;              /*   6: 241 */
     uint32_t seq;               /*   8 */
     uint32_t counter;           /*  12 */
     uint32_t flags;             /*  16 */
@@ -419,24 +450,29 @@ struct cpb_telemetry {
     float touch_x;              /* 144: the finger, 0 to 1 of CarPlay's picture from its left */
     float touch_y;              /* 148: 0 to 1 from its top */
     uint32_t touch_down;        /* 152: 1 while the finger is on the screen, 0 lifted */
-    float head_x;               /* 156: the head from its default place, m: x to the right */
-    float head_y;               /* 160: y up */
-    float head_z;               /* 164: z to the back */
-    float head_heading;         /* 168: radians, + to the left; applied first */
-    float head_pitch;           /* 172: radians, + up */
-    float head_roll;            /* 176: radians, + counterclockwise as seen from behind */
-    float window_left;          /* 180: the left window's plane, x below 0 */
-    float window_right;         /* 184: the right window's plane, x above 0 */
-    float window_bottom;        /* 188: the opening's lowest y */
-    float window_top;           /* 192: its highest y */
-    float window_front;         /* 196: its front, z (below window_back) */
-    float window_back;          /* 200: its back, z */
-    float window_low_db;        /* 204: the cab's equalizer through its windows: below window_low_hz, dB */
-    float window_mid_db;        /* 208: between the crossovers */
-    float window_high_db;       /* 212: above window_high_hz */
-    float window_low_hz;        /* 216: crossovers 24 dB an octave */
-    float window_high_hz;       /* 220 */
-    uint8_t reserved[32];       /* 224 */
+    char profile[16];           /* 156: the input profile held while given (flag bit 15), ASCII, zero-ended */
+    int32_t wheel_notches;      /* 172: a mouse wheel's notches over CarPlay so far, + down */
+    char profile_over[16];      /* 176: a profile held over profile, its bindings first (bit 15) */
+    uint32_t brightness;        /* 192: the shared picture's brightness, 1 to 100 percent */
+    uint32_t brightness_seq;    /* 196: changed for ChairPlay to take brightness anew */
+    float head_x;               /* 200: the player's head, m (flag bit 17) */
+    float head_y;               /* 204 */
+    float head_z;               /* 208 */
+    float head_heading;         /* 212: radians */
+    float head_pitch;           /* 216 */
+    float head_roll;            /* 220 */
+    int16_t cab_left;           /* 224: the cab's box, mm (flag bit 18) */
+    int16_t cab_right;          /* 226 */
+    int16_t cab_bottom;         /* 228 */
+    int16_t cab_top;            /* 230 */
+    int16_t cab_front;          /* 232 */
+    int16_t cab_back;           /* 234 */
+    int8_t cab_low_db;          /* 236: the cab's equalizer, dB */
+    int8_t cab_mid_db;          /* 237 */
+    int8_t cab_high_db;         /* 238 */
+    uint8_t cab_low_step;       /* 239: 10 Hz * 2^(step/12) */
+    uint8_t cab_high_step;      /* 240 */
+    uint8_t reserved[15];       /* 241 */
 };
 ```
 

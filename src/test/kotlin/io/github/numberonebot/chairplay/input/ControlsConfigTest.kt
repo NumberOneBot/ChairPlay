@@ -28,7 +28,7 @@ class ControlsConfigTest {
         val loaded = ControlsConfig.load(dir)
 
         val text = Files.readString(dir.resolve(ControlsConfig.FILE))
-        for (action in ControlAction.entries) assertTrue("${action.key} missing", "\n#${action.key}=" in text)
+        for (action in ControlAction.entries.filter { !it.game }) assertTrue("${action.key} missing", "\n#${action.key}=" in text)
         assertEquals(emptyMap<String, String>(), plainOf(dir))
         assertEquals(ControlsConfig.DEFAULT.bindings, loaded.bindings)
         assertEquals(ControlsConfig.DEFAULT.bindings, ControlsConfig.load(dir).bindings)
@@ -70,13 +70,15 @@ class ControlsConfigTest {
         assertEquals(mapOf("key.home" to "Home, F2"), plainOf(dir))
     }
 
-    // The controls window labels each button with its first key, as the file names it.
+    // The controls window labels each button with its first key, as the file names it: what is bound, never the windows'
+    // own Enter and Escape (owner, 2026-12-11).
     @Test
     fun `each action's first key is kept for the buttons' labels`() {
-        assertEquals("Escape", ControlsConfig.DEFAULT.firstKey(ControlAction.BACK))
+        assertEquals("Backspace", ControlsConfig.DEFAULT.firstKey(ControlAction.BACK))
+        assertEquals("Space", ControlsConfig.DEFAULT.firstKey(ControlAction.SELECT))
         assertEquals("Ctrl+Up", ControlsConfig.DEFAULT.firstKey(ControlAction.VOLUME_UP))
-        val loaded = ControlsConfig.load(dirWith("key.back = Backspace, Escape", "key.siri ="))
-        assertEquals("Backspace", loaded.firstKey(ControlAction.BACK))
+        val loaded = ControlsConfig.load(dirWith("key.home = F6, Home", "key.siri ="))
+        assertEquals("F6", loaded.firstKey(ControlAction.HOME))
         assertNull(loaded.firstKey(ControlAction.SIRI))
     }
 
@@ -89,40 +91,31 @@ class ControlsConfigTest {
         assertNull(loaded.bindings[KeyBinding(GLFW_KEY_S, 0)])
         assertTrue(ControlAction.HOME !in loaded.bindings.values)
         assertEquals(ControlAction.MEDIA_NEXT, loaded.bindings[KeyBinding(GLFW_KEY_F1, 0)])
-        assertEquals(ControlAction.SELECT, loaded.bindings[KeyBinding(GLFW_KEY_ENTER, 0)])
+        assertEquals(ControlAction.SELECT, loaded.bindings[KeyBinding(GLFW_KEY_KP_ENTER, 0)])
         assertNull("a listed action loses its other defaults", loaded.bindings[KeyBinding(GLFW_KEY_SPACE, 0)])
-        assertEquals(ControlAction.BACK, loaded.bindings[KeyBinding(GLFW_KEY_ESCAPE, 0)])
     }
 
-    // Num Enter is Enter, as Windows has it: a file's KP_Enter is Enter, and an older file's Select of both loads
-    // (owner, 2026-11-29).
+    // Num Enter is a key of its own, free by default: a game can keep Enter while Num Enter works CarPlay (owner, 2026-12-11).
     @Test
-    fun `Num Enter is Enter`() {
-        assertEquals(GLFW_KEY_ENTER, ControlsConfig.bindingKey(GLFW_KEY_KP_ENTER))
-        assertEquals(GLFW_KEY_SPACE, ControlsConfig.bindingKey(GLFW_KEY_SPACE))
+    fun `Num Enter is a key of its own`() {
         assertNull(ControlsConfig.DEFAULT.bindings[KeyBinding(GLFW_KEY_KP_ENTER, 0)])
 
-        val older = ControlsConfig.load(dirWith("key.select = Enter, KP_Enter, Space", "key.home = Shift+KP_Enter"))
-        assertEquals(ControlAction.SELECT, older.bindings[KeyBinding(GLFW_KEY_ENTER, 0)])
-        assertNull(older.bindings[KeyBinding(GLFW_KEY_KP_ENTER, 0)])
-        assertEquals(listOf("Enter", "Space"), older.keys(ControlAction.SELECT))
-        assertEquals(ControlAction.HOME, older.bindings[KeyBinding(GLFW_KEY_ENTER, GLFW_MOD_SHIFT)])
-        assertEquals(listOf("Shift+Enter"), older.keys(ControlAction.HOME))
+        val bound = ControlsConfig.load(dirWith("key.home = KP_Enter"))
+        assertEquals(ControlAction.HOME, bound.bindings[KeyBinding(GLFW_KEY_KP_ENTER, 0)])
     }
 
-    // Whatever the file says, Escape goes back and Enter selects, so neither can leave the app without a way back.
+    // Enter and Escape are keys as any other: free by default, bound in a file to any action; ChairPlay's windows select
+    // and go back with them whatever the bindings say (KeyControls) (owner, 2026-12-11).
     @Test
-    fun `Escape always goes back and Enter always selects`() {
-        val loaded = ControlsConfig.load(dirWith("key.back = Backspace", "key.select =", "key.home = Shift+Escape"))
+    fun `Enter and Escape are free keys`() {
+        assertNull(ControlsConfig.DEFAULT.bindings[KeyBinding(GLFW_KEY_ENTER, 0)])
+        assertNull(ControlsConfig.DEFAULT.bindings[KeyBinding(GLFW_KEY_ESCAPE, 0)])
 
-        assertEquals(ControlAction.BACK, loaded.bindings[KeyBinding(GLFW_KEY_ESCAPE, 0)])
-        assertEquals(ControlAction.SELECT, loaded.bindings[KeyBinding(GLFW_KEY_ENTER, 0)])
-        assertEquals(ControlAction.HOME, loaded.bindings[KeyBinding(GLFW_KEY_ESCAPE, GLFW_MOD_SHIFT)])
-        assertEquals(listOf("Escape", "Backspace"), loaded.keys(ControlAction.BACK))
-        assertEquals(listOf("Enter"), loaded.keys(ControlAction.SELECT))
-        assertEquals(listOf("Escape"), loaded.fixedKeys(ControlAction.BACK))
-        assertEquals(listOf("Enter"), loaded.fixedKeys(ControlAction.SELECT))
-        assertEquals(emptyList<String>(), loaded.fixedKeys(ControlAction.HOME))
+        val loaded = ControlsConfig.load(dirWith("key.siri = Enter", "key.select = Escape"))
+        assertEquals(ControlAction.SIRI, loaded.bindings[KeyBinding(GLFW_KEY_ENTER, 0)])
+        assertEquals(ControlAction.SELECT, loaded.bindings[KeyBinding(GLFW_KEY_ESCAPE, 0)])
+        assertEquals(emptyList<String>(), loaded.fixedKeys(ControlAction.SELECT))
+        assertEquals(emptyList<String>(), loaded.fixedKeys(ControlAction.BACK))
     }
 
     // The keyboard's own media keys work whatever the file says, after the keys it names (owner, 2026-11-13).
@@ -147,8 +140,8 @@ class ControlsConfigTest {
     }
 
     @Test
-    fun `a file that binds Escape or Enter to another action is refused, naming the setting`() {
-        for (line in listOf("key.home = Escape", "key.siri = F2, enter", "key.siri = MediaNext")) {
+    fun `a file that binds a track key to another action is refused, naming the setting`() {
+        for (line in listOf("key.home = MediaPrevious", "key.siri = F2, MediaNext")) {
             val message = runCatching { ControlsConfig.load(dirWith(line)) }.exceptionOrNull()?.message.orEmpty()
             assertTrue(message, line.substringBefore(" =") in message)
         }
@@ -165,13 +158,26 @@ class ControlsConfigTest {
             "wheel.invert = maybe" to "wheel.invert",
             "wheel.notches.per.step = 0" to "wheel.notches.per.step",
             "key.repeat.every = -1" to "key.repeat.every",
-            "key.flyaway = Q" to "key.flyaway",
         )
         for ((line, named) in cases) {
             val error = runCatching { ControlsConfig.load(dirWith(line)) }.exceptionOrNull()
             assertTrue("$line was accepted", error is IllegalArgumentException)
             assertTrue("$line: ${error?.message}", named in error!!.message!!)
         }
+    }
+
+    // A setting the app doesn't know, as one of an action taken out since, is ignored and named in the log (owner, 2026-12-11).
+    @Test
+    fun `an unknown setting is ignored`() {
+        val loaded = ControlsConfig.load(dirWith("key.flyaway = Q", "key.siri = F6"))
+
+        assertEquals(listOf("key.flyaway"), loaded.ignored)
+        assertEquals(ControlAction.SIRI, loaded.bindings[KeyBinding(GLFW_KEY_F6, 0)])
+        val warned = mutableListOf<String>()
+        loaded.report({}, warned::add)
+        assertTrue(warned.toString(), warned.single().contains("key.flyaway"))
+        ControlsConfig.DEFAULT.report({}, warned::add)
+        assertEquals(1, warned.size)
     }
 
     @Test
@@ -249,6 +255,34 @@ class ControlsConfigTest {
         assertTrue(error?.message.orEmpty(), "key.steering" in error?.message.orEmpty())
         val sign0 = runCatching { ControlsConfig.load(dirWith("key.throttle = Pad LeftX")) }.exceptionOrNull()
         assertTrue(sign0?.message.orEmpty(), "key.throttle" in sign0?.message.orEmpty())
+    }
+
+    // A game's cockpit cursor (owner, 2026-12-12): its inputs come from a game's profile, none by default; Move takes a
+    // whole stick, both its axes in one input.
+    @Test
+    fun `the cockpit cursor's actions load from a game's profile`() {
+        val loaded = ControlsConfig.load(
+            dirWith("key.cursor = Mouse Right, Pad RB", "key.cursor.tap = Pad RS", "key.cursor.move = Pad RightStick"),
+        )
+
+        assertEquals(ControlAction.CURSOR, loaded.bindings[MouseButton(GLFW_MOUSE_BUTTON_RIGHT)])
+        assertEquals(ControlAction.CURSOR, loaded.bindings[PadButton(GLFW_GAMEPAD_BUTTON_RIGHT_BUMPER)])
+        assertEquals(ControlAction.CURSOR_TAP, loaded.bindings[PadButton(GLFW_GAMEPAD_BUTTON_RIGHT_THUMB)])
+        assertEquals(ControlAction.CURSOR_MOVE, loaded.bindings[PadStick(PadStick.RIGHT)])
+        assertTrue(runCatching { ControlsConfig.load(dirWith("key.cursor.move = Pad A")) }.isFailure)
+        assertTrue(runCatching { ControlsConfig.load(dirWith("key.select = Pad RightStick")) }.isFailure)
+        for (action in listOf(ControlAction.CURSOR, ControlAction.CURSOR_TAP, ControlAction.CURSOR_MOVE)) {
+            assertEquals(emptyList<String>(), ControlsConfig.DEFAULT.keys(action))
+        }
+    }
+
+    // A game's actions are a profile's, not Default's: input.properties leaves them out (owner, 2026-12-12).
+    @Test
+    fun `a game's actions are written in a profile's file, not in input_properties`() {
+        val keys = { template: io.github.numberonebot.chairplay.config.ConfigTemplate -> template.blocks.flatMap { it.entries.map { (key) -> key } } }
+        assertTrue("key.cursor" !in keys(CONTROLS_TEMPLATE))
+        assertTrue(listOf("key.cursor", "key.cursor.tap", "key.cursor.move").all { it in keys(PROFILE_TEMPLATE) })
+        assertTrue("key.select" in keys(PROFILE_TEMPLATE))
     }
 
     @Test

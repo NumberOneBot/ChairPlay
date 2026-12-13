@@ -1,5 +1,6 @@
 package io.github.numberonebot.chairplay.media
 
+import io.github.numberonebot.chairplay.appLog
 import io.github.numberonebot.chairplay.config.WindowSize
 import io.github.numberonebot.chairplay.config.fittedTo
 import io.github.numberonebot.chairplay.config.isVisibleOn
@@ -22,8 +23,7 @@ internal class WindowLoop(private val owner: VideoWindow) {
     private var tracker: PlacementTracker? = null
     // The picture's programs and textures, made once the window's context is current.
     private var gl: PictureGl? = null
-    // The child (the settings over CarPlay) and the HUD (over the AltScreen's picture) each come and go through black.
-    private var childFade: Fade<Boolean>? = null
+    // The HUD (over the AltScreen's picture) and the AltScreen's views come and go through black.
     private var viewFade: Fade<VideoWindow.View>? = null
     private var picture: Size? = null
     private val w = IntArray(1)
@@ -68,15 +68,14 @@ internal class WindowLoop(private val owner: VideoWindow) {
             glfwSetWindowCloseCallback(window) { handle ->
                 glfwSetWindowShouldClose(handle, false)
                 // The close button hides the window; a close asked from outside (taskkill) ends the app.
-                if (closeWatch?.userClosed() == true) applyShown(handle, false) else onOutsideClose()
+                val user = closeWatch?.userClosed() == true
+                appLog.info("window $title: close asked " + if (user) "by its close button, hidden" else "from outside, the app closes")
+                if (user) applyShown(handle, false) else onOutsideClose()
             }
         }
         if (dragAnywhere) hooks.dragByPicture(window)
         WindowIcon.apply(window)
         tracker = PlacementTracker(window, restore?.maximized ?: false)
-        if (visible) {
-            if (restore?.maximized == true) glfwMaximizeWindow(window) else glfwShowWindow(window)
-        }
         glfwMakeContextCurrent(window)
         // Draw as soon as a frame is ready instead of waiting for vertical blank, which would add up to a frame.
         glfwSwapInterval(0)
@@ -84,10 +83,18 @@ internal class WindowLoop(private val owner: VideoWindow) {
         installWindowInput(window, hooks, { event, size -> framebufferSize = size; inputHandler(event) },
             { key, action, mods -> keyHandler(key, action, mods) }, { scrollHandler(it) }, { characterHandler(it) }, { focusChanged(it) })
         val gl = PictureGl(commands.ground(window, child?.covers == true)).also { this@WindowLoop.gl = it }
-        // The title bar's ground from the start (black but under a light page), not the system's white till the first frame.
-        glfwGetFramebufferSize(window, w, h)
-        gl.clear(w[0], h[0])
-        glfwSwapBuffers(window)
+        // The title bar's ground from the start (black but under a light page), not the system's white till the first frame:
+        // drawn before the window shows, as OpenGL starts up, and once more as it shows, at a maximized one's new size.
+        fun ground() {
+            glfwGetFramebufferSize(window, w, h)
+            gl.clear(w[0], h[0])
+            glfwSwapBuffers(window)
+        }
+        ground()
+        if (visible) {
+            if (restore?.maximized == true) glfwMaximizeWindow(window) else glfwShowWindow(window)
+            ground()
+        }
         // While an edge is dragged Windows runs its own message loop, and runWindows' passes wait for it to end: the
         // window draws, and lays out the web view, from the repaints Windows asks for meanwhile, or the part it grows
         // by stays white until the mouse lets go.
@@ -126,7 +133,7 @@ internal class WindowLoop(private val owner: VideoWindow) {
             picture = null
         }
         val gl = checkNotNull(this@WindowLoop.gl)
-        tracker?.let { gl.ground = commands.apply(window, it, uiShown = child?.covers == true, pageShown = childFade?.shown ?: (child?.covers == true)) }
+        tracker?.let { gl.ground = commands.apply(window, it, uiShown = child?.covers == true, pageShown = child?.covers == true) }
         shownRequest.getAndSet(null)?.let { applyShown(window, it) }
         streamRequest.getAndSet(null)?.let { size ->
             minRequest.getAndSet(null)?.let { minSize = it }
@@ -159,9 +166,8 @@ internal class WindowLoop(private val owner: VideoWindow) {
         framebufferSize = Size(w[0], h[0])
         titles.next(framebufferSize, pictureSize)?.let { glfwSetWindowTitle(window, it) }
         resized?.let(onResize)
-        // What the window shows changes through black: the settings over CarPlay, the AltScreen's HUD and its views.
-        val cover = child?.let { visible -> (childFade ?: Fade(visible.covers).also { childFade = it }).apply { update(visible.covers) } }
-        child?.layout(w[0], h[0], cover?.shown ?: true)
+        // The settings cover CarPlay and leave it at once (owner, 2026-12-11); the AltScreen's HUD and views change through black.
+        child?.layout(w[0], h[0])
         val wanted = view
         val content = (viewFade ?: Fade(wanted).also { viewFade = it }).apply { update(wanted, reveal.open()) }
         if (content.shown == wanted) {
@@ -194,7 +200,7 @@ internal class WindowLoop(private val owner: VideoWindow) {
             shown == null -> gl.clear(w[0], h[0])
             else -> gl.draw(shown, w[0], h[0])
         }
-        gl.dim(1f - minOf(cover?.brightness ?: 1f, content.brightness), w[0], h[0])
+        gl.dim(1f - content.brightness, w[0], h[0])
         topLayer?.let { top ->
             if (!topLayerOpen) {
                 top.open()
@@ -257,5 +263,5 @@ internal class WindowLoop(private val owner: VideoWindow) {
     }
 
     /** Whether a fade or the top layer's motion is under way, which needs passes of the loop at the screen's pace. */
-    val animating: Boolean get() = childFade?.moving == true || viewFade?.moving == true || owner.topLayer?.animating == true
+    val animating: Boolean get() = viewFade?.moving == true || owner.topLayer?.animating == true
 }

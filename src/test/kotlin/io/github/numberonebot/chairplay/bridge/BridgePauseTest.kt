@@ -49,6 +49,47 @@ class BridgePauseTest {
         assertEquals(listOf(toggle), sent)
     }
 
+    // Owner 2026-12-13: an app's play (flag bit 16) turning on, as a car's ignition, plays the music not playing.
+    @Test
+    fun `play turning on plays music not playing, and leaves music playing as it is`() {
+        playing = false
+        pause.update(false, play = false)
+        pause.update(false, play = true)
+        pause.update(false, play = true)
+        assertEquals(listOf(toggle), sent)
+        pause.update(false, play = false)
+        pause.update(false, play = true)
+        assertEquals(listOf(toggle), sent)
+    }
+
+    // ChairPlay started with the car on already: no ignition turned on.
+    @Test
+    fun `play on in the first record plays nothing`() {
+        playing = false
+        pause.update(false, play = true)
+        assertEquals(emptyList<Control>(), sent)
+    }
+
+    // While the pause holds the music (waiting for CarPlay on the car's screen), play waits too; music the pause plays
+    // again is not toggled a second time.
+    @Test
+    fun `play waits for the pause to end and does not toggle music the pause played again`() {
+        pause.update(false, play = false)
+        pause.update(true, play = false)
+        pause.update(true, play = true)
+        assertEquals(listOf(toggle), sent)
+        pause.update(false, play = true)
+        assertEquals(listOf(toggle, toggle), sent)
+
+        playing = false
+        sent.clear()
+        pause.update(true, play = false)
+        pause.update(true, play = true)
+        assertEquals(emptyList<Control>(), sent)
+        pause.update(false, play = true)
+        assertEquals(listOf(toggle), sent)
+    }
+
     // A game quiet or gone says nothing of its pause: the music stays as it is.
     @Test
     fun `no record changes nothing`() {

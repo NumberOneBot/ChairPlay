@@ -1,6 +1,6 @@
 package io.github.numberonebot.chairplay.media.head
 
-import io.github.numberonebot.chairplay.bridge.CabWindows
+import io.github.numberonebot.chairplay.bridge.CabBox
 import io.github.numberonebot.chairplay.bridge.CabinEq
 import io.github.numberonebot.chairplay.bridge.HeadPose
 import io.github.numberonebot.chairplay.bridge.HeadScene
@@ -15,7 +15,7 @@ import kotlin.random.Random
 class HeadRendererTest {
     private val rate = 48_000
     private val block = 1024
-    private val windows = CabWindows(-0.48, 1.9, -0.47, 0.26, -0.74, 0.21, CabinEq(-4.0, -8.0, -23.0, 500.0, 6500.0))
+    private val windows = CabBox(-0.48, 1.9, -1.2, 0.8, -1.5, 1.0, CabinEq(-4.0, -8.0, -23.0, 500.0, 6500.0))
 
     private fun scene(x: Double = 0.0, heading: Double = 0.0) = HeadScene(HeadPose(x, 0.0, 0.0, heading, 0.0, 0.0), windows)
 

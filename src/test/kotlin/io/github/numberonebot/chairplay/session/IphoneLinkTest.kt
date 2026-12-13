@@ -64,32 +64,32 @@ class IphoneLinkTest {
         bluetooth.radio = "11:22:33:44:55:66"
         assertEquals("11:22:33:44:55:66", DesktopParts(config, {}, bluetooth).radioAddress())
     }
+}
 
-    /** The two files LocalMfiAuthenticationClient loads: a P-256 key and a certificate for it, signed by itself. */
-    private fun writeMfiFiles(directory: File) {
-        val keys = KeyPairGenerator.getInstance("EC").run {
-            initialize(ECGenParameterSpec("secp256r1"))
-            generateKeyPair()
-        }
-        val name = X500Name("CN=ChairPlay test")
-        val algorithm = AlgorithmIdentifier(X9ObjectIdentifiers.ecdsa_with_SHA256)
-        val certificate = V3TBSCertificateGenerator().apply {
-            setSerialNumber(ASN1Integer(BigInteger.ONE))
-            setIssuer(name)
-            setSubject(name)
-            setStartDate(Time(Date(0)))
-            setEndDate(Time(Date(2_000_000_000_000)))
-            setSignature(algorithm)
-            setSubjectPublicKeyInfo(SubjectPublicKeyInfo.getInstance(keys.public.encoded))
-        }.generateTBSCertificate()
-        val signature = Signature.getInstance("SHA256withECDSA").run {
-            initSign(keys.private)
-            update(certificate.encoded)
-            sign()
-        }
-        directory.mkdirs()
-        File(directory, "identity.pk8").writeBytes(keys.private.encoded)
-        val signed = arrayOf<ASN1Encodable>(certificate, algorithm, DERBitString(signature))
-        File(directory, "certificate.p7b").writeBytes(DERSequence(signed).encoded)
+/** The two files LocalMfiAuthenticationClient loads: a P-256 key and a certificate for it, signed by itself. */
+internal fun writeMfiFiles(directory: File) {
+    val keys = KeyPairGenerator.getInstance("EC").run {
+        initialize(ECGenParameterSpec("secp256r1"))
+        generateKeyPair()
     }
+    val name = X500Name("CN=ChairPlay test")
+    val algorithm = AlgorithmIdentifier(X9ObjectIdentifiers.ecdsa_with_SHA256)
+    val certificate = V3TBSCertificateGenerator().apply {
+        setSerialNumber(ASN1Integer(BigInteger.ONE))
+        setIssuer(name)
+        setSubject(name)
+        setStartDate(Time(Date(0)))
+        setEndDate(Time(Date(2_000_000_000_000)))
+        setSignature(algorithm)
+        setSubjectPublicKeyInfo(SubjectPublicKeyInfo.getInstance(keys.public.encoded))
+    }.generateTBSCertificate()
+    val signature = Signature.getInstance("SHA256withECDSA").run {
+        initSign(keys.private)
+        update(certificate.encoded)
+        sign()
+    }
+    directory.mkdirs()
+    File(directory, "identity.pk8").writeBytes(keys.private.encoded)
+    val signed = arrayOf<ASN1Encodable>(certificate, algorithm, DERBitString(signature))
+    File(directory, "certificate.p7b").writeBytes(DERSequence(signed).encoded)
 }

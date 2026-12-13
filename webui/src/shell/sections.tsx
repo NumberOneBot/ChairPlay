@@ -15,8 +15,8 @@ export const SECTIONS = [
   { id: 'connection', title: 'Connection', icon: <WifiIcon /> },
   { id: 'carplay', title: 'CarPlay', icon: <CarPlayLineIcon /> },
   { id: 'altscreen', title: 'AltScreen', icon: <AltScreenLineIcon /> },
-  { id: 'keyboard', title: 'Input', icon: <KeyboardIcon /> },
   { id: 'audio', title: 'Audio', icon: <AudioIcon /> },
+  { id: 'keyboard', title: 'Input', icon: <KeyboardIcon /> },
   { id: 'gps', title: 'GPS', icon: <GpsIcon /> },
   { id: 'application', title: 'Application', icon: <WindowsIcon /> },
   { id: 'about', title: 'About', icon: <AboutIcon /> },
@@ -37,6 +37,7 @@ const APPLICATION_KEYS = new Set([
   'window.front.on.notification',
   'window.tray',
   'altscreen.always.on.top',
+  'controls.always.on.top',
 ])
 
 /** The page a setting of settings.properties or input.properties is on. */

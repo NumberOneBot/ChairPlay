@@ -32,6 +32,16 @@ class CarPlayControlTest {
         assertEquals(listOf<Any>(AirPlayKnobState(select = true, home = true, back = true, x = -127, y = 127, wheel = 3) to false), wire.sent)
     }
 
+    // Whatever sends it (keys, a gamepad, a wheel, a game's buttons), Back goes through here: its time is kept.
+    @Test
+    fun `Back sent to the iPhone is marked, other knob inputs are not`() {
+        CarBack.pressed(System.nanoTime() - 2_000_000_000L)
+        control.knob(KnobInput(select = true), false)
+        assertEquals(false, CarBack.justPressed())
+        control.knob(KnobInput(back = true), false)
+        assertEquals(true, CarBack.justPressed())
+    }
+
     @Test
     fun `a wheel step stays momentary and a hold does not`() {
         control.knob(KnobInput(wheel = 1), true)

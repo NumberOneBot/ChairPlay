@@ -22,6 +22,7 @@ import io.github.numberonebot.chairplay.gps.usb.appUsbHelper
 import io.github.numberonebot.chairplay.media.saveScreenshot
 import io.github.numberonebot.chairplay.media.titleMode
 import io.github.numberonebot.chairplay.media.titleNotice
+import io.github.numberonebot.chairplay.session.DesktopMfi
 import io.github.numberonebot.chairplay.phone.PhoneLink
 import io.github.numberonebot.chairplay.platform.Platforms
 import io.github.numberonebot.chairplay.ui.BuildInfo
@@ -48,7 +49,6 @@ fun main(args: Array<String>) {
 
 /** The console and, once the app folder is known, logs\chairplay-<time>.log, at log.level. */
 internal val appLog = AppLog()
-
 internal fun log(message: String) = appLog.info(message)
 
 private const val PREVIOUS_RUN_WAIT_MILLIS = 15_000L
@@ -72,9 +72,10 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     appLog.log(LogLevel.WARNING, BuildInfo.load().startLine())
     routeFfmpegLog(appLog)
     val config = DesktopConfig(dir)
+    DesktopMfi(config.mfiDirectory().toPath()).checkUserAtStartup()
     appLog.level = config.logLevel
     val controlsConfig = ControlsConfig.load(dir)
-    log(controlsConfig.summary())
+    controlsConfig.report(::log) { appLog.log(LogLevel.WARNING, it) }
     log(config.displaySummary())
     log(CarPlayConfig.summary())
     val windows = AppWindows(dir, config, MainTitle.opening(config))
@@ -118,7 +119,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     // way to the waiting screen instead of its last picture standing still.
     val sessionDropped = AtomicReference<() -> Unit> {}
     fun reconnect() = Thread({ restartBootstrap.get()() }, "reconnect").apply { isDaemon = true }.start()
-    val appControls = AppControls(bindings, audio.volume, driving, config, altView, touchSender, active::get, ::screenshots, reconnect = {
+    val appControls = AppControls(bindings, audio.volume, audio.gameBrightness, driving, config, altView, touchSender, active::get, ::screenshots, reconnect = {
         log("reconnecting at the user's request")
         title.reconnect()
         audio.reconnecting(config)
@@ -150,7 +151,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     }, window::repaint, ::log, uiWindows, appControls.page, window.asUiMainWindow(), onBindings = { saved ->
         bindings.set(saved)
         window.repaint()
-        log(saved.summary())
+        saved.report(::log) { appLog.log(LogLevel.WARNING, it) }
     }, readFirewall = { Platforms.current.firewall.status(config.uiServer.firewallPort) }, altscreenWindow = altscreen.asUiMainWindow { altView.on },
         altscreenFrame = UiSafeAreaFrame { top, bottom, left, right, width, height ->
             altView.bring()
@@ -186,7 +187,6 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     appControls.controlsPass = { controlsWindow.repaint() }
     appControls.gaugeSize = { ui.saveSettings(mapOf("gps.gauges" to driving.settings.gauges.other().key)) }
     appControls.gaugesShow = { ui.saveSettings(mapOf("gps.gauges.show" to (!driving.settings.gaugesShown).toString())) }
-    appControls.globalJoysticks = { ui.saveControls(mapOf(ControlsConfig.GLOBAL_JOYSTICKS to (!bindings.get().globalJoysticks).toString())) }
     windowMenus(ui, appControls, windows, uiWindows)
     altscreen.onVisibility = {
         ui.windowsChanged()
@@ -203,7 +203,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     }
     window.child = ui.view
     controlsWindow.child = ui.controlsView
-    appControls.bindWindows(window, altscreen, controlsWindow, title::volumeFeedback) { ui.coversWindow }
+    appControls.bindWindows(window, altscreen, controlsWindow, title::volumeFeedback, Platforms.current.windowHooks::appInFront) { ui.coversWindow }
     screenshotAfterPicture({ window.pictureSize.width != 0 }, ::screenshots)
     window.scrollHandler = { dy -> if (!ui.coversWindow) appControls.send(appControls.keys.scroll(dy)) }
     altscreen.scrollHandler = { dy -> appControls.send(appControls.keys.altscreenScroll(dy)) }
@@ -257,18 +257,13 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     }
     connection.onStatus = { ui.bringUp(it); appGps.linkStatus(it) }
     connection.onLink = sessions::linked
-    carPlay.onConnection = connectionApplies(ui, window, title, altView, appGps)
+    carPlay.onConnection = connectionApplies(ui, window, title, altView, appGps, audio)
+    carPlay.onScreens = screenApplies(ui, window, title, audio)
+    // The window and the shared picture are gone (audio.closing below); the sound fades as the session ends. A USB
+    // simulation ends as an explicit stop's does, within its budget; the switch stays saved.
     Runtime.getRuntime().addShutdownHook(Thread {
-        // The window and the shared picture are gone at once; the sound fades over the seconds the session takes to end.
-        audio.closing()
-        appControls.close()
-        // A USB simulation ends as an explicit stop's does, within its budget; the switch stays saved.
-        appGps.close()
-        driving.close()
-        ui.close()
-        themeWatch.shutdownNow()
-        carPlay.close()
-        touchSender.shutdownNow()
+        closeInSteps("controls" to appControls::close, "GPS" to appGps::close, "driving" to driving::close, "settings UI" to ui::close,
+            "theme watch" to { themeWatch.shutdownNow() }, "CarPlay session" to carPlay::close, "touch sender" to { touchSender.shutdownNow() })
     })
     // A previous run that is still ending its session holds the iPhone's Bluetooth channel: wait for it first.
     Thread({
@@ -293,8 +288,10 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     var driveTold = false
     val modes = { drive: Boolean ->
         if (drive != driveTold) ui.gpsChanged().also { driveTold = drive }
-        modeTitle.pass(drive, bindings.get().globalJoysticks, altView.on && altscreen.visible)
+        bindings.get().let { modeTitle.pass(drive, it.globalJoysticks, altView.on && altscreen.visible, it.profile) }
     }
     runWindows(window, *listOfNotNull(altscreen, controlsWindow).toTypedArray(), pass = windowPass(driving, appControls, joysticks, modes), opened = { windowsOpen(); appControls.global.pass(); ui.checkUpdatesAtStart() })
+    log("closing: the main window closed")
+    audio.closing()  // before the exit, not in its hook, so its splash is out before the session ends
     exitProcess(0)
 }

@@ -6,62 +6,70 @@ import org.junit.Test
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
+/** The head (flag bit 17, floats at 200) and the cab's box (bit 18, mm at 224, its equalizer at 236), owner 2026-12-13. */
 class HeadRecordTest {
     private val pose = HeadPose(-0.1, 0.05, 0.02, 0.5, -0.25, 0.125)
-    private val windows = CabWindows(-0.48, 1.9, -0.47, 0.26, -0.74, 0.21, CabinEq(-4.0, -8.0, -23.0, 500.0, 6500.0))
+    // Crossovers on twelfth-octave steps (10 Hz * 2^(72/12), * 2^(108/12)), so they come back exact.
+    private val cab = CabBox(-0.48, 1.9, -1.2, 0.8, -1.5, 1.0, CabinEq(-4.0, -8.0, -23.0, 640.0, 5120.0))
 
-    private fun record(head: HeadPose? = pose, cab: CabWindows? = windows): ByteBuffer {
+    private fun record(head: HeadPose? = pose, box: CabBox? = cab): ByteBuffer {
         val b = ByteBuffer.allocate(BridgeLayout.SIZE).order(ByteOrder.LITTLE_ENDIAN)
-        TelemetryRecord.write(TelemetryRecord(1, false, null, 0.0, 0.0, 0.0, 0.0, null, "ETS2", position = false, head = head, windows = cab), b)
+        TelemetryRecord.write(TelemetryRecord(1, false, null, 0.0, 0.0, 0.0, 0.0, null, "ETS2", position = false, head = head, cab = box), b)
         return b
     }
 
     @Test
-    fun `the head and the cab's windows come with their flags`() {
+    fun `the head and the cab's box come with their flags`() {
         val t = TelemetryRecord.parse(record())!!
         assertEquals(pose.x, t.head!!.x, 1e-6)
         assertEquals(pose.heading, t.head!!.heading, 1e-6)
         assertEquals(pose.roll, t.head!!.roll, 1e-6)
-        assertEquals(windows.left, t.windows!!.left, 1e-6)
-        assertEquals(windows.back, t.windows!!.back, 1e-6)
-        assertEquals(windows.eq, t.windows!!.eq)
+        assertEquals(cab.left, t.cab!!.left, 1e-9)
+        assertEquals(cab.back, t.cab!!.back, 1e-9)
+        assertEquals(cab.eq.lowHz, t.cab!!.eq.lowHz, 1e-9)
+        assertEquals(cab.eq.highHz, t.cab!!.eq.highHz, 1e-9)
+        assertEquals(cab.eq.highDb, t.cab!!.eq.highDb, 0.0)
         val none = TelemetryRecord.parse(record(null, null))!!
         assertNull(none.head)
-        assertNull(none.windows)
+        assertNull(none.cab)
+    }
+
+    // The box goes in whole millimetres, its crossovers to the nearest twelfth of an octave.
+    @Test
+    fun `the box keeps millimetres and its crossovers the nearest twelfth of an octave`() {
+        val t = TelemetryRecord.parse(record(box = cab.copy(left = -0.4567, eq = cab.eq.copy(lowHz = 500.0))))!!
+        assertEquals(-0.457, t.cab!!.left, 1e-9)
+        assertEquals(507.97, t.cab!!.eq.lowHz, 0.01)
     }
 
     @Test
-    fun `an older writer's short record gives neither`() {
+    fun `a shorter record gives neither`() {
         val b = record()
-        b.putShort(6, 156)
+        b.putShort(6, 200)
         assertNull(TelemetryRecord.parse(b)!!.head)
-        assertNull(TelemetryRecord.parse(b)!!.windows)
-        b.putShort(6, 180)
+        assertNull(TelemetryRecord.parse(b)!!.cab)
+        b.putShort(6, 224)
         assertEquals(pose.y, TelemetryRecord.parse(b)!!.head!!.y, 1e-6)
-        assertNull(TelemetryRecord.parse(b)!!.windows)
-        b.putShort(6, 220)
-        assertNull(TelemetryRecord.parse(b)!!.windows)
+        assertNull(TelemetryRecord.parse(b)!!.cab)
     }
 
     @Test
-    fun `the cab's equalizer follows the game's bands, and one out of the game's ranges gives no windows`() {
-        val eq = windows.eq
+    fun `the cab's equalizer follows the game's bands, and one out of the game's ranges gives no box`() {
+        val eq = cab.eq
         assertEquals(-4.0, eq.decibels(50.0), 0.1)
         assertEquals(-8.0, eq.decibels(1800.0), 0.5)
         assertEquals(-23.0, eq.decibels(20000.0), 0.5)
-        assertNull(TelemetryRecord.parse(record(cab = windows.copy(eq = eq.copy(highDb = -90.0))))!!.windows)
-        assertNull(TelemetryRecord.parse(record(cab = windows.copy(eq = eq.copy(lowHz = 7000.0))))!!.windows)
-        assertNull(TelemetryRecord.parse(record().also { it.putFloat(220, Float.NaN) })!!.windows)
+        assertNull(TelemetryRecord.parse(record(box = cab.copy(eq = eq.copy(highDb = -90.0))))!!.cab)
+        assertNull(TelemetryRecord.parse(record(box = cab.copy(eq = eq.copy(lowHz = 7000.0))))!!.cab)
     }
 
     @Test
-    fun `a head not finite or far off, and windows that do not enclose it, are not given`() {
-        assertNull(TelemetryRecord.parse(record().also { it.putFloat(156, Float.NaN) })!!.head)
-        assertNull(TelemetryRecord.parse(record().also { it.putFloat(168, Float.POSITIVE_INFINITY) })!!.head)
-        assertNull(TelemetryRecord.parse(record().also { it.putFloat(160, 5f) })!!.head)
-        assertNull(TelemetryRecord.parse(record(cab = windows.copy(left = 0.2)))!!.windows)
-        assertNull(TelemetryRecord.parse(record(cab = windows.copy(top = -0.5)))!!.windows)
-        assertNull(TelemetryRecord.parse(record(cab = windows.copy(front = 0.5)))!!.windows)
-        assertNull(TelemetryRecord.parse(record().also { it.putFloat(184, Float.NaN) })!!.windows)
+    fun `a head not finite or far off, and a box that does not hold it, are not given`() {
+        assertNull(TelemetryRecord.parse(record().also { it.putFloat(200, Float.NaN) })!!.head)
+        assertNull(TelemetryRecord.parse(record().also { it.putFloat(212, Float.POSITIVE_INFINITY) })!!.head)
+        assertNull(TelemetryRecord.parse(record().also { it.putFloat(204, 5f) })!!.head)
+        assertNull(TelemetryRecord.parse(record(box = cab.copy(left = 0.2)))!!.cab)
+        assertNull(TelemetryRecord.parse(record(box = cab.copy(top = -0.5)))!!.cab)
+        assertNull(TelemetryRecord.parse(record(box = cab.copy(front = 0.5)))!!.cab)
     }
 }

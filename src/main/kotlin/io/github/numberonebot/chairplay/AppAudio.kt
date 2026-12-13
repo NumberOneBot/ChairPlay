@@ -2,6 +2,8 @@ package io.github.numberonebot.chairplay
 
 import io.github.numberonebot.chairplay.bridge.BridgeScreen
 import io.github.numberonebot.chairplay.bridge.FrameOutput
+import io.github.numberonebot.chairplay.bridge.GameBrightness
+import io.github.numberonebot.chairplay.bridge.GameOsd
 import io.github.numberonebot.chairplay.config.DesktopConfig
 import io.github.numberonebot.chairplay.config.VolumeStore
 import io.github.numberonebot.chairplay.config.WindowSize
@@ -15,7 +17,10 @@ import io.github.numberonebot.chairplay.media.StartFade
 import io.github.numberonebot.chairplay.media.VideoWindow
 import io.github.numberonebot.chairplay.media.Volume
 import io.github.numberonebot.chairplay.phone.ScreenKind
+import io.github.numberonebot.chairplay.platform.Platforms
 import java.nio.file.Path
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
 import javax.sound.sampled.Mixer
 
@@ -37,6 +42,20 @@ internal class AppAudio(dir: Path, config: DesktopConfig, private val window: Vi
     private val display = AtomicReference(config.display)
     private val frameOutput = FrameOutput(
         screen = { display.get().let { WindowSize(it.width, it.height) } }, safe = { display.get().safeRect }, log = ::log,
+    )
+    // The game screens' look (owner, 2026-12-12): the brightness ChairPlay holds, and the volume or brightness pill for
+    // 2 s after a step as bridge.osd says (a pill or a notch); the native side keeps the look and shows it on the last picture.
+    private val frames = Platforms.current.bridge.frames
+    private val osdHides = Executors.newSingleThreadScheduledExecutor { Thread(it, "game-osd").apply { isDaemon = true } }
+    private val osd = GameOsd(
+        { display.get().let { WindowSize(it.width, it.height) } },
+        { brightness, pill -> frames.look(brightness, pill)?.let { log("game screens' look: $it") } },
+        { display.get().osd },
+        { millis, hide -> osdHides.schedule(hide, millis, TimeUnit.MILLISECONDS) },
+    )
+    /** The game screens' brightness: set by the app's telemetry, stepped by the bindings (AppControls). */
+    val gameBrightness = GameBrightness(
+        { frames.brightness(it); osd.held(it) }, { osd.brightness(it, display.get().brightnessMin) }, { display.get().brightnessMin },
     )
     /** The main screen and the AltScreen, decoded into [window] and [altscreen]; the sink closes them. */
     val screens: ScreenDecoders
@@ -62,13 +81,16 @@ internal class AppAudio(dir: Path, config: DesktopConfig, private val window: Vi
         frameOutput.reconnecting()
     }
 
+    /** A connection comes up at [now]'s display, a game's taken before the first one too: the shared picture's and its pill's. */
+    fun connected(now: DesktopConfig) = display.set(now.display)
+
     /**
-     * The app closes: the sound fades out, and the shared picture closes at once (state 0 for a game), not after the
-     * seconds the session takes to end.
+     * The app closes: the sound fades out, and the shared picture says "Shutting down…" over CarPlay's till the process
+     * ends, or else closes at once (state 0 for a game), not after the seconds the session takes to end.
      */
     fun closing() {
         fadeOut()
-        frameOutput.close()
+        frameOutput.closing()
     }
 
     /** Whose screen a game showing the shared picture shows, CarPlay's or its car's own, as a car decides it. */
@@ -95,6 +117,7 @@ internal class AppAudio(dir: Path, config: DesktopConfig, private val window: Vi
         volume.onChange = {
             log("volume ${volume.level}%${if (volume.muted) ", muted" else ""}")
             runCatching { volumeStore.save(volume.level, volume.muted) }.onFailure { log("volume not saved: $it") }
+            osd.volume(volume.level, volume.muted)
             changed()
         }
         renderer = AudioRenderer(::log, output, volume::gain, musicStart::get, changed, altVolume::get)
@@ -127,7 +150,7 @@ internal class AppAudio(dir: Path, config: DesktopConfig, private val window: Vi
                 log("short sounds play at ${now.altVolume} of the volume")
             }
         }
-        if (saved.keys.any { it.startsWith("display.") || it == "bridge.picture" }) {
+        if (saved.keys.any { it.startsWith("display.") || it.startsWith("bridge.") }) {
             runCatching { config.now() }.onSuccess { now ->
                 display.set(now.display)
                 frameOutput.enabled = now.display.share

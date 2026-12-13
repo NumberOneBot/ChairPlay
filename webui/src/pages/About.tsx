@@ -25,7 +25,7 @@ function Commit({ commit }: { commit: BuildCommit | null }) {
   if (!commit) return <span className="hint">Not recorded</span>
   return (
     <>
-      <span className="mono">{commit.commit}</span> · {commit.date}
+      {commit.date} · <span className="mono">{commit.commit}</span>
     </>
   )
 }

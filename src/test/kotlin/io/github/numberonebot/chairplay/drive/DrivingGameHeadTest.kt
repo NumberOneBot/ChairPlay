@@ -1,6 +1,6 @@
 package io.github.numberonebot.chairplay.drive
 
-import io.github.numberonebot.chairplay.bridge.CabWindows
+import io.github.numberonebot.chairplay.bridge.CabBox
 import io.github.numberonebot.chairplay.bridge.CabinEq
 import io.github.numberonebot.chairplay.bridge.HeadPose
 import io.github.numberonebot.chairplay.bridge.HeadScene
@@ -16,11 +16,11 @@ class DrivingGameHeadTest {
     private val source = FakeTelemetrySource()
     // Values a float holds exactly, as the record carries them.
     private val pose = HeadPose(-0.125, 0.0, 0.0625, 0.5, 0.0, 0.0)
-    private val windows = CabWindows(-0.5, 1.875, -0.5, 0.25, -0.75, 0.25, CabinEq(-4.0, -8.0, -23.0, 500.0, 6500.0))
+    private val windows = CabBox(-0.5, 1.875, -1.2, 0.8, -1.5, 1.0, CabinEq(-4.0, -8.0, -23.0, 640.0, 5120.0))
 
     private fun record(counter: Int, head: HeadPose? = pose) = TelemetryRecord(
         counter, false, null, 10.0, 0.0, 0.0, 0.0, null, "Bridge test", position = false, gauges = false,
-        head = head, windows = windows,
+        head = head, cab = windows,
     )
 
     private val driving = Driving(
@@ -43,7 +43,7 @@ class DrivingGameHeadTest {
     }
 
     @Test
-    fun `a fresh record's head reaches the music with the cab's windows, and is read every frame`() {
+    fun `a fresh record's head reaches the music with the cab's box, and is read every frame`() {
         found()
         assertEquals(HeadScene(pose, windows), driving.head)
         assertEquals(DriveControl.FRAME_SECONDS, step()!!, 0.0)

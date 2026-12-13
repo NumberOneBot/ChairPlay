@@ -1,5 +1,7 @@
 package io.github.numberonebot.chairplay.config
 
+import io.github.numberonebot.chairplay.bridge.GameBrightness
+import io.github.numberonebot.chairplay.bridge.PillPainter
 import io.github.numberonebot.chairplay.phone.Dock
 import io.github.numberonebot.chairplay.phone.Insets
 import io.github.numberonebot.chairplay.phone.ScreenSpec
@@ -119,6 +121,14 @@ internal class DisplaySettings(settings: Properties, game: CarDisplay? = null) {
 
     /** Whether the CarPlay picture is published for other apps on this PC to show (bridge.picture). */
     val share = settings.booleanSetting("bridge.picture", false)
+
+    /** How ChairPlay's volume and the game screens' brightness show over that picture as they change (bridge.osd); null, not. */
+    val osd: PillPainter.Style? = settings.choiceSetting(
+        "bridge.osd", PillPainter.Style.PILL, mapOf("pill" to PillPainter.Style.PILL, "notch" to PillPainter.Style.NOTCH, "off" to null),
+    )
+
+    /** The darkest the game screens' brightness goes, percent (bridge.brightness.min, owner 2026-12-12). */
+    val brightnessMin = settings.wholeSetting("bridge.brightness.min", GameBrightness.MIN, 0..95)
 
     /** /info's default is true too, so an older file that lacks it declares the same. */
     private val safeAreaDrawOutside: Boolean = settings.booleanSetting("display.safe.draw.outside", true)

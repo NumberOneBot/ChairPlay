@@ -25,4 +25,14 @@ internal interface FrameSink {
 
     /** Writes whose screen a game shows to the status: 0 CarPlay's, 1 the car's own; nothing when closed. */
     fun screen(screen: Int)
+
+    /**
+     * The look of every picture from now on, darkened to [brightness] percent with [pill] over it (GameOsd); the last
+     * picture is published again under it. From any thread: the native side keeps one lock for every frame call, and
+     * keeps the look through a close and an open. The error, or null.
+     */
+    fun look(brightness: Int, pill: GamePill?): String? = null
+
+    /** Writes the brightness ChairPlay holds, percent, to the status file for an app to keep; from any thread. */
+    fun brightness(percent: Int) {}
 }

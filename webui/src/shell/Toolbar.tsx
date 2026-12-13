@@ -27,7 +27,7 @@ export function Toolbar({ state, backend, guide }: { state: AppState; backend: B
   const reconnect = titles(state.reconnectPending)
   const idle = state.phase === 'setup' || state.phase === 'idle'
   const reconnectKey = state.controls?.keys.reconnect
-  // Under Get started the status says where the steps stand, and Connect waits for the last of them, then lights up.
+  // Under Get started the status says where the steps stand, and Connect waits for the last of them.
   const status: Status =
     guide && idle
       ? guide.allDone
@@ -70,7 +70,7 @@ export function Toolbar({ state, backend, guide }: { state: AppState; backend: B
       {idle ? (
         <button
           type="button"
-          className={`btn primary ${guide?.allDone ? 'lit' : ''}`}
+          className="btn primary"
           data-testid="tb-connect"
           disabled={connectWaits !== null}
           title={connectWaits ?? 'Connect to the iPhone'}

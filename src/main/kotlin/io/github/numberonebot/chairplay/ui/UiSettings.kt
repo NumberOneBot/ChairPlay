@@ -213,16 +213,15 @@ internal class UiSettings(
                 )
             },
             "devices" to devices(),
+            "profiles" to (bindings?.profiles() ?: emptyList()),
+            "profile" to config.profile,
+            "held" to config.held,
             "settings" to linkedMapOf(
                 "global.enabled" to config.globalEnabled.toString(),
                 "global.joysticks" to config.globalJoysticks.toString(),
                 "wheel.action" to if (config.wheel == WheelAction.NONE) "none" else "knob",
                 "wheel.invert" to config.wheelInvert.toString(),
                 "wheel.notches.per.step" to config.notchesPerStep.toString(),
-                "key.repeat.every" to config.repeatEvery.toString(),
-                "key.zoom.repeat.every" to config.zoomRepeatEvery.toString(),
-                "joystick.repeat.delay" to config.joystickRepeatDelay.toString(),
-                "joystick.repeat.rate" to config.joystickRepeatRate.toString(),
             ),
         )
     }
@@ -230,7 +229,14 @@ internal class UiSettings(
     /** A save also tells the controls window's page, whose buttons show each action's first key. */
     fun saveControls(changes: Map<String, String>): SaveResult {
         val file = bindings ?: return SaveResult(changes.keys.associateWith { "The app has no key bindings to change" }, emptyMap())
-        return when (val result = file.save(changes)) {
+        // The page's profile actions come as saves of their own keys (owner, 2026-12-11).
+        val result = when {
+            "profile.copy" in changes -> file.copy(changes.getValue("profile.copy"))
+            "profile.rename" in changes -> file.rename(changes.getValue("profile.rename"), changes["profile.to"].orEmpty())
+            "profile.delete" in changes -> file.delete(changes.getValue("profile.delete"))
+            else -> file.save(changes)
+        }
+        return when (result) {
             is ControlsSave.Refused -> SaveResult(mapOf(result.key to result.message), emptyMap())
             is ControlsSave.Saved -> {
                 onBindings(result.config)

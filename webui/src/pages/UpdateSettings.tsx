@@ -30,7 +30,7 @@ export function UpdateSettings({ backend, settings, children }: { backend: Backe
     </Row>
     {children}
     <Row>
-      <button type="button" className="btn small main" title="Look for a newer version of ChairPlay now" disabled={checking}
+      <button type="button" className="btn small" title="Look for a newer version of ChairPlay now" disabled={checking}
         data-testid="app-updates-check" onClick={check}>
         {checking ? 'Checking…' : 'Check now'}
       </button>

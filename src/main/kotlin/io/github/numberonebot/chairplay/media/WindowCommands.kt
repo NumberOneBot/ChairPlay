@@ -70,7 +70,7 @@ class WindowCommands internal constructor(
 
     /**
      * [uiShown]: the settings page is to cover the window, which then leaves full screen (WindowFullscreen).
-     * [pageShown]: the page is on screen, past the fade's black, so the title bar turns with it.
+     * [pageShown]: the page is on screen, so the title bar turns with it.
      */
     internal fun apply(window: Long, tracker: PlacementTracker, uiShown: Boolean = false, pageShown: Boolean = false): Int {
         showTitleBar(window, pageShown)

@@ -155,10 +155,31 @@ int recover_locked() {
     return 0;
 }
 
+// The kept picture (bridge.last) under the look, uploaded and said in the status.
+int show_locked();
+
 int publish_locked(const void* bgra, int width, int height, int stride, int sx, int sy, int sw, int sh) {
     if (!bridge.device) return cpb_fail("cpb_frame_publish before cpb_frame_open", E_UNEXPECTED);
     if (!bgra || width <= 0 || height <= 0 || width > MAX_SIDE || height > MAX_SIDE || stride < width * 4) {
         return cpb_fail("cpb_frame_publish with no picture or a bad size", E_INVALIDARG);
+    }
+    // Kept as it came: a look changed while the iPhone sends nothing is shown on it again (cpb_frame_look).
+    bridge.last.resize((size_t)width * height * 4);
+    for (int y = 0; y < height; y++) memcpy(&bridge.last[(size_t)y * width * 4], (const char*)bgra + (size_t)y * stride, (size_t)width * 4);
+    bridge.last_w = width;
+    bridge.last_h = height;
+    bridge.last_safe[0] = sx, bridge.last_safe[1] = sy, bridge.last_safe[2] = sw, bridge.last_safe[3] = sh;
+    return show_locked();
+}
+
+int show_locked() {
+    const int width = bridge.last_w, height = bridge.last_h, stride = width * 4;
+    const int sx = bridge.last_safe[0], sy = bridge.last_safe[1], sw = bridge.last_safe[2], sh = bridge.last_safe[3];
+    const void* bgra = bridge.last.data();
+    if (!cpb_look_plain(bridge.look)) {
+        bridge.composed.resize(bridge.last.size());
+        cpb_compose(bridge.last.data(), stride, width, height, bridge.look, bridge.composed.data());
+        bgra = bridge.composed.data();
     }
     bool lost = false;
     int result = upload_locked(bgra, width, height, stride, &lost);
@@ -220,6 +241,25 @@ CPB_API void cpb_frame_state(int state) {
     if (!s) return;
     cpb_seq_begin(s);
     s->state = (uint32_t)state;
+    cpb_seq_end(s);
+}
+
+CPB_API int cpb_frame_look(int brightness, const void* pill, int w, int h, int x, int y) {
+    CpbLock lock;
+    CpbLook& look = bridge.look;
+    look.brightness = brightness;
+    const bool has = pill && w > 0 && h > 0 && w <= MAX_SIDE && h <= MAX_SIDE;
+    look.pill.assign(has ? (const uint8_t*)pill : nullptr, has ? (const uint8_t*)pill + (size_t)w * h * 4 : nullptr);
+    look.pill_w = has ? w : 0, look.pill_h = has ? h : 0, look.pill_x = x, look.pill_y = y;
+    return bridge.device && !bridge.last.empty() ? show_locked() : 0;
+}
+
+CPB_API void cpb_status_brightness(int percent) {
+    CpbLock lock;
+    cpb_status* s = bridge.status;
+    if (!s) return;
+    cpb_seq_begin(s);
+    s->brightness = (uint32_t)percent;
     cpb_seq_end(s);
 }
 

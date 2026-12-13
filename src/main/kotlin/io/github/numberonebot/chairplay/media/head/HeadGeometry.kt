@@ -1,6 +1,6 @@
 package io.github.numberonebot.chairplay.media.head
 
-import io.github.numberonebot.chairplay.bridge.CabWindows
+import io.github.numberonebot.chairplay.bridge.CabBox
 import io.github.numberonebot.chairplay.bridge.CabinEq
 import io.github.numberonebot.chairplay.bridge.HeadPose
 import kotlin.math.atan2
@@ -28,16 +28,16 @@ internal data class SoundPath(
 
 /**
  * Where the music comes from for a head at [HeadPose]: two speakers standing symmetric round the resting head
- * ([SPEAKER_DEGREES] each side of ahead, [SPEAKER_METERS] away, at ear height), heard straight inside the cab; past a
- * side window's plane, through the window's opening with the cab's own equalizer, as the game hears its street from
- * inside, mirrored (owner, 2026-12-09). The game switches its sound within about 5 cm; so does this, over
- * [CROSSFADE_METERS] centred on the plane.
+ * ([SPEAKER_DEGREES] each side of ahead, [SPEAKER_METERS] away, at ear height), heard straight inside the cab's box;
+ * past any of its faces the head is in the street (owner, 2026-12-13), and the music reaches it from the nearest point
+ * of the box with the cab's own equalizer, as the game hears its street from inside, mirrored (owner, 2026-12-09). The
+ * game switches its sound within about 5 cm; so does this, over [CROSSFADE_METERS] centred on the face.
  */
 internal object HeadGeometry {
     const val SPEAKER_DEGREES = 30.0
     const val SPEAKER_METERS = 1.0
     const val CROSSFADE_METERS = 0.05
-    /** The least way from the head to the opening, so its direction never turns over at the plane. */
+    /** The least way from the head to the box, so its direction never turns over at the face. */
     private const val NEAREST_OPENING = 0.02
 
     private val speakers = listOf(-1, 1).map { side ->
@@ -45,41 +45,49 @@ internal object HeadGeometry {
         Vec(SPEAKER_METERS * sin(a), 0.0, -SPEAKER_METERS * cos(a))
     }
 
-    /** The ways to the head at [pose]; [windows] null: the head is always inside. */
-    fun paths(pose: HeadPose, windows: CabWindows?): List<SoundPath> {
+    /** The ways to the head at [pose]; [cab] null: the head is always inside. */
+    fun paths(pose: HeadPose, cab: CabBox?): List<SoundPath> {
         val head = Vec(pose.x, pose.y, pose.z)
-        val (out, window) = outside(pose, windows)
+        val (out, face) = outside(head, cab)
         val paths = ArrayList<SoundPath>(3)
         if (out < 1) speakers.forEachIndexed { channel, at ->
             val v = at - head
             paths += toward(pose, v, listOf(Feed(channel, SPEAKER_METERS / v.length, v.length - SPEAKER_METERS)), null, 1 - out)
         }
-        if (out > 0 && windows != null && window != null) paths += throughWindow(pose, head, windows, window, out)
+        if (out > 0 && cab != null) paths += throughCab(pose, head, cab, face, out)
         return paths
     }
 
-    /** How far the head is outside (0 in, 1 out, the crossfade between) and the plane it is past, or near. */
-    private fun outside(pose: HeadPose, windows: CabWindows?): Pair<Double, Double?> {
-        windows ?: return 0.0 to null
-        val left = windows.left - pose.x
-        val right = pose.x - windows.right
-        val depth = maxOf(left, right)
-        val t = ((depth + CROSSFADE_METERS / 2) / CROSSFADE_METERS).coerceIn(0.0, 1.0)
-        return t * t * (3 - 2 * t) to if (left >= right) windows.left else windows.right
+    /** How far past each face [h] is (left, right, bottom, top, front, back), below 0 inside it. */
+    private fun beyond(h: Vec, c: CabBox) =
+        doubleArrayOf(c.left - h.x, h.x - c.right, c.bottom - h.y, h.y - c.top, c.front - h.z, h.z - c.back)
+
+    /** How far the head is outside (0 in, 1 out, the crossfade between) and the face it is past, or nearest. */
+    private fun outside(head: Vec, cab: CabBox?): Pair<Double, Int> {
+        cab ?: return 0.0 to 0
+        val d = beyond(head, cab)
+        val face = d.indices.maxBy { d[it] }
+        val t = ((d[face] + CROSSFADE_METERS / 2) / CROSSFADE_METERS).coerceIn(0.0, 1.0)
+        return t * t * (3 - 2 * t) to face
     }
 
-    private fun throughWindow(pose: HeadPose, head: Vec, w: CabWindows, plane: Double, weight: Double): SoundPath {
-        val inward = if (plane < 0) 1.0 else -1.0
-        val depth = maxOf(0.0, (head.x - plane) * -inward)
-        val opening = Vec(plane, head.y.coerceIn(w.bottom, w.top), head.z.coerceIn(w.front, w.back))
-        // From the head, the opening lies back towards the cab, however near the plane the head is.
-        val toOpening = Vec(inward * maxOf(depth, NEAREST_OPENING), opening.y - head.y, opening.z - head.z)
-        val last = hypot(depth, hypot(opening.y - head.y, opening.z - head.z))
+    private fun throughCab(pose: HeadPose, head: Vec, c: CabBox, face: Int, weight: Double): SoundPath {
+        val depth = maxOf(0.0, beyond(head, c)[face])
+        // The nearest point of the box, on [face] while the head is still inside it (the crossfade's inner half).
+        val near = doubleArrayOf(head.x.coerceIn(c.left, c.right), head.y.coerceIn(c.bottom, c.top), head.z.coerceIn(c.front, c.back))
+        val axis = face / 2
+        near[axis] = doubleArrayOf(c.left, c.right, c.bottom, c.top, c.front, c.back)[face]
+        val point = Vec(near[0], near[1], near[2])
+        val inward = if (face % 2 == 0) 1.0 else -1.0
+        // From the head, the box lies back towards the cab, however near the face the head is.
+        val offset = doubleArrayOf(point.x - head.x, point.y - head.y, point.z - head.z)
+        val last = sqrt(offset.indices.sumOf { (if (it == axis) depth else offset[it]).let { v -> v * v } })
+        offset[axis] = inward * maxOf(depth, NEAREST_OPENING)
         val feeds = speakers.mapIndexed { channel, at ->
-            val way = (at - opening).length + last
+            val way = (at - point).length + last
             Feed(channel, SPEAKER_METERS / way, way - SPEAKER_METERS)
         }
-        return toward(pose, toOpening, feeds, w.eq, weight)
+        return toward(pose, Vec(offset[0], offset[1], offset[2]), feeds, c.eq, weight)
     }
 
     /** A path whose sound reaches the head along [v] (cab axes, from the head), turned into the head's own axes. */

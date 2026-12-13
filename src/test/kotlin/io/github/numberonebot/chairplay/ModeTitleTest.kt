@@ -59,6 +59,22 @@ class ModeTitleTest {
         assertEquals(listOf(null, "D"), alt)
     }
 
+    // Owner 2026-12-12: the main title names the input profile in force, but Default.
+    @Test
+    fun `the main title names an input profile other than Default`() {
+        title.pass(drive = false, controllers = false, altscreenShown = false, profile = "Default")
+        title.pass(drive = false, controllers = false, altscreenShown = false, profile = "ETS2 Cursor")
+        assertEquals(null, main[0])
+        assertEquals(true, main[1]!!.contains("ETS2 Cursor"))
+    }
+
+    // Owner 2026-12-12: a profile's own bindings say enough; global controllers shows on Default only.
+    @Test
+    fun `global controllers stays out of the title on a profile other than Default`() {
+        title.pass(drive = false, controllers = true, altscreenShown = false, profile = "ETS2")
+        assertEquals(false, main[0]!!.contains("C"))
+    }
+
     // Each title set wakes the window loop, whose pass calls this again: a pass with nothing changed sets nothing.
     @Test
     fun `a pass with nothing changed sets no title`() {

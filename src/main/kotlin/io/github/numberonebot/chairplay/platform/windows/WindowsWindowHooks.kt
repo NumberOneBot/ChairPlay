@@ -32,6 +32,8 @@ internal class WindowsWindowHooks : WindowHooks {
     override fun mediaKeys(window: Long, key: (key: Int, action: Int, mods: Int) -> Unit) =
         MediaKeyHook.install(nativeHandle(window), key)
 
+    override fun appInFront() = ownsForeground()
+
     override fun flash(window: Long, on: Boolean) {
         val info = WinUser.FLASHWINFO().apply {
             hWnd = HWND(Pointer(nativeHandle(window)))
