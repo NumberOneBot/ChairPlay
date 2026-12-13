@@ -39,15 +39,16 @@ class HeadCabTest {
     // further off.
     @Test
     fun `leaning to the driver's door makes it louder and the far door quieter`() {
-        val lean = HeadScene(HeadPose(-0.15, 0.0, 0.0, 0.0, 0.0, 0.0), cab)
         // A low tone, so the level is the distance's, not the fractional delay's interpolation dulling the highs.
         val tone = { i: Int -> (8000 * kotlin.math.sin(2 * kotlin.math.PI * 300 * i / rate)).toInt() }
         val nearIn = pcm(tone, { 0 })
         val farIn = pcm({ 0 }, tone)
-        val near = play(HeadRenderer(rate), lean, 0.1) { nearIn.copyOf() }
-        val far = play(HeadRenderer(rate), lean, 0.1) { farIn.copyOf() }
-        val nearGain = (energy(near, 0) + energy(near, 1)) / energy(nearIn, 0)
-        val farGain = (energy(far, 0) + energy(far, 1)) / energy(farIn, 1)
+        fun both(b: ByteArray) = energy(b, 0) + energy(b, 1)
+        fun heard(pose: HeadPose, input: ByteArray) = both(play(HeadRenderer(rate), HeadScene(pose, cab), 0.1) { input.copyOf() })
+        val lean = HeadPose(-0.15, 0.0, 0.0, 0.0, 0.0, 0.0)
+        // Against the same speaker heard upright: each direction's own HRTF colour stays out of it.
+        val nearGain = heard(lean, nearIn) / heard(HeadPose.REST, nearIn)
+        val farGain = heard(lean, farIn) / heard(HeadPose.REST, farIn)
         assertTrue("near $nearGain, far $farGain", nearGain > 1.05 && farGain < 0.95)
     }
 

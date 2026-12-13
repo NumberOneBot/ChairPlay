@@ -67,10 +67,6 @@ internal object HeadGeometry {
         }
     }
 
-    /** Each speaker's direction from the seat, looking ahead: what each ear hears its own speaker from at rest. */
-    fun restDirections(cab: CabBox?, seat: HeadPose): List<Direction> =
-        speakers(cab, seat).map { direction(it - place(seat), HeadPose.REST) }
-
     /** Whether the head at [pose] is in the cab, where the seat may follow it: in its box, or near its default place without one. */
     fun inside(pose: HeadPose, cab: CabBox?): Boolean =
         cab?.let { c -> beyond(place(pose), c).all { it <= 0 } } ?: (place(pose).length <= SEAT_REACH)

@@ -4,7 +4,10 @@ import io.github.numberonebot.chairplay.bridge.HeadPose
 import io.github.numberonebot.chairplay.bridge.HeadScene
 import kotlin.math.abs
 import kotlin.math.asin
+import kotlin.math.cos
 import kotlin.math.hypot
+import kotlin.math.log10
+import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
@@ -13,10 +16,10 @@ import kotlin.math.sin
  * player's head is in the cab (owner, 2026-12-09). With no head, or a mono stream, the sound is left as it came, bit for
  * bit. Otherwise each speaker reaches each ear by [HeadGeometry]'s paths, at rest too (owner, 2026-12-13: the scene is
  * always the speakers in the box): delayed and scaled by its way's change from the seat ([HeadSeat]), and filtered by
- * the change of the ear's HRTF from the ear's own speaker at rest, as a minimum-phase relative filter ([MinimumPhase]),
- * with the rest's correction ([RestEqualizer]); the cab's equalizer joins that filter for a way out by a window. Dry: no
- * room sound (owner, 2026-12-09). A new pose crossfades from the old one over the block, so a turn never clicks; the
- * stage adds no latency of its own.
+ * the ear's HRTF for its direction over the diffuse field, the HRTF's mean over all directions, as a minimum-phase filter
+ * ([MinimumPhase]) (owner, 2026-12-13: chosen by ear over the change from the ear's own speaker at rest with a rest
+ * equalizer); the cab's equalizer joins that filter for a way out by a window. Dry: no room sound (owner, 2026-12-09).
+ * A new pose crossfades from the old one over the block, so a turn never clicks; the stage adds no latency of its own.
  */
 internal class HeadRenderer(private val sampleRate: Int, private val table: HrtfTable = HrtfTable.KEMAR) {
     private class Tap(val channel: Int, val gain: Float, val delay: Double)
@@ -33,54 +36,36 @@ internal class HeadRenderer(private val sampleRate: Int, private val table: Hrtf
     private var designed: Design? = null
 
     /**
-     * The ways a head hears the speakers, with the rest places it is judged from: their filters are made again only once
-     * a way or a rest place turns over [DEGREES], or the head moves over [METERS] (owner, 2026-12-13: a game's head never
-     * stays still, and each new design costs as much as the block's sound).
+     * The ways a head hears the speakers: their filters are made again only once a way turns over [DEGREES], or the head
+     * moves over [METERS] (owner, 2026-12-13: a game's head never stays still, and each new design costs as much as the
+     * block's sound).
      */
-    private class Design(val scene: HeadScene, val rest: List<Direction>, val paths: List<SoundPath>) {
-        private val directions get() = rest + paths.map { it.direction }
-
+    private class Design(val scene: HeadScene, val paths: List<SoundPath>) {
         fun near(o: Design): Boolean {
             val a = scene.pose
             val b = o.scene.pose
             return scene.cab == o.scene.cab && paths.size == o.paths.size &&
                 paths.map { it.eq != null } == o.paths.map { it.eq != null } &&
                 hypot(hypot(a.x - b.x, a.y - b.y), a.z - b.z) <= METERS &&
-                directions.zip(o.directions).all { (p, q) -> abs(turn(p.azimuth - q.azimuth)) <= DEGREES && abs(p.elevation - q.elevation) <= DEGREES }
+                paths.zip(o.paths).all { (p, q) -> abs(turn(p.azimuth - q.azimuth)) <= DEGREES && abs(p.elevation - q.elevation) <= DEGREES }
         }
 
         private fun turn(degrees: Double) = (degrees + 540.0) % 360.0 - 180.0
     }
     private val seats = HeadSeat()
-    /** The rest's correction ([RestEqualizer]) and the rest it was made for. */
-    private var restEq: Pair<Design, Array<DoubleArray>>? = null
 
-    /** The rest's correction for [design] seated at [seat], made again as the rest moves. */
-    private fun equalizer(design: Design, seat: HeadPose): Array<DoubleArray> {
-        val cab = design.scene.cab
-        val rest = Design(design.scene.copy(pose = seat), design.rest, HeadGeometry.paths(seat, cab, seat))
-        restEq?.let { (made, eq) -> if (made.near(rest)) return eq }
-        val eq = RestEqualizer.correction(impulses(routes(rest, null), 2 * (BINS - 1)), BINS, sampleRate)
-        restEq = rest to eq
-        return eq
-    }
-
-    /** Each ear's first [n] samples along [routes] for an impulse in both channels. */
-    private fun impulses(routes: List<Route>, n: Int): Array<FloatArray> {
-        val out = Array(2) { FloatArray(n) }
-        for (route in routes) {
-            val mixed = FloatArray(n)
-            for (tap in route.taps) {
-                val i = tap.delay.toInt()
-                val t = (tap.delay - i).toFloat()
-                if (i < n) mixed[i] += tap.gain * (1 - t)
-                if (i + 1 < n) mixed[i + 1] += tap.gain * t
+    /** The left ear's diffuse field, dB a bin: its HRTF's power over all directions, weighted by their solid angle. */
+    private val diffuseField: DoubleArray by lazy {
+        DoubleArray(BINS) { k ->
+            var power = 0.0
+            var weight = 0.0
+            for (el in -40..90 step 5) for (az in 0 until 360 step 5) {
+                val w = cos(Math.toRadians(el.toDouble()))
+                power += w * 10.0.pow(table.leftLevel(az.toDouble(), el.toDouble(), hz(k)) / 10)
+                weight += w
             }
-            for ((ear, h) in listOf(0 to route.left, 1 to route.right)) if (h != null) {
-                for (i in 0 until n) for (k in 0..minOf(i, TAPS - 1)) out[ear][i] += h[k] * mixed[i - k]
-            }
+            10 * log10(power / weight) + DIFFUSE_TRIM_DB
         }
-        return out
     }
 
     /** Changes the first [length] bytes of [pcm] (interleaved, [channels] of them) for [scene]; null: no head. */
@@ -90,11 +75,11 @@ internal class HeadRenderer(private val sampleRate: Int, private val table: Hrtf
         if (frames == 0) return
         load(pcm, frames)
         val seat = scene?.let { seats.update(it.pose, frames.toDouble() / sampleRate, HeadGeometry.inside(it.pose, it.cab)) }
-        val design = scene?.let { Design(it, HeadGeometry.restDirections(it.cab, seat!!), HeadGeometry.paths(it.pose, it.cab, seat)) }
+        val design = scene?.let { Design(it, HeadGeometry.paths(it.pose, it.cab, seat!!)) }
         val routes = when {
             design == null -> null
             designed?.near(design) == true -> current
-            else -> routes(design, equalizer(design, seat!!))
+            else -> routes(design)
         }
         if (routes !== current || design == null) designed = design
         val old = current
@@ -160,19 +145,16 @@ internal class HeadRenderer(private val sampleRate: Int, private val table: Hrtf
 
     /**
      * The routes for [design]'s head: each path's taps (its delays from the shortest way, when shorter than at rest) and
-     * filters. Each ear's filter is the change of its HRTF from its own speaker at rest; both ears hear every path, the
-     * far one behind the near one by the head's interaural delay (owner, 2026-12-13: turned away, the far ear heard
-     * nothing). [eq]: each ear's rest correction, dB a bin, joined to all its filters.
+     * filters. Each ear's filter is its HRTF over the diffuse field; both ears hear every path, the far one behind the
+     * near one by the head's interaural delay (owner, 2026-12-13: turned away, the far ear heard nothing).
      */
-    private fun routes(design: Design, eq: Array<DoubleArray>?): List<Route> {
-        val (rest, paths) = design.rest to design.paths
-        // The left ear's own speaker is the left one; the right ear hears from an azimuth as the left ear from its mirror.
-        val reference = listOf(rest[0].azimuth to rest[0].elevation, -rest[1].azimuth to rest[1].elevation)
-            .map { (az, el) -> DoubleArray(BINS) { table.leftLevel(az, el, hz(it)) } }
+    private fun routes(design: Design): List<Route> {
+        val paths = design.paths
         val earliest = minOf(0.0, paths.flatMap { it.feeds }.minOf { it.extraMeters })
         return paths.flatMap { path ->
-            val left = filter(path, path.azimuth, reference[0], path.weight, eq?.get(0))
-            val right = filter(path, -path.azimuth, reference[1], path.weight, eq?.get(1))
+            // The right ear hears from an azimuth as the left ear from its mirror.
+            val left = filter(path, path.azimuth, path.weight)
+            val right = filter(path, -path.azimuth, path.weight)
             fun taps(extra: Double) = path.feeds.map { f ->
                 val delay = ((f.extraMeters - earliest) / SOUND_SPEED * sampleRate + extra).coerceIn(0.0, maxDelay.toDouble())
                 Tap(f.channel, f.gain.toFloat(), delay)
@@ -192,12 +174,11 @@ internal class HeadRenderer(private val sampleRate: Int, private val table: Hrtf
         return HEAD_RADIUS / SOUND_SPEED * (angle + sin(angle))
     }
 
-    private fun filter(path: SoundPath, azimuth: Double, reference: DoubleArray, gain: Double, rest: DoubleArray?): FloatArray? {
+    private fun filter(path: SoundPath, azimuth: Double, gain: Double): FloatArray? {
         if (gain == 0.0) return null
         val db = DoubleArray(BINS) { k ->
             val f = hz(k)
-            val relative = (table.leftLevel(azimuth, path.elevation, f) - reference[k]).coerceIn(LEAST_DB, MOST_DB)
-            relative + (path.eq?.decibels(f) ?: 0.0) + (rest?.get(k) ?: 0.0)
+            (table.leftLevel(azimuth, path.elevation, f) - diffuseField[k]).coerceIn(LEAST_DB, MOST_DB) + (path.eq?.decibels(f) ?: 0.0)
         }
         return MinimumPhase.design(db, TAPS).also { h -> for (k in h.indices) h[k] *= gain.toFloat() }
     }
@@ -211,15 +192,17 @@ internal class HeadRenderer(private val sampleRate: Int, private val table: Hrtf
     }
 
     companion object {
-        /** Each relative filter's length: 1.3 ms at 48 kHz, enough for the HRTF's changes above a few hundred hertz. */
+        /** Each filter's length: 1.3 ms at 48 kHz, enough for the HRTF's changes above a few hundred hertz. */
         const val TAPS = 64
         /** The design grid: 256 points round the circle. */
         private const val BINS = 129
         private const val SOUND_SPEED = 343.0
         private const val MAX_DELAY_SECONDS = 0.02
-        /** How far a relative filter may cut or boost, dB: a measured notch's depth, and a near ear's gain. */
+        /** How far a filter may cut or boost, dB: a measured notch's depth, and a near ear's gain. */
         private const val LEAST_DB = -40.0
         private const val MOST_DB = 15.0
+        /** Lifted from the diffuse field, dB: the music at rest about as loud as sent (owner's A/B, 2026-12-13). */
+        private const val DIFFUSE_TRIM_DB = 4.0
         /** Woodworth's head radius, m. */
         private const val HEAD_RADIUS = 0.0875
         /** A way's turn that makes the filters again, degrees, and the head's move, m: a degree's at a metre. */

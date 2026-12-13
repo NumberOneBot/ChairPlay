@@ -194,18 +194,16 @@ class HeadRendererTest {
         return (0..1).map { 10 * log10(outs[it] / ins[it]) } to clipped
     }
 
-    // Owner 2026-12-13: with the cab's speakers at rest the far speaker's bass summed into each ear, 4 dB more and a
-    // loud track clipped; then evened out, it lost its warmth and 2 dB. At rest each ear plays as loud as the music,
-    // its bass a little warmer, and a loud track's peaks are rounded, never cut.
+    // Owner 2026-12-13: the HRTF over the diffuse field, chosen by ear over a rest equalizer: at rest each ear plays
+    // about as loud as the music through the whole band, and a loud track's peaks are rounded, never cut.
     @Test
-    fun `at rest with the cab's speakers each ear is as loud as the music, its bass warmer, and loud bass never clips`() {
+    fun `at rest each ear is about as loud as the music through the band, and loud bass never clips`() {
         val rest = HeadScene(HeadPose.REST, windows)
-        val bass = sineThrough(100.0, 8000, rest).first
-        val mid = sineThrough(2000.0, 8000, rest).first
+        // On the whole: the HRTF colours each band by the door speaker's direction, which is the point.
+        val levels = listOf(100.0, 1000.0, 3000.0, 6000.0, 10000.0).map { sineThrough(it, 8000, rest).first }
         for (ear in 0..1) {
-            // The far ear's interaural comb stays (a few decibels round 800 Hz).
-            assertTrue("ear $ear: 2 kHz ${mid[ear]} dB", mid[ear] in -1.0..1.0)
-            assertTrue("ear $ear: bass ${bass[ear]} dB, 2 kHz ${mid[ear]} dB", bass[ear] - mid[ear] in 0.5..3.5)
+            val mean = levels.map { it[ear] }.average()
+            assertTrue("ear $ear: ${levels.map { "%.1f".format(it[ear]) }} dB, mean $mean", mean in -3.0..3.0)
         }
         assertEquals(0, sineThrough(100.0, 30000, rest).second)
     }
