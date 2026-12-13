@@ -1,6 +1,6 @@
 # ChairPlay 1.2.4
 
-This update adds Binaural 3D audio for headphones, cursor bindings, and input profiles, lets Enter, Esc, Settings, and the mouse's buttons work CarPlay from other apps, and makes uninstalling leave no logs or caches behind.
+This update adds input profiles: several sets of bindings on the Input page, one of which another app can switch to while it runs. It also lays the foundation for richer control of ChairPlay from other apps, and brings a few smaller changes and fixes.
 
 ## What's changed
 
