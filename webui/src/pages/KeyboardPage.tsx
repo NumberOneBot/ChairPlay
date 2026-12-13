@@ -138,8 +138,8 @@ export function KeyboardPage({
         notice={cursorProfile && (
           <Message
             tone="info"
-            head="Used while the game's cursor is on."
-            text="These bindings are added to the game's profile and win where both bind the same input. The game doesn't get any input from either profile."
+            head="Used while the cursor is on."
+            text="These bindings are added to the app's own profile and win where both bind the same input."
             testId="cursor-profile"
           />
         )}
