@@ -1,10 +1,14 @@
-# chairplay.app shows the latest release and every release's notes, read from GitHub at its build: a published or
-# edited release builds it again through its Cloudflare Pages deploy hook. Run it by hand from Actions to rebuild.
+# chairplay.app shows the latest release, every release's notes, and ROADMAP.md, read from GitHub at its build: a
+# published or edited release or a change to the roadmap builds it again through its Cloudflare Pages deploy hook.
+# Run it by hand from Actions to rebuild.
 name: Rebuild the site
 
 on:
   release:
     types: [published, edited]
+  push:
+    branches: [main]
+    paths: [ROADMAP.md]
   workflow_dispatch:
 
 jobs:
