@@ -28,7 +28,9 @@ class HeadGeometryTest {
     /** Each speaker's feed out by the street times its way, over its way at rest: 1 where the level is 1/distance. */
     private fun overDistance(z: Double): List<Double> {
         val street = HeadGeometry.paths(HeadPose(0.0, 0.0, z, 0.0, 0.0, 0.0), cab).single { it.eq != null }
-        val rest = listOf(sqrt(0.25 + 0.55 * 0.55 + 0.35 * 0.35), sqrt(1.8 * 1.8 + 0.55 * 0.55 + 0.35 * 0.35))
+        val drop = HeadGeometry.DOOR_DROP * HeadGeometry.DOOR_DROP
+        val ahead = HeadGeometry.DOOR_AHEAD * HeadGeometry.DOOR_AHEAD
+        val rest = listOf(sqrt(0.5 * 0.5 + drop + ahead), sqrt(1.8 * 1.8 + drop + ahead))
         return street.feeds.map { it.gain * (it.extraMeters + rest[it.channel]) / rest[it.channel] }
     }
 

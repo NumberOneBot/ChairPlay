@@ -52,27 +52,16 @@ class HeadCabTest {
         assertTrue("near $nearGain, far $farGain", nearGain > 1.05 && farGain < 0.95)
     }
 
-    // Owner 2026-12-13: looking ahead, ETS2's head sits 10 cm back and 8° down from its default place. The seat is
-    // learned there inside the cab (taken from the default place instead, the cab whistled and gurgled as the head
-    // moved); a camera outside, still and looking ahead, never moves it.
+    // Owner 2026-12-14: a look at the floor or the roof held straight ahead was taken as the seat within seconds and the
+    // sound went back as at rest; no seat is learned now, so a held look keeps its sound.
     @Test
-    fun `the seat follows the head looking ahead inside the cab, never a camera outside`() {
-        val seated = HeadPose(0.0, -0.008, 0.098, 0.0, -0.14, 0.0)
-        val inCab = HeadSeat()
-        repeat(1500) { inCab.update(seated, 0.02, HeadGeometry.inside(seated, cab)) }  // 30 s, 15 of its time constants
-        assertTrue("seat ${inCab.seat}", kotlin.math.abs(inCab.seat.z - 0.098) < 0.001 && kotlin.math.abs(inCab.seat.pitch + 0.14) < 0.001)
-        val behind = HeadPose(0.0, 3.0, 7.0, 0.0, -0.2, 0.0)
-        val outside = HeadSeat()
-        repeat(400) { outside.update(behind, 0.02, HeadGeometry.inside(behind, cab)) }
-        assertTrue("seat ${outside.seat}", outside.seat == HeadPose.REST)
-    }
-
-    @Test
-    fun `inside is the cab's box, or near the default place without one`() {
-        assertTrue(HeadGeometry.inside(HeadPose(-0.3, 0.2, 0.5, 0.0, 0.0, 0.0), cab))
-        assertTrue(!HeadGeometry.inside(HeadPose(-0.6, 0.0, 0.0, 0.0, 0.0, 0.0), cab))  // out of the driver's window
-        assertTrue(HeadGeometry.inside(HeadPose(0.3, 0.0, 0.2, 0.0, 0.0, 0.0), null))
-        assertTrue(!HeadGeometry.inside(HeadPose(0.0, 0.0, 1.0, 0.0, 0.0, 0.0), null))
+    fun `a look down held straight ahead keeps its sound`() {
+        val down = HeadScene(HeadPose(0.0, -0.008, 0.098, 0.0, -0.84, 0.0), cab)
+        val block = pcm(noise(500), noise(700))
+        // The same block over and over: with nothing learned, the sound after 8 s is the sound after 0.1 s, bit for bit.
+        val first = play(HeadRenderer(rate), down, 0.1) { block.copyOf() }
+        val held = play(HeadRenderer(rate), down, 8.0) { block.copyOf() }
+        org.junit.Assert.assertArrayEquals(first, held)
     }
 
     @Test

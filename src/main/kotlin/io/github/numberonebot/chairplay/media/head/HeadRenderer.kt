@@ -15,7 +15,7 @@ import kotlin.math.sin
  * The music's head stage, the last step before the sound device: stereo 16-bit PCM changed in place by where the
  * player's head is in the cab (owner, 2026-12-09). With no head, or a mono stream, the sound is left as it came, bit for
  * bit. Otherwise each speaker reaches each ear by [HeadGeometry]'s paths, at rest too (owner, 2026-12-13: the scene is
- * always the speakers in the box): delayed and scaled by its way's change from the seat ([HeadSeat]), and filtered by
+ * always the speakers in the box): delayed and scaled by its way's change from the head's default place, and filtered by
  * the ear's HRTF for its direction over the diffuse field, the HRTF's mean over all directions, as a minimum-phase filter
  * ([MinimumPhase]) (owner, 2026-12-13: chosen by ear over the change from the ear's own speaker at rest with a rest
  * equalizer); the cab's equalizer joins that filter for a way out by a window. Dry: no room sound (owner, 2026-12-09).
@@ -52,7 +52,6 @@ internal class HeadRenderer(private val sampleRate: Int, private val table: Hrtf
 
         private fun turn(degrees: Double) = (degrees + 540.0) % 360.0 - 180.0
     }
-    private val seats = HeadSeat()
 
     /** The left ear's diffuse field, dB a bin: its HRTF's power over all directions, weighted by their solid angle. */
     private val diffuseField: DoubleArray by lazy {
@@ -74,8 +73,7 @@ internal class HeadRenderer(private val sampleRate: Int, private val table: Hrtf
         val frames = length / 4
         if (frames == 0) return
         load(pcm, frames)
-        val seat = scene?.let { seats.update(it.pose, frames.toDouble() / sampleRate, HeadGeometry.inside(it.pose, it.cab)) }
-        val design = scene?.let { Design(it, HeadGeometry.paths(it.pose, it.cab, seat!!)) }
+        val design = scene?.let { Design(it, HeadGeometry.paths(it.pose, it.cab)) }
         val routes = when {
             design == null -> null
             designed?.near(design) == true -> current

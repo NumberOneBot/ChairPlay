@@ -26,11 +26,11 @@ internal data class SoundPath(val feeds: List<Feed>, val direction: Direction, v
 }
 
 /**
- * Where the music comes from for a head at [HeadPose] seated at [seat] (its rest: the player's seat looking ahead,
- * [HeadSeat]), all in the cab's axes from the head's default place (owner, 2026-12-13: the scene is always the speakers
- * in the box). With the cab's box, two speakers in its doors, on its sides, [DOOR_DROP] below the default place and
- * [DOOR_AHEAD] before it, as a truck's are; without one, two speakers standing symmetric round the seat
- * ([SPEAKER_DEGREES] each side of ahead, [SPEAKER_METERS] away, at ear height). Past any face
+ * Where the music comes from for a head at [HeadPose], all in the cab's axes from the head's default place, its rest
+ * looking ahead (owner, 2026-12-14: the scene is always the speakers in the box; no seat is learned). With the cab's
+ * box, two speakers in its doors, on its sides, [DOOR_DROP] below the default place and [DOOR_AHEAD] before it, as a
+ * truck's are; without one, two speakers standing symmetric round it ([SPEAKER_DEGREES] each side of ahead,
+ * [SPEAKER_METERS] away, at ear height). Past any face
  * of the box the head is in the street (owner, 2026-12-13): the music reaches it from the nearest point of the box
  * with the cab's own equalizer, as the game hears its street from inside, mirrored (owner, 2026-12-09). The game
  * switches its sound within about 5 cm; so does this, over [CROSSFADE_METERS] centred on the face.
@@ -38,7 +38,11 @@ internal data class SoundPath(val feeds: List<Feed>, val direction: Direction, v
 internal object HeadGeometry {
     const val SPEAKER_DEGREES = 30.0
     const val SPEAKER_METERS = 1.0
-    const val DOOR_DROP = -0.55
+    /**
+     * Owner 2026-12-14: 35 cm under the head, not 55, so the near door sits inside KEMAR's -40° and up and down are
+     * heard; 25 cm put the stage on the A-pillars (two-way doors: desktop-docs/2026-12-14-two-way-door-speakers.md).
+     */
+    const val DOOR_DROP = -0.35
     const val DOOR_AHEAD = -0.35
     const val CROSSFADE_METERS = 0.05
     /** The least way from the head to the box, so its direction never turns over at the face. */
@@ -54,37 +58,28 @@ internal object HeadGeometry {
 
     private fun place(p: HeadPose) = Vec(p.x, p.y, p.z)
 
-    /** Without the cab's box, how near its default place the head is in the seat. */
-    private const val SEAT_REACH = 0.5
-
     /** The two speakers, left then right, in the cab's axes. */
-    private fun speakers(cab: CabBox?, seat: HeadPose): List<Vec> {
+    private fun speakers(cab: CabBox?): List<Vec> {
         if (cab != null) return listOf(Vec(cab.left, DOOR_DROP, DOOR_AHEAD), Vec(cab.right, DOOR_DROP, DOOR_AHEAD))
-        val at = place(seat)
         return listOf(-1, 1).map { side ->
             val a = Math.toRadians(SPEAKER_DEGREES) * side
-            Vec(at.x + SPEAKER_METERS * sin(a), at.y, at.z - SPEAKER_METERS * cos(a))
+            Vec(SPEAKER_METERS * sin(a), 0.0, -SPEAKER_METERS * cos(a))
         }
     }
 
-    /** Whether the head at [pose] is in the cab, where the seat may follow it: in its box, or near its default place without one. */
-    fun inside(pose: HeadPose, cab: CabBox?): Boolean =
-        cab?.let { c -> beyond(place(pose), c).all { it <= 0 } } ?: (place(pose).length <= SEAT_REACH)
-
-    /** The ways to the head at [pose] seated at [seat]; [cab] null: the head is always inside. */
-    fun paths(pose: HeadPose, cab: CabBox?, seat: HeadPose = HeadPose.REST): List<SoundPath> {
+    /** The ways to the head at [pose]; [cab] null: the head is always inside. */
+    fun paths(pose: HeadPose, cab: CabBox?): List<SoundPath> {
         val head = place(pose)
-        val turn = HeadPose(0.0, 0.0, 0.0, pose.heading - seat.heading, pose.pitch - seat.pitch, pose.roll - seat.roll)
-        val speakers = speakers(cab, seat)
-        val restWay = speakers.map { (it - place(seat)).length }
+        val speakers = speakers(cab)
+        val restWay = speakers.map { it.length }
         val (out, face) = outside(head, cab)
         val paths = ArrayList<SoundPath>(3)
         if (out < 1) speakers.forEachIndexed { channel, at ->
             val v = at - head
             val feed = Feed(channel, restWay[channel] / v.length, v.length - restWay[channel])
-            paths += SoundPath(listOf(feed), direction(v, turn), null, 1 - out)
+            paths += SoundPath(listOf(feed), direction(v, pose), null, 1 - out)
         }
-        if (out > 0 && cab != null) paths += throughCab(turn, head, cab, face, out, speakers, restWay)
+        if (out > 0 && cab != null) paths += throughCab(pose, head, cab, face, out, speakers, restWay)
         return paths
     }
 
