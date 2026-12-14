@@ -187,7 +187,8 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     appControls.controlsPass = { controlsWindow.repaint() }
     appControls.gaugeSize = { ui.saveSettings(mapOf("gps.gauges" to driving.settings.gauges.other().key)) }
     appControls.gaugesShow = { ui.saveSettings(mapOf("gps.gauges.show" to (!driving.settings.gaugesShown).toString())) }
-    appControls.headToggle = { ui.saveSettings(mapOf("audio.head" to (!audio.headOn).toString())) }
+    // Only while a game gives the head: else the binding does nothing and shows no pill (owner, 2026-12-14).
+    appControls.headToggle = { if (driving.head != null) ui.saveSettings(mapOf("audio.head" to (!audio.headOn).toString())) }
     windowMenus(ui, appControls, windows, uiWindows)
     altscreen.onVisibility = {
         ui.windowsChanged()
