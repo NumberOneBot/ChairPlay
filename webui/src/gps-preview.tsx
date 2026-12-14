@@ -12,6 +12,7 @@ import { ControlsScreen } from './ControlsScreen'
 import { applySkin, applyTint, tintFor } from './accent'
 import { gpsState } from './gps/gpsTesting'
 import { Shell } from './shell/Shell'
+import { appState } from './testing'
 import './styles/index.css'
 
 export interface Scene {
@@ -28,6 +29,8 @@ export interface Scene {
   /** Input page: actions' inputs other than the defaults, and the joysticks plugged in. */
   inputs?: Record<string, string[]>
   devices?: Record<string, string>
+  /** Input page: the profiles, the one shown, and whether another app holds it. */
+  profile?: { profiles: string[]; profile: string; held?: boolean }
   /** The app's state past the GPS output: Get started, Connection's errors, the waiting screen. */
   state?: Partial<AppState>
   /** Saved settings other than the fixtures'. */
@@ -87,6 +90,23 @@ export const SCENES: Record<string, Scene> = {
     },
     devices: { '030000006d04000072c2000000000000': 'Logitech G29 Driving Force Racing Wheel' },
   },
+  // A profile of one's own for the wheel, and the same held by another app through its telemetry (the site's guide).
+  'input-profile': {
+    output: outputs.carplayOff,
+    section: 'Input',
+    inputs: { 'key.car.screen': ['Joy 030000006d04000072c2000000000000 Button 5'] },
+    devices: { '030000006d04000072c2000000000000': 'Logitech G29 Driving Force Racing Wheel' },
+    profile: { profiles: ['Default', 'Desk', 'Wheel'], profile: 'Wheel' },
+  },
+  'input-held': {
+    output: outputs.carplayOff,
+    section: 'Input',
+    inputs: { 'key.car.screen': ['Joy 030000006d04000072c2000000000000 Button 5'] },
+    devices: { '030000006d04000072c2000000000000': 'Logitech G29 Driving Force Racing Wheel' },
+    profile: { profiles: ['Default', 'Desk', 'Wheel'], profile: 'Wheel', held: true },
+    // The app turns Global controllers on while another app holds a profile (GlobalShortcuts.tsx reads its state).
+    state: { controls: { ...appState().controls!, globalJoysticks: true } },
+  },
   // A cockpit cursor's profile: its notice under the profile's buttons (owner, 2026-12-12).
   'input-cursor': { output: outputs.carplayOff, section: 'Input', inputs: { 'key.cursor': ['Pad RB'] } },
   'experiments-empty': { output: outputs.carplayOff, section: 'Experiments' },
@@ -120,6 +140,7 @@ function Preview() {
     else fake.sizes = { logs: 2_516_582, screenshots: 19_503_000 }
     for (const [key, keys] of Object.entries(scene.inputs ?? {})) fake.bindings!.actions[key].keys = keys
     if (scene.devices) fake.bindings!.devices = scene.devices
+    if (scene.profile) Object.assign(fake.bindings!, scene.profile)
     if (scene.values) fake.data = { ...fake.data, values: { ...fake.data.values, ...scene.values } }
     return fake
   }, [scene])
