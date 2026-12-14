@@ -105,7 +105,7 @@ class UiControllerPlacesTest : UiControllerFixture() {
         val ui = controller(about = BuildInfo(null, null, "1.2.0"))
         val tags = "utm_source=chairplay&utm_medium=app&utm_campaign=support-card&utm_content=1.2.0"
         assertTrue(ui.open("buy-me-a-coffee", "support-card"))
-        assertEquals("https://www.buymeacoffee.com/alexstrelets?$tags", launched.single().last())
+        assertEquals("https://chairplay.app/api/go/bmc?$tags", launched.single().last())
 
         launched.clear()
         assertTrue(ui.open("issues", "about"))

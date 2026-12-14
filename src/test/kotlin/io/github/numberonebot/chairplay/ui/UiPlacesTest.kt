@@ -42,7 +42,7 @@ class UiPlacesTest {
             "rgi" to listOf("rundll32.exe", "url.dll,FileProtocolHandler", "https://github.com/luka-dev/mib2q-carplay-rgi"),
             "logs" to listOf("explorer.exe", dir.resolve("logs").toString()),
             "screenshots" to listOf("explorer.exe", dir.resolve("screenshots").toString()),
-            "buy-me-a-coffee" to listOf("rundll32.exe", "url.dll,FileProtocolHandler", "https://www.buymeacoffee.com/alexstrelets"),
+            "buy-me-a-coffee" to listOf("rundll32.exe", "url.dll,FileProtocolHandler", "https://chairplay.app/api/go/bmc"),
         )
         val ui = places()
         for ((place, command) in expected) {

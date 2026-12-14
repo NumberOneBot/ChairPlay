@@ -19,7 +19,7 @@ class WindowsToastTest {
         val actions = toast.all("action")
         assertEquals(2, actions.size)
         assertTrue(actions.all { it.getAttribute("activationType") == "protocol" })
-        assertTrue(actions[0].getAttribute("arguments").startsWith("https://www.buymeacoffee.com/alexstrelets?"))
+        assertTrue(actions[0].getAttribute("arguments").startsWith("https://chairplay.app/api/go/bmc?"))
         assertEquals("https://github.com/NumberOneBot/ChairPlay/releases/tag/v1.2.0" +
             "?utm_source=chairplay&utm_medium=app&utm_campaign=update-toast&utm_content=1.2.0", actions[1].getAttribute("arguments"))
         assertEquals("protocol", toast.getAttribute("activationType"))

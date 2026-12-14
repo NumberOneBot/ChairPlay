@@ -35,11 +35,12 @@ internal const val LATEST_RELEASE_PAGE = "https://github.com/NumberOneBot/ChairP
 /** One release's page, by its tag. */
 internal fun releasePage(version: String) = "https://github.com/NumberOneBot/ChairPlay/releases/tag/v$version"
 
-internal const val BUY_ME_A_COFFEE_PAGE = "https://www.buymeacoffee.com/alexstrelets"
+/** Buy Me a Coffee through the site, which counts the click by its tags and sends the browser on (owner, 2026-12-14). */
+internal const val BUY_ME_A_COFFEE_PAGE = "https://chairplay.app/api/go/bmc"
 
 /**
  * One of the project's own pages, [url], tagged with where in the app it was opened ([campaign]) and the build
- * ([version], "dev" without one): GitHub ignores the tags, a page of our own later counts them (owner, 2026-11-21).
+ * ([version], "dev" without one): GitHub ignores the tags, the site's /api/go/ counts them (owner, 2026-11-21).
  */
 internal fun tagged(url: String, campaign: String, version: String?): String =
     url + (if ('?' in url) "&" else "?") + "utm_source=chairplay&utm_medium=app&utm_campaign=$campaign&utm_content=${version ?: "dev"}"
