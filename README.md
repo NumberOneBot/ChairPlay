@@ -73,7 +73,7 @@ See the [changelog](CHANGELOG.md) for changes between versions and the [1.2.1 re
 
 - **Integrations** (experimental): another app on this PC can show the CarPlay picture from a shared texture, work CarPlay's controls, switch its car display between CarPlay and the car's own screen, drive the GPS car with its own position, speed, pedals, and steering wheel, and fill the gauges with its telemetry. See [Integrations](docs/INTEGRATIONS.md).
 
-Settings are in the app and in any browser on the PC at http://localhost:7529 (or from the local network when allowed), and save as you change them. Tested on Windows 11 with an iPhone 15 on iOS 18.6 and iOS 27.2.
+Settings are in the app and in any browser on the PC at http://localhost:7529 (or from the local network when allowed), and save as you change them. Tested on Windows 11 with an iPhone 15 on iOS 18.6 and iOS 27.3.
 
 ## Controls
 
