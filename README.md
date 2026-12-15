@@ -67,7 +67,7 @@ See the [changelog](CHANGELOG.md) for changes between versions and the [1.2.1 re
 - **Apple Spatial Audio:** 5.1 from Apple Music and other supported iPhone apps on ordinary 5.1 speakers, with no Dolby Access or Atmos receiver, or an automatic stereo downmix.
 - **GPS simulation**: set a virtual location and drive with a keyboard, gamepad, or wheel to test navigation, with a speedometer and tachometer in three [styles](docs/images/gauge-styles.png) on the AltScreen. **USB GPS** sets the iPhone's own location over a USB cable, with no 80 km limit, and **Track playback** drives the car along a recorded GPX or VBO trip; two sample tracks come with the app.
 
-  ![Track playback on the AltScreen: George Russell's pole lap of the 2024 Las Vegas GP from the sample tracks, with the recording's speed, revs, gear, and pedals on the gauges](docs/images/track-playback.webp)
+  ![Track playback on the AltScreen: George Russell's 2024 Las Vegas GP pole run from the sample tracks, past the grid and through the first turns, with the recording's speed, revs, gear, and pedals on the gauges](docs/images/track-playback.webp)
 
   [Watch it at full frame rate (MP4)](docs/images/track-playback.mp4)
 
