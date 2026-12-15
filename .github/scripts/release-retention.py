@@ -4,6 +4,7 @@ import json
 import os
 import re
 import subprocess
+import time
 from datetime import datetime, timedelta, timezone
 
 REPO = os.environ["GH_REPO"]
@@ -98,8 +99,14 @@ def save_stats(ledger):
         if key not in ledger or old["download_count"] > ledger[key]["download_count"]:
             ledger[key] = old
     data = summarize(ledger)
-    if data == previous:
+    history = previous.get("history", [])
+    if data == {k: v for k, v in previous.items() if k != "history"}:
         return
+    # Every change of the totals as [unix time, installer, portable]: chairplay.app/download/stats/ draws downloads
+    # per hour and day from it, as GitHub keeps no history of its counters.
+    if not history or history[-1][1:] != [data["installer"], data["portable"]]:
+        history = history + [[int(time.time()), data["installer"], data["portable"]]]
+    data["history"] = history
     encoded = base64.b64encode((json.dumps(data, indent=2, sort_keys=True) + "\n").encode()).decode()
     api(f"{ROOT}/contents/{STATS_PATH}", "PUT", {
         "message": "Update release download statistics", "content": encoded,
