@@ -115,18 +115,23 @@ internal object HeadGeometry {
         return SoundPath(feeds, direction(Vec(offset[0], offset[1], offset[2]), turn), c.eq, weight)
     }
 
-    /** The direction of [v] (cab axes, from the head) in the axes of a head turned by [turn]. */
+    /** The direction of [v] (cab axes, from the head) in the axes of a head turned as [turn] looks. */
     private fun direction(v: Vec, turn: HeadPose): Direction {
-        val h = v.rotateY(-turn.heading).rotateX(-turn.pitch).rotateZ(-turn.roll)
+        // The head's axes in the cab's: back against where it looks, up made square to it, right from the two.
+        val back = Vec(-turn.forward.x, -turn.forward.y, -turn.forward.z).unit
+        val top = Vec(turn.up.x, turn.up.y, turn.up.z).let { it - back * it.dot(back) }.unit
+        val right = top.cross(back)
+        val h = Vec(v.dot(right), v.dot(top), v.dot(back))
         val ahead = -h.z
         return Direction(Math.toDegrees(atan2(h.x, ahead)), Math.toDegrees(atan2(h.y, hypot(h.x, ahead))), h.x / h.length)
     }
 
     private data class Vec(val x: Double, val y: Double, val z: Double) {
         operator fun minus(o: Vec) = Vec(x - o.x, y - o.y, z - o.z)
+        operator fun times(k: Double) = Vec(x * k, y * k, z * k)
         val length get() = sqrt(x * x + y * y + z * z)
-        fun rotateY(a: Double) = Vec(x * cos(a) + z * sin(a), y, -x * sin(a) + z * cos(a))
-        fun rotateX(a: Double) = Vec(x, y * cos(a) - z * sin(a), y * sin(a) + z * cos(a))
-        fun rotateZ(a: Double) = Vec(x * cos(a) - y * sin(a), x * sin(a) + y * cos(a), z)
+        val unit get() = this * (1 / length)
+        fun dot(o: Vec) = x * o.x + y * o.y + z * o.z
+        fun cross(o: Vec) = Vec(y * o.z - z * o.y, z * o.x - x * o.z, x * o.y - y * o.x)
     }
 }

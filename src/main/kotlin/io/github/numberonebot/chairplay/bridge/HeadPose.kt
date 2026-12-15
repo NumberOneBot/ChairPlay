@@ -2,35 +2,59 @@ package io.github.numberonebot.chairplay.bridge
 
 import java.nio.ByteBuffer
 import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.log2
 import kotlin.math.pow
+import kotlin.math.sin
+import kotlin.math.sqrt
 
 /**
  * The player's head in the car (telemetry flag bit 17): its place from its default one, m, along the cab's axes (x to
- * the right, y up, z to the back), and its turn, radians: [heading] to the left, [pitch] up, [roll] counterclockwise as
- * seen from behind, applied in that order. All zero: the head at its default place, looking straight ahead.
+ * the right, y up, z to the back), where it looks ([forward]) and where its top points ([up]), in the same axes, any
+ * length (owner, 2026-12-14: vectors, as the games' cameras and sound engines give them). [REST]: at its default place,
+ * looking straight ahead.
  */
-data class HeadPose(val x: Double, val y: Double, val z: Double, val heading: Double, val pitch: Double, val roll: Double) {
-    val atRest: Boolean get() = this == REST
+data class HeadPose(val x: Double, val y: Double, val z: Double, val forward: Axis, val up: Axis) {
+    /** A direction in the cab's axes. */
+    data class Axis(val x: Double, val y: Double, val z: Double) {
+        val length get() = sqrt(x * x + y * y + z * z)
+    }
 
     companion object {
-        val REST = HeadPose(0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+        val REST = HeadPose(0.0, 0.0, 0.0, Axis(0.0, 0.0, -1.0), Axis(0.0, 1.0, 0.0))
         private const val AT = 200
         /** The record's size from which the head is given. */
-        internal const val SIZE_WITH_HEAD = 224
+        internal const val SIZE_WITH_HEAD = 236
         /** Further from its default place than this is no camera round the car (owner, 2026-12-13: a game's camera is the head too). */
         private const val REACH = 1000.0
 
-        /** Finite, within [REACH] of the default place, in a record of [SIZE_WITH_HEAD] bytes or more; else none. */
+        /**
+         * The head at a place turned [heading] to the left, then [pitch] up, then [roll] counterclockwise as seen from
+         * behind, radians: the angles a game such as ETS2 gives, made the record's vectors.
+         */
+        fun turned(x: Double, y: Double, z: Double, heading: Double, pitch: Double, roll: Double): HeadPose {
+            // forward = Ry(h) Rx(p) Rz(r) (0, 0, -1), up = Ry(h) Rx(p) Rz(r) (0, 1, 0).
+            val f = Axis(-sin(heading) * cos(pitch), sin(pitch), -cos(heading) * cos(pitch))
+            val u0 = Axis(-sin(roll), cos(roll), 0.0)
+            val u1 = Axis(u0.x, u0.y * cos(pitch) - u0.z * sin(pitch), u0.y * sin(pitch) + u0.z * cos(pitch))
+            val u = Axis(u1.x * cos(heading) + u1.z * sin(heading), u1.y, -u1.x * sin(heading) + u1.z * cos(heading))
+            return HeadPose(x, y, z, f, u)
+        }
+
+        /** Finite, within [REACH] of the default place, with both directions, in a record of [SIZE_WITH_HEAD] bytes or more; else none. */
         internal fun read(b: ByteBuffer, size: Int): HeadPose? {
             if (size < SIZE_WITH_HEAD) return null
-            val v = DoubleArray(6) { b.getFloat(AT + 4 * it).toDouble() }
+            val v = DoubleArray(9) { b.getFloat(AT + 4 * it).toDouble() }
             if (v.any { !it.isFinite() } || (0..2).any { abs(v[it]) > REACH }) return null
-            return HeadPose(v[0], v[1], v[2], v[3], v[4], v[5])
+            val forward = Axis(v[3], v[4], v[5])
+            val up = Axis(v[6], v[7], v[8])
+            if (forward.length < 1e-6 || up.length < 1e-6) return null
+            return HeadPose(v[0], v[1], v[2], forward, up)
         }
 
         internal fun write(p: HeadPose, b: ByteBuffer) =
-            listOf(p.x, p.y, p.z, p.heading, p.pitch, p.roll).forEachIndexed { i, v -> b.putFloat(AT + 4 * i, v.toFloat()) }
+            listOf(p.x, p.y, p.z, p.forward.x, p.forward.y, p.forward.z, p.up.x, p.up.y, p.up.z)
+                .forEachIndexed { i, v -> b.putFloat(AT + 4 * i, v.toFloat()) }
     }
 }
 
@@ -58,10 +82,10 @@ data class CabBox(
     val eq: CabinEq,
 ) {
     companion object {
-        private const val AT = 224
-        private const val EQ = 236
+        private const val AT = 236
+        private const val EQ = 248
         /** The record's size from which the box is given. */
-        internal const val SIZE_WITH_CAB = 241
+        internal const val SIZE_WITH_CAB = 253
 
         /** A crossover's step: 10 Hz times 2^(step/12), a twelfth of an octave. */
         private fun hz(step: Int) = 10 * 2.0.pow(step / 12.0)

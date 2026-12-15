@@ -144,10 +144,10 @@ One app writes at a time. Two writers at once are not supported.
 |---:|---|---|---|
 | 0 | u32 | `magic` | `0x54435043` ("CPCT" in memory); 0 while no app has written |
 | 4 | u16 | `version` | 1 |
-| 6 | u16 | `size` | Bytes of defined fields: 241 in version 1 (96 before the pedals and the wheel, 108 before the top speed, 112 before the controls, 128 before the car's display, 140 before the display's options, 144 before the touch, 156 before the input profile, 172 before the mouse wheel, 176 before the profile over it, 192 before the brightness, 200 before the head, 224 before the cab's box) |
+| 6 | u16 | `size` | Bytes of defined fields: 253 in version 1 (96 before the pedals and the wheel, 108 before the top speed, 112 before the controls, 128 before the car's display, 140 before the display's options, 144 before the touch, 156 before the input profile, 172 before the mouse wheel, 176 before the profile over it, 192 before the brightness, 200 before the head, 236 before the cab's box) |
 | 8 | u32 | `seq` | Seqlock: odd while the app writes |
 | 12 | u32 | `counter` | The app adds one with each update; ChairPlay judges freshness by its changes, not by a clock |
-| 16 | u32 | `flags` | Bit 0 (1): `rpm` is given. Bit 1 (2): `gear` is given. Bit 2 (4): paused, for example in a menu or a replay. Bit 3 (8): `redline` is given. Bit 4 (16): `throttle` is given. Bit 5 (32): `brake` is given. Bit 6 (64): `steer_degrees` is given. Bit 7 (128): `top_speed` is given. Bit 8 (256): the position is given: `speed`, `heading`, `latitude`, and `longitude`. Bit 9 (512): the controls are given: `buttons` and the three steps. Bit 10 (1024): the car's display is given: `display_width`, `display_height`, `display_width_mm`, and `display_options`. Bit 11 (2048): the car's theme is given. Bit 12 (4096): the theme is dark, light without it; read only with bit 11. Bit 13 (8192): the touch is given: `touch_x`, `touch_y`, and `touch_down`. Bit 14 (16384): `speed` is given without a place, for the gauges; see [Gauges](#gauges). Bit 15 (32768): `profile` is given; see [Input profile](#input-profile). Bit 16 (65536): the car is switched on, for its music; see [Pause](#pause). Bit 17 (131072): the player's head is given: `head_x` to `head_roll`; see [The player's head](#the-players-head). Bit 18 (262144): the cab's box is given: `cab_left` to `cab_high_step` |
+| 16 | u32 | `flags` | Bit 0 (1): `rpm` is given. Bit 1 (2): `gear` is given. Bit 2 (4): paused, for example in a menu or a replay. Bit 3 (8): `redline` is given. Bit 4 (16): `throttle` is given. Bit 5 (32): `brake` is given. Bit 6 (64): `steer_degrees` is given. Bit 7 (128): `top_speed` is given. Bit 8 (256): the position is given: `speed`, `heading`, `latitude`, and `longitude`. Bit 9 (512): the controls are given: `buttons` and the three steps. Bit 10 (1024): the car's display is given: `display_width`, `display_height`, `display_width_mm`, and `display_options`. Bit 11 (2048): the car's theme is given. Bit 12 (4096): the theme is dark, light without it; read only with bit 11. Bit 13 (8192): the touch is given: `touch_x`, `touch_y`, and `touch_down`. Bit 14 (16384): `speed` is given without a place, for the gauges; see [Gauges](#gauges). Bit 15 (32768): `profile` is given; see [Input profile](#input-profile). Bit 16 (65536): the car is switched on, for its music; see [Pause](#pause). Bit 17 (131072): the player's head is given: `head_x` to `head_up_z`; see [The player's head](#the-players-head). Bit 18 (262144): the cab's box is given: `cab_left` to `cab_high_step` |
 | 20 | i32 | `gear` | −1 reverse, 0 neutral, 1 and up forward gears |
 | 24 | f64 | `speed` | m/s, signed: below 0 is reversing. Required with bit 8 or bit 14 |
 | 32 | f64 | `heading` | Degrees clockwise from true north, 0 to 360. Required with bit 8 |
@@ -179,21 +179,24 @@ One app writes at a time. Two writers at once are not supported.
 | 200 | f32 | `head_x` | The player's head from its default place, m, to the right; see [The player's head](#the-players-head) |
 | 204 | f32 | `head_y` | Up, m |
 | 208 | f32 | `head_z` | To the back, m |
-| 212 | f32 | `head_heading` | The head's turn, radians, above 0 to the left |
-| 216 | f32 | `head_pitch` | Its tilt, radians, above 0 up |
-| 220 | f32 | `head_roll` | Its roll, radians, above 0 counterclockwise as seen from behind |
-| 224 | i16 | `cab_left` | The cab's box, mm from the head's default place, which it holds: its left side along x, below 0 |
-| 226 | i16 | `cab_right` | Its right side, above 0 |
-| 228 | i16 | `cab_bottom` | Its floor along y, below 0 |
-| 230 | i16 | `cab_top` | Its roof, above 0 |
-| 232 | i16 | `cab_front` | Its front along z, below 0 |
-| 234 | i16 | `cab_back` | Its back, above 0 |
-| 236 | i8 | `cab_low_db` | How the cab colours a sound passing through it, as a three-band equalizer: the gain below the low crossover, dB, −80 to 10 |
-| 237 | i8 | `cab_mid_db` | The gain between the two crossovers |
-| 238 | i8 | `cab_high_db` | The gain above the high crossover |
-| 239 | u8 | `cab_low_step` | The low crossover: 10 Hz × 2^(step/12), up to 22000 Hz; both crossovers fall 24 dB an octave |
-| 240 | u8 | `cab_high_step` | The high crossover, above the low one |
-| 241 | — | reserved | Write zero, up to byte 256 |
+| 212 | f32 | `head_forward_x` | Where the head looks, a direction in the same axes, any length: (0, 0, −1) looking ahead |
+| 216 | f32 | `head_forward_y` | |
+| 220 | f32 | `head_forward_z` | |
+| 224 | f32 | `head_up_x` | Where the top of the head points, any length: (0, 1, 0) upright |
+| 228 | f32 | `head_up_y` | |
+| 232 | f32 | `head_up_z` | |
+| 236 | i16 | `cab_left` | The cab's box, mm from the head's default place, which it holds: its left side along x, below 0 |
+| 238 | i16 | `cab_right` | Its right side, above 0 |
+| 240 | i16 | `cab_bottom` | Its floor along y, below 0 |
+| 242 | i16 | `cab_top` | Its roof, above 0 |
+| 244 | i16 | `cab_front` | Its front along z, below 0 |
+| 246 | i16 | `cab_back` | Its back, above 0 |
+| 248 | i8 | `cab_low_db` | How the cab colours a sound passing through it, as a three-band equalizer: the gain below the low crossover, dB, −80 to 10 |
+| 249 | i8 | `cab_mid_db` | The gain between the two crossovers |
+| 250 | i8 | `cab_high_db` | The gain above the high crossover |
+| 251 | u8 | `cab_low_step` | The low crossover: 10 Hz × 2^(step/12), up to 22000 Hz; both crossovers fall 24 dB an octave |
+| 252 | u8 | `cab_high_step` | The high crossover, above the low one |
+| 253 | — | reserved | Write zero, up to byte 256 |
 
 ### Writing
 
@@ -301,12 +304,12 @@ ChairPlay darkens the picture it shares as a texture, for a game's screen that t
 
 With bit 17, the music follows the player's head, for headphones (**Binaural 3D**): CarPlay's music sounds as if from two speakers round the player, with the head's own filtering of a sound by its direction (HRTF, from MIT KEMAR's measurements, over their mean for all directions) and the far ear's delay. Turning, tilting, or moving the head moves them round it. The head may also be the game's camera anywhere round the car, behind it or far off: send the camera's place and turn as the head's, and it hears the music from outside the cab as a head leaning out does. Without bit 18 the speakers stand a metre ahead of the head's default place, 30 degrees to each side; with it they are in the cab's sides, 0.35 m under the head's default place and 0.35 m ahead of it, as a car's door speakers. Siri, calls, and navigation prompts are not changed.
 
-- The head's place and turn are in the car's axes, from where the head sits by default: x to the right, y up, z to the back, in metres; the turn is applied heading first, then pitch, then roll.
+- The head's place is in the car's axes, from where the head sits by default: x to the right, y up, z to the back, in metres. Where it looks and where its top points are directions in the same axes, as a game's camera or sound listener gives them; for a turn given as angles, turn (0, 0, −1) and (0, 1, 0) by them.
 - The rest is the head at its default place, looking ahead; send the head from there as the game moves it. Each ear always hears both speakers, the music out of the head, about as loud as it is sent; its loudest peaks are rounded rather than cut.
 - Send bit 17 whenever you have the head: the player turns Binaural 3D on and off in ChairPlay, with `audio.head` or its binding on the Input page, and each change shows over the shared picture as the volume does.
 - With bit 18 too, the cab's box says where the cab ends: a head past any of its faces is in the street, and hears the music from the nearest point of the box, through the cab's equalizer, and quieter the further out it goes: as one over the distance within 3 m of the box, then 3 dB for each doubling, so a camera following the car from afar still hears it. The change is made within 5 cm of the face, as a game's own sound changes when the player leans out. Without bit 18 the head is always inside.
-- The head must be finite and within 1000 m of its default place; the box must hold the default place, and its equalizer keep to its ranges. Otherwise each is ignored, and the rest of the record stands.
-- ChairPlay reads the head only in a record whose `size` is 224 or more, and the box only at 241 or more.
+- The head must be finite, within 1000 m of its default place, and both its directions longer than zero; the box must hold the default place, and its equalizer keep to its ranges. Otherwise each is ignored, and the rest of the record stands.
+- ChairPlay reads the head only in a record whose `size` is 236 or more, and the box only at 253 or more.
 - When a record comes without bit 17, or `counter` stops changing for 0.5 s, the music crossfades back to as sent.
 - The head is heard after the sound already queued for the device: about 70 to 90 ms with **Playback mode** Standard, 160 to 230 ms with Buffered: choose Standard for music that follows the head closely.
 
@@ -424,7 +427,7 @@ struct cpb_status {
 struct cpb_telemetry {
     uint32_t magic;             /*   0 */
     uint16_t version;           /*   4 */
-    uint16_t size;              /*   6: 241 */
+    uint16_t size;              /*   6: 253 */
     uint32_t seq;               /*   8 */
     uint32_t counter;           /*  12 */
     uint32_t flags;             /*  16 */
@@ -459,21 +462,24 @@ struct cpb_telemetry {
     float head_x;               /* 200: the player's head, m (flag bit 17) */
     float head_y;               /* 204 */
     float head_z;               /* 208 */
-    float head_heading;         /* 212: radians */
-    float head_pitch;           /* 216 */
-    float head_roll;            /* 220 */
-    int16_t cab_left;           /* 224: the cab's box, mm (flag bit 18) */
-    int16_t cab_right;          /* 226 */
-    int16_t cab_bottom;         /* 228 */
-    int16_t cab_top;            /* 230 */
-    int16_t cab_front;          /* 232 */
-    int16_t cab_back;           /* 234 */
-    int8_t cab_low_db;          /* 236: the cab's equalizer, dB */
-    int8_t cab_mid_db;          /* 237 */
-    int8_t cab_high_db;         /* 238 */
-    uint8_t cab_low_step;       /* 239: 10 Hz * 2^(step/12) */
-    uint8_t cab_high_step;      /* 240 */
-    uint8_t reserved[15];       /* 241 */
+    float head_forward_x;       /* 212: where the head looks */
+    float head_forward_y;       /* 216 */
+    float head_forward_z;       /* 220 */
+    float head_up_x;            /* 224: where its top points */
+    float head_up_y;            /* 228 */
+    float head_up_z;            /* 232 */
+    int16_t cab_left;           /* 236: the cab's box, mm (flag bit 18) */
+    int16_t cab_right;          /* 238 */
+    int16_t cab_bottom;         /* 240 */
+    int16_t cab_top;            /* 242 */
+    int16_t cab_front;          /* 244 */
+    int16_t cab_back;           /* 246 */
+    int8_t cab_low_db;          /* 248: the cab's equalizer, dB */
+    int8_t cab_mid_db;          /* 249 */
+    int8_t cab_high_db;         /* 250 */
+    uint8_t cab_low_step;       /* 251: 10 Hz * 2^(step/12) */
+    uint8_t cab_high_step;      /* 252 */
+    uint8_t reserved[3];        /* 253 */
 };
 ```
 

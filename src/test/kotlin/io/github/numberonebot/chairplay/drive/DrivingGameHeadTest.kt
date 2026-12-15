@@ -15,7 +15,7 @@ class DrivingGameHeadTest {
     private var now = 0L
     private val source = FakeTelemetrySource()
     // Values a float holds exactly, as the record carries them.
-    private val pose = HeadPose(-0.125, 0.0, 0.0625, 0.5, 0.0, 0.0)
+    private val pose = HeadPose(-0.125, 0.0, 0.0625, HeadPose.Axis(-0.5, 0.0, -1.0), HeadPose.Axis(0.0, 1.0, 0.0))
     private val windows = CabBox(-0.5, 1.875, -1.2, 0.8, -1.5, 1.0, CabinEq(-4.0, -8.0, -23.0, 640.0, 5120.0))
 
     private fun record(counter: Int, head: HeadPose? = pose) = TelemetryRecord(

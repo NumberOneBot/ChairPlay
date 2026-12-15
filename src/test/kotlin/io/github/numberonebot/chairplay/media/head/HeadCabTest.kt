@@ -45,7 +45,7 @@ class HeadCabTest {
         val farIn = pcm({ 0 }, tone)
         fun both(b: ByteArray) = energy(b, 0) + energy(b, 1)
         fun heard(pose: HeadPose, input: ByteArray) = both(play(HeadRenderer(rate), HeadScene(pose, cab), 0.1) { input.copyOf() })
-        val lean = HeadPose(-0.15, 0.0, 0.0, 0.0, 0.0, 0.0)
+        val lean = HeadPose.turned(-0.15, 0.0, 0.0, 0.0, 0.0, 0.0)
         // Against the same speaker heard upright: each direction's own HRTF colour stays out of it.
         val nearGain = heard(lean, nearIn) / heard(HeadPose.REST, nearIn)
         val farGain = heard(lean, farIn) / heard(HeadPose.REST, farIn)
@@ -56,7 +56,7 @@ class HeadCabTest {
     // sound went back as at rest; no seat is learned now, so a held look keeps its sound.
     @Test
     fun `a look down held straight ahead keeps its sound`() {
-        val down = HeadScene(HeadPose(0.0, -0.008, 0.098, 0.0, -0.84, 0.0), cab)
+        val down = HeadScene(HeadPose.turned(0.0, -0.008, 0.098, 0.0, -0.84, 0.0), cab)
         val block = pcm(noise(500), noise(700))
         // The same block over and over: with nothing learned, the sound after 8 s is the sound after 0.1 s, bit for bit.
         val first = play(HeadRenderer(rate), down, 0.1) { block.copyOf() }

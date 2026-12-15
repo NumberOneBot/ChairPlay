@@ -33,7 +33,7 @@
 #define CPB_TELEMETRY_PROFILE 32768u
 /* the car is switched on, for its music: as it turns on, ChairPlay plays the iPhone's music if it isn't playing */
 #define CPB_TELEMETRY_PLAY 65536u
-/* the player's head: head_x to head_roll, for the music in headphones */
+/* the player's head: head_x to head_up_z, for the music in headphones */
 #define CPB_TELEMETRY_HEAD 131072u
 /* the cab's box: cab_left to cab_high_step, past whose sides the head is in the street */
 #define CPB_TELEMETRY_CAB 262144u
@@ -135,24 +135,29 @@ struct cpb_telemetry {
     float head_x;               /* 200 */
     float head_y;               /* 204 */
     float head_z;               /* 208 */
-    float head_heading;         /* 212: radians, + to the left; applied first */
-    float head_pitch;           /* 216: radians, + up */
-    float head_roll;            /* 220: radians, + counterclockwise as seen from behind */
+    /* Where the head looks and its top points, in the same axes, any length (owner, 2026-12-14: vectors, as the games'
+       cameras and sound engines give them, not angles); (0, 0, -1) and (0, 1, 0) at rest. */
+    float head_forward_x;       /* 212 */
+    float head_forward_y;       /* 216 */
+    float head_forward_z;       /* 220 */
+    float head_up_x;            /* 224 */
+    float head_up_y;            /* 228 */
+    float head_up_z;            /* 232 */
     /* The cab's box, mm in the same axes from the head's default place, which it holds (flag bit 18): past any of its
        faces the head is in the street (owner, 2026-12-13). */
-    int16_t cab_left;           /* 224: x, below 0 */
-    int16_t cab_right;          /* 226: x, above 0 */
-    int16_t cab_bottom;         /* 228: y, below 0 */
-    int16_t cab_top;            /* 230: y, above 0 */
-    int16_t cab_front;          /* 232: z, below 0 */
-    int16_t cab_back;           /* 234: z, above 0 */
+    int16_t cab_left;           /* 236: x, below 0 */
+    int16_t cab_right;          /* 238: x, above 0 */
+    int16_t cab_bottom;         /* 240: y, below 0 */
+    int16_t cab_top;            /* 242: y, above 0 */
+    int16_t cab_front;          /* 244: z, below 0 */
+    int16_t cab_back;           /* 246: z, above 0 */
     /* How the cab colours a sound passing through it: a three-band equalizer, crossovers 24 dB an octave. */
-    int8_t cab_low_db;          /* 236: below the low crossover, -80 to 10 dB */
-    int8_t cab_mid_db;          /* 237: between the crossovers */
-    int8_t cab_high_db;         /* 238: above the high crossover */
-    uint8_t cab_low_step;       /* 239: the low crossover, 10 Hz * 2^(step/12), up to 22000 Hz */
-    uint8_t cab_high_step;      /* 240: the high crossover, above the low */
-    uint8_t reserved[15];       /* 241 */
+    int8_t cab_low_db;          /* 248: below the low crossover, -80 to 10 dB */
+    int8_t cab_mid_db;          /* 249: between the crossovers */
+    int8_t cab_high_db;         /* 250: above the high crossover */
+    uint8_t cab_low_step;       /* 251: the low crossover, 10 Hz * 2^(step/12), up to 22000 Hz */
+    uint8_t cab_high_step;      /* 252: the high crossover, above the low */
+    uint8_t reserved[3];        /* 253 */
 };
 
 static_assert(sizeof(struct cpb_status) == 256, "status size");
@@ -217,11 +222,12 @@ static_assert(offsetof(struct cpb_telemetry, profile_over) == 176, "profile_over
 static_assert(offsetof(struct cpb_telemetry, brightness) == 192, "brightness");
 static_assert(offsetof(struct cpb_telemetry, brightness_seq) == 196, "brightness_seq");
 static_assert(offsetof(struct cpb_telemetry, head_x) == 200, "head_x");
-static_assert(offsetof(struct cpb_telemetry, head_roll) == 220, "head_roll");
-static_assert(offsetof(struct cpb_telemetry, cab_left) == 224, "cab_left");
-static_assert(offsetof(struct cpb_telemetry, cab_back) == 234, "cab_back");
-static_assert(offsetof(struct cpb_telemetry, cab_low_db) == 236, "cab_low_db");
-static_assert(offsetof(struct cpb_telemetry, cab_high_step) == 240, "cab_high_step");
-static_assert(offsetof(struct cpb_telemetry, reserved) == 241, "telemetry reserved");
+static_assert(offsetof(struct cpb_telemetry, head_forward_x) == 212, "head_forward_x");
+static_assert(offsetof(struct cpb_telemetry, head_up_z) == 232, "head_up_z");
+static_assert(offsetof(struct cpb_telemetry, cab_left) == 236, "cab_left");
+static_assert(offsetof(struct cpb_telemetry, cab_back) == 246, "cab_back");
+static_assert(offsetof(struct cpb_telemetry, cab_low_db) == 248, "cab_low_db");
+static_assert(offsetof(struct cpb_telemetry, cab_high_step) == 252, "cab_high_step");
+static_assert(offsetof(struct cpb_telemetry, reserved) == 253, "telemetry reserved");
 
 #endif

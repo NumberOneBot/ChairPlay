@@ -15,7 +15,7 @@ object BridgeLayout {
     val STATUS_FILE = "ChairPlay.Bridge.v1$NAMESPACE"
     val TELEMETRY_FILE = "ChairPlay.Telemetry.v1$NAMESPACE"
     const val STATUS_SIZE = 164
-    const val TELEMETRY_SIZE = 241
+    const val TELEMETRY_SIZE = 253
 
     fun textureName(generation: Int): String = "ChairPlay.Main.v1.$generation$NAMESPACE"
 

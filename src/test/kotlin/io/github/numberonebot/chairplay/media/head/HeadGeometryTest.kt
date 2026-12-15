@@ -14,7 +14,7 @@ class HeadGeometryTest {
     private val cab = CabBox(-0.5, 1.8, -1.2, 0.8, -1.5, 1.0, eq)
 
     private fun street(x: Double = 0.0, y: Double = 0.0, z: Double = 0.0) =
-        HeadGeometry.paths(HeadPose(x, y, z, 0.0, 0.0, 0.0), cab).filter { it.eq != null }.sumOf { it.weight }
+        HeadGeometry.paths(HeadPose.turned(x, y, z, 0.0, 0.0, 0.0), cab).filter { it.eq != null }.sumOf { it.weight }
 
     @Test
     fun `inside the box the music is the cab's, past any face it is the street's`() {
@@ -27,7 +27,7 @@ class HeadGeometryTest {
 
     /** Each speaker's feed out by the street times its way, over its way at rest: 1 where the level is 1/distance. */
     private fun overDistance(z: Double): List<Double> {
-        val street = HeadGeometry.paths(HeadPose(0.0, 0.0, z, 0.0, 0.0, 0.0), cab).single { it.eq != null }
+        val street = HeadGeometry.paths(HeadPose.turned(0.0, 0.0, z, 0.0, 0.0, 0.0), cab).single { it.eq != null }
         val drop = HeadGeometry.DOOR_DROP * HeadGeometry.DOOR_DROP
         val ahead = HeadGeometry.DOOR_AHEAD * HeadGeometry.DOOR_AHEAD
         val rest = listOf(sqrt(0.5 * 0.5 + drop + ahead), sqrt(1.8 * 1.8 + drop + ahead))

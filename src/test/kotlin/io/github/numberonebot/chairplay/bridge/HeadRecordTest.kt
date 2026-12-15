@@ -6,9 +6,9 @@ import org.junit.Test
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
-/** The head (flag bit 17, floats at 200) and the cab's box (bit 18, mm at 224, its equalizer at 236), owner 2026-12-13. */
+/** The head (flag bit 17, floats at 200) and the cab's box (bit 18, mm at 236, its equalizer at 248), owner 2026-12-13. */
 class HeadRecordTest {
-    private val pose = HeadPose(-0.1, 0.05, 0.02, 0.5, -0.25, 0.125)
+    private val pose = HeadPose.turned(-0.1, 0.05, 0.02, 0.5, -0.25, 0.125)
     // Crossovers on twelfth-octave steps (10 Hz * 2^(72/12), * 2^(108/12)), so they come back exact.
     private val cab = CabBox(-0.48, 1.9, -1.2, 0.8, -1.5, 1.0, CabinEq(-4.0, -8.0, -23.0, 640.0, 5120.0))
 
@@ -18,12 +18,33 @@ class HeadRecordTest {
         return b
     }
 
+    // Owner 2026-12-14: the head looks by vectors; the angles ETS2 gives turn into them, at rest the cab's own axes.
+    @Test
+    fun `angles turn into where the head looks and its top, and none into rest`() {
+        val rest = HeadPose.turned(0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+        assertEquals(-1.0, rest.forward.z, 1e-12)
+        assertEquals(1.0, rest.up.y, 1e-12)
+        val left = HeadPose.turned(0.0, 0.0, 0.0, Math.PI / 2, 0.0, 0.0)
+        assertEquals(-1.0, left.forward.x, 1e-9) // looking left
+        val up = HeadPose.turned(0.0, 0.0, 0.0, 0.0, Math.PI / 6, 0.0)
+        assertEquals(0.5, up.forward.y, 1e-9) // 30 degrees up
+        val rolled = HeadPose.turned(0.0, 0.0, 0.0, 0.0, 0.0, Math.PI / 2)
+        assertEquals(-1.0, rolled.up.x, 1e-9) // its top to the left, counterclockwise from behind
+    }
+
+    @Test
+    fun `a head looking nowhere is no head`() {
+        val b = record(head = HeadPose.REST.copy(forward = HeadPose.Axis(0.0, 0.0, 0.0)))
+        assertNull(TelemetryRecord.parse(b)!!.head)
+    }
+
     @Test
     fun `the head and the cab's box come with their flags`() {
         val t = TelemetryRecord.parse(record())!!
         assertEquals(pose.x, t.head!!.x, 1e-6)
-        assertEquals(pose.heading, t.head!!.heading, 1e-6)
-        assertEquals(pose.roll, t.head!!.roll, 1e-6)
+        assertEquals(pose.forward.x, t.head!!.forward.x, 1e-6)
+        assertEquals(pose.forward.z, t.head!!.forward.z, 1e-6)
+        assertEquals(pose.up.x, t.head!!.up.x, 1e-6)
         assertEquals(cab.left, t.cab!!.left, 1e-9)
         assertEquals(cab.back, t.cab!!.back, 1e-9)
         assertEquals(cab.eq.lowHz, t.cab!!.eq.lowHz, 1e-9)
@@ -48,7 +69,7 @@ class HeadRecordTest {
         b.putShort(6, 200)
         assertNull(TelemetryRecord.parse(b)!!.head)
         assertNull(TelemetryRecord.parse(b)!!.cab)
-        b.putShort(6, 224)
+        b.putShort(6, 236)
         assertEquals(pose.y, TelemetryRecord.parse(b)!!.head!!.y, 1e-6)
         assertNull(TelemetryRecord.parse(b)!!.cab)
     }
