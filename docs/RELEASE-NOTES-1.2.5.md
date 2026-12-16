@@ -6,6 +6,7 @@ This update keeps another app's input profile from working CarPlay while CarPlay
 
 - **Another app's profile follows the car's screen.** While another app holds an input profile, all its bindings work while CarPlay shows on the car's screen, during a call or Siri too. While the car's own screen shows, only **Car screen** and **Siri** act, and none while the car is switched off. **Limit another app's profile** on the Input page, on by default, turns this off.
 - **Car button for both themes.** The car button's icon on the CarPlay home screen is now a light armchair on dark, which reads in CarPlay's light and dark themes alike. Each update puts it over `carplay-icon.png`, so an image of your own needs another name, set in `car.icon`.
+- **No clicks when the volume changes.** Turning the app's volume no longer clicks on loud music.
 
 ## Install or update
 

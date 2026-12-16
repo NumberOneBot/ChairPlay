@@ -99,6 +99,7 @@ internal class SpatialWorker(
         var lastDecoded: Long? = null
         var lastCodec: SpatialCodec? = null
         var lastGain: Float? = null
+        val volumeRamp = io.github.numberonebot.chairplay.media.VolumeRamp(volume)
         var rendered = 0L
         var nextReport = 480_000L
         val audible = ArrayDeque<Audible>()
@@ -170,9 +171,10 @@ internal class SpatialWorker(
                 val metadataGain = spatialSoundCheck(targets[unit.metadata.mediaKind], unit.metadata.loudness).toFloat()
                 val fromGain = lastGain ?: metadataGain
                 lastGain = metadataGain
-                fun gain(at: Long) = volume() * duck(at) * if (at <= fadeAt) 1f else
+                val (fromVolume, toVolume) = volumeRamp.next()
+                fun gain(at: Long) = duck(at) * if (at <= fadeAt) 1f else
                     (1.0 - (at - fadeAt).toDouble() / maxOf(1L, fadeDuration)).coerceIn(0.0, 1.0).toFloat()
-                spatialGain(pcm, output.channels, fromGain * gain(now), metadataGain * gain(end))
+                spatialGain(pcm, output.channels, fromGain * fromVolume * gain(now), metadataGain * toVolume * gain(end))
                 if (output.channels == 2) stage.apply(pcm)
                 try { output.write(pcm) } catch (error: IOException) {
                     if (epoch != generation || !active) continue else throw error

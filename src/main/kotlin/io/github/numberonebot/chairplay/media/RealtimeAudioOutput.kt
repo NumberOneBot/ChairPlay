@@ -121,17 +121,19 @@ internal class RealtimeAudioOutput(
             // When the stream first played, and how music starts from there (silent, then rising); a prompt plays at once.
             var startedAt: Long? = null
             var start = StartFade.NONE
+            val volumeRamp = VolumeRamp(volume)
             fun play(pcm: ByteArray, length: Int) {
                 val now = clock()
                 val began = startedAt ?: now.also {
                     startedAt = it
                     if (media) start = startFade()
                 }
-                val gain = fadeGain(fadeStartNs, now, fadeNs) * volume()
-                // A duck's ramp, and the start's, run through the block: their gains now and where it will have ended.
+                val fade = fadeGain(fadeStartNs, now, fadeNs)
+                val (fromVolume, toVolume) = volumeRamp.next()
+                // A volume turn's ramp, a duck's, and the start's run through the block: their gains now and where it will have ended.
                 val end = now + nanosOf(length)
-                val startGain = (if (media) gain * ducking.gain(now) else gain) * start.gain(now - began)
-                val endGain = (if (media) gain * ducking.gain(end) else gain) * start.gain(end - began)
+                val startGain = fade * fromVolume * (if (media) ducking.gain(now) else 1f) * start.gain(now - began)
+                val endGain = fade * toVolume * (if (media) ducking.gain(end) else 1f) * start.gain(end - began)
                 if (startGain < 1f || endGain < 1f) rampSamples(pcm, length, format.channels, startGain, endGain)
                 head?.apply(pcm, length)
                 opened.start()

@@ -12,6 +12,10 @@ New features and fixed bugs in ChairPlay.
 
 - The car button's icon on the CarPlay home screen is a light armchair on dark, which reads in CarPlay's light and dark themes alike. It comes with the app, and each update puts it over `carplay-icon.png`: an image of your own keeps under another name, set in `car.icon`.
 
+### Fixed
+
+- Turning the app's volume no longer clicks on loud music: the level now glides to the new one over a few milliseconds.
+
 ## 1.2.4 - 2026-12-15
 
 ### Added

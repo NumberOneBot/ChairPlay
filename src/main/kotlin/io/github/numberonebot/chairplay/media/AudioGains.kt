@@ -32,6 +32,20 @@ data class StartFade(val silenceMillis: Long, val fadeMillis: Long) {
     }
 }
 
+/**
+ * The app's volume through one stream's blocks: each goes from where the last one left it to the volume now, so a
+ * turn ramps over a block instead of stepping at its edge, which clicks on loud music. One per writer thread.
+ */
+internal class VolumeRamp(private val volume: () -> Float) {
+    private var last = Float.NaN
+
+    /** The gain at this block's first frame and at the next block's: call once per block. */
+    fun next(): Pair<Float, Float> {
+        val now = volume()
+        return (if (last.isNaN()) now else last).also { last = now } to now
+    }
+}
+
 /** Multiplies the first [length] bytes of little-endian 16-bit PCM by [gain], in place. */
 internal fun scaleSamples(pcm: ByteArray, length: Int, gain: Float) {
     var at = 0

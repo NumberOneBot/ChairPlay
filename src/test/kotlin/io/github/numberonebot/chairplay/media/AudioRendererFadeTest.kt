@@ -94,6 +94,31 @@ class AudioRendererFadeTest : AudioRendererFixture() {
         renderer.stop(id)
     }
 
+    // A turn of the volume between blocks jumped the gain at the block's edge, a click on loud music.
+    @Test
+    fun `a volume turn ramps through the next block instead of stepping`() {
+        val line = RecordingLine()
+        val clock = AtomicLong(1)
+        val volume = java.util.concurrent.atomic.AtomicReference(1f)
+        val renderer = AudioRenderer({}, { _, _, _ -> line }, { clock.get() }, 5, volume = volume::get)
+        val id = AudioStreamId(100, "alert")
+        renderer.start(id, AudioFormat(AudioCodecKind.LPCM, 48_000, 1, 96, "alert"))
+        repeat(4) { renderer.push(id, header(sample = it * 480) + constantTenMs(1), it * 480) }
+        awaitTrue("playback") { line.size() == 4 * 480 * 2 }
+
+        volume.set(0.25f)
+        clock.addAndGet(TimeUnit.MILLISECONDS.toNanos(50))
+        // The four refill the jitter buffer and play as one block; the fifth is a block of its own.
+        repeat(5) { renderer.push(id, header(sample = (4 + it) * 480) + constantTenMs(1), (4 + it) * 480) }
+        awaitTrue("the packets after the turn") { line.size() == 9 * 480 * 2 }
+
+        val after = samples(synchronized(line) { line.written.toByteArray() }).drop(4 * 480)
+        assertEquals(0x1000, after.first())
+        assertTrue(after.take(4 * 480).zipWithNext().all { (a, b) -> b <= a })
+        assertTrue(after.drop(4 * 480).all { it == 0x400 })
+        renderer.close()
+    }
+
     // The iPhone's first second or two of music after a connection arrive in bursts, and the line runs dry: the music
     // starts silent and fades in after it, while a prompt plays from its first word.
     @Test

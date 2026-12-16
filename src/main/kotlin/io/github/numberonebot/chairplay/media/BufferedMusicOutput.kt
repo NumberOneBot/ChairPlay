@@ -63,6 +63,7 @@ internal class BufferedMusicOutput(
                 line = opened
             }
             var started = false
+            val volumeRamp = VolumeRamp(volume)
             while (active) {
                 val packet = queue.poll(100, TimeUnit.MILLISECONDS) ?: continue
                 val pcm = decoder.decode(audioPayload(packet, format.codec))
@@ -71,9 +72,9 @@ internal class BufferedMusicOutput(
                 if (!active) break
                 val now = clock()
                 val end = now + pcm.size * 1_000_000_000L / (format.sampleRate * frameBytes)
-                val gain = volume()
-                val from = gain * ducking.gain(now) * fadeGain(fadeStartNs, now, fadeNs)
-                val to = gain * ducking.gain(end) * fadeGain(fadeStartNs, end, fadeNs)
+                val (fromVolume, toVolume) = volumeRamp.next()
+                val from = fromVolume * ducking.gain(now) * fadeGain(fadeStartNs, now, fadeNs)
+                val to = toVolume * ducking.gain(end) * fadeGain(fadeStartNs, end, fadeNs)
                 if (from < 1f || to < 1f) rampSamples(pcm, pcm.size, format.channels, from, to)
                 head?.apply(pcm, pcm.size)
                 synchronized(lineLock) {
