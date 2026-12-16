@@ -94,6 +94,8 @@ internal class SpatialWorker(
     private fun run() {
         var decoder: SpatialPacketDecoder? = null
         var opened: SpatialDevice? = null
+        // How far a device's sound has risen from silence since it opened.
+        var risen = SPATIAL_FADE_FRAMES
         var epoch = 0L
         var written = 0L
         var lastDecoded: Long? = null
@@ -141,6 +143,7 @@ internal class SpatialWorker(
                     val candidate = open()
                     synchronized(lock) { device = candidate }
                     opened = candidate
+                    risen = 0
                     if (decoder == null) decoder = decoderFactory(candidate.channels)
                 }
                 val output = opened
@@ -176,6 +179,7 @@ internal class SpatialWorker(
                     (1.0 - (at - fadeAt).toDouble() / maxOf(1L, fadeDuration)).coerceIn(0.0, 1.0).toFloat()
                 spatialGain(pcm, output.channels, fromGain * fromVolume * gain(now), metadataGain * toVolume * gain(end))
                 if (output.channels == 2) stage.apply(pcm)
+                if (risen < SPATIAL_FADE_FRAMES) risen = spatialFadeIn(pcm, output.channels, risen)
                 try { output.write(pcm) } catch (error: IOException) {
                     if (epoch != generation || !active) continue else throw error
                 }

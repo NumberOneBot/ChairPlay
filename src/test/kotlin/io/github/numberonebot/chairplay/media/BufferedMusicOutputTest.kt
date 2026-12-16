@@ -55,7 +55,10 @@ class BufferedMusicOutputTest : AudioRendererFixture() {
             clock.addAndGet(400_000_000)
             renderer.push(id, header() + constantTenMs(2), 0)
             awaitTrue("ducked music") { lines[0].size() > 0 }
-            assertTrue(samples(lines[0].written.toByteArray()).all { it == 0x400 })
+            // The block is the output's first 10 ms, which rise from silence to the ducked and halved level.
+            val ducked = samples(lines[0].written.toByteArray())
+            assertEquals(0x400, ducked.last())
+            assertTrue(ducked.all { it <= 0x400 })
             renderer.unduck(0)
             renderer.fadeOut(10)
             clock.addAndGet(20_000_000)
@@ -68,7 +71,9 @@ class BufferedMusicOutputTest : AudioRendererFixture() {
         }
     }
 
-    @Test fun `buffered starts on the upstream anchor without muting the beginning`() {
+    // As DiPlay's AndroidMediaSink.applyFadeIn: an output's first 10 ms rise from silence, so a start mid-wave
+    // (play, a seek, a new track) does not click; no longer start muting than that.
+    @Test fun `buffered starts on the upstream anchor and rises over its first 10 ms`() {
         val clock = AtomicLong(1)
         val line = RecordingLine()
         AudioRenderer(lineFactory = { _, _, _ -> line }, clock = clock::get,
@@ -79,7 +84,10 @@ class BufferedMusicOutputTest : AudioRendererFixture() {
             assertEquals(0, line.size())
             clock.addAndGet(400_000_000)
             awaitTrue("buffered PCM") { line.size() == 10 * constantTenMs(2).size }
-            assertTrue(samples(line.written.toByteArray()).all { it == 0x1000 })
+            val written = samples(line.written.toByteArray())
+            assertTrue(written.first() < 0x100)
+            assertTrue(written.take(480 * 2).zipWithNext().all { (a, b) -> b >= a })
+            assertTrue(written.drop(480 * 2 - 2).all { it == 0x1000 })
         }
         assertTrue(line.closed)
     }

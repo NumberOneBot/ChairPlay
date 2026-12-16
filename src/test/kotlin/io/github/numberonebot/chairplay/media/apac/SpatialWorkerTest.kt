@@ -50,11 +50,38 @@ class SpatialWorkerTest {
             worker.pause()
             worker.begin(2048)
             worker.push(unit(3, 2048))
-            await { devices.size == 3 && devices[2].samples.size == 1 }
-            assertTrue(devices[2].samples[0].all { it == 3.toShort() })
+            worker.push(unit(4, 3072))
+            await { devices.size == 3 && devices[2].samples.size == 2 }
+            // As DiPlay's applyFadeIn, a device's first 10 ms rise from silence; what follows plays whole.
+            assertEquals(0.toShort(), devices[2].samples[0][0])
+            assertTrue(devices[2].samples[0].drop(480 * 2 - 2).all { it == 3.toShort() })
+            assertTrue(devices[2].samples[1].all { it == 4.toShort() })
         } finally { worker.close() }
         assertTrue(devices.all { it.closed })
         assertTrue(worker.cleanupComplete)
+    }
+
+    // A seek lands inside a unit, so the first block can be a few frames: the rise still spans the first 10 ms of
+    // sound, into the next block, instead of ending at a fifth and the next block starting whole (heard 2026-12-16).
+    @Test fun `the rise from silence spans the first 10 ms across a short first block`() {
+        val device = TestSpatialDevice()
+        val worker = SpatialWorker({ device },
+            { object : SpatialPacketDecoder {
+                override fun decode(unit: ApapAccessUnit) = SpatialDecoded(SpatialCodec.AAC, 2, ShortArray(1024 * 2) { 10_000 })
+                override fun discontinuity() {}
+                override fun close() {}
+            } }, { 1f }, { 1f }, {}, emptyMap(), startDelayNs = 0)
+        try {
+            worker.begin(1024 - 96)
+            worker.push(unit(1, 0))
+            worker.push(unit(2, 1024))
+            await { device.samples.size == 2 }
+            assertEquals(96 * 2, device.samples[0].size)
+            val next = device.samples[1]
+            assertTrue(next[0] < 10_000 / 4)
+            assertTrue(next.take((480 - 96) * 2).zipWithNext().all { (a, b) -> b >= a })
+            assertTrue(next.drop((480 - 96) * 2).all { it == 10_000.toShort() })
+        } finally { worker.close() }
     }
 
     private fun unit(seq: Int, time: Long) = ApapAccessUnit(ApapMediaTime(time, 48000), seq,

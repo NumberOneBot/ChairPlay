@@ -22,6 +22,7 @@ class BufferedMusicIntegrationTest : AudioRendererFixture() {
         val key = ByteArray(32) { (it + 1).toByte() }
         val format = AudioFormat(AudioCodecKind.AAC_LC, 48_000, 2, 103, "media")
         val units = encodeAac(48_000, 2, 3).take(3)
+        val fadeBytes = 480 * 4
         val expected = AacPcmDecoder(48_000, 2).use { decoder -> units.flatMap { decoder.decode(it).toList() }.toByteArray() }
         AudioRenderer(lineFactory = { _, _, _ -> RecordingLine().also { lines.add(it) } }, clock = clock::get,
             startFade = { StartFade(2000, 800) }).use { renderer ->
@@ -60,7 +61,8 @@ class BufferedMusicIntegrationTest : AudioRendererFixture() {
                         awaitTrue("resumed AAC") { delivered.get() == 6 && lines.size == 2 }
                         clock.addAndGet(400_000_000)
                         awaitTrue("decoded stereo") { lines[1].size() == expected.size }
-                        assertArrayEquals(expected, lines[1].written.toByteArray())
+                        // Past each output's first 10 ms, which rise from silence.
+                        assertEquals(expected.drop(fadeBytes), lines[1].written.toByteArray().drop(fadeBytes))
                         assertTrue(samples(expected).any { it != 0 })
                         assertEquals("buffered", renderer.musicStream())
 
@@ -70,7 +72,7 @@ class BufferedMusicIntegrationTest : AudioRendererFixture() {
                         clock.addAndGet(400_000_000)
                         val tailPcm = AacPcmDecoder(48_000, 2).use { it.decode(units.last()) }
                         awaitTrue("PCM after seek") { lines[2].size() == tailPcm.size }
-                        assertArrayEquals(tailPcm, lines[2].written.toByteArray())
+                        assertEquals(tailPcm.drop(fadeBytes), lines[2].written.toByteArray().drop(fadeBytes))
                     }
                 }
                 awaitTrue("closed buffered output") { renderer.musicStream() == "none" }

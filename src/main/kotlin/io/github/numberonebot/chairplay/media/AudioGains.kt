@@ -46,6 +46,18 @@ internal class VolumeRamp(private val volume: () -> Float) {
     }
 }
 
+/**
+ * DiPlay's fade-in where an output starts (AndroidMediaSink.applyFadeIn): the first 10 ms of [length] bytes rise from
+ * silence, so music that starts mid-wave after a play, a seek or a new track does not click.
+ */
+internal fun fadeInStart(pcm: ByteArray, length: Int, channels: Int, sampleRate: Int) {
+    val frameBytes = channels * 2
+    val fade = sampleRate / 100
+    for (frame in 0 until minOf(length / frameBytes, fade)) {
+        for (at in frame * frameBytes until (frame + 1) * frameBytes step 2) scaleSample(pcm, at, (frame + 1f) / fade)
+    }
+}
+
 /** Multiplies the first [length] bytes of little-endian 16-bit PCM by [gain], in place. */
 internal fun scaleSamples(pcm: ByteArray, length: Int, gain: Float) {
     var at = 0

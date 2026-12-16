@@ -45,3 +45,21 @@ internal fun spatialGain(samples: ShortArray, channels: Int, from: Float, to: Fl
         }
     }
 }
+
+/** The frames a device's sound takes to rise from silence: 10 ms at 48 kHz, as DiPlay's applyFadeIn. */
+internal const val SPATIAL_FADE_FRAMES = 480
+
+/**
+ * The rise from silence through one block, [done] frames into it: a block after a seek can be shorter than the rise,
+ * which then carries on into the next. Returns the frames risen so far.
+ */
+internal fun spatialFadeIn(samples: ShortArray, channels: Int, done: Int): Int {
+    val frames = minOf(samples.size / channels, SPATIAL_FADE_FRAMES - done)
+    for (frame in 0 until frames) {
+        repeat(channels) { channel ->
+            val at = frame * channels + channel
+            samples[at] = (samples[at] * (done + frame + 1) / SPATIAL_FADE_FRAMES).toShort()
+        }
+    }
+    return done + maxOf(frames, 0)
+}

@@ -39,7 +39,8 @@ class ApapBufferedIntegrationTest {
                 Thread.sleep(80)
                 assertEquals(2, devices[0].samples.size)
                 assertEquals(21_168_000, stream.audioBufferBytes)
-                assertTrue(devices[0].samples[0].all { it == 1.toShort() })
+                // Past the device's first 10 ms, which rise from silence.
+                assertTrue(devices[0].samples[0].drop(480 * 2).all { it == 1.toShort() })
                 stream.setRate(null, 0, BigInteger.ZERO)
                 assertTrue(devices[0].closed)
                 assertEquals(0, stream.anchor()!!["rate"])

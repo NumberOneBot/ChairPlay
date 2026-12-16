@@ -90,6 +90,9 @@ API int cp_audio_device(int index, wchar_t* id, int idCapacity,
     return FAILED(hr) ? hr : device.format(format);
 }
 
+// How long the music takes to reach silence where a stream stops: 20 ms at 48 kHz.
+static const UINT32 FADE_FRAMES = 960;
+
 struct Output : Device {
     IAudioRenderClient* render = NULL;
     IAudioClock* clock = NULL;
@@ -97,12 +100,46 @@ struct Output : Device {
     UINT32 capacity = 0, channels = 0;
     UINT64 frequency = 0;
     bool started = false;
+    // What was written, the buffer's length of it, and how many frames in all: the fade's source.
+    float* history = NULL;
+    UINT64 written = 0;
     ~Output() {
-        if (started) client->Stop();
+        if (started) { fadeOut(); client->Stop(); }
+        delete[] history;
         if (clock) clock->Release();
         if (render) render->Release();
         if (ready) CloseHandle(ready);
         if (cancelled) CloseHandle(cancelled);
+    }
+    // A stop cuts the wave with up to the buffer's 140 ms of music still queued, which clicks. Windows does not
+    // smooth a stream's volume (measured 2026-12-16: it steps once per 10 ms pass), so the samples fade: right after
+    // a pass, the queue the engine has not read yet is swapped for its own next 20 ms, falling to silence. DiPlay
+    // gets this from Android's mixer when it pauses its AudioTrack.
+    void fadeOut() {
+        if (!history) return;
+        // A signal left from an earlier pass would start the swap anywhere in the period, and a pass that came in the
+        // middle of it, the stream stopped, would play a gap: wait for a fresh one.
+        ResetEvent(ready);
+        WaitForSingleObject(ready, 20);
+        UINT32 queued = 0;
+        if (FAILED(client->Stop()) || FAILED(client->GetCurrentPadding(&queued)) || queued > written) return;
+        const UINT32 tail = queued < FADE_FRAMES ? queued : FADE_FRAMES;
+        BYTE* buffer = NULL;
+        if (tail == 0 || FAILED(client->Reset()) || FAILED(render->GetBuffer(tail, &buffer))) return;
+        float* out = (float*)buffer;
+        const UINT64 from = written - queued;
+        for (UINT32 f = 0; f < tail; ++f) {
+            const float gain = 1.0f - (float)(f + 1) / tail;
+            const float* source = history + ((from + f) % capacity) * channels;
+            for (UINT32 c = 0; c < channels; ++c) out[f * channels + c] = source[c] * gain;
+        }
+        if (FAILED(render->ReleaseBuffer(tail, 0)) || FAILED(client->Start())) return;
+        // Until the engine has read the tail, then a pass more for the device to play it.
+        const ULONGLONG deadline = GetTickCount64() + 200;
+        while (SUCCEEDED(client->GetCurrentPadding(&queued)) && queued > 0 && GetTickCount64() < deadline) Sleep(2);
+        REFERENCE_TIME period = 0;
+        client->GetDevicePeriod(&period, NULL);
+        Sleep((DWORD)(period / 10000) + 1);
     }
     HRESULT initialize(const wchar_t* id, int requested, Format* actual) {
         HRESULT hr = open(id);
@@ -148,6 +185,8 @@ struct Output : Device {
         if (FAILED(hr)) return hr;
         hr = client->GetService(__uuidof(IAudioClock), (void**)&clock);
         if (FAILED(hr)) return hr;
+        history = new(std::nothrow) float[(size_t)capacity * channels];
+        if (!history) return E_OUTOFMEMORY;
         hr = clock->GetFrequency(&frequency);
         if (FAILED(hr) || frequency == 0) return FAILED(hr) ? hr : E_FAIL;
         *actual = {48000, channels, wave.dwChannelMask, 32};
@@ -192,9 +231,15 @@ API int cp_audio_write(Output* out, const int16_t* samples, uint32_t frames) {
         float* destination = (float*)buffer;
         for (UINT32 i = 0; i < count * out->channels; ++i)
             destination[i] = samples[(size_t)at * out->channels + i] / 32768.0f;
+        for (UINT32 f = 0; f < count; ++f)
+            memcpy(out->history + ((out->written + f) % out->capacity) * out->channels,
+                   destination + (size_t)f * out->channels, out->channels * sizeof(float));
+        out->written += count;
         hr = out->render->ReleaseBuffer(count, 0);
         if (FAILED(hr)) return hr;
-        if (!out->started) {
+        // A seek's first block can be a few frames: started on them alone, the device would play them and run dry
+        // until the next block, a gap heard as a click (recorded 2026-12-16). It starts with 10 ms queued.
+        if (!out->started && out->written >= 480) {
             hr = out->client->Start();
             if (FAILED(hr)) return hr;
             out->started = true;
