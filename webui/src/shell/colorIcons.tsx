@@ -3,7 +3,6 @@
 import { useMaskId } from './icons'
 
 type Colors = readonly [string, string]
-const GREEN: Colors = ['#6fe36a', '#12a046']
 const SLATE: Colors = ['#8a9cb4', '#48586e']
 const BLUE: Colors = ['#35c6ff', '#1667e3']
 const WHITE: Colors = ['#fff', '#d6e6f7']
@@ -28,13 +27,16 @@ function Lift({ id }: { id: string }) {
   )
 }
 
-/** CarPlay's home button: a green disc with the rounded square cut through it, a hole as in the one-color icon. */
+/**
+ * CarPlay's home button: a disc in the scales' blue with the rounded square cut through it, a hole as in the one-color
+ * icon. Blue, not green, so it does not read as Apple's green CarPlay mark (owner, 2026-12-16).
+ */
 export function CarPlayColorIcon() {
   const id = useMaskId('carplay-color')
   return (
     <svg viewBox="0 0 16 16" aria-hidden="true">
       <defs>
-        <Fade id={`${id}-disc`} colors={GREEN} x1={3} y1={1} x2={13} y2={15} />
+        <Fade id={`${id}-disc`} colors={BLUE} x1={3} y1={1} x2={13} y2={15} />
         <mask id={id}>
           <rect width="16" height="16" fill="#fff" />
           <rect x="5.1" y="5.1" width="5.8" height="5.8" rx="1.6" fill="none" stroke="#000" strokeWidth="1.1" />
