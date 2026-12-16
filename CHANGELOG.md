@@ -7,6 +7,7 @@ New features and fixed bugs in ChairPlay.
 ### Added
 
 - **Limit another app's profile** on the Input page, on by default: while another app holds an input profile, its bindings follow the car's screen. All of them work while CarPlay shows there, during a call or Siri too; only **Car screen** and **Siri** while the car's own screen shows; none while the app says the car is switched off (bit 19 of its telemetry). The switch is locked while the profile holds; see [Integrations](docs/INTEGRATIONS.md#input-profile).
+- An app whose screen's pixels aren't square sends the screen's height in millimetres in its telemetry (`display_height_mm`). The iPhone then draws CarPlay for that shape, and the volume and brightness bars and the splash are drawn to match; see [Integrations](docs/INTEGRATIONS.md#the-cars-display).
 
 ### Changed
 
