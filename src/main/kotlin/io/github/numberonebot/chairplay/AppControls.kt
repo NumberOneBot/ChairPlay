@@ -10,6 +10,7 @@ import io.github.numberonebot.chairplay.input.HeldProfile
 import io.github.numberonebot.chairplay.input.KeyControls
 import io.github.numberonebot.chairplay.input.KnobOwners
 import io.github.numberonebot.chairplay.input.PageKeys
+import io.github.numberonebot.chairplay.input.ScreenGate
 import io.github.numberonebot.chairplay.input.TouchQueue
 import io.github.numberonebot.chairplay.input.CarPlayTextInput
 import io.github.numberonebot.chairplay.media.Volume
@@ -45,6 +46,8 @@ internal class AppControls(
     private val reconnect: () -> Unit,
     private val changed: () -> Unit,
 ) {
+    /** Puts bindings in force, a held profile's kept to the keys that bring CarPlay back while the game's screen lacks it. */
+    val gate = ScreenGate(bindings)
     /** The windows' keys and wheel as the bindings map them. */
     val keys = KeyControls(window = true) { bindings.get() }
     val textInput = CarPlayTextInput.of(active, touchSender, ::log)
@@ -88,7 +91,8 @@ internal class AppControls(
             changed()  // the Display page holds its fields, or opens them, at once
         }
         // A game's input profile holds while it sends it, the chosen one back after (owner, 2026-12-11).
-        driving.game.profile = { name, over -> HeldProfile.hold(name, over, config.dir, bindings, ::log).also { changed() } }
+        driving.game.profile = { name, over -> HeldProfile.hold(name, over, config.dir, gate::set, ::log).also { changed() } }
+        driving.game.screenOff = { off -> gate.screen(off, carShown()) }
         // The game screens' brightness the app sets, once per change (owner, 2026-12-12).
         driving.game.brightness = brightness::given
     }
@@ -131,6 +135,8 @@ internal class AppControls(
     var carPlayScreen: () -> Unit = {}
     /** A game's car button: its car display shows the car's own screen; set once the audio exists. */
     var carScreen: () -> Unit = {}
+    /** Whether a game's car display shows the car's own screen now; set once the audio exists. */
+    var carShown: () -> Boolean = { false }
     /** The first key bound to [action] now, as a menu names it. */
     fun keyOf(action: ControlAction): String? = bindings.get().firstKey(action)
     /** The settings' key: the settings over CarPlay; set once the UI exists (WindowMenus). */

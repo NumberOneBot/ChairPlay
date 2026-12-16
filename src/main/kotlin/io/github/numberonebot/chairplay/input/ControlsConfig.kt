@@ -39,6 +39,8 @@ class ControlsConfig(
     /** The input profile whose bindings these are, and whether another app holds it ([load]). */
     val profile: String = InputProfiles.DEFAULT,
     val held: Boolean = false,
+    /** held.screen.lock: whether a held profile keeps to the keys that bring CarPlay back while it is off ([ScreenGate]). */
+    val screenLock: Boolean = true,
 ) {
     /**
      * The first key bound to [action], as the file names it ("Escape", "Ctrl+Up"), for a button's label; null for none.
@@ -56,7 +58,14 @@ class ControlsConfig(
      */
     fun over(base: ControlsConfig) = ControlsConfig(
         base.bindings + bindings, base.driveBindings + driveBindings, repeatEvery, zoomRepeatEvery, wheel, wheelInvert,
-        notchesPerStep, keyNames, globalEnabled, globalJoysticks, joystickRepeatDelay, joystickRepeatRate, ignored, profile, held,
+        notchesPerStep, keyNames, globalEnabled, globalJoysticks, joystickRepeatDelay, joystickRepeatRate, ignored, profile, held, screenLock,
+    )
+
+    /** These bindings with only [actions]' inputs; the keys shown and every setting stay ([ScreenGate]). */
+    fun only(actions: Set<ControlAction>) = ControlsConfig(
+        bindings.filterValues { it in actions }, driveBindings.filterValues { it in actions }, repeatEvery, zoomRepeatEvery, wheel,
+        wheelInvert, notchesPerStep, keyNames, globalEnabled, globalJoysticks, joystickRepeatDelay, joystickRepeatRate, ignored, profile,
+        held, screenLock,
     )
 
     /** The keys [action] has whatever the file says: the keyboard's track keys for theirs. */
@@ -83,6 +92,7 @@ class ControlsConfig(
         internal const val NOTCHES = "wheel.notches.per.step"
         internal const val GLOBAL = "global.enabled"
         const val GLOBAL_JOYSTICKS = "global.joysticks"
+        const val SCREEN_LOCK = "held.screen.lock"
         internal const val JOY_DELAY = "joystick.repeat.delay"
         internal const val JOY_RATE = "joystick.repeat.rate"
         const val PROFILE = "input.profile"
@@ -149,7 +159,7 @@ class ControlsConfig(
             settings: Properties, profile: String = InputProfiles.DEFAULT, held: Boolean = false, elsewhere: List<String> = emptyList(),
         ): ControlsConfig {
             val known = ControlAction.entries.map { it.key }.toSet() +
-                setOf(REPEAT, ZOOM_REPEAT, WHEEL, INVERT, NOTCHES, GLOBAL, GLOBAL_JOYSTICKS, JOY_DELAY, JOY_RATE, PROFILE)
+                setOf(REPEAT, ZOOM_REPEAT, WHEEL, INVERT, NOTCHES, GLOBAL, GLOBAL_JOYSTICKS, SCREEN_LOCK, JOY_DELAY, JOY_RATE, PROFILE)
             // One the app doesn't know, as an action taken out since, is ignored (owner, 2026-12-11).
             val ignored = (settings.stringPropertyNames().filter { it !in known } + elsewhere).sorted()
             val bindings = LinkedHashMap<InputBinding, ControlAction>()
@@ -223,10 +233,11 @@ class ControlsConfig(
                 ignored = ignored,
                 profile = profile,
                 held = held,
+                screenLock = flag(settings, SCREEN_LOCK, default = true),
             )
         }
 
-        private fun flag(settings: Properties, key: String): Boolean = when (val raw = settings.getProperty(key)?.trim()?.lowercase() ?: "false") {
+        private fun flag(settings: Properties, key: String, default: Boolean = false): Boolean = when (val raw = settings.getProperty(key)?.trim()?.lowercase() ?: "$default") {
             "true" -> true
             "false" -> false
             else -> throw IllegalArgumentException("$FILE: $key must be true or false, not $raw")

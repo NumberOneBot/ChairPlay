@@ -53,6 +53,8 @@ data class TelemetryRecord(
     val head: HeadPose? = null,
     /** The cab's box (flag bit 18); null when not given. */
     val cab: CabBox? = null,
+    /** The cab's screen off, the car switched off (flag bit 19), for the held profile's keys (ScreenGate). */
+    val screenOff: Boolean = false,
 ) {
     companion object {
         private const val MAGIC = 0
@@ -129,6 +131,7 @@ data class TelemetryRecord(
         private const val FLAG_PLAY = 65536
         private const val FLAG_HEAD = 131072
         private const val FLAG_CAB = 262144
+        private const val FLAG_SCREEN_OFF = 524288
         /** A red line at or below 1000 rpm or above 20000 is no engine's (and would number a dial past reading). */
         private const val LOWEST_REDLINE = 1000.0
         private const val HIGHEST_REDLINE = 20000.0
@@ -191,6 +194,7 @@ data class TelemetryRecord(
                     .takeIf { b.getShort(SIZE).toInt() and 0xFFFF >= SIZE_WITH_BRIGHTNESS && it.percent in GameBrightnessSet.RANGE },
                 head = if (flags and FLAG_HEAD == 0) null else HeadPose.read(b, size),
                 cab = if (flags and FLAG_CAB == 0) null else CabBox.read(b, size),
+                screenOff = flags and FLAG_SCREEN_OFF != 0,
             )
         }
 
@@ -246,6 +250,7 @@ data class TelemetryRecord(
             if (record.profile != null) flags = flags or FLAG_PROFILE
             if (record.head != null) flags = flags or FLAG_HEAD
             if (record.cab != null) flags = flags or FLAG_CAB
+            if (record.screenOff) flags = flags or FLAG_SCREEN_OFF
             b.putInt(FLAGS, flags)
             record.profile?.let { BridgeLayout.writeText(b, PROFILE, PROFILE_MAX, it) }
             record.profileOver?.let { BridgeLayout.writeText(b, PROFILE_OVER, PROFILE_MAX, it) }

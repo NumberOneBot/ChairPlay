@@ -125,7 +125,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
         audio.reconnecting(config)
         sessionDropped.get()()
         reconnect()
-    }) { controlsChanged.get()() }.apply { fullscreen = window::toggleFullscreen; carPlayScreen = audio.bridgeScreen::carPlay; carScreen = audio.bridgeScreen::carButton; carScreenToggle = audio.bridgeScreen::toggle }
+    }) { controlsChanged.get()() }.apply { fullscreen = window::toggleFullscreen; carPlayScreen = audio.bridgeScreen::carPlay; carScreen = audio.bridgeScreen::carButton; carScreenToggle = audio.bridgeScreen::toggle; carShown = { audio.bridgeScreen.carShown } }
     val lockReady = CountDownLatch(1)
     val startBootstrap = AtomicReference<() -> Unit> {}
     val stopBootstrap = AtomicReference<() -> Unit> {}
@@ -149,7 +149,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
             Thread({ stopBootstrap.get()() }, "disconnect").apply { isDaemon = true }.start()
         }
     }, window::repaint, ::log, uiWindows, appControls.page, window.asUiMainWindow(), onBindings = { saved ->
-        bindings.set(saved)
+        appControls.gate.set(saved)
         window.repaint()
         saved.report(::log) { appLog.log(LogLevel.WARNING, it) }
     }, readFirewall = { Platforms.current.firewall.status(config.uiServer.firewallPort) }, altscreenWindow = altscreen.asUiMainWindow { altView.on },

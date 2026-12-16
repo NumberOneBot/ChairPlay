@@ -8,7 +8,7 @@ import type { Settings } from '../shell/useSettings'
 import type { KeyBindings } from '../shell/useKeyBindings'
 import { useInputWait } from './useInputWait'
 import { TextInputSettings } from './TextInputSettings'
-import { GlobalJoysticks, GlobalShortcuts } from './GlobalShortcuts'
+import { GlobalJoysticks, GlobalShortcuts, HeldScreenLock } from './GlobalShortcuts'
 import { CURSOR_GROUP, keyGroups } from './keyGroups'
 import { WhenSupported } from '../i18n/platform'
 
@@ -93,6 +93,7 @@ export function KeyboardPage({
         <GlobalShortcuts data={data} state={state} save={save} error={errors['global.enabled']} />
       </WhenSupported>
       <GlobalJoysticks data={data} state={state} save={save} error={errors['global.joysticks']} />
+      <HeldScreenLock data={data} save={save} error={errors['held.screen.lock']} />
       <TextInputSettings state={state} settings={settings} />
       <Row title="Hold Alt to see them for a moment">
         <Switch

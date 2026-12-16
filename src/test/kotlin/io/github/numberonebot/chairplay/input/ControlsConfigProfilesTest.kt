@@ -83,7 +83,7 @@ class ControlsConfigProfilesTest {
         write("input.ETS2 Cursor.properties", "key.cursor=Pad RB\nkey.select=Pad A\n")
         val bindings = java.util.concurrent.atomic.AtomicReference(ControlsConfig.DEFAULT)
         try {
-            HeldProfile.hold("ETS2", "ETS2 Cursor", dir, bindings) {}
+            HeldProfile.hold("ETS2", "ETS2 Cursor", dir, bindings::set) {}
             val both = bindings.get()
             assertEquals("ETS2 Cursor", both.profile)
             assertEquals("ETS2 Cursor", HeldProfile.name)
@@ -91,10 +91,10 @@ class ControlsConfigProfilesTest {
             assertEquals(ControlAction.SELECT, both.bindings[PadButton(GLFW_GAMEPAD_BUTTON_A)])
             assertEquals(ControlAction.CURSOR, both.bindings[PadButton(GLFW_GAMEPAD_BUTTON_RIGHT_BUMPER)])
             assertEquals(listOf("Pad A"), both.keys(ControlAction.SELECT))  // the page shows the profile's own
-            HeldProfile.hold("ETS2", null, dir, bindings) {}
+            HeldProfile.hold("ETS2", null, dir, bindings::set) {}
             assertTrue(bindings.get().bindings[PadButton(GLFW_GAMEPAD_BUTTON_RIGHT_BUMPER)] != ControlAction.CURSOR)
         } finally {
-            HeldProfile.hold(null, null, dir, bindings) {}
+            HeldProfile.hold(null, null, dir, bindings::set) {}
         }
     }
 }

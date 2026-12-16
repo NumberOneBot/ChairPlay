@@ -57,6 +57,11 @@ internal val CONTROLS_TEMPLATE: ConfigTemplate by lazy {
                 "Let gamepad and wheel inputs act in other apps too; the other app still receives them.",
                 ControlsConfig.GLOBAL_JOYSTICKS to "false",
             ),
+            SettingBlock(
+                "While another app's profile is in force and the car's screen shows its own picture, only 'key.car.screen'\n" +
+                    "and 'key.siri' act, and none while that screen is off; 'false' keeps every key.",
+                ControlsConfig.SCREEN_LOCK to "true",
+            ),
             SettingBlock("Mouse wheel: 'knob' turns the knob (scrolling down is forward), 'none' ignores the wheel.", ControlsConfig.WHEEL to "knob"),
             SettingBlock("'true' makes scrolling up forward, 'false' keeps down forward.", ControlsConfig.INVERT to "false"),
             SettingBlock("Wheel notches per knob step.", ControlsConfig.NOTCHES to "1"),

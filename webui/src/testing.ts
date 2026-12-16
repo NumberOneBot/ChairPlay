@@ -184,6 +184,7 @@ export function controlsData(): ControlsData {
       'wheel.notches.per.step': '1',
       'global.enabled': 'false',
       'global.joysticks': 'false',
+      'held.screen.lock': 'true',
     },
   }
 }

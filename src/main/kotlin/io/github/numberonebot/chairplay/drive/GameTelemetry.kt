@@ -39,6 +39,8 @@ internal class GameTelemetry(private val open: () -> TelemetryInput, private val
     private var lastProfile: Pair<String?, String?> = null to null
     /** Hears each fresh record's brightness to take and whether an app sends at all (GameBrightness.given). */
     @Volatile var brightness: (GameBrightnessSet?, Boolean) -> Unit = { _, _ -> }
+    /** Hears on each pass whether the cab's screen is off, the car switched off (flag bit 19); false with no game. */
+    @Volatile var screenOff: (Boolean) -> Unit = {}
     // The car display and the look the game sent last; the window loop's thread only.
     private var lastDisplay: CarDisplay? = null
     private var lastDark: Boolean? = null
@@ -79,6 +81,7 @@ internal class GameTelemetry(private val open: () -> TelemetryInput, private val
         head = fresh?.head?.let { HeadScene(it, fresh.cab) }
         brightness(fresh?.brightness, fresh != null)
         dark(fresh?.dark)
+        screenOff(fresh?.screenOff == true)
         val named = fresh?.profile to fresh?.profileOver
         if (named != lastProfile) {
             lastProfile = named

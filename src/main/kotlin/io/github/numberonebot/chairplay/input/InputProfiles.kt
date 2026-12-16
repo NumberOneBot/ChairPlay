@@ -2,7 +2,6 @@ package io.github.numberonebot.chairplay.input
 
 import java.nio.file.Files
 import java.nio.file.Path
-import java.util.concurrent.atomic.AtomicReference
 import kotlin.io.path.name
 
 /**
@@ -68,18 +67,18 @@ object HeldProfile {
     @Volatile var name: String? = null
 
     /**
-     * Holds [held], or lets go with null, and puts the bindings it brings in force in [bindings], read from [dir]; files
+     * Holds [held], or lets go with null, and puts the bindings it brings in force through [set], read from [dir]; files
      * that can't be read leave the bindings as they are, said in the [log]. A profile held [over] it (a cockpit cursor's
      * over a game's, owner 2026-12-12) adds its bindings, its own inputs first, and is the one the Input page shows.
      */
-    fun hold(held: String?, over: String?, dir: Path, bindings: AtomicReference<ControlsConfig>, log: (String) -> Unit) {
+    fun hold(held: String?, over: String?, dir: Path, set: (ControlsConfig) -> Unit, log: (String) -> Unit) {
         val top = over?.takeIf { held != null }
         name = top ?: held
         var config = runCatching { ControlsConfig.load(dir, held) }.getOrElse { return log("input profile $held not read: ${it.message}") }
         if (top != null) {
             config = runCatching { ControlsConfig.load(dir, top).over(config) }.getOrElse { return log("input profile $top not read: ${it.message}") }
         }
-        bindings.set(config)
+        set(config)
         val under = if (top != null) " over $held" else ""
         log(if (config.held) "input profile ${config.profile}$under, held by another app" else "input profile ${config.profile}$under")
     }

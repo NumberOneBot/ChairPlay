@@ -94,5 +94,6 @@ describe('Input profiles', () => {
     expect(disabled('profile-delete')).toBe(true)
     expect(screen.getByTestId('profile-held')).toBeTruthy()
     expect(disabled('global-joysticks', 'switch')).toBe(true)
+    expect(disabled('held-screen-lock', 'switch')).toBe(true)
   })
 })

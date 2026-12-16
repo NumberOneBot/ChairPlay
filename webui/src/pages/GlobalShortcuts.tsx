@@ -25,6 +25,30 @@ export function GlobalShortcuts({ data, state, save, error }: {
   )
 }
 
+/**
+ * held.screen.lock: another app's profile keeps to the keys that bring CarPlay back while the car's screen lacks it
+ * (owner, 2026-12-16); it keeps its value while that app holds a profile, locked as the global switches are.
+ */
+export function HeldScreenLock({ data, save, error }: {
+  data: ControlsData
+  save: (changes: Record<string, string>) => Promise<boolean>
+  error?: string
+}) {
+  return (
+    <>
+      <Row title={data.held ? 'Change this while no other app uses a profile' : undefined}>
+        <Switch label="Limit another app's profile" testId="held-screen-lock"
+          checked={data.settings['held.screen.lock'] !== 'false'} disabled={data.held}
+          onChange={(enabled) => void save({ 'held.screen.lock': String(enabled) })} />
+      </Row>
+      <Row className="hint-row">
+        <span className="hint">While the car's screen shows its own picture, only the car screen and Siri keys act; with the car switched off, none</span>
+      </Row>
+      {error && <Row><span className="errtext" role="alert">{error}</span></Row>}
+    </>
+  )
+}
+
 /** The gamepad and wheel's own switch: they are read by the app itself, so it needs no system's global keyboard. */
 export function GlobalJoysticks({ data, state, save, error }: {
   data: ControlsData

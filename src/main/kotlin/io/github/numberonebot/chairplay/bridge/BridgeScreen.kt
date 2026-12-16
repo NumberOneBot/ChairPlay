@@ -12,6 +12,9 @@ class BridgeScreen(private val publish: (Int) -> Unit) {
     private var voice = false
     private var shown = CARPLAY
 
+    /** Whether the car's own screen shows now, not CarPlay. */
+    val carShown: Boolean @Synchronized get() = shown == CAR
+
     @Synchronized fun carButton() = update { car = true }
 
     @Synchronized fun carPlay() = update { car = false }

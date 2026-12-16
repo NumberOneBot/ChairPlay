@@ -152,7 +152,7 @@ class UiControllerTest : UiControllerFixture() {
         assertEquals(ControlAction.entries.map { it.key }, actions.keys.toList())
         assertEquals(
             mapOf("wheel.action" to "knob", "wheel.invert" to "false", "wheel.notches.per.step" to "1",
-                "global.enabled" to "false", "global.joysticks" to "false"),
+                "global.enabled" to "false", "global.joysticks" to "false", "held.screen.lock" to "true"),
             controls["settings"],
         )
         assertNull(controller().controls())

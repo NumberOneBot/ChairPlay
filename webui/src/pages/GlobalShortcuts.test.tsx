@@ -36,6 +36,21 @@ it('moves the gamepad and wheel switch as the app switches it', async () => {
   await waitFor(() => expect((control('global-joysticks', 'switch') as HTMLInputElement).checked).toBe(true))
 })
 
+// Owner 2026-12-16: on by default, saved at once.
+it('saves the held profile screen lock at once', async () => {
+  const backend = new FakeBackend()
+  render(<Shell state={appState()} backend={backend} />)
+  await waitFor(() => control('tab-keyboard', 'tab'))
+  fireEvent.click(control('tab-keyboard', 'tab'))
+  await waitFor(() => control('held-screen-lock', 'switch'))
+  const toggle = control('held-screen-lock', 'switch') as HTMLInputElement
+  expect(toggle.checked).toBe(true)
+  fireEvent.click(toggle)
+  await waitFor(() => expect(backend.controlsSaved).toEqual([{ 'held.screen.lock': 'false' }]))
+  fireEvent.click(toggle)
+  await waitFor(() => expect(backend.controlsSaved.at(-1)).toEqual({ 'held.screen.lock': 'true' }))
+})
+
 it('saves the gamepad and wheel switch at once', async () => {
   const backend = new FakeBackend()
   render(<Shell state={appState()} backend={backend} />)
