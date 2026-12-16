@@ -126,6 +126,7 @@ export function About({ state, backend, onShowGuide }: { state: AppState; backen
             Show again
           </button>
         </Row>
+        <Row label="Website">{link('website', 'chairplay.app', 'Guides, troubleshooting, and news')}</Row>
         <Row label="Community">
           {link('discussions', 'Discussions', 'Ask a question or share an idea')} ·{' '}
           {link('pull-requests', 'Pull requests', 'How to send a change')}

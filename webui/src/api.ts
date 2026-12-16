@@ -42,6 +42,7 @@ export type WindowsPlace =
   | 'author'
   | 'buy-me-a-coffee'
   | 'source'
+  | 'website'
   | 'releases'
   | 'latest-release'
   | 'notices'

@@ -50,6 +50,7 @@ internal class UiPlaces(
         "author" -> "https://github.com/NumberOneBot"
         "buy-me-a-coffee" -> BUY_ME_A_COFFEE_PAGE
         "source" -> PROJECT
+        "website" -> "https://chairplay.app/"
         "releases" -> "$PROJECT/releases"
         "latest-release" -> LATEST_RELEASE_PAGE
         "diplay" -> "https://github.com/shihabal3amri/DiPlay"
@@ -101,12 +102,12 @@ internal class UiPlaces(
         /** The names the page may give ([open]). */
         val PLACES = listOf(
             "bluetooth", "wifi", "firewall", "firewall-rules", "mfi-folder", "location",
-            "issues", "discussions", "pull-requests", "author", "source", "releases", "latest-release", "notices", "diplay", "xcertplay", "livi", "rgi",
+            "issues", "discussions", "pull-requests", "author", "source", "website", "releases", "latest-release", "notices", "diplay", "xcertplay", "livi", "rgi",
             "logs", "screenshots", "buy-me-a-coffee", "developer-tools", "apple-devices", "apple-devices-app",
         )
 
         /** The project's own pages, which [open] tags. */
-        val OURS = setOf("issues", "discussions", "pull-requests", "author", "buy-me-a-coffee", "source", "releases", "latest-release")
+        val OURS = setOf("issues", "discussions", "pull-requests", "author", "buy-me-a-coffee", "source", "website", "releases", "latest-release")
 
         /** The project's home on GitHub. */
         const val PROJECT = "https://github.com/NumberOneBot/ChairPlay"

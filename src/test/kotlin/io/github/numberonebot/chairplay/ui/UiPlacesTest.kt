@@ -33,6 +33,7 @@ class UiPlacesTest {
             "pull-requests" to listOf("rundll32.exe", "url.dll,FileProtocolHandler", "$project/pulls"),
             "author" to listOf("rundll32.exe", "url.dll,FileProtocolHandler", "https://github.com/NumberOneBot"),
             "source" to listOf("rundll32.exe", "url.dll,FileProtocolHandler", project),
+            "website" to listOf("rundll32.exe", "url.dll,FileProtocolHandler", "https://chairplay.app/"),
             "releases" to listOf("rundll32.exe", "url.dll,FileProtocolHandler", "$project/releases"),
             "latest-release" to listOf("rundll32.exe", "url.dll,FileProtocolHandler", "$project/releases/latest"),
             "notices" to listOf("notepad.exe", dir.resolve("THIRD_PARTY_NOTICES").toString()),

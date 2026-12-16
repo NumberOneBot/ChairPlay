@@ -86,6 +86,7 @@ describe('About page', () => {
       'livi',
       'rgi',
       'notices',
+      'website',
       'issues',
       'discussions',
       'pull-requests',
