@@ -67,7 +67,7 @@ val validateInstallerMfi by tasks.registering(Exec::class) {
 
 // Data the app makes again by itself, deleted on every uninstall; gps-almanac.yuma is the satellite cache of 1.0.1 to
 // 1.0.10, which nothing reads any more.
-val appCacheFiles = listOf("webview2", "logs", "cache", "ChairPlay.lock", "carplay-icon.png", "gps-almanac.yuma")
+val appCacheFiles = listOf("webview2", "logs", "cache", "ChairPlay.lock", "gps-almanac.yuma")
 
 val installer by tasks.registering(Exec::class) {
     group = "distribution"

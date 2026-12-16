@@ -14,7 +14,7 @@ import kotlin.io.path.exists
 import kotlin.io.path.writeText
 
 // The receiver's own files in the app folder [dir], besides settings.properties: its AirPlay identity, the iPhones'
-// pairings, and the car button's icon.
+// pairings, and the car button's icon, which only the app's image puts there.
 
 private const val MAX_ICON_PIXELS = 192
 private val HEX = HexFormat.of()
@@ -41,14 +41,13 @@ internal fun loadIdentity(dir: Path): AirPlayIdentity {
 }
 
 /**
- * The icon on the CarPlay home screen, from car.icon ([setting]) in the app folder. The default file is written with
- * ChairPlay's armchair ([CarIcon]) the first time, to be replaced; any square image is sent at [MAX_ICON_PIXELS] at most,
+ * The icon on the CarPlay home screen, from car.icon ([setting]) in the app folder. The default file comes with the app,
+ * each update putting it over the old (owner, 2026-12-16); any square image is sent at [MAX_ICON_PIXELS] at most,
  * as upstream's AirPlayIconSizing does, because a large icon in /info stopped the iPhone connecting (#567).
  */
 internal fun carIcon(dir: Path, setting: String?): AirPlayIcon {
     val name = setting?.trim()?.ifEmpty { null } ?: DEFAULT_ICON_FILE
     val file = dir.resolve(name)
-    if (name == DEFAULT_ICON_FILE && !file.exists()) Files.write(file, CarIcon.png())
     require(file.exists()) { "car.icon: $file does not exist" }
     val image = runCatching { ImageIO.read(file.toFile()) }.getOrNull()
         ?: throw IllegalArgumentException("car.icon: $file is not an image ImageIO can read (PNG, JPEG, BMP, GIF)")

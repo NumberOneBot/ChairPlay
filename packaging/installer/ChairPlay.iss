@@ -3,7 +3,7 @@
 ; app makes again by itself), each with ';' between names.
 ;
 ; ChairPlay keeps its data next to its exe (settings, controls and window files, identity.properties, pairings\,
-; offline-mfi\, carplay-icon.png, logs\, screenshots\, ChairPlay.lock, and cache\ with the USB GPS developer tools).
+; offline-mfi\, logs\, screenshots\, ChairPlay.lock, and cache\ with the USB GPS developer tools).
 ; Optional DemoMfiFile supplies an encrypted demo pair under runtime\lib\. The installer deletes only the
 ; program folders app\, runtime\ and helper\ before an update: a lost identity or pairing makes the iPhone see a new car.
 ; Uninstalling deletes AppCache and asks whether to delete AppData too, No by default and in a silent run.

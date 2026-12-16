@@ -27,7 +27,7 @@ class DesktopConfigTest {
 
     @Test
     fun `codec choice controls the HEVC capability on reconnect`() {
-        val dir = Files.createTempDirectory("chairplay-config")
+        val dir = shippedApp(Files.createTempDirectory("chairplay-config"))
         writeTestSettings(dir)
         val file = SettingsFile(dir.resolve("settings.properties"))
         file.write(mapOf("video.codecs" to "h264"))
@@ -49,7 +49,7 @@ class DesktopConfigTest {
 
     @Test
     fun `identity persists across loads`() {
-        val dir = Files.createTempDirectory("chairplay-config")
+        val dir = shippedApp(Files.createTempDirectory("chairplay-config"))
         writeTestSettings(dir)
 
         val first = DesktopConfig(dir).identity
@@ -63,7 +63,7 @@ class DesktopConfigTest {
     // A file written by an older version gains the settings it lacks, after its own lines, which stay as they were.
     @Test
     fun `an older settings file keeps its own values and lists the rest commented`() {
-        val dir = Files.createTempDirectory("chairplay-config")
+        val dir = shippedApp(Files.createTempDirectory("chairplay-config"))
         val old = "wifi.ssid=Home\nwifi.passphrase=secret123\ndisplay.width=1920\n"
         Files.writeString(dir.resolve("settings.properties"), old)
 
@@ -100,7 +100,7 @@ class DesktopConfigTest {
     // The start screen asks for the Wi-Fi, so a missing network no longer stops the start; each bring-up reads it anew.
     @Test
     fun `a missing Wi-Fi network leaves the start to the start screen`() {
-        val dir = Files.createTempDirectory("chairplay-config")
+        val dir = shippedApp(Files.createTempDirectory("chairplay-config"))
         Files.writeString(dir.resolve("settings.properties"), "wifi.ssid=\n")
 
         val config = DesktopConfig(dir)
@@ -116,7 +116,7 @@ class DesktopConfigTest {
     // stays as the app started with it, as the radio keeps it.
     @Test
     fun `the next connection takes the screens from the file as it is now`() {
-        val dir = Files.createTempDirectory("chairplay-config")
+        val dir = shippedApp(Files.createTempDirectory("chairplay-config"))
         Files.writeString(dir.resolve("settings.properties"), "display.width=800\ndisplay.height=480\n")
         val config = DesktopConfig(dir)
 
@@ -252,7 +252,7 @@ class DesktopConfigTest {
     // not a universal fallback".
     @Test
     fun `offers opus for the microphone`() {
-        val dir = Files.createTempDirectory("chairplay-config")
+        val dir = shippedApp(Files.createTempDirectory("chairplay-config"))
         writeTestSettings(dir)
 
         val formats = AirPlayInfoPlist.build(DesktopConfig(dir).airPlay)["audioFormats"] as List<*>

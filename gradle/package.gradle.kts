@@ -123,6 +123,8 @@ val jpackageImage by tasks.registering(Exec::class) {
             from(installDir.get().file("LICENSE-concentus"))
             from(installDir.get().file("LICENSE-speexdsp"))
             from(layout.projectDirectory.file("LICENSE"))
+            // The car button's icon (car.icon), shipped so an update puts the current one over the old.
+            from(layout.projectDirectory.file("packaging/icon/carplay-icon.png"))
             from(thirdParty)
             from(buildInfoFile)
             from(upstream.dir("docs/licenses/dependencies")) { into("licenses") }
@@ -162,12 +164,12 @@ val jpackageImage by tasks.registering(Exec::class) {
 val appHome: Provider<String> = providers.gradleProperty("chairplay.home")
     .orElse(layout.projectDirectory.dir("dist/ChairPlay").asFile.path)
 
-// The app data, which the app writes next to its exe: settings, input profiles, controls, window places and car icon, the AirPlay
+// The app data, which the app writes next to its exe: settings, input profiles, controls and window places, the AirPlay
 // identity, pairings, the MFi files, the data logs, screenshots, the instance lock, and cache\ (the USB GPS developer
 // tools and its cleanup journal). deploy keeps them, and the installer (gradle/installer.gradle.kts) refuses an image
 // holding any of them.
 val appDataFiles = listOf(
-    "settings.properties", "input.properties", "input.*.properties", "controls.properties", "window.properties", "carplay-icon.png", "identity.properties",
+    "settings.properties", "input.properties", "input.*.properties", "controls.properties", "window.properties", "identity.properties",
     "pairings/**", "offline-mfi/**", "logs/**", "screenshots/**", "ChairPlay.lock", "webview2/**", "cache/**",
 )
 project.extra["appDataFiles"] = appDataFiles

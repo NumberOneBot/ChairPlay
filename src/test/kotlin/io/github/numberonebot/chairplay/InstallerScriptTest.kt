@@ -106,7 +106,7 @@ class InstallerScriptTest {
     companion object {
         private val userData = listOf(
             "settings.properties", "input.properties", "controls.properties", "window.properties", "identity.properties", "pairings",
-            "offline-mfi", "carplay-icon.png", "logs", "screenshots", "ChairPlay.lock", "webview2", "cache",
+            "offline-mfi", "logs", "screenshots", "ChairPlay.lock", "webview2", "cache",
         )
 
         /** Lines of each `[Section]`, by its lower-case name, without blanks, `;` comments and `#` directives. */

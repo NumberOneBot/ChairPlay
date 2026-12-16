@@ -14,7 +14,7 @@ class PairingFilesTest {
 
     @Test
     fun `damaged pairing does not block valid pairings or startup`() {
-        val dir = temporary.root.toPath()
+        val dir = shippedApp(temporary.root.toPath())
         val pairings = Files.createDirectory(dir.resolve("pairings"))
         val good = pairings.resolve(hex.formatHex("good".toByteArray()))
         Files.writeString(good, hex.formatHex(key))
@@ -38,7 +38,7 @@ class PairingFilesTest {
     @Test
     fun `invalid records do not count as a known iphone`() {
         for (contents in listOf("", "0", "gg", "00", "00".repeat(33), "\u0000".repeat(64))) {
-            val dir = temporary.newFolder().toPath()
+            val dir = shippedApp(temporary.newFolder().toPath())
             val pairings = Files.createDirectory(dir.resolve("pairings"))
             Files.writeString(pairings.resolve(hex.formatHex("phone".toByteArray())), contents)
             val config = DesktopConfig(dir)
@@ -49,7 +49,7 @@ class PairingFilesTest {
 
     @Test
     fun `bad filenames and non utf8 records do not block loading`() {
-        val dir = temporary.root.toPath()
+        val dir = shippedApp(temporary.root.toPath())
         val pairings = Files.createDirectory(dir.resolve("pairings"))
         Files.writeString(pairings.resolve("not-hex"), hex.formatHex(key))
         Files.write(pairings.resolve("70686f6e65"), byteArrayOf(0xff.toByte()))
@@ -59,7 +59,7 @@ class PairingFilesTest {
 
     @Test
     fun `saving and replacing a pairing persists a complete key`() {
-        val dir = temporary.root.toPath()
+        val dir = shippedApp(temporary.root.toPath())
         val store = loadPairings(dir)
         store.save("phone", key)
         assertArrayEquals(key, loadPairings(dir).get("phone"))

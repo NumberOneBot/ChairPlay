@@ -6,7 +6,7 @@ import java.nio.file.Files
 
 class UpdateSettingsTest {
     @Test fun `update checks default on for new and existing installations and remember opt out`() {
-        val dir = Files.createTempDirectory("update-settings")
+        val dir = shippedApp(Files.createTempDirectory("update-settings"))
         val file = SettingsFile(dir.resolve("settings.properties"))
         file.write(mapOf("ui.autoconnect" to "false"))
         DesktopConfig(dir)
@@ -14,7 +14,7 @@ class UpdateSettingsTest {
         file.write(mapOf("updates.check.on.start" to "false"))
         DesktopConfig(dir)
         assertEquals("false", file.read()["updates.check.on.start"])
-        val fresh = Files.createTempDirectory("update-defaults")
+        val fresh = shippedApp(Files.createTempDirectory("update-defaults"))
         DesktopConfig(fresh)
         assertEquals("true", SettingsFile(fresh.resolve("settings.properties")).read()["updates.check.on.start"])
     }

@@ -31,9 +31,19 @@ class CarIconConfigTest {
         val image = ImageIO.read(ByteArrayInputStream(icon.data))
         assertEquals(192, image.width)
         assertEquals(192, image.height)
-        assertTrue("the icon is written to the app folder to be replaced", Files.exists(dir.resolve("carplay-icon.png")))
-        // The armchair of the app's own icon, as packaging/icon/make_icon.py draws it for CarPlay.
-        assertArrayEquals(Files.readAllBytes(Path.of("packaging/icon/carplay-icon.png")), Files.readAllBytes(dir.resolve("carplay-icon.png")))
+    }
+
+    // The icon comes with the app (owner, 2026-12-16): the app writes none, and a folder without it is a mistake named.
+    @Test
+    fun `the app writes no icon of its own`() {
+        val dir = Files.createTempDirectory("chairplay-config")
+        writeTestSettings(dir)
+        Files.delete(dir.resolve("carplay-icon.png"))
+
+        val error = runCatching { DesktopConfig(dir) }.exceptionOrNull()
+
+        assertTrue("$error", error is IllegalArgumentException && "car.icon" in error.message!!)
+        assertFalse(Files.exists(dir.resolve("carplay-icon.png")))
     }
 
     private fun writePng(path: Path, width: Int, height: Int) {
@@ -53,7 +63,6 @@ class CarIconConfigTest {
         assertEquals("Garage", airPlay.oemLabel)
         val image = ImageIO.read(ByteArrayInputStream(airPlay.icons.single().data))
         assertEquals(192 to 192, image.width to image.height)
-        assertFalse(Files.exists(dir.resolve("carplay-icon.png")))
     }
 
     // Upstream leaves oemIconVisible and oemIcons out of /info with no icon, as a car without the button does.

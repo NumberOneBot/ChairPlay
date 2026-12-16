@@ -9,11 +9,11 @@ import java.nio.file.Files
 class TintSettingsTest {
     @Test
     fun `a new settings file and an older one both get slate`() {
-        val fresh = Files.createTempDirectory("tint-fresh")
+        val fresh = shippedApp(Files.createTempDirectory("tint-fresh"))
         DesktopConfig(fresh)
         assertEquals("slate", SettingsFile(fresh.resolve("settings.properties")).read()["ui.tint"])
 
-        val older = Files.createTempDirectory("tint-older")
+        val older = shippedApp(Files.createTempDirectory("tint-older"))
         val file = SettingsFile(older.resolve("settings.properties"))
         file.write(mapOf("ui.autoconnect" to "false"))
         DesktopConfig(older)
