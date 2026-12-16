@@ -1,0 +1,16 @@
+# ChairPlay 1.2.5
+
+This update keeps another app's input profile from working CarPlay while CarPlay isn't on the car's screen, and gives the car button an icon that suits CarPlay's dark theme.
+
+## What's changed
+
+- **Another app's profile follows the car's screen.** While another app holds an input profile, all its bindings work while CarPlay shows on the car's screen, during a call or Siri too. While the car's own screen shows, only **Car screen** and **Siri** act, and none while the car is switched off. **Limit another app's profile** on the Input page, on by default, turns this off.
+- **Car button for both themes.** The car button's icon on the CarPlay home screen is now a light armchair on dark, which reads in CarPlay's light and dark themes alike. Each update puts it over `carplay-icon.png`, so an image of your own needs another name, set in `car.icon`.
+
+## Install or update
+
+Download **ChairPlay-1.2.5-setup.exe** from the [Releases page](https://github.com/NumberOneBot/ChairPlay/releases) and run it. Installation does not require administrator rights. Updates preserve settings, iPhone pairing, and MFi files. For the portable build, download **ChairPlay-1.2.5-portable.zip**: close ChairPlay, delete the **app**, **runtime**, and **helper** folders, and unpack the new zip over the old one.
+
+For problems, use **About > Report a problem** to include the app version in a new issue.
+
+[Full changelog](https://github.com/NumberOneBot/ChairPlay/blob/v1.2.5/CHANGELOG.md) · [Changes since v1.2.4](https://github.com/NumberOneBot/ChairPlay/compare/v1.2.4...v1.2.5)

@@ -2,6 +2,16 @@
 
 New features and fixed bugs in ChairPlay.
 
+## Unreleased
+
+### Added
+
+- **Limit another app's profile** on the Input page, on by default: while another app holds an input profile, its bindings follow the car's screen. All of them work while CarPlay shows there, during a call or Siri too; only **Car screen** and **Siri** while the car's own screen shows; none while the app says the car is switched off (bit 19 of its telemetry). The switch is locked while the profile holds; see [Integrations](docs/INTEGRATIONS.md#input-profile).
+
+### Changed
+
+- The car button's icon on the CarPlay home screen is a light armchair on dark, which reads in CarPlay's light and dark themes alike. It comes with the app, and each update puts it over `carplay-icon.png`: an image of your own keeps under another name, set in `car.icon`.
+
 ## 1.2.4 - 2026-12-15
 
 ### Added
