@@ -92,7 +92,10 @@ class UiModel(
 
     private val carPlayShown = CopyOnWriteArrayList<() -> Unit>()
 
-    /** Hears the screen turn to CarPlay from another, as a car's CarPlay button turns it; on the thread that turned it. */
+    /**
+     * Hears the screen turned to CarPlay from another ([show]), as a car's CarPlay button turns it; on the thread that
+     * turned it. A session's start showing CarPlay is no button: a reconnect keeps the car's own screen (owner, 2026-12-16).
+     */
     fun onCarPlayShown(listener: () -> Unit) {
         carPlayShown += listener
     }
@@ -107,7 +110,6 @@ class UiModel(
             state = next
         }
         listeners.forEach { it(next) }
-        if (next.screen == Screen.CARPLAY && previous.screen != Screen.CARPLAY) carPlayShown.forEach { it() }
     }
 
     fun bringUp(status: LinkStatus) = update { state ->
@@ -154,11 +156,14 @@ class UiModel(
     /** Shows [screen]; CarPlay only with a session. Returns whether it is shown. */
     fun show(screen: Screen): Boolean {
         var shown = false
+        var turned = false
         update { state ->
             shown = screen != Screen.CARPLAY || state.phase == Phase.ACTIVE
+            turned = shown && screen == Screen.CARPLAY && state.screen != Screen.CARPLAY
             // The settings asked for end the wait; CarPlay keeps it, for the session's end to wait again.
             if (shown) state.copy(screen = screen, waiting = state.waiting && screen == Screen.CARPLAY) else state
         }
+        if (turned) carPlayShown.forEach { it() }
         return shown
     }
 

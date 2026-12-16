@@ -13,19 +13,23 @@ class UiModelTest {
         UiModel(wifi, autoconnect, autoshow, setupDone) { LocalTime.of(14, 3, 5) }
 
     // The window turning back to CarPlay is a car's CarPlay button: a game's car display, which the car button gave to
-    // the car, shows CarPlay again (owner, 2026-11-24).
+    // the car, shows CarPlay again (owner, 2026-11-24). A session's own start is no button: a reconnect (a game's new
+    // display) left the car's choice of its own screen (owner, 2026-12-16).
     @Test
-    fun `turning back to CarPlay is heard once per turn`() {
+    fun `turning back to CarPlay is heard once per turn, and not as a session starts`() {
         val model = model()
         var shown = 0
         model.onCarPlayShown { shown++ }
         model.sessionActive()
         assertEquals(Screen.CARPLAY, model.state.screen)
-        assertEquals(1, shown)
+        model.sessionEnded()
+        model.sessionActive()
+        assertEquals(Screen.CARPLAY, model.state.screen)
+        assertEquals(0, shown)
         model.carButton()
         model.show(Screen.CARPLAY)
         model.show(Screen.CARPLAY)
-        assertEquals(2, shown)
+        assertEquals(1, shown)
     }
 
     @Test
