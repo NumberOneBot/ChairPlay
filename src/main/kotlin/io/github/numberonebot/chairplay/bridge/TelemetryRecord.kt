@@ -83,6 +83,7 @@ data class TelemetryRecord(
         private const val DISPLAY_HEIGHT = 132
         private const val DISPLAY_WIDTH_MM = 136
         private const val DISPLAY_OPTIONS = 140
+        private const val DISPLAY_HEIGHT_MM = 254
         /** The record's size from which [DISPLAY_OPTIONS] is given. */
         private const val SIZE_WITH_OPTIONS = 144
         private const val OPTION_RIGHT_HAND_DRIVE = 1
@@ -210,7 +211,8 @@ data class TelemetryRecord(
          * record shorter than [SIZE_WITH_OPTIONS] (an older writer) leaves the driving side and the dock to the settings.
          */
         private fun display(b: ByteBuffer): CarDisplay? {
-            val size = CarDisplay(b.getInt(DISPLAY_WIDTH), b.getInt(DISPLAY_HEIGHT), b.getInt(DISPLAY_WIDTH_MM))
+            val heightMm = b.getShort(DISPLAY_HEIGHT_MM).toInt() and 0xFFFF
+            val size = CarDisplay(b.getInt(DISPLAY_WIDTH), b.getInt(DISPLAY_HEIGHT), b.getInt(DISPLAY_WIDTH_MM), heightMmGiven = heightMm)
             if (size.width <= 0 || size.width % 2 != 0 || size.height <= 0 || size.height % 2 != 0 || size.widthMm <= 0) return null
             if (b.getShort(SIZE).toInt() and 0xFFFF < SIZE_WITH_OPTIONS) return size
             val options = b.getInt(DISPLAY_OPTIONS)
@@ -280,6 +282,7 @@ data class TelemetryRecord(
                 b.putInt(DISPLAY_WIDTH, it.width)
                 b.putInt(DISPLAY_HEIGHT, it.height)
                 b.putInt(DISPLAY_WIDTH_MM, it.widthMm)
+                b.putShort(DISPLAY_HEIGHT_MM, it.heightMmGiven.toShort())
                 val side = if (it.rightHandDrive == true) OPTION_RIGHT_HAND_DRIVE else 0
                 val rounded = if (it.roundedCorners == true) OPTION_ROUNDED else 0
                 b.putInt(DISPLAY_OPTIONS, side or rounded or (DOCKS.indexOf(it.dock ?: Dock.AUTO) shl DOCK_SHIFT))

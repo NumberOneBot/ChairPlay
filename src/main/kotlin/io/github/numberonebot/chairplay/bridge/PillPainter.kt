@@ -25,18 +25,22 @@ object PillPainter {
     private val sprites = Sprite.readAhead(
         (Style.entries.flatMap { s -> Icon.entries.map { "${s.key}-${it.key}" } } + "bar").map { "/osd/$it.bgra" },
     )
-    private val sized = ConcurrentHashMap<Pair<String, Int>, Sprite>()
+    private val sized = ConcurrentHashMap<Triple<String, Int, Double>, Sprite>()
 
-    private fun sprite(name: String, lines: Int) = sized.getOrPut(name to lines) { sprites().getValue("/osd/$name.bgra").forLines(lines) }
+    private fun sprite(name: String, lines: Int, aspect: Double) =
+        sized.getOrPut(Triple(name, lines, aspect)) { sprites().getValue("/osd/$name.bgra").forLines(lines, aspect) }
 
-    /** The [style]'s bar for [fraction] (0..1) of [icon]'s value over a [frameWidth] x [frameHeight] picture. */
-    fun paint(icon: Icon, fraction: Double, frameWidth: Int, frameHeight: Int, style: Style = Style.PILL): GamePill {
+    /**
+     * The [style]'s bar for [fraction] (0..1) of [icon]'s value over a [frameWidth] x [frameHeight] picture whose pixels
+     * are [aspect] times taller than wide on the screen.
+     */
+    fun paint(icon: Icon, fraction: Double, frameWidth: Int, frameHeight: Int, style: Style = Style.PILL, aspect: Double = 1.0): GamePill {
         val s = frameHeight / 480.0
-        val base = sprite("${style.key}-${icon.key}", frameHeight)
+        val base = sprite("${style.key}-${icon.key}", frameHeight, aspect)
         val pixels = base.argb.copyOf()
         if (icon.bar) {
-            val bar = sprite("bar", frameHeight)
-            val x = (((if (style == Style.NOTCH) 12 else 0) + 52) * s).roundToInt()
+            val bar = sprite("bar", frameHeight, aspect)
+            val x = (((if (style == Style.NOTCH) 12 else 0) + 52) * s * aspect).roundToInt()
             val y = (base.height - bar.height) / 2
             bar.over(pixels, base.width, base.height, x, y, alpha = TRACK_ALPHA)
             val level = (bar.width * fraction.coerceIn(0.0, 1.0)).roundToInt()

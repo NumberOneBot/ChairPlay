@@ -17,9 +17,12 @@ import kotlin.math.roundToInt
  * them.
  */
 internal class Sprite(val width: Int, val height: Int, val argb: IntArray) {
-    /** This sprite for a picture [lines] high, by area averaging (each pixel the mean of its footprint). */
-    fun forLines(lines: Int): Sprite {
-        val w = max(1, (width * lines / LINES).roundToInt())
+    /**
+     * This sprite for a picture [lines] high, by area averaging (each pixel the mean of its footprint); [aspect] times
+     * wider where the picture's pixels are that much taller than wide on the screen (a game's texels).
+     */
+    fun forLines(lines: Int, aspect: Double = 1.0): Sprite {
+        val w = max(1, (width * lines * aspect / LINES).roundToInt())
         val h = max(1, (height * lines / LINES).roundToInt())
         return if (w == width && h == height) this else resized(w, h)
     }

@@ -4,6 +4,8 @@ import io.github.numberonebot.chairplay.bridge.BridgeScreen
 import io.github.numberonebot.chairplay.bridge.FrameOutput
 import io.github.numberonebot.chairplay.bridge.GameBrightness
 import io.github.numberonebot.chairplay.bridge.GameOsd
+import io.github.numberonebot.chairplay.bridge.PillPainter
+import io.github.numberonebot.chairplay.bridge.Splash
 import io.github.numberonebot.chairplay.bridge.HeadScene
 import io.github.numberonebot.chairplay.config.DesktopConfig
 import io.github.numberonebot.chairplay.config.VolumeStore
@@ -50,6 +52,7 @@ internal class AppAudio(dir: Path, config: DesktopConfig, private val window: Vi
     private val display = AtomicReference(config.display)
     private val frameOutput = FrameOutput(
         screen = { display.get().let { WindowSize(it.width, it.height) } }, safe = { display.get().safeRect }, log = ::log,
+        splash = { w, h, name -> Splash.picture(w, h, name, display.get().pixelAspect) },
     )
     // The game screens' look (owner, 2026-12-12): the brightness ChairPlay holds, and the volume or brightness pill for
     // 2 s after a step as bridge.osd says (a pill or a notch); the native side keeps the look and shows it on the last picture.
@@ -60,6 +63,8 @@ internal class AppAudio(dir: Path, config: DesktopConfig, private val window: Vi
         { brightness, pill -> frames.look(brightness, pill)?.let { log("game screens' look: $it") } },
         { display.get().osd },
         { millis, hide -> osdHides.schedule(hide, millis, TimeUnit.MILLISECONDS) },
+        // PillPainter named here, as GameOsd's default does: its sprites are read from the start.
+        PillPainter.let { p -> { icon, fraction, w, h, style -> p.paint(icon, fraction, w, h, style, display.get().pixelAspect) } },
     )
     /** The game screens' brightness: set by the app's telemetry, stepped by the bindings (AppControls). */
     val gameBrightness = GameBrightness(

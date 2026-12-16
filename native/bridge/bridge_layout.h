@@ -159,7 +159,10 @@ struct cpb_telemetry {
     int8_t cab_high_db;         /* 250: above the high crossover */
     uint8_t cab_low_step;       /* 251: the low crossover, 10 Hz * 2^(step/12), up to 22000 Hz */
     uint8_t cab_high_step;      /* 252: the high crossover, above the low */
-    uint8_t reserved[3];        /* 253 */
+    uint8_t reserved;           /* 253 */
+    /* The display's height, mm, with display_width_mm: their shape is the pixels' on it, which need not be square (a
+       game's screen texels, owner 2026-12-16); 0, or a record shorter than 256 bytes: as the pixels. */
+    uint16_t display_height_mm; /* 254 */
 };
 
 static_assert(sizeof(struct cpb_status) == 256, "status size");
@@ -231,5 +234,6 @@ static_assert(offsetof(struct cpb_telemetry, cab_back) == 246, "cab_back");
 static_assert(offsetof(struct cpb_telemetry, cab_low_db) == 248, "cab_low_db");
 static_assert(offsetof(struct cpb_telemetry, cab_high_step) == 252, "cab_high_step");
 static_assert(offsetof(struct cpb_telemetry, reserved) == 253, "telemetry reserved");
+static_assert(offsetof(struct cpb_telemetry, display_height_mm) == 254, "display_height_mm");
 
 #endif

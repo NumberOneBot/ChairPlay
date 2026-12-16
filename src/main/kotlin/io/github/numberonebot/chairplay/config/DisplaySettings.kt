@@ -23,9 +23,11 @@ data class CarDisplay(
     val rightHandDrive: Boolean? = null,
     val dock: Dock? = null,
     val roundedCorners: Boolean? = null,
+    /** Its height in millimetres when its pixels are not square on it (a game's screen texels); 0: as the pixels. */
+    val heightMmGiven: Int = 0,
 ) {
-    /** Its height in millimetres, from the width and the picture's aspect ratio, as /info would have it. */
-    val heightMm: Int get() = Math.round(widthMm * height.toDouble() / width).toInt()
+    /** Its height in millimetres: as given, else from the width and the picture's aspect ratio, as /info would have it. */
+    val heightMm: Int get() = heightMmGiven.takeIf { it > 0 } ?: Math.round(widthMm * height.toDouble() / width).toInt()
 }
 
 /**
@@ -57,6 +59,9 @@ internal class DisplaySettings(settings: Properties, game: CarDisplay? = null) {
     // 1280x720 by default: iOS draws at @3x from about that size, and a window of it fits most screens.
     val width = game?.width ?: settings.evenSetting("display.width", 1280)
     val height = game?.height ?: settings.evenSetting("display.height", 720)
+    /** A game's pixels' height over their width on its screen, where it gives them not square ([CarDisplay.heightMmGiven]); else 1. */
+    val pixelAspect: Double = game?.takeIf { it.heightMmGiven > 0 }
+        ?.let { (it.heightMmGiven.toDouble() / it.height) / (it.widthMm.toDouble() / it.width) } ?: 1.0
     private val fps = (settings.positiveSetting("display.fps") ?: 60).also {
         require(it in 30..60) { "display.fps must be between 30 and 60, not $it" }
     }

@@ -144,7 +144,7 @@ One app writes at a time. Two writers at once are not supported.
 |---:|---|---|---|
 | 0 | u32 | `magic` | `0x54435043` ("CPCT" in memory); 0 while no app has written |
 | 4 | u16 | `version` | 1 |
-| 6 | u16 | `size` | Bytes of defined fields: 253 in version 1 (96 before the pedals and the wheel, 108 before the top speed, 112 before the controls, 128 before the car's display, 140 before the display's options, 144 before the touch, 156 before the input profile, 172 before the mouse wheel, 176 before the profile over it, 192 before the brightness, 200 before the head, 236 before the cab's box) |
+| 6 | u16 | `size` | Bytes of defined fields: 256 in version 1 (96 before the pedals and the wheel, 108 before the top speed, 112 before the controls, 128 before the car's display, 140 before the display's options, 144 before the touch, 156 before the input profile, 172 before the mouse wheel, 176 before the profile over it, 192 before the brightness, 200 before the head, 236 before the cab's box, 253 before the display's height) |
 | 8 | u32 | `seq` | Seqlock: odd while the app writes |
 | 12 | u32 | `counter` | The app adds one with each update; ChairPlay judges freshness by its changes, not by a clock |
 | 16 | u32 | `flags` | Bit 0 (1): `rpm` is given. Bit 1 (2): `gear` is given. Bit 2 (4): paused, for example in a menu or a replay. Bit 3 (8): `redline` is given. Bit 4 (16): `throttle` is given. Bit 5 (32): `brake` is given. Bit 6 (64): `steer_degrees` is given. Bit 7 (128): `top_speed` is given. Bit 8 (256): the position is given: `speed`, `heading`, `latitude`, and `longitude`. Bit 9 (512): the controls are given: `buttons` and the three steps. Bit 10 (1024): the car's display is given: `display_width`, `display_height`, `display_width_mm`, and `display_options`. Bit 11 (2048): the car's theme is given. Bit 12 (4096): the theme is dark, light without it; read only with bit 11. Bit 13 (8192): the touch is given: `touch_x`, `touch_y`, and `touch_down`. Bit 14 (16384): `speed` is given without a place, for the gauges; see [Gauges](#gauges). Bit 15 (32768): `profile` is given; see [Input profile](#input-profile). Bit 16 (65536): the car is switched on, for its music; see [Pause](#pause). Bit 17 (131072): the player's head is given: `head_x` to `head_up_z`; see [The player's head](#the-players-head). Bit 18 (262144): the cab's box is given: `cab_left` to `cab_high_step`. Bit 19 (524288): the car's screen is off, the car switched off; see [Input profile](#input-profile) |
@@ -196,7 +196,8 @@ One app writes at a time. Two writers at once are not supported.
 | 250 | i8 | `cab_high_db` | The gain above the high crossover |
 | 251 | u8 | `cab_low_step` | The low crossover: 10 Hz × 2^(step/12), up to 22000 Hz; both crossovers fall 24 dB an octave |
 | 252 | u8 | `cab_high_step` | The high crossover, above the low one |
-| 253 | — | reserved | Write zero, up to byte 256 |
+| 253 | — | reserved | Write zero |
+| 254 | u16 | `display_height_mm` | The display's physical height, mm, when its pixels are not square on it; 0 when they are |
 
 ### Writing
 
@@ -261,6 +262,7 @@ With bit 10, the app sets the display CarPlay draws for: its picture's size, the
 - The picture's width and height must be even and above 0, the width in millimetres above 0, and the dock 0, 1, or 2; otherwise the display is ignored.
 - ChairPlay reads `display_options` only in a record whose `size` is 144 or more. In an older record of 140 bytes, the driver side and the dock stay ChairPlay's own settings.
 - Set bit 3 of `display_options` when the car's own CarPlay has rounded corners: the iPhone then rounds them, black beyond. Without it the app says nothing of the corners, and ChairPlay's **Corners** setting applies.
+- Set `display_height_mm` when the picture's pixels are not square on the car's screen, for example a game that stretches its texture over a screen of another shape. The iPhone draws for the millimetres' shape, so CarPlay looks right on that screen, and ChairPlay draws its own overlays and splash the same way. With 0, the height follows the picture's shape. Records from before this field left those bytes zero.
 
 ### The car's theme
 
@@ -480,7 +482,8 @@ struct cpb_telemetry {
     int8_t cab_high_db;         /* 250 */
     uint8_t cab_low_step;       /* 251: 10 Hz * 2^(step/12) */
     uint8_t cab_high_step;      /* 252 */
-    uint8_t reserved[3];        /* 253 */
+    uint8_t reserved;           /* 253 */
+    uint16_t display_height_mm; /* 254 */
 };
 ```
 

@@ -9,9 +9,9 @@ import java.util.Arrays
  * middle of black, sized by the picture's height.
  */
 internal object Splash {
-    /** The splash of sprite [name] as [width]x[height] BGRA, opaque, for FrameSink.publish. */
-    fun picture(width: Int, height: Int, name: String = CONNECTING): ByteBuffer {
-        val sprite = checkNotNull(sprites()["/splash/$name.bgra"]) { "no splash $name" }.forLines(height)
+    /** The splash of sprite [name] as [width]x[height] BGRA, opaque, for FrameSink.publish; [aspect] as Sprite.forLines. */
+    fun picture(width: Int, height: Int, name: String = CONNECTING, aspect: Double = 1.0): ByteBuffer {
+        val sprite = checkNotNull(sprites()["/splash/$name.bgra"]) { "no splash $name" }.forLines(height, aspect)
         val frame = IntArray(width * height)
         Arrays.fill(frame, BLACK)
         sprite.over(frame, width, height, (width - sprite.width) / 2, (height - sprite.height) / 2)
