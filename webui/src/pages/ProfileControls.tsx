@@ -5,11 +5,13 @@ import type { ControlsData } from '../inputApi'
 import { Group, Row } from '../shell/controls'
 import { Field, Select } from '../shell/fields'
 import { ReconnectIcon } from '../shell/icons'
-import { CopyIcon, EraserIcon, PencilIcon, TrashIcon } from '../shell/lucideIcons'
+import { CopyIcon, EraserIcon, LockIcon, PencilIcon, TrashIcon } from '../shell/lucideIcons'
 
 /** The profile's name and its deck. Renaming, a field of the list's own look takes its place, the name selected. */
-export function ProfileControls({ data, save, error, notice }: {
+export function ProfileControls({ data, save, error, notice, keysLocked }: {
   data: ControlsData
+  /** Another app's profile kept to fewer keys now: a lock after its name (owner, 2026-12-17). */
+  keysLocked?: boolean
   save: (changes: Record<string, string>) => Promise<boolean>
   /** Why the app refused the last choice, copy, rename, or delete. */
   error?: string
@@ -80,6 +82,12 @@ export function ProfileControls({ data, save, error, notice }: {
               disabled={held}
               onChange={(name) => void save({ 'input.profile': name })}
             />
+            {keysLocked && (
+              <span className="locked" role="img" data-testid="profile-locked" aria-label="Keys locked"
+                title="Only some keys act: the other app's screen shows no CarPlay, or its window is not in front">
+                <LockIcon />
+              </span>
+            )}
             {error && <span className="errtext">{error}</span>}
           </>
         )}

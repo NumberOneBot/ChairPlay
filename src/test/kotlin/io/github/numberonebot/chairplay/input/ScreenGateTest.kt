@@ -59,6 +59,21 @@ class ScreenGateTest {
             gate.set(config)
             gate.screen(off = true, car = true)
             assertSame(config, bindings.get())
+            assertEquals(false, gate.limited)
         }
+    }
+
+    @Test
+    fun `limited says whether the held profile is kept to fewer keys, and screen whether that changed`() {
+        val gate = ScreenGate(AtomicReference(ControlsConfig.DEFAULT))
+        gate.set(config(held = true))
+        assertEquals(false, gate.limited)
+        assertEquals(true, gate.screen(off = false, car = true))
+        assertEquals(true, gate.limited)
+        assertEquals(false, gate.screen(off = false, car = true))
+        assertEquals(false, gate.screen(off = true, car = false))  // none instead of two: limited still
+        assertEquals(true, gate.limited)
+        assertEquals(true, gate.screen(off = false, car = false))
+        assertEquals(false, gate.limited)
     }
 }

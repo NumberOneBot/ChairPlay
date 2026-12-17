@@ -14,8 +14,8 @@ function backendWith(profile = 'Default', held = false) {
   return backend
 }
 
-async function inputPage(backend: FakeBackend) {
-  render(<Shell state={appState()} backend={backend} />)
+async function inputPage(backend: FakeBackend, state = appState()) {
+  render(<Shell state={state} backend={backend} />)
   await waitFor(() => control('tab-keyboard', 'tab'))
   fireEvent.click(control('tab-keyboard', 'tab'))
   await screen.findByTestId('profile-copy')
@@ -95,5 +95,13 @@ describe('Input profiles', () => {
     expect(screen.getByTestId('profile-held')).toBeTruthy()
     expect(disabled('global-joysticks', 'switch')).toBe(true)
     expect(disabled('held-screen-lock', 'switch')).toBe(true)
+    expect(absent('profile-locked')).toBe(true)
+  })
+
+  it('shows the lock while the held profile is kept to fewer keys (owner, 2026-12-17)', async () => {
+    const state = appState()
+    state.controls = { ...state.controls!, profileHeld: true, profileLocked: true }
+    await inputPage(backendWith('ETS2', true), state)
+    expect(control('profile-locked', 'img')).toBeTruthy()
   })
 })

@@ -92,7 +92,7 @@ internal class AppControls(
         }
         // A game's input profile holds while it sends it, the chosen one back after (owner, 2026-12-11).
         driving.game.profile = { name, over -> HeldProfile.hold(name, over, config.dir, gate::set, ::log).also { changed() } }
-        driving.game.screenOff = { off -> gate.screen(off, carShown()) }
+        driving.game.screenOff = { off -> if (gate.screen(off, carShown())) changed() }
         // The game screens' brightness the app sets, once per change (owner, 2026-12-12).
         driving.game.brightness = brightness::given
     }
@@ -290,6 +290,7 @@ internal class AppControls(
             "globalJoysticks" to bindings.get().globalJoysticks,
             "profile" to bindings.get().profile,
             "profileHeld" to bindings.get().held,
+            "profileLocked" to gate.limited,
         )
     }
 }

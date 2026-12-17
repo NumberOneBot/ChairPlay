@@ -134,6 +134,7 @@ export function KeyboardPage({
       {/* A profile that binds Cursor is a cursor mode's, told by its binding, not its name (owner, 2026-12-12) */}
       <ProfileControls
         data={data}
+        keysLocked={state.controls?.profileLocked === true}
         save={save}
         error={errors['input.profile']}
         notice={cursorProfile && (

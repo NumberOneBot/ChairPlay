@@ -42,7 +42,7 @@ export function HeldScreenLock({ data, save, error }: {
           onChange={(enabled) => void save({ 'held.screen.lock': String(enabled) })} />
       </Row>
       <Row className="hint-row">
-        <span className="hint">While the car's screen shows its own picture, only the car screen and Siri keys act; with the car switched off, none</span>
+        <span className="hint">While the car's screen shows its own picture, only the car screen and Siri keys act; with the car switched off or the app's window not in front, none</span>
       </Row>
       {error && <Row><span className="errtext" role="alert">{error}</span></Row>}
     </>

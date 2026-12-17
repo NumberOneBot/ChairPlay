@@ -290,7 +290,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     var driveTold = false
     val modes = { drive: Boolean ->
         if (drive != driveTold) ui.gpsChanged().also { driveTold = drive }
-        bindings.get().let { modeTitle.pass(drive, it.globalJoysticks, altView.on && altscreen.visible, it.profile) }
+        bindings.get().let { modeTitle.pass(drive, it.globalJoysticks, altView.on && altscreen.visible, it.profile, appControls.gate.limited) }
     }
     runWindows(window, *listOfNotNull(altscreen, controlsWindow).toTypedArray(), pass = windowPass(driving, appControls, joysticks, modes), opened = { windowsOpen(); appControls.global.pass(); ui.checkUpdatesAtStart() })
     log("closing: the main window closed")

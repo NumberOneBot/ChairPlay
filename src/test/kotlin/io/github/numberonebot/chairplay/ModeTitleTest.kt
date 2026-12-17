@@ -68,6 +68,17 @@ class ModeTitleTest {
         assertEquals(true, main[1]!!.contains("ETS2 Cursor"))
     }
 
+    // Owner 2026-12-17: the profile kept to fewer keys is marked in the title, as on the Input page, and unmarked after.
+    @Test
+    fun `the main title changes while the profile is locked and comes back after`() {
+        title.pass(drive = false, controllers = false, altscreenShown = false, profile = "ETS2")
+        title.pass(drive = false, controllers = false, altscreenShown = false, profile = "ETS2", locked = true)
+        title.pass(drive = false, controllers = false, altscreenShown = false, profile = "ETS2")
+        assertEquals(3, main.size)
+        assertEquals(false, main[0] == main[1])
+        assertEquals(main[0], main[2])
+    }
+
     // Owner 2026-12-12: a profile's own bindings say enough; global controllers shows on Default only.
     @Test
     fun `global controllers stays out of the title on a profile other than Default`() {

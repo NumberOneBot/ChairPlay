@@ -107,6 +107,13 @@ export const SCENES: Record<string, Scene> = {
     // The app turns Global controllers on while another app holds a profile (GlobalShortcuts.tsx reads its state).
     state: { controls: { ...appState().controls!, globalJoysticks: true } },
   },
+  // The held profile kept to fewer keys: a lock after its name (owner, 2026-12-17).
+  'input-locked': {
+    output: outputs.carplayOff,
+    section: 'Input',
+    profile: { profiles: ['Default', 'Desk', 'Wheel'], profile: 'Wheel', held: true },
+    state: { controls: { ...appState().controls!, globalJoysticks: true, profileHeld: true, profileLocked: true } },
+  },
   // A cockpit cursor's profile: its notice under the profile's buttons (owner, 2026-12-12).
   'input-cursor': { output: outputs.carplayOff, section: 'Input', inputs: { 'key.cursor': ['Pad RB'] } },
   'experiments-empty': { output: outputs.carplayOff, section: 'Experiments' },

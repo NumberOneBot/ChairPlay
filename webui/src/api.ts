@@ -74,6 +74,8 @@ export interface ControlsState {
   /** The input profile in force, and whether another app holds it: the Input page reads its bindings again as they change. */
   profile?: string
   profileHeld?: boolean
+  /** The held profile is kept to fewer keys now (held.screen.lock): a lock after its name. */
+  profileLocked?: boolean
   /** The iPhone plays (its now playing says so): the play/pause button shows pause. */
   playing: boolean
 }

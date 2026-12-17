@@ -37,7 +37,7 @@
 #define CPB_TELEMETRY_HEAD 131072u
 /* the cab's box: cab_left to cab_high_step, past whose sides the head is in the street */
 #define CPB_TELEMETRY_CAB 262144u
-/* the cab's screen is off, the car switched off: ChairPlay lets no key of the app's profile act */
+/* the cab's screen is off, the car switched off, or the app's window is not in front: ChairPlay lets no key of the app's profile act */
 #define CPB_TELEMETRY_SCREEN_OFF 524288u
 
 /* cpb_telemetry.buttons: held while set. The first seven hold CarPlay's knob, the rest act as they turn on. */
