@@ -247,9 +247,9 @@ With bit 9, the app works CarPlay as ChairPlay's keys do, whether or not GPS spo
 
 ### Pause
 
-Set bit 2 in your menus, while the player chooses a car, and in replays, as if the car were switched off. While it is set, ChairPlay pauses the iPhone's music if it plays, and plays it again when the bit clears, if ChairPlay paused it; music the player starts meanwhile is left as it is. Calls and navigation prompts go on. With bit 8, the GPS car also stops (see below).
+Set bit 2 in your menus, while the player chooses a car, and in replays, as if the car were switched off. When it is set, ChairPlay tells the iPhone to pause, whatever it says is playing, so a track still starting doesn't start in the menu; when the bit clears, ChairPlay tells it to play, if music played when the bit was set. Music the player starts meanwhile is left as it is. Calls and navigation prompts go on. With bit 8, the GPS car also stops (see below).
 
-Set bit 16 while the car is switched on, if the player wants its music to start with it. When the bit turns on, ChairPlay plays the iPhone's music if it isn't playing, once bit 2 is clear; music that ChairPlay plays again as bit 2 clears isn't played a second time. A bit already set in the first record ChairPlay reads isn't a turn on.
+Set bit 16 while the car is switched on, if the player wants its music to start with it. When the bit turns on, ChairPlay tells the iPhone to play, once bit 2 is clear; music playing already goes on as it is. A bit already set in the first record ChairPlay reads isn't a turn on.
 - When `counter` stops changing for 0.5 s, or **Receive from other apps** is turned off, ChairPlay lets go of what the app held; the next record is a starting point again.
 - The knob the app holds is apart from the keys': letting go of one does not let go of the other.
 

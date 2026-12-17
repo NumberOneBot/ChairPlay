@@ -55,6 +55,7 @@ class CarPlayControlTest {
         assertEquals(
             listOf<Any>(
                 "media" to CarPlayMediaButton.PREVIOUS, "media" to CarPlayMediaButton.PLAY_PAUSE, "media" to CarPlayMediaButton.NEXT,
+                "media" to CarPlayMediaButton.PLAY, "media" to CarPlayMediaButton.PAUSE,
             ),
             wire.sent,
         )

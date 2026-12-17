@@ -44,6 +44,8 @@ class CarPlayControl internal constructor(private val wire: CarPlayWire) : Phone
             MediaKey.PREVIOUS -> CarPlayMediaButton.PREVIOUS
             MediaKey.PLAY_PAUSE -> CarPlayMediaButton.PLAY_PAUSE
             MediaKey.NEXT -> CarPlayMediaButton.NEXT
+            MediaKey.PLAY -> CarPlayMediaButton.PLAY
+            MediaKey.PAUSE -> CarPlayMediaButton.PAUSE
         },
     )
 

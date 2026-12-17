@@ -17,6 +17,7 @@ New features and fixed bugs in ChairPlay.
 
 - Turning the app's volume no longer clicks on loud music: the level now glides to the new one over a few milliseconds.
 - Play, pause, a seek, and a new track no longer click: music rises from silence over its first 10 ms and fades out over 20 ms where it stops.
+- A track or station chosen just before another app paused no longer starts playing in its menu: the pause now goes to the iPhone as a pause command, whatever it says is playing.
 
 ## 1.2.4 - 2026-12-15
 

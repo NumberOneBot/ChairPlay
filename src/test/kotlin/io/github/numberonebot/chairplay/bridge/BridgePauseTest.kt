@@ -11,83 +11,74 @@ class BridgePauseTest {
     private val sent = mutableListOf<Control>()
     private val pause = BridgePause().also {
         it.playing = { playing }
-        it.send = { control -> sent += control; playing = !playing }
+        it.send = { control -> sent += control }
     }
-    private val toggle = Control.Media(MediaKey.PLAY_PAUSE)
+    private val pauseKey = Control.Media(MediaKey.PAUSE)
+    private val playKey = Control.Media(MediaKey.PLAY)
 
     @Test
     fun `music playing pauses with the game and plays again as it goes on`() {
         pause.update(false)
         pause.update(true)
         pause.update(true)
-        assertEquals(listOf(toggle), sent)
+        assertEquals(listOf(pauseKey), sent)
         pause.update(false)
-        assertEquals(listOf(toggle, toggle), sent)
+        assertEquals(listOf(pauseKey, playKey), sent)
     }
 
+    // Owner 2026-12-17: a track or station not started yet when the menu opened started there; the pause goes whatever
+    // the iPhone said, and the game going on plays only music that played.
     @Test
-    fun `music not playing stays as it is`() {
+    fun `the pause goes even with nothing playing, and going on plays nothing`() {
         playing = false
         pause.update(true)
         pause.update(false)
-        assertEquals(emptyList<Control>(), sent)
-    }
-
-    // Music the player started in the menu is theirs: going on with the game leaves it playing.
-    @Test
-    fun `music played again in the menu is not toggled as the game goes on`() {
-        pause.update(true)
-        playing = true
-        pause.update(false)
-        assertEquals(listOf(toggle), sent)
+        assertEquals(listOf(pauseKey), sent)
     }
 
     // A game first found in its menu is a car switched off already.
     @Test
     fun `a game first found paused pauses the music`() {
         pause.update(true)
-        assertEquals(listOf(toggle), sent)
+        assertEquals(listOf(pauseKey), sent)
     }
 
-    // Owner 2026-12-13: an app's play (flag bit 16) turning on, as a car's ignition, plays the music not playing.
+    // Owner 2026-12-13: an app's play (flag bit 16) turning on, as a car's ignition, plays the music.
     @Test
-    fun `play turning on plays music not playing, and leaves music playing as it is`() {
-        playing = false
+    fun `play turning on plays the music once per turn`() {
         pause.update(false, play = false)
         pause.update(false, play = true)
         pause.update(false, play = true)
-        assertEquals(listOf(toggle), sent)
+        assertEquals(listOf(playKey), sent)
         pause.update(false, play = false)
         pause.update(false, play = true)
-        assertEquals(listOf(toggle), sent)
+        assertEquals(listOf(playKey, playKey), sent)
     }
 
     // ChairPlay started with the car on already: no ignition turned on.
     @Test
     fun `play on in the first record plays nothing`() {
-        playing = false
         pause.update(false, play = true)
         assertEquals(emptyList<Control>(), sent)
     }
 
-    // While the pause holds the music (waiting for CarPlay on the car's screen), play waits too; music the pause plays
-    // again is not toggled a second time.
+    // While the pause holds the music (waiting for CarPlay on the car's screen), play waits too, and plays once.
     @Test
-    fun `play waits for the pause to end and does not toggle music the pause played again`() {
+    fun `play waits for the pause to end and plays once`() {
         pause.update(false, play = false)
         pause.update(true, play = false)
         pause.update(true, play = true)
-        assertEquals(listOf(toggle), sent)
+        assertEquals(listOf(pauseKey), sent)
         pause.update(false, play = true)
-        assertEquals(listOf(toggle, toggle), sent)
+        assertEquals(listOf(pauseKey, playKey), sent)
 
         playing = false
         sent.clear()
         pause.update(true, play = false)
         pause.update(true, play = true)
-        assertEquals(emptyList<Control>(), sent)
+        assertEquals(listOf(pauseKey), sent)
         pause.update(false, play = true)
-        assertEquals(listOf(toggle), sent)
+        assertEquals(listOf(pauseKey, playKey), sent)
     }
 
     // A game quiet or gone says nothing of its pause: the music stays as it is.
@@ -96,8 +87,8 @@ class BridgePauseTest {
         pause.update(true)
         pause.update(null)
         pause.update(null)
-        assertEquals(listOf(toggle), sent)
+        assertEquals(listOf(pauseKey), sent)
         pause.update(false)
-        assertEquals(listOf(toggle, toggle), sent)
+        assertEquals(listOf(pauseKey, playKey), sent)
     }
 }
