@@ -81,6 +81,8 @@ Every text the app shows (web UI, controls window, window titles, messages) foll
 
 ## Running the app and background work
 
+- **AFTER EVERY CHANGE, DO EVERYTHING SO THE OWNER CAN TEST IT AT ONCE: BUILD, RUN THE TESTS, COMMIT, DEPLOY, INSTALL THE MOD AND PLUGIN INTO THE GAME, RESTART BRIDGE OR THE APP. NEVER LEAVE HIM A STEP YOU CAN DO, NEVER WRITE "YOU NEED TO…" OR ASK "SHOULD I INSTALL IT?".** Only what needs his hands is his: sitting in the truck, looking, a screenshot.
+
 - Never hard-kill a running CarPlay session (`taskkill /F`, stopping the background task that started the exe): the iPhone then ignores new sessions until it is restarted. Stop it with `taskkill //PID <pid>` without `/F`, which closes the window and runs the shutdown hook, or ask the owner to close the window.
 - On this Windows machine, stopping a background task or a Monitor kills only the Git Bash wrapper; its `tail -F`, `grep --line-buffered` and `sleep` children keep running inside the project folder and block renaming it. Prefer bounded waits (`for i in $(seq 1 60); do grep -q … && break; sleep 1; done`) over `tail -F`; after stopping any pipeline, kill the leftovers by command line (PowerShell `Get-CimInstance Win32_Process`, matching the scratchpad log path), never other sessions' processes.
 - Stop the Gradle daemon (`./gradlew --stop`) when the session's builds are done.
