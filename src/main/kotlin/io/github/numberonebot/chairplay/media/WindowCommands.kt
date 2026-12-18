@@ -4,6 +4,8 @@ import io.github.numberonebot.chairplay.platform.MenuItem
 import io.github.numberonebot.chairplay.platform.TitleBarLook
 import io.github.numberonebot.chairplay.platform.WindowHooks
 import org.lwjgl.glfw.GLFW.*
+import java.util.Timer
+import java.util.TimerTask
 import java.util.concurrent.atomic.AtomicReference
 
 /**
@@ -22,6 +24,7 @@ class WindowCommands internal constructor(
     private val topmost = AtomicReference<Boolean?>()
     private val flashing = AtomicReference<Boolean?>()
     private val tray = AtomicReference<Boolean?>()
+    private val trayHide = TrayHide()
 
     /** The title bar's look over the settings page; over CarPlay it is dark while [darkOverCarPlay] (owner, 2026-12-02). */
     @Volatile
@@ -78,6 +81,7 @@ class WindowCommands internal constructor(
         applyTopmost(window)
         flashing.getAndSet(null)?.let { on -> runCatching { hooks.flash(window, on) } }
         tray.getAndSet(null)?.let { on -> applyTray(window, on) }
+        if (trayHide.due(glfwGetWindowAttrib(window, GLFW_ICONIFIED) == GLFW_TRUE)) glfwHideWindow(window)
         return ground(window, pageShown)
     }
 
@@ -107,12 +111,20 @@ class WindowCommands internal constructor(
 
     private fun applyTray(window: Long, on: Boolean) {
         if (on) {
+            // Minimized first, then hidden as the minimize has played: a pass comes then (TrayHide)
             if (glfwGetWindowAttrib(window, GLFW_ICONIFIED) == GLFW_FALSE) glfwIconifyWindow(window)
-            glfwHideWindow(window)
+            trayHide.arm()
+            TIMER.schedule(object : TimerTask() { override fun run() = wake() }, TrayHide.MS)
         } else {
+            trayHide.cancel()
             glfwShowWindow(window)
             glfwRestoreWindow(window)
             glfwFocusWindow(window)
         }
+    }
+
+    private companion object {
+        /** Wakes a window's loop as its tray hide comes due; one daemon thread for all the windows. */
+        val TIMER = Timer("tray hide", true)
     }
 }
