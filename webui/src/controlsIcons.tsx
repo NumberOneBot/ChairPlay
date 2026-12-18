@@ -11,12 +11,12 @@ function Icon({ children, glyph }: { children: ReactNode; glyph?: string }) {
 }
 
 /**
- * Lucide's icons (lucide-static 1.94.0, ISC, notices/Lucide-ISC.txt) on their 24-pixel grid, their line as these
- * icons' 1.6 on 16.
+ * Lucide's icons (lucide-static 1.94.0, ISC, notices/Lucide-ISC.txt) on their 24-pixel grid at 90 %, so they stand as
+ * large as these icons (about 13.4 px of 16; owner, 2026-12-19), their line as these icons' 1.6 on 16.
  */
 function Lucide({ children }: { children: ReactNode }) {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+    <svg viewBox="-1.333 -1.333 26.667 26.667" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth={2.667} strokeLinecap="round" strokeLinejoin="round">
       {children}
     </svg>
   )
