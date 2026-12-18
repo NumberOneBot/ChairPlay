@@ -6,6 +6,7 @@ New features and fixed bugs in ChairPlay.
 
 ### Added
 
+- **Maps**, **Media**, and **Phone** in the controls window's first row and on the Input page, as a car's NAV, MEDIA, and PHONE keys: CarPlay opens its navigation app, Now Playing, and the Phone app.
 - **Limit another app's profile** on the Input page, on by default: while another app holds an input profile, its bindings follow the car's screen. All of them work while CarPlay shows there, during a call or Siri too; only **Car screen** and **Siri** while the car's own screen shows; none while the app says the car is switched off or its window is not in front (bit 19 of its telemetry). While the keys are limited, a lock shows after the profile's name on the Input page and in the window's title. The switch is locked while the profile holds; see [Integrations](docs/INTEGRATIONS.md#input-profile).
 - An app whose screen's pixels aren't square sends the screen's height in millimetres in its telemetry (`display_height_mm`). The iPhone then draws CarPlay for that shape, and the volume and brightness bars and the splash are drawn to match; see [Integrations](docs/INTEGRATIONS.md#the-cars-display).
 
