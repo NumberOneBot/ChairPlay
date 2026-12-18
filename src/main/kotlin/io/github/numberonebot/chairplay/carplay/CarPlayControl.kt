@@ -8,6 +8,7 @@ import io.github.numberonebot.chairplay.phone.CallKey
 import io.github.numberonebot.chairplay.phone.KnobInput
 import io.github.numberonebot.chairplay.phone.MediaKey
 import io.github.numberonebot.chairplay.phone.PhoneControl
+import io.github.numberonebot.chairplay.phone.PhoneScreen
 import io.github.numberonebot.chairplay.phone.TouchPoint
 import kotlin.math.abs
 
@@ -19,6 +20,7 @@ internal interface CarPlayWire {
     fun invokeSiri()
     fun sendTouch(contacts: List<AirPlayContact>)
     fun changeMapZoomLevel(zoomIn: Boolean): Boolean
+    fun requestUi(url: String)
 }
 
 private class SessionWire(private val session: AirPlaySession) : CarPlayWire {
@@ -28,6 +30,7 @@ private class SessionWire(private val session: AirPlaySession) : CarPlayWire {
     override fun invokeSiri() = session.invokeSiri()
     override fun sendTouch(contacts: List<AirPlayContact>) { session.sendTouch(contacts) }
     override fun changeMapZoomLevel(zoomIn: Boolean) = session.changeMapZoomLevel(zoomIn)
+    override fun requestUi(url: String) { session.sendCommand(mapOf("type" to "requestUI", "params" to mapOf("url" to url))) }
 }
 
 /** The keys, the knob and the touches of a CarPlay [session]: AirPlaySession's HID and command calls. */
@@ -60,6 +63,18 @@ class CarPlayControl internal constructor(private val wire: CarPlayWire) : Phone
     override fun voiceAssistant() = wire.invokeSiri()
 
     override fun touch(points: List<TouchPoint>) = wire.sendTouch(points.map { AirPlayContact(it.id, it.x, it.y, it.down) })
+
+    /**
+     * The car asks CarPlay for a screen as a car's hard key does: requestUI with the screen's URL, which the iPhone
+     * opens on the main display (proven 2026-12-19: maps: opens the default navigation app, not Apple Maps alone).
+     */
+    override fun showScreen(screen: PhoneScreen) = wire.requestUi(
+        when (screen) {
+            PhoneScreen.NAVIGATION -> "maps:"
+            PhoneScreen.NOW_PLAYING -> "nowplaying:"
+            PhoneScreen.PHONE -> "mobilephone:"
+        },
+    )
 
     override fun mapZoom(steps: Int): Boolean {
         var sent = true

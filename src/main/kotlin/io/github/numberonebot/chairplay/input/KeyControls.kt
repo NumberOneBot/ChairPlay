@@ -4,6 +4,7 @@ import io.github.numberonebot.chairplay.phone.AltscreenContent
 import io.github.numberonebot.chairplay.phone.CallKey
 import io.github.numberonebot.chairplay.phone.KnobInput
 import io.github.numberonebot.chairplay.phone.MediaKey
+import io.github.numberonebot.chairplay.phone.PhoneScreen
 import org.lwjgl.glfw.GLFW.*
 
 /**
@@ -54,6 +55,9 @@ sealed interface Control {
     data object CarPlayScreen : Control
     /** A game's car button: its car display shows the car's own screen (BridgeScreen); nothing goes to the iPhone. */
     data object CarScreen : Control
+
+    /** A car's NAV, MEDIA or PHONE key: CarPlay opens [screen] (owner, 2026-12-19). */
+    data class ShowScreen(val screen: PhoneScreen) : Control
 }
 
 /**
@@ -234,6 +238,9 @@ internal fun pressControl(action: ControlAction): Control? = when (action) {
     ControlAction.CALL_ANSWER -> Control.Telephony(CallKey.ANSWER)
     ControlAction.CALL_END -> Control.Telephony(CallKey.HANG_UP)
     ControlAction.SIRI -> Control.Siri
+    ControlAction.MAPS -> Control.ShowScreen(PhoneScreen.NAVIGATION)
+    ControlAction.MEDIA_SCREEN -> Control.ShowScreen(PhoneScreen.NOW_PLAYING)
+    ControlAction.PHONE -> Control.ShowScreen(PhoneScreen.PHONE)
     ControlAction.SCREENSHOT -> Control.Screenshot
     ControlAction.SETTINGS -> Control.Settings
     ControlAction.ALTSCREEN_WINDOW -> Control.AltscreenWindow

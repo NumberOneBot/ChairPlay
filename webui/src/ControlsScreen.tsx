@@ -92,6 +92,7 @@ function Key(
       type="button"
       className={`key ${props.className ?? ''} ${down ? 'down' : ''} ${props.held.includes(props.action) ? 'key-held' : ''}`}
       aria-label={props.label}
+      data-testid={`control-${props.action}`}
       aria-pressed={props.pressed}
       title={
         props.disabled && props.disabledTitle
@@ -209,6 +210,12 @@ export function ControlsScreen({ state, backend }: { state: AppState; backend: B
     <div className="controls-screen">
       <Knob {...shared} onTurn={turn} zoom={altOn} />
       <div className="key-rows">
+        {/* A car's NAV, MEDIA and PHONE keys: CarPlay opens its navigation, Now Playing, and Phone (owner, 2026-12-19) */}
+        <div className="key-row three">
+          <Key {...shared} action="maps" label="Maps" icon={icons.maps} text="Maps" />
+          <Key {...shared} action="media.screen" label="Media" icon={icons.media} text="Media" />
+          <Key {...shared} action="phone" label="Phone" icon={icons.phone} text="Phone" />
+        </div>
         <div className="key-row three">
           <Key {...shared} action="back" label="Back" icon={icons.back} text="Back" />
           <Key {...shared} action="home" label="Home" icon={icons.home} text="Home" />

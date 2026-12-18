@@ -10,6 +10,18 @@ function Icon({ children, glyph }: { children: ReactNode; glyph?: string }) {
   )
 }
 
+/**
+ * Lucide's icons (lucide-static 1.94.0, ISC, notices/Lucide-ISC.txt) on their 24-pixel grid, their line as these
+ * icons' 1.6 on 16.
+ */
+function Lucide({ children }: { children: ReactNode }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+      {children}
+    </svg>
+  )
+}
+
 const line = {
   fill: 'none',
   stroke: 'currentColor',
@@ -19,6 +31,24 @@ const line = {
 } as const
 
 export const icons = {
+  // A car's NAV, MEDIA and PHONE keys (owner, 2026-12-19): Lucide's navigation, music and phone
+  maps: (
+    <Lucide>
+      <path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z" />
+    </Lucide>
+  ),
+  media: (
+    <Lucide>
+      <path d="M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19" />
+      <circle cx="18" cy="16" r="3" />
+      <circle cx="6" cy="19" r="3" />
+    </Lucide>
+  ),
+  phone: (
+    <Lucide>
+      <path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" />
+    </Lucide>
+  ),
   up: (
     <Icon>
       <path d="M4 10l4-4 4 4" {...line} />

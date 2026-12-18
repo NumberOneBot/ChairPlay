@@ -14,7 +14,8 @@ import io.github.numberonebot.chairplay.config.titleBarLook
 import io.github.numberonebot.chairplay.media.VideoWindow
 import java.nio.file.Path
 
-private val CONTROLS_SIZE = WindowSize(207, 412)
+// A row of keys (46 px) and its gap taller for the screen keys (owner, 2026-12-19)
+private val CONTROLS_SIZE = WindowSize(207, 464)
 
 /**
  * The app's three windows, each opening where it was left (window.properties) and saving its place as it closes:

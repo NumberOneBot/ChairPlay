@@ -6,6 +6,7 @@ import com.shilapi.xcertplay.airplay.CarPlayMediaButton
 import io.github.numberonebot.chairplay.phone.CallKey
 import io.github.numberonebot.chairplay.phone.KnobInput
 import io.github.numberonebot.chairplay.phone.MediaKey
+import io.github.numberonebot.chairplay.phone.PhoneScreen
 import io.github.numberonebot.chairplay.phone.TouchPoint
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -21,6 +22,14 @@ class CarPlayControlTest {
         override fun invokeSiri() { sent += "siri" }
         override fun sendTouch(contacts: List<AirPlayContact>) { sent.add(contacts) }
         override fun changeMapZoomLevel(zoomIn: Boolean): Boolean { sent += "zoom" to zoomIn; return zoomWorks }
+        override fun requestUi(url: String) { sent += "ui" to url }
+    }
+
+    // Owner 2026-12-19, proven on the iPhone: a car's NAV, MEDIA and PHONE keys ask CarPlay for these screens.
+    @Test
+    fun `each screen key asks CarPlay for its screen by the URL the iPhone opens`() {
+        PhoneScreen.entries.forEach(control::showScreen)
+        assertEquals(listOf<Any>("ui" to "maps:", "ui" to "nowplaying:", "ui" to "mobilephone:"), wire.sent)
     }
 
     private val wire = Recorder()

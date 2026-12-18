@@ -23,6 +23,12 @@ enum class MediaKey { PREVIOUS, PLAY_PAUSE, NEXT, PLAY, PAUSE }
 /** The phone keys a car has. */
 enum class CallKey { ANSWER, HANG_UP }
 
+/**
+ * The screens a car's NAV, MEDIA and PHONE keys open (owner, 2026-12-19): the navigation app, Now Playing, and the
+ * Phone app.
+ */
+enum class PhoneScreen { NAVIGATION, NOW_PLAYING, PHONE }
+
 /** What the app asks of a connected phone, whatever its protocol. */
 interface PhoneControl {
     /** The knob's state; [momentary] releases at once, as a wheel step does. */
@@ -34,4 +40,7 @@ interface PhoneControl {
 
     /** Zooms the AltScreen's map [steps] times, in when positive; false when the phone has no such thing. */
     fun mapZoom(steps: Int): Boolean
+
+    /** Opens [screen] on the phone's main display; nothing on a phone without such a request. */
+    fun showScreen(screen: PhoneScreen) {}
 }

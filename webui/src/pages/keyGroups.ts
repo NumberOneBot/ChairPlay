@@ -28,6 +28,9 @@ export const keyGroups = (): [group: string, actions: [key: string, label: strin
       ['key.back', 'Back'],
       ['key.home', 'Home', 'CarPlay home screen'],
       ['key.siri', 'Siri'],
+      ['key.maps', 'Maps', "Open CarPlay's navigation app, as a car's NAV key"],
+      ['key.media.screen', 'Media', "Open CarPlay's Now Playing, as a car's MEDIA key"],
+      ['key.phone', 'Phone', "Open CarPlay's Phone app, as a car's PHONE key"],
     ],
   ],
   [

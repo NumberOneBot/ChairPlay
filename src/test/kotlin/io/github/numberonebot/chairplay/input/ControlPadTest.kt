@@ -2,6 +2,7 @@ package io.github.numberonebot.chairplay.input
 
 import io.github.numberonebot.chairplay.phone.KnobInput
 import io.github.numberonebot.chairplay.phone.MediaKey
+import io.github.numberonebot.chairplay.phone.PhoneScreen
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -28,6 +29,15 @@ class ControlPadTest {
         assertEquals(Control.MapZoom(-1), pad.press(ControlAction.ALTSCREEN_ZOOM_OUT))
         assertNull(pad.release(ControlAction.KNOB_NEXT))
         assertNull(pad.release(ControlAction.SIRI))
+    }
+
+    // Owner 2026-12-19: Maps, Media and Phone as a car's NAV, MEDIA and PHONE keys, on the press alone.
+    @Test
+    fun `the screen keys ask for their CarPlay screens on the press`() {
+        assertEquals(Control.ShowScreen(PhoneScreen.NAVIGATION), pad.press(ControlAction.MAPS))
+        assertEquals(Control.ShowScreen(PhoneScreen.NOW_PLAYING), pad.press(ControlAction.MEDIA_SCREEN))
+        assertEquals(Control.ShowScreen(PhoneScreen.PHONE), pad.press(ControlAction.PHONE))
+        assertNull(pad.release(ControlAction.MAPS))
     }
 
     @Test
