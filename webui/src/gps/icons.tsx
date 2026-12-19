@@ -52,6 +52,23 @@ export function ChevronIcon() {
   )
 }
 
+/** The track's Play and Pause keys' glyphs, as the mock draws them; [data-glyph] tells which shows. */
+export function PlayIcon() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true" data-glyph="play">
+      <path d="M4.5 2.5l9 5.5-9 5.5z" fill="currentColor" />
+    </svg>
+  )
+}
+
+export function PauseIcon() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true" data-glyph="pause">
+      <path d="M5 3v10M11 3v10" stroke="currentColor" strokeWidth={2.4} />
+    </svg>
+  )
+}
+
 export function StopIcon() {
   return (
     <svg viewBox="0 0 16 16" aria-hidden="true">

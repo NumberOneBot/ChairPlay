@@ -1,10 +1,9 @@
 import type { Backend } from '../api'
-import { icons } from '../controlsIcons'
 import type { GpsOutput } from '../gpsApi'
 import { Group, Row } from '../shell/controls'
 import { Select } from '../shell/fields'
 import { NoticeBlock, useLiveNotices } from './GpsNotices'
-import { ChevronIcon, ForwardIcon, RewindIcon, SpeedIcon, StopIcon, TrackIcon } from './icons'
+import { ChevronIcon, ForwardIcon, PauseIcon, PlayIcon, RewindIcon, SpeedIcon, StopIcon, TrackIcon } from './icons'
 import { TRACK_SPEEDS, type TrackAction, type TrackSeek, type TrackState } from './trackApi'
 import { seekOff, stopOff, trackHeld } from './trackRules'
 
@@ -149,7 +148,7 @@ export function TrackPlayback({
               disabled={held !== null}
               onClick={() => send(playing ? 'pause' : 'play')}
             >
-              {playing ? icons.pause : icons.play}
+              {playing ? <PauseIcon /> : <PlayIcon />}
             </button>
             <button
               type="button"

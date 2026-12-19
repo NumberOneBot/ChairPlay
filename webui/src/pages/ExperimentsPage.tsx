@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { AppState, Backend, DemoKind, FolderSizes } from '../api'
 import { keyLabel } from '../ControlsScreen'
-import { icons } from '../controlsIcons'
-import { PhoneIcon, StopIcon } from '../gps/icons'
+import { PhoneIcon, PlayIcon, StopIcon } from '../gps/icons'
 import { WhenSupported } from '../i18n/platform'
 import { Group, Row, Segmented, Switch, type Choice } from '../shell/controls'
 import { LogsIcon, ScreenshotsIcon } from '../shell/icons'
@@ -195,7 +194,7 @@ export function ExperimentsPage({
                 title={playing ? 'Stop the demo' : off ? 'Turn on the AltScreen on its page first' : title}
                 onClick={() => backend.demo(playing ? null : kind)}
               >
-                {playing ? <StopIcon /> : icons.play}
+                {playing ? <StopIcon /> : <PlayIcon />}
                 {label}
               </button>
             )

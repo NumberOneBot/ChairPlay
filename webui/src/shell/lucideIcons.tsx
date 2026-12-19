@@ -3,12 +3,24 @@ import type { ReactNode } from 'react'
 
 /**
  * Lucide's icons as the app draws them: a stroke in the text's color, [line] wide on their 24-pixel grid; [zoom] draws
- * one that much larger about its middle, its line kept.
+ * one that much larger about its middle, its line kept; [glyph] names an icon that changes with a state (play or
+ * pause), so the page and its tests can tell which shows.
  */
-export function Lucide({ children, zoom = 1, line = 2 }: { children: ReactNode; zoom?: number; line?: number }) {
+export function Lucide({
+  children,
+  zoom = 1,
+  line = 2,
+  glyph,
+}: {
+  children: ReactNode
+  zoom?: number
+  line?: number
+  glyph?: string
+}) {
   const side = 24 / zoom
   return (
     <svg
+      data-glyph={glyph}
       viewBox={`${12 - side / 2} ${12 - side / 2} ${side} ${side}`}
       fill="none"
       stroke="currentColor"
