@@ -11,6 +11,8 @@ This update adds a car's NAV, MEDIA, and PHONE keys, keeps another app's input p
 - **Screens with non-square pixels.** Another app can send its screen's height in millimetres, and CarPlay is drawn for a screen whose pixels aren't square, with the volume and brightness bars and the splash in the same shape.
 - **No clicks in the music.** Turning the app's volume, play, pause, a seek, and a new track no longer click.
 - **Music stays paused in menus.** A track or station chosen just before another app pauses no longer starts playing in its menu.
+- **The car's own screen stays through a reconnect.** While another app's car display shows the car's own screen, a reconnect no longer brings CarPlay back onto it.
+- **Another app's tray icon.** Through the local API, another app can keep ChairPlay's windows in its own system tray icon, and ChairPlay then shows no icon of its own.
 
 ## Install or update
 

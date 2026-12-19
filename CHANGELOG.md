@@ -8,6 +8,7 @@ New features and fixed bugs in ChairPlay.
 
 - **Maps**, **Media**, and **Phone** in the controls window's first row and on the Input page, as a car's NAV, MEDIA, and PHONE keys: CarPlay opens its navigation app, Now Playing, and the Phone app.
 - **Limit another app's profile** on the Input page, on by default: while another app holds an input profile, its bindings follow the car's screen. All of them work while CarPlay shows there, during a call or Siri too; only **Car screen** and **Siri** while the car's own screen shows; none while the app says the car is switched off or its window is not in front (bit 19 of its telemetry). While the keys are limited, a lock shows after the profile's name on the Input page and in the window's title. The switch is locked while the profile holds; see [Integrations](docs/INTEGRATIONS.md#input-profile).
+- Another app can keep ChairPlay's windows in its own system tray icon through the local API (`POST tray-host`). While it does, ChairPlay shows no icon of its own; see [Integrations](docs/INTEGRATIONS.md#connection-and-screens).
 - An app whose screen's pixels aren't square sends the screen's height in millimetres in its telemetry (`display_height_mm`). The iPhone then draws CarPlay for that shape, and the volume and brightness bars and the splash are drawn to match; see [Integrations](docs/INTEGRATIONS.md#the-cars-display).
 
 ### Changed
@@ -20,6 +21,7 @@ New features and fixed bugs in ChairPlay.
 - Turning the app's volume no longer clicks on loud music: the level now glides to the new one over a few milliseconds.
 - Play, pause, a seek, and a new track no longer click: music rises from silence over its first 10 ms and fades out over 20 ms where it stops.
 - A track or station chosen just before another app paused no longer starts playing in its menu: the pause now goes to the iPhone as a pause command, whatever it says is playing.
+- A reconnect no longer brings CarPlay back onto another app's car display while that display shows the car's own screen.
 
 ## 1.2.4 - 2026-12-15
 

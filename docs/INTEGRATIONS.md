@@ -661,6 +661,7 @@ ChairPlay's settings page works the app through a small HTTP API, and another ap
 | `POST screen` | `{"screen": "start" \| "settings" \| "carplay"}` | Shows that screen in the main window; 409 for CarPlay while no session runs |
 | `POST window` | `{"name": "main" \| "altscreen" \| "controls", "visible": true \| false}` | Shows or hides the AltScreen or the controls window. `main` brings the main window to the front, back from the taskbar or the system tray too; `"visible": false` leaves it as it is. 404 for a window that is off |
 | `POST window-size` | `{"window": "main" \| "altscreen", "actual": true}` | Resizes the window to one screen pixel per picture pixel |
+| `POST tray-host` | `{"client": "<name>", "held": true \| false}` | Keeps ChairPlay's windows in the calling app's system tray icon. While its lease holds and **Minimize to the system tray** is on (`window.tray`), each window still goes to the tray as it is minimized, but ChairPlay shows no icon of its own; `POST window` with `main` brings them back. Renew the lease at least every 2 s: once it runs out, ChairPlay's own icon is back within a second. `"held": false` ends it at once. `client`, 1 to 80 characters, names the calling app |
 | `POST screenshot` | `{}` | Saves a screenshot of each screen in the `screenshots` folder |
 
 ### Controls
@@ -692,7 +693,7 @@ The settings page's own requests are listed for completeness; their bodies may c
 
 ## Starting ChairPlay minimized
 
-ChairPlay's main window first shows the way its starter asks in the process' start-up information. An app that starts `ChairPlay.exe` minimized passes `STARTF_USESHOWWINDOW` with `SW_SHOWMINNOACTIVE` in `STARTUPINFOW` to `CreateProcessW` (or `SW_SHOWMINNOACTIVE` as `nShowCmd` to `ShellExecuteW`). From cmd, `start /min "" ChairPlay.exe` does the same, and so does **Run: Minimized** in a shortcut's properties. Pass no arguments: they replace ChairPlay's own. The AltScreen and the controls window show as usual. With **Minimize to the system tray** on (`window.tray`), ChairPlay starts in the system tray, off the taskbar, the AltScreen and the controls window with it. A main window last closed maximized opens maximized.
+ChairPlay's main window first shows the way its starter asks in the process' start-up information. An app that starts `ChairPlay.exe` minimized passes `STARTF_USESHOWWINDOW` with `SW_SHOWMINNOACTIVE` in `STARTUPINFOW` to `CreateProcessW` (or `SW_SHOWMINNOACTIVE` as `nShowCmd` to `ShellExecuteW`). From cmd, `start /min "" ChairPlay.exe` does the same, and so does **Run: Minimized** in a shortcut's properties. Pass no arguments: they replace ChairPlay's own. The AltScreen and the controls window show as usual. With **Minimize to the system tray** on (`window.tray`), the main window starts in the system tray, off the taskbar. A main window last closed maximized opens maximized.
 
 ## Compatibility
 
