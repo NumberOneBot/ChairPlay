@@ -1,11 +1,11 @@
-/* The controls window: its frame, keys, key labels, and the zoom and mode groups */
+/* The controls window: its frame, keys, and key labels */
 
 /*
- * The controls window (ControlsScreen), 518x212 and not resizable, after the desktop mockups: the knob a puck with a
- * knurled bezel, keys lit from above and lifted off the window, the AltScreen's modes sunk into a track. Labels and
- * the keys bound to them are in the settings' Reddit Sans.
+ * The controls window (ControlsScreen), not resizable, its size computed from these numbers in AppWindows.kt, after
+ * the desktop mockups: the knob a puck with a knurled bezel, keys lit from above and lifted off the window.
  */
 .controls-screen {
+  /* The AltScreen's font set in every skin: Fluent's Segoe never applies here (owner, 2026-12-19) */
   --ui: 'Reddit Sans', 'Segoe UI Variable Text', 'Segoe UI', sans-serif;
   /* The greys are the tint's, as the settings' are (tints.css) */
   --accent-tint: color-mix(in srgb, var(--accent) 16%, transparent);
@@ -63,10 +63,10 @@
 }
 
 /*
- * Not on a pressed key: the pointer is over it while it is held, and the press must show. Not on the knob's parts
- * either, which have hovers of their own: a wing's button is the square its mask cuts the wing from.
+ * The rows' keys only: the knob's parts have hovers of their own (a wing's button is the square its mask cuts the wing
+ * from). Not on a pressed key: the pointer is over it while it is held, and the press must show.
  */
-.controls-screen .key:is(:hover, .key-held):not(:disabled):not(.down):not([aria-pressed='true']):not(.tilt):not(.wing):not(.select) {
+.controls-screen .key-rows .key:is(:hover, .key-held):not(:disabled):not(.down):not([aria-pressed='true']) {
   border-color: rgb(from var(--edge) calc(r + 2) calc(g + 2) calc(b + 3));
   background: linear-gradient(
     180deg in srgb,

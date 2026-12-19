@@ -14,7 +14,12 @@ import io.github.numberonebot.chairplay.config.titleBarLook
 import io.github.numberonebot.chairplay.media.VideoWindow
 import java.nio.file.Path
 
-// A row of keys (46 px) and its gap taller for the screen keys (owner, 2026-12-19)
+/*
+ * The controls page's size, from its CSS (controls-screen.css, controls-knob.css). Wide: 3 keys of 61 px, 2 gaps of 6,
+ * and 6 at each side, 207. High: the knob's row of 202, a gap of 1, n rows of keys with n - 1 gaps of 6, and 6 at the
+ * bottom, 203 + n (row + 6): 464 for 5 rows of 46.2 px. A row of keys and its gap taller for the screen keys (owner,
+ * 2026-12-19).
+ */
 private val CONTROLS_SIZE = WindowSize(207, 464)
 
 /**
