@@ -22,28 +22,6 @@ import java.io.Closeable
 import java.nio.file.Path
 
 /**
- * What the GPS page and its experiments ask of the app through the API: see [UiApi.driveMode], [UiApi.gpsDrive] and
- * [UiApi.screenshot].
- */
-interface UiDriving {
-    fun driveMode(on: Boolean): Boolean
-
-    fun gpsDrive(throttle: Double, brake: Double, steer: Double): Boolean
-
-    fun screenshot(): Boolean
-}
-
-/** What the start screen hears of the phone's sessions: one going active, one ending, and the car button. */
-interface UiSessions {
-    fun sessionActive()
-
-    fun sessionEnded()
-
-    /** The settings screen covers the phone's. */
-    fun carButton()
-}
-
-/**
  * The start and settings screens as the app runs them: the state machine, the settings file, the HTTP bridge on
  * 127.0.0.1, and the page in the main window ([view]), or in the default browser without WebView2. [wake] makes
  * the window's loop lay the page out again after a change; [actions] connect and reconnect.
