@@ -54,6 +54,7 @@ internal class FakeUiApi : UiApi {
         return name != "Up" || everything
     }
     override fun keyboardFocus(client: String, focused: Boolean) { calls += "keyboard focus $client $focused" }
+    override fun trayHost(client: String, held: Boolean) { calls += "tray host $client $held" }
     override fun altscreenContent(content: String): Boolean {
         calls += "altscreen $content"
         return content == "hud"

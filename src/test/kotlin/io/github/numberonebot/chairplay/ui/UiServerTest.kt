@@ -70,6 +70,14 @@ class UiServerTest {
         assertEquals(listOf("keyboard focus page true", "keyboard focus page false"), api.calls)
     }
 
+    // Owner 2026-12-19: ChairPlay Bridge keeps the tray for ChairPlay while it renews this lease.
+    @Test fun `tray host leases are validated and forwarded`() {
+        assertEquals(200, post("/api/tray-host", """{"client":"ChairPlay Bridge","held":true}""").statusCode())
+        assertEquals(400, post("/api/tray-host", """{"client":"","held":true}""").statusCode())
+        assertEquals(400, post("/api/tray-host", """{"client":"ChairPlay Bridge"}""").statusCode())
+        assertEquals(listOf("tray host ChairPlay Bridge true"), api.calls)
+    }
+
     @Test
     fun `the volume is set from the page`() {
         assertEquals(200, post("/api/volume", """{"level":37}""").statusCode())

@@ -32,3 +32,11 @@ internal fun altscreenFrameSize(values: Map<String, String>): Pair<Int, Int> {
     fun size(key: String, default: Int) = values[key]?.trim()?.toIntOrNull() ?: default
     return size("altscreen.width", DesktopConfig.DEFAULT_ALTSCREEN_WIDTH) to size("altscreen.height", DesktopConfig.DEFAULT_ALTSCREEN_HEIGHT)
 }
+
+/** Shows the AltScreen safe area that the settings saved ([values]) give for [view]; false when there is none. */
+internal fun UiSafeAreaFrame.showSaved(values: Map<String, String>, view: String?): Boolean {
+    val insets = altscreenFrameInsets(values, view) ?: return false
+    val (width, height) = altscreenFrameSize(values)
+    show(insets.top, insets.bottom, insets.left, insets.right, width, height)
+    return true
+}

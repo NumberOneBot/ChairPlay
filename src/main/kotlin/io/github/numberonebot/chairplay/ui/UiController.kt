@@ -142,14 +142,7 @@ class UiController(
     }
 
     /** The insets as saved, so the frame previews them before a restart puts them in force; blank is none. */
-    override fun showAltscreenFrame(view: String?): Boolean {
-        val frame = altscreenFrame ?: return false
-        val values = settingsApi.values
-        val insets = altscreenFrameInsets(values, view) ?: return false
-        val (width, height) = altscreenFrameSize(values)
-        frame.show(insets.top, insets.bottom, insets.left, insets.right, width, height)
-        return true
-    }
+    override fun showAltscreenFrame(view: String?): Boolean = altscreenFrame?.showSaved(settingsApi.values, view) ?: false
 
     override fun forget(): Boolean {
         val store = setupStore ?: return false
@@ -193,6 +186,7 @@ class UiController(
 
     override fun control(action: String, down: Boolean): Boolean = controls?.control(action, down) ?: false
     override fun keyboardFocus(client: String, focused: Boolean) { controls?.keyboardFocus(client, focused) }
+    override fun trayHost(client: String, held: Boolean) { controls?.trayHost(client, held) }
     override fun key(name: String, phase: String, everything: Boolean): Boolean =
         controls?.key(name, phase, everything) ?: false
 

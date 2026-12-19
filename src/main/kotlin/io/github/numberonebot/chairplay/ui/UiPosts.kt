@@ -67,6 +67,12 @@ internal fun postRoute(api: UiApi, route: String, body: Map<*, *>): Pair<Int, Ma
             if (client == null || client.length !in 1..80 || focused == null) json(400, mapOf("error" to "invalid focus lease"))
             else { api.keyboardFocus(client, focused); json(200, mapOf("ok" to true)) }
         }
+        "tray-host" -> {
+            val client = body["client"] as? String
+            val held = body["held"] as? Boolean
+            if (client == null || client.length !in 1..80 || held == null) json(400, mapOf("error" to "invalid tray lease"))
+            else { api.trayHost(client, held); json(200, mapOf("ok" to true)) }
+        }
         "key" -> {
             val name = body["name"] as? String
             val phase = body["phase"] as? String

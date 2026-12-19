@@ -253,6 +253,7 @@ internal class AppControls(
     /** What the settings screen's pages and the controls window's buttons do. */
     val page = object : UiControls {
         override fun keyboardFocus(client: String, focused: Boolean) = global.focus(client, focused)
+        override fun trayHost(client: String, held: Boolean) = AppTray.host(client, held)
         override fun key(name: String, phase: String, everything: Boolean): Boolean {
             if (ControlsConfig.parseBinding(name)?.let { global.owns(it.key) } == true) return true
             val control = pageKeys.key(name, phase, everything) ?: return false
