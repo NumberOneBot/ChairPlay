@@ -49,6 +49,14 @@ const starting: GpsOutput = {
   operation: { ...outputs.stoppingUsb.operation!, kind: 'enable' },
 }
 
+/** The Input page with the wheel's Car screen button, for the profile scenes. */
+const wheelInput: Scene = {
+  output: outputs.carplayOff,
+  section: 'Input',
+  inputs: { 'key.car.screen': ['Joy 030000006d04000072c2000000000000 Button 5'] },
+  devices: { '030000006d04000072c2000000000000': 'Logitech G29 Driving Force Racing Wheel' },
+}
+
 /** The states the mock draws, and the few the owner added (reconnect needed, no position, Apple Devices closed, locked). */
 export const SCENES: Record<string, Scene> = {
   carplay: { output: outputs.carplayOn },
@@ -91,18 +99,9 @@ export const SCENES: Record<string, Scene> = {
     devices: { '030000006d04000072c2000000000000': 'Logitech G29 Driving Force Racing Wheel' },
   },
   // A profile of one's own for the wheel, and the same held by another app through its telemetry (the site's guide).
-  'input-profile': {
-    output: outputs.carplayOff,
-    section: 'Input',
-    inputs: { 'key.car.screen': ['Joy 030000006d04000072c2000000000000 Button 5'] },
-    devices: { '030000006d04000072c2000000000000': 'Logitech G29 Driving Force Racing Wheel' },
-    profile: { profiles: ['Default', 'Desk', 'Wheel'], profile: 'Wheel' },
-  },
+  'input-profile': { ...wheelInput, profile: { profiles: ['Default', 'Desk', 'Wheel'], profile: 'Wheel' } },
   'input-held': {
-    output: outputs.carplayOff,
-    section: 'Input',
-    inputs: { 'key.car.screen': ['Joy 030000006d04000072c2000000000000 Button 5'] },
-    devices: { '030000006d04000072c2000000000000': 'Logitech G29 Driving Force Racing Wheel' },
+    ...wheelInput,
     profile: { profiles: ['Default', 'Desk', 'Wheel'], profile: 'Wheel', held: true },
     // The app turns Global controllers on while another app holds a profile (GlobalShortcuts.tsx reads its state).
     state: { controls: { ...appState().controls!, globalJoysticks: true } },

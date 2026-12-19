@@ -2,6 +2,7 @@
 
 /* Key bindings: keycaps in a row per action; + shows on the hovered row only */
 .shell .keys-row {
+  position: relative;
   min-height: 32px;
 }
 
@@ -32,6 +33,7 @@
    (owner, 2026-12-11) */
 .shell .kbd {
   display: inline-flex;
+  position: relative;
   align-items: center;
   height: 22px;
   padding: 0 6px;
@@ -51,10 +53,6 @@
 }
 
 /* The x that removes a chip: over its top-right corner, so the chip does not grow */
-.shell .kbd {
-  position: relative;
-}
-
 .shell .kbd-x {
   display: none;
   position: absolute;
@@ -235,10 +233,6 @@
 /* A changed action's way back to its defaults: an arrow round at the row's left end, over the label column's empty
    left (the labels stand right), on the hovered row only, on a ground of its own (owner, 2026-12-01), taking no room
    from the keys */
-.shell .keys-row {
-  position: relative;
-}
-
 .shell .reset {
   position: absolute;
   top: 50%;
