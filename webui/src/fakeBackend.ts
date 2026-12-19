@@ -2,7 +2,6 @@
 import type {
   AltscreenContent,
   Backend,
-  ControlsData,
   DemoKind,
   FolderSizes,
   KeyPhase,
@@ -16,9 +15,10 @@ import type {
 } from './api'
 import type { TrackAction } from './gps/trackApi'
 import type { CommandOutcome, GpsMethod, SetupAction, SetupIntent, SetupStep } from './gpsApi'
-import { controlsData, settingsData } from './testing'
+import { FakeInputBackend } from './fakeInputBackend'
+import { settingsData } from './testing'
 
-export class FakeBackend implements Backend {
+export class FakeBackend extends FakeInputBackend implements Backend {
   updateChecks = 0
   async checkUpdates(): Promise<boolean> { this.updateChecks++; return true }
   saved: Record<string, string>[] = []
@@ -231,63 +231,5 @@ export class FakeBackend implements Backend {
   async openInBrowser(url?: string) {
     if (url !== undefined) this.browserOpened.push(url)
     return true
-  }
-
-  bindings: ControlsData | null = controlsData()
-  controlsSaved: Record<string, string>[] = []
-  nextControlsOutcome: SaveOutcome | null = null
-
-  async keyBindings() {
-    return this.bindings && structuredClone(this.bindings)
-  }
-
-  /** Waiting captureInput calls; a test resolves one with `captured('Pad A')`, or null as a cancel or timeout does. */
-  private captures: ((name: string | null) => void)[] = []
-  /** How many captureInput calls the page has made. */
-  captureRequests = 0
-  async captureInput(): Promise<string | null> {
-    this.captureRequests++
-    return new Promise((resolve) => this.captures.push(resolve))
-  }
-  /** While set, cancelCapture stays pending until releaseCancels: the app serves requests on a thread pool. */
-  holdCancels = false
-  private releases: (() => void)[] = []
-  async cancelCapture() {
-    if (this.holdCancels) await new Promise<void>((resolve) => this.releases.push(resolve))
-    this.captured(null)
-  }
-  releaseCancels() {
-    this.releases.splice(0).forEach((release) => release())
-  }
-  captured(name: string | null) {
-    this.captures.splice(0).forEach((resolve) => resolve(name))
-  }
-
-  /** Saves as the app does: a key taken from another action leaves it. */
-  async saveKeyBindings(changes: Record<string, string>): Promise<SaveOutcome> {
-    this.controlsSaved.push(changes)
-    const outcome = this.nextControlsOutcome
-    this.nextControlsOutcome = null
-    if (outcome) return outcome
-    const data = this.bindings!
-    const applies: Record<string, 'now'> = {}
-    for (const [key, value] of Object.entries(changes)) {
-      applies[key] = 'now'
-      if (!data.actions[key]) {
-        data.settings[key] = value
-        continue
-      }
-      const keys = value
-        .split(',')
-        .map((name) => name.trim())
-        .filter(Boolean)
-      data.actions[key].keys = keys
-      for (const [other, action] of Object.entries(data.actions)) {
-        if (other === key || !action.keys.some((name) => keys.includes(name))) continue
-        action.keys = action.keys.filter((name) => !keys.includes(name))
-        applies[other] = 'now'
-      }
-    }
-    return { ok: true, applies }
   }
 }
