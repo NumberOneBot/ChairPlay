@@ -9,56 +9,59 @@ class TrayWindowsTest {
     private val shown = mutableSetOf("main", "alt")
     private val tray = TrayWindows("main", listOf("alt"), { it in shown }) { window, on -> moves += if (on) "$window in" else "$window out" }
 
+    // Each window minimizes on its own (owner, 2026-12-19).
     @Test
-    fun `minimizing the main window takes every shown window into the tray`() {
+    fun `a minimized window goes into the tray alone`() {
         tray.enabled = true
 
-        tray.minimized()
+        tray.minimized("alt")
+        tray.minimized("main")
 
-        assertEquals(listOf("main in", "alt in"), moves)
-    }
-
-    @Test
-    fun `a window closed by its close button stays where it is`() {
-        tray.enabled = true
-        shown -= "alt"
-
-        tray.minimized()
-
-        assertEquals(listOf("main in"), moves)
+        assertEquals(listOf("alt in", "main in"), moves)
     }
 
     // Hiding a window minimizes it first, and its minimize is heard once more: it moves once.
     @Test
     fun `a window already in the tray is not moved again`() {
         tray.enabled = true
-        tray.minimized()
+        tray.minimized("main")
 
-        tray.minimized()
+        tray.minimized("main")
 
-        assertEquals(listOf("main in", "alt in"), moves)
+        assertEquals(listOf("main in"), moves)
     }
 
     @Test
-    fun `a click brings back what is in the tray, and the next takes the windows there again`() {
+    fun `a click brings back what is in the tray, and the next takes every shown window there`() {
         tray.enabled = true
-        tray.minimized()
+        tray.minimized("alt")
 
         tray.clicked()
         tray.clicked()
 
-        assertEquals(listOf("main in", "alt in", "alt out", "main out", "main in", "alt in"), moves)
+        assertEquals(listOf("alt in", "alt out", "main in", "alt in"), moves)
+    }
+
+    @Test
+    fun `a click leaves a window closed by its close button where it is`() {
+        tray.enabled = true
+        shown -= "alt"
+
+        tray.clicked()
+
+        assertEquals(listOf("main in"), moves)
     }
 
     // A call or the AltScreen's trigger can bring a window back without the tray: minimized again, it goes there again.
     @Test
     fun `a window restored another way leaves the tray`() {
         tray.enabled = true
-        tray.minimized()
+        tray.minimized("main")
+        tray.minimized("alt")
         tray.restored("main")
         moves.clear()
 
-        tray.minimized()
+        tray.minimized("main")
         tray.clicked()
 
         assertEquals(listOf("main in", "alt out", "main out"), moves)
@@ -66,7 +69,7 @@ class TrayWindowsTest {
 
     @Test
     fun `off, nothing goes into the tray`() {
-        tray.minimized()
+        tray.minimized("main")
         tray.clicked()
 
         assertEquals(emptyList<String>(), moves)
@@ -76,7 +79,8 @@ class TrayWindowsTest {
     @Test
     fun `turning it off brings back what is in the tray`() {
         tray.enabled = true
-        tray.minimized()
+        tray.minimized("main")
+        tray.minimized("alt")
 
         tray.enabled = false
 
@@ -87,7 +91,8 @@ class TrayWindowsTest {
     @Test
     fun `restore brings back what waits, the main window last`() {
         tray.enabled = true
-        tray.minimized()
+        tray.minimized("main")
+        tray.minimized("alt")
 
         tray.restore()
 

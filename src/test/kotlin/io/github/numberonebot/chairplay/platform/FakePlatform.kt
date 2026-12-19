@@ -88,8 +88,8 @@ internal class FakeWindowHooks(var closedByUser: Boolean = false) : WindowHooks 
 
     override fun nativeHandle(window: Long): Long = window
 
-    override fun paintTitleBar(window: Long, dialog: Boolean) {
-        calls += "paintTitleBar($window, $dialog)"
+    override fun paintTitleBar(window: Long) {
+        calls += "paintTitleBar($window)"
     }
 
     override fun titleBarLook(window: Long, look: TitleBarLook) {

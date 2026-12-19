@@ -41,7 +41,7 @@ export function WindowSettings({ settings, notifications, messages }: {
       <Row label="AltScreen">{toggle('altscreen.always.on.top', 'Always on top', 'app-altscreen-on-top')}</Row>
       <Row label="Controls">{toggle('controls.always.on.top', 'Always on top', 'app-controls-on-top')}</Row>
       <Row label="CarPlay">{toggle('window.always.on.top', 'Always on top', 'app-carplay-on-top')}</Row>
-      <Row title="Keep ChairPlay's icon in the system tray. Minimizing the CarPlay window takes it there, off the taskbar, with the other windows. Click the icon to show or hide them.">
+      <Row title="Keep ChairPlay's icon in the system tray. Each window minimized goes there alone, off the taskbar. Click the icon to show or hide the windows.">
         {toggle('window.tray', 'Minimize to the system tray', 'app-tray')}
       </Row>
       {/* Under the tray's switch (owner, 2026-12-06) */}

@@ -169,8 +169,8 @@ private val SETTING_BLOCKS = listOf(
         "window.front.on.notification" to "false",
     ),
     SettingBlock(
-        "'true' keeps ChairPlay's icon in the system tray: minimizing the CarPlay window takes it there, off\n" +
-            "the taskbar, with the other windows. A click on the icon shows them or hides them again.\n" +
+        "'true' keeps ChairPlay's icon in the system tray: each window minimized goes there alone, off the\n" +
+            "taskbar. A click on the icon shows them or hides them again.\n" +
             "Changes apply immediately.",
         "window.tray" to "false",
     ),

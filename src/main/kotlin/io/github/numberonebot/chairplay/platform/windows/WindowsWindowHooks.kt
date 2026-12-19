@@ -14,7 +14,7 @@ import org.lwjgl.glfw.GLFWNativeWin32.glfwGetWin32Window
 internal class WindowsWindowHooks : WindowHooks {
     override fun nativeHandle(window: Long): Long = glfwGetWin32Window(window)
 
-    override fun paintTitleBar(window: Long, dialog: Boolean) = TitleBar.paint(nativeHandle(window), dialog)
+    override fun paintTitleBar(window: Long) = TitleBar.paint(nativeHandle(window))
 
     override fun titleBarLook(window: Long, look: TitleBarLook) = TitleBar.look(nativeHandle(window), look)
 

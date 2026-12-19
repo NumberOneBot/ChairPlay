@@ -28,10 +28,9 @@ internal class AppTray(private val main: VideoWindow, others: List<VideoWindow>)
     var menu: List<MenuItem> = emptyList()
 
     init {
-        main.commands.onMinimized = { minimized -> if (minimized) windows.minimized() else windows.restored(main) }
-        // The AltScreen or the controls minimized alone goes to the taskbar: only its return (a call, its trigger)
-        // matters here.
-        others.forEach { other -> other.commands.onMinimized = { minimized -> if (!minimized) windows.restored(other) } }
+        (listOf(main) + others).forEach { window ->
+            window.commands.onMinimized = { minimized -> if (minimized) windows.minimized(window) else windows.restored(window) }
+        }
         // A host's lease that ran out brings the icon back within a second (owner, 2026-12-19)
         Timer("tray host", true).schedule(object : TimerTask() { override fun run() = sync() }, 1_000, 1_000)
     }
