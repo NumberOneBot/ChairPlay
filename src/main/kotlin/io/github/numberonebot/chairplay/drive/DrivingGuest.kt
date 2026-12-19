@@ -1,8 +1,10 @@
 package io.github.numberonebot.chairplay.drive
 
 /**
- * The car while a game drives it with the GPS off, for the gauges only: where it was is kept ([begin]) and put back
- * ([giveBack]) as the game leaves, and [active] holds back saving the game's place as the user's start.
+ * Lends the car to a game while the GPS is off, for the gauges only, then puts it back.
+ *
+ * [begin] keeps where the car was and [giveBack] restores it when the game leaves.
+ * While [active], the game's place is never saved as the user's start.
  */
 internal class DrivingGuest(private val drive: Drive) {
     @Volatile private var before: DriveSnapshot? = null
@@ -11,7 +13,7 @@ internal class DrivingGuest(private val drive: Drive) {
 
     fun begin() { if (before == null) before = drive.snapshot() }
 
-    /** A start found while a game drives: the car goes back to it, not to where it stood unplaced. */
+    /** A start found while a game drives: the car goes back there, not to where it stood unplaced. */
     fun rebase() { if (before != null) before = drive.snapshot() }
 
     fun giveBack() {
@@ -21,6 +23,6 @@ internal class DrivingGuest(private val drive: Drive) {
         drive.place(was.position, was.car.headingDegrees)
     }
 
-    /** The GPS turned on, the game drives as it does on: its place is the car's. */
+    /** With the GPS on, the game's place becomes the car's for good. */
     fun end() { before = null }
 }

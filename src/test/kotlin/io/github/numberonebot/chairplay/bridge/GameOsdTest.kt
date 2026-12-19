@@ -7,8 +7,8 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-// The game screens' look (owner, 2026-12-12): the brightness always, and a pill for 2 s after a volume or brightness
-// step, at 480 lines 220 x 46, 16 from the top, centred, scaled by the picture's height; off, no pill.
+// The game screens' look: the brightness always, and a pill for 2 s after a volume or brightness step.
+// At 480 lines the pill is 220 x 46, 16 from the top, centred, and scales with the picture's height.
 class GameOsdTest {
     private val looks = mutableListOf<Pair<Int, GamePill?>>()
     private val hides = mutableListOf<() -> Unit>()
@@ -48,7 +48,6 @@ class GameOsdTest {
         assertEquals(80, looks.last().first)
     }
 
-    // Owner 2026-12-12: the volume stepped down to nothing kept the speaker's icon.
     @Test
     fun `the volume at nothing shows as muted`() {
         osd.volume(40, muted = true)
@@ -57,7 +56,7 @@ class GameOsdTest {
         assertEquals(muted, looks.last().second!!.bgra)
     }
 
-    // Owner 2026-12-12: a MacBook's notch, at 480 lines 220 x 40 on the top edge, its fillets 12 into the edge each side.
+    // A MacBook's notch: at 480 lines 220 x 40 on the top edge, its fillets 12 into the edge each side.
     @Test
     fun `the notch sits on the top edge, flaring into it`() {
         style = PillPainter.Style.NOTCH
@@ -67,11 +66,11 @@ class GameOsdTest {
         fun alpha(x: Int, y: Int) = notch.bgra.get((y * notch.width + x) * 4 + 3).toInt() and 255
         assertEquals(255, alpha(5, 0))  // the flare along the edge, a cusp at its very end
         assertEquals(0, alpha(0, 20))  // beside the body, under the flare
-        // The body's bottom: drawn at 1280 lines its 40 are 106.67, so its last row here is a soft edge, the one above solid.
+        // The body's bottom: its 40 lines are 106.67 at 1280, so its last row here is a soft edge, the one above solid.
         assertEquals(255, alpha(122, 38))
     }
 
-    // Owner 2026-12-12: at the minimum the brightness bar is empty, not half full.
+    // At the minimum the brightness bar is empty, not half full.
     @Test
     fun `the brightness bar runs from the minimum to full`() {
         fun barStart() = looks.last().second!!.let { it.bgra.get((23 * it.width + 53) * 4).toInt() and 255 }
@@ -83,7 +82,7 @@ class GameOsdTest {
         assertEquals(255, barStart())
     }
 
-    // Owner 2026-12-13: Binaural 3D switched shows its name and a switch, on or off, in the volume's pill, for 2 s.
+    // Switching Binaural 3D shows its name and a switch, on or off, in the volume's pill, for 2 s.
     @Test
     fun `Binaural 3D switched shows its own pill, on or off`() {
         osd.head(true)

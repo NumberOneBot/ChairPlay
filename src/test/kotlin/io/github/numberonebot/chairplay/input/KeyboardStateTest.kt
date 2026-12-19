@@ -12,9 +12,9 @@ import org.lwjgl.glfw.GLFW.GLFW_PRESS
 class KeyboardStateTest {
     private val usageA = 4
 
-    // Windows may keep a modifier's release from the window, as switching the layout with Alt+Shift does. The next
-    // key's own modifier state, which GLFW reads from Windows, says the modifier is up: it must not reach the iPhone as
-    // held, where Alt is Option and every letter came out as a symbol (÷, ©, ≠).
+    // Windows may swallow a modifier's release, as switching the layout with Alt+Shift does.
+    // The next key's modifier state says it is up, so it must not reach the iPhone as held.
+    // There Alt is Option, and every letter would come out as a symbol (÷, ©, ≠).
     @Test
     fun `a modifier whose release never came is let go at the next key`() {
         val state = KeyboardState()

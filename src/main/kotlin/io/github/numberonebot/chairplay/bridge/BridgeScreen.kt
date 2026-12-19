@@ -1,25 +1,26 @@
 package io.github.numberonebot.chairplay.bridge
 
 /**
- * Whose screen a game's car display shows, decided as a car's head unit decides it (owner, 2026-11-24): CarPlay's
- * until a car button (CarPlay's, Back on CarPlay's home screen, or the game's, [carButton]) gives it to the car;
- * CarPlay's again for as long as Siri or a call lasts ([voice]), as CarPlay borrows a car's screen; and CarPlay's for
- * good from the game's CarPlay button ([carPlay]). Each change goes to [publish], [CARPLAY] or [CAR]. Nothing goes to the iPhone, which keeps
- * sending its picture throughout.
+ * Decides what a game's car display shows, CarPlay or the car's own screen, as a real head unit does.
+ *
+ * It starts on CarPlay.
+ *  - [carButton] (CarPlay's car button, Back on CarPlay's home, or the game's): the car's screen;
+ *  - [voice] (Siri or a call): CarPlay while it lasts, as CarPlay borrows a car's screen;
+ *  - [carPlay] (the game's CarPlay button): CarPlay.
+ * Each change goes to [publish] as [CARPLAY] or [CAR]. The iPhone is not told and keeps sending its picture.
  */
 class BridgeScreen(private val publish: (Int) -> Unit) {
     private var car = false
     private var voice = false
     private var shown = CARPLAY
 
-    /** Whether the car's own screen shows now, not CarPlay. */
     val carShown: Boolean @Synchronized get() = shown == CAR
 
     @Synchronized fun carButton() = update { car = true }
 
     @Synchronized fun carPlay() = update { car = false }
 
-    /** The car-screen key: the player's choice flips, shown once Siri or a call ends if one lasts. */
+    /** The car-screen key flips the player's choice; during Siri or a call it shows once they end. */
     @Synchronized fun toggle() = update { car = !car }
 
     @Synchronized fun voice(active: Boolean) = update { voice = active }

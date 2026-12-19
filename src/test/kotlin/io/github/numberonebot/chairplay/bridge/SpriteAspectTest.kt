@@ -5,8 +5,8 @@ import org.junit.Test
 import java.nio.ByteOrder
 
 /**
- * The game screens' overlays where the pixels are not square on the cab (owner 2026-12-16: the DAF's 13 % taller, the
- * 3D audio pill showed squeezed): drawn wider by the pixels' height over their width, as high as on square ones.
+ * The game screens' overlays where the pixels are not square on the cab, such as the DAF's, 13 % taller.
+ * They are drawn wider by the pixels' height over their width, and as high as on square ones.
  */
 class SpriteAspectTest {
     @Test

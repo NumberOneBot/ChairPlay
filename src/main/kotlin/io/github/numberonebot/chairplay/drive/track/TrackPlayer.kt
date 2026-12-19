@@ -15,7 +15,7 @@ class TrackPlayer(val recording: TrackRecording, private val nanoTime: () -> Lon
 
     val time: Double @Synchronized get() = currentTime
 
-    /** The pace of the recording's time, ×1 as recorded; the time run so far keeps the pace it ran at. */
+    /** Playback pace, 1 as recorded; a change applies from now, not to time already played. */
     var speed: Double = 1.0
         @Synchronized get
         @Synchronized set(value) {
@@ -51,7 +51,7 @@ class TrackPlayer(val recording: TrackRecording, private val nanoTime: () -> Lon
         currentTime = 0.0
     }
 
-    /** Moves the time [by] seconds, back when negative, within the recording; the phase stays as it is. */
+    /** Moves the time [by] seconds within the recording, keeping the phase. */
     @Synchronized
     fun seek(by: Double) {
         advance()

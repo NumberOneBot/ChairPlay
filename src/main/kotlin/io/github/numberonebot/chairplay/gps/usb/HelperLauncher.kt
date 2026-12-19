@@ -8,7 +8,7 @@ import java.util.concurrent.TimeUnit
 /** The helper's two kinds of process: one control helper for discovery and setup, one per simulation session. */
 enum class HelperRole(val key: String) { CONTROL("control"), SESSION("session") }
 
-/** A started helper's pipes, and the means to end that process (and only it). */
+/** A started helper's pipes, and a way to end that process and only it. */
 interface HelperPipes {
     /** The helper's stdout: protocol lines only. */
     val input: InputStream
@@ -28,16 +28,17 @@ interface HelperPipes {
     fun kill()
 }
 
-/** Starts a helper; throws IOException when it cannot. Injectable, so the tests play the helper in memory. */
+/** Starts a helper, or throws IOException; tests pass one that plays the helper in memory. */
 fun interface HelperLauncher {
     fun launch(role: HelperRole): HelperPipes
 }
 
 /**
- * Starts the helper as a process: [command] and then `--role`, plus `--store` for the control role. The packaged app
- * runs the frozen helper from its image ([packaged]); a development run runs the package with the Python that has
- * the pinned pymobiledevice3 ([module], tools/usb-gps/.venv). The store is the app's data folder's
- * cache/developer-tools (DeveloperToolsStore.root), passed explicitly, never computed by the helper.
+ * Starts the helper as a process: [command], then `--role`, plus `--store` for the control role.
+ *
+ * The packaged app runs the frozen helper from its image ([packaged]).
+ * A development run uses the Python with the pinned pymobiledevice3 ([module], tools/usb-gps/.venv).
+ * The app passes the store folder (DeveloperToolsStore.root); the helper never works it out itself.
  */
 class ProcessHelperLauncher(
     private val command: List<String>,
@@ -59,7 +60,7 @@ class ProcessHelperLauncher(
     }
 
     companion object {
-        /** The frozen helper in the app image (PyInstaller --onedir, D7): one process, no Python needed. */
+        /** The frozen helper in the app image (PyInstaller --onedir): one process, no Python needed. */
         fun packaged(executable: Path, store: Path) =
             ProcessHelperLauncher(listOf(executable.toString()), store, executable.parent)
 
@@ -79,7 +80,7 @@ private class ProcessPipes(private val process: Process) : HelperPipes {
     override fun waitFor(millis: Long) = process.waitFor(millis, TimeUnit.MILLISECONDS)
 
     override fun kill() {
-        // A venv's python is a launcher that runs the real interpreter as its child: end the child too.
+        // A venv's python is a launcher that runs the real interpreter as its child, so end the child too.
         process.descendants().forEach { it.destroyForcibly() }
         process.destroyForcibly()
     }

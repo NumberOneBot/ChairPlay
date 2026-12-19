@@ -3,7 +3,7 @@ package io.github.numberonebot.chairplay.bridge
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** Whose screen a game's car display shows, as a car's head unit decides it (owner, 2026-11-24). */
+/** What a game's car display shows, decided as a car's head unit decides it. */
 class BridgeScreenTest {
     private val published = mutableListOf<Int>()
     private val screen = BridgeScreen { published += it }

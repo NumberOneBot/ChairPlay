@@ -2,12 +2,13 @@ package io.github.numberonebot.chairplay.drive
 
 import kotlin.math.min
 
-/** What the car is doing at one moment: for the gauges, the GPS page, and the position sent to the phone. */
+/** The car at one moment, for the gauges, the GPS page and the iPhone's location. */
 data class DriveSnapshot(val position: GeoPoint, val car: CarState, val input: CarInput)
 
 /**
- * The spoofed car: a [CarModel] placed on the earth. The window loop calls [advance] on each pass while driving and
- * sets [input] from the gamepad or the keys; the phone's location reads [snapshot] for its sentences.
+ * A [CarModel] placed on the earth; thread-safe.
+ *
+ * The window loop sets [input] and calls [advance] each pass. The iPhone's location reads [snapshot].
  */
 class Drive(
     spec: CarSpec,
@@ -18,19 +19,18 @@ class Drive(
     var spec: CarSpec = spec
         private set
     private val lock = Any()
-    // It starts parked, its engine off until the throttle.
     private var car = CarModel(spec, CarState(headingDegrees = headingDegrees, parked = true))
     private var position = start
     private var lastNanos: Long? = null
 
-    /** The pedals and the wheel as the controls hold them now. */
     @Volatile var input = CarInput()
 
     val moving: Boolean get() = synchronized(lock) { car.state.speed != 0.0 }
 
     /**
-     * Moves the car on by the time since the last call, in steps of at most [STEP_SECONDS]. A longer pause (the window
-     * dragged, the app stalled) counts as [MAX_GAP_SECONDS], so the car never jumps down the road.
+     * Moves the car by the time since the last call, in steps of at most [STEP_SECONDS].
+     *
+     * A longer pause (window dragged, app stalled) counts as [MAX_GAP_SECONDS], so the car never jumps down the road.
      */
     fun advance(): Unit = synchronized(lock) {
         val now = nanoTime()
@@ -49,25 +49,26 @@ class Drive(
 
     fun snapshot(): DriveSnapshot = synchronized(lock) { DriveSnapshot(position, car.state, input) }
 
-    /** Puts the car at [start] facing [headingDegrees], parked: a new start from the settings. */
+    /** Puts the car at [start], parked: a new start from the settings. */
     fun place(start: GeoPoint, headingDegrees: Double): Unit = synchronized(lock) {
         car = CarModel(spec, CarState(headingDegrees = headingDegrees, parked = true))
         position = start
     }
 
-    /** Turns the car where it is to face [headingDegrees], as fast as it goes: a heading typed on the GPS page. */
+    /** Turns the car where it is, keeping its speed: a heading typed on the GPS page. */
     fun turn(headingDegrees: Double): Unit = synchronized(lock) {
         car = CarModel(spec, car.state.copy(headingDegrees = headingDegrees))
     }
 
-    /** Stops and parks the car where it is, facing as it does: the GPS turned off mid-drive. */
+    /** Stops and parks the car where it is. */
     fun stop(): Unit = synchronized(lock) {
         car = CarModel(spec, CarState(headingDegrees = car.state.headingDegrees, parked = true))
     }
 
     /**
-     * Follows telemetry for position, heading, speed (m/s, negative backing up), and gear. A recording can ask to
-     * [preserveRpm] for a supplied reading below idle.
+     * Puts telemetry's position, heading, speed (m/s, negative backing up) and gear on the car.
+     *
+     * [preserveRpm] keeps a recorded rpm below idle as it is.
      */
     fun follow(
         position: GeoPoint, headingDegrees: Double, speed: Double, rpm: Double?, gear: Int?, input: CarInput = CarInput(),
@@ -82,7 +83,7 @@ class Drive(
         lastNanos = nanoTime()
     }
 
-    /** Makes the car [spec] where it is and as fast as it goes: a new power or mass from the settings. */
+    /** Rebuilds the car from [spec] where it is, keeping its speed: a new power or mass from the settings. */
     fun respec(spec: CarSpec): Unit = synchronized(lock) {
         this.spec = spec
         car = CarModel(spec, car.state)

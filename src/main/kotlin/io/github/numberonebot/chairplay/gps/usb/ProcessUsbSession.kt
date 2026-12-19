@@ -10,16 +10,20 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 
 /**
- * One simulation session in a session helper of its own. [offer] only stores the newest point and wakes the sender
- * thread, which keeps at most one set in flight and sends the newest point when that set's reply is in: latest-wins,
- * no burst after a stall. [close] goes first: it drops the waiting point and is written under the same lock the
- * sender checks, so no point taken before it reaches the helper after it; the helper then runs it after the set in
- * flight. Nothing clears the simulated position (D14). Every request names this session and generation, so nothing of
- * it can act on a later session.
+ * One simulation session in a session helper of its own.
  *
- * [onLost] runs once, on a thread of its own (never the reader's: its owner may be waiting on this session's reply
- * under the lock its handler takes), when the helper reports the phone gone, the helper ends, or a set's reply never
- * comes; the helper is then ended. Not after [close].
+ * [offer] only stores the newest point and wakes the sender thread.
+ * The sender keeps at most one set in flight and sends the newest point once its reply is in, so a stall brings no burst.
+ * [close] drops the waiting point and is written under the lock the sender checks.
+ * So no point taken before [close] reaches the helper after it; the helper runs it after the set in flight.
+ * The simulated position is never cleared.
+ * Every request names this session and generation, so none can act on a later session.
+ *
+ * [onLost] runs once, unless [close] came first, and the helper is then ended. It runs when:
+ *  - the helper reports the phone gone;
+ *  - the helper ends;
+ *  - a set's reply never comes.
+ * It runs on its own thread, never the reader's: its owner may wait for this session's reply under the lock it takes.
  */
 internal class ProcessUsbSession(
     private val connection: HelperConnection,
@@ -79,7 +83,7 @@ internal class ProcessUsbSession(
         connection.close(timeouts.exitGraceMillis)
     }
 
-    /** Ends this session's helper within [millis], whatever its state: before a new session may start. */
+    /** Ends this session's helper within [millis], whatever its state, so a new session may start. */
     fun awaitExit(millis: Long) = connection.close(millis)
 
     private fun pump() {

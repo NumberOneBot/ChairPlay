@@ -31,7 +31,7 @@ class ControlPadTest {
         assertNull(pad.release(ControlAction.SIRI))
     }
 
-    // Owner 2026-12-19: Maps, Media and Phone as a car's NAV, MEDIA and PHONE keys, on the press alone.
+    // Maps, Media and Phone act as a car's NAV, MEDIA and PHONE keys, on the press alone.
     @Test
     fun `the screen keys ask for their CarPlay screens on the press`() {
         assertEquals(Control.ShowScreen(PhoneScreen.NAVIGATION), pad.press(ControlAction.MAPS))

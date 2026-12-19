@@ -21,12 +21,13 @@ data class TrackPoint(
     val brake: Double? = null,
 )
 
-/** A recorded pedal's [percent], as files give it, as a share of a full press; null outside 0 to 100. */
+/** Converts a recorded pedal percentage to a 0–1 share; null outside 0 to 100. */
 internal fun pedalShare(percent: Double?): Double? = percent?.takeIf { it in 0.0..100.0 }?.div(100)
 
 /**
- * Why a file cannot be played, as the GPS page's notice carries it: a code ([key]), never English, which the page words
- * after "Can't play this file" (webui/src/gps/noticeText.ts).
+ * Why a file cannot be played, as a code ([key]) for the GPS page's notice.
+ *
+ * The page words it after "Can't play this file" (webui/src/gps/noticeText.ts).
  */
 enum class TrackFormatReason(val key: String) {
     NOT_GPX("not-gpx"),
@@ -127,7 +128,7 @@ class TrackRecording @JvmOverloads constructor(
         val seg = segmentOf[i]
         fun moving(j: Int) = distanceMeters(points[j].position, points[j + 1].position) >= MOVING_METERS
         fun inSegment(j: Int) = j >= 0 && j + 1 < points.size && segmentOf[j] == seg && segmentOf[j + 1] == seg
-        // Sequences: the window loop asks each frame, and a list would hold every index back to the segment's start.
+        // Sequences, not lists: this runs every frame, and a list would build every index back to the segment's start.
         val found = (i downTo 0).asSequence().takeWhile { inSegment(it) }.firstOrNull { moving(it) }
             ?: (i + 1 until points.size - 1).asSequence().takeWhile { inSegment(it) }.firstOrNull { moving(it) }
             ?: return 0.0

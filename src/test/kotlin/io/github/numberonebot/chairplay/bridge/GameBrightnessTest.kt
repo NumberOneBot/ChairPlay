@@ -3,8 +3,8 @@ package io.github.numberonebot.chairplay.bridge
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-// The game screens' brightness (owner, 2026-12-12): the app sets it once per sequence, ChairPlay's bindings step it,
-// ChairPlay tells the status file each value it takes; no app, full.
+// The game screens' brightness: the app sets it once per sequence and the bindings step it.
+// Each value taken goes to the status file; with no app it is full.
 class GameBrightnessTest {
     private val told = mutableListOf<Int>()
     private val steps = mutableListOf<Int>()
@@ -36,7 +36,7 @@ class GameBrightnessTest {
         assertEquals(95, brightness.percent)
     }
 
-    // Owner 2026-12-12: the darkest the bindings go is bridge.brightness.min; an app's lower value is raised to it.
+    // The darkest the bindings go is bridge.brightness.min; an app's lower value is raised to it.
     @Test
     fun `the brightness keeps to the minimum set`() {
         val held = GameBrightness({}, {}, min = { 30 })

@@ -5,9 +5,10 @@ import io.github.numberonebot.chairplay.gps.UsbHelper
 import java.nio.file.Path
 
 /**
- * The app's USB helper: the frozen one its image ships ([packaged]), or, for a development run, the package run by
- * the Python CHAIRPLAY_USB_GPS_PYTHON names from the folder CHAIRPLAY_USB_GPS_TOOLS names (tools/usb-gps); null with
- * neither, which leaves USB unavailable. Its store is the data folder's cache/developer-tools.
+ * Picks the app's USB helper: the frozen one in the image, or a development one.
+ *
+ * A development run uses the Python in CHAIRPLAY_USB_GPS_PYTHON and the folder in CHAIRPLAY_USB_GPS_TOOLS (tools/usb-gps).
+ * With neither the result is null, which leaves USB unavailable.
  */
 fun appUsbHelper(
     dataDirectory: Path,

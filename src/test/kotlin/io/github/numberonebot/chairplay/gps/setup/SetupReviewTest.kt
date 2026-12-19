@@ -19,7 +19,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Fixes from the review of the first version. */
+/** The wizard's edge cases: readiness, steps, download, re-checks, finish against cancel, and the poll timer. */
 class SetupReviewTest {
     private val h = SetupHarness()
 

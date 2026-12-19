@@ -17,9 +17,11 @@ internal object KeyboardHid {
     }
 
     /**
-     * A keyboard's report (modifiers, reserved byte, six Keyboard/Keypad usage selectors) in a Consumer Control
-     * collection rather than Generic Desktop / Keyboard: iOS counts a declared keyboard as a hardware one and hides the
-     * iPhone's own on-screen keyboard while CarPlay runs, but takes these keys in CarPlay's text fields either way.
+     * A keyboard's report inside a Consumer Control collection, so the iPhone keeps its on-screen keyboard.
+     *
+     * The report holds modifiers, a reserved byte and six Keyboard/Keypad usage selectors.
+     * Declared as Generic Desktop / Keyboard, iOS counts a hardware keyboard and hides its own while CarPlay runs.
+     * CarPlay's text fields take these keys either way.
      */
     internal fun descriptor(): ByteArray {
         val basic = intArrayOf(

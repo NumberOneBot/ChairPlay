@@ -102,8 +102,8 @@ class TelemetryRecordTest : TelemetryRecordFixture() {
         assertEquals(270.0, TelemetryRecord.parse(telemetry(0).also { it.putDouble(32, -90.0) })!!.headingDegrees, 0.0)
     }
 
-    // A record without bit 8 carries no position: its speed, heading, latitude and longitude are not read, so what
-    // stands there cannot refuse it (owner, 2026-11-24: games in the bridge without GPS coordinates).
+    // A record without bit 8 carries no position, for games without GPS coordinates.
+    // Its speed, heading, latitude and longitude are not read, so whatever lies there cannot refuse it.
     @Test
     fun `telemetry without the position bit is read without a position`() {
         val t = TelemetryRecord.parse(telemetry(0, position = false).also { it.putDouble(40, Double.NaN) })!!
@@ -112,7 +112,7 @@ class TelemetryRecordTest : TelemetryRecordFixture() {
         assertTrue(TelemetryRecord.parse(telemetry(0))!!.position)
     }
 
-    // Bit 14 gives the speed without a place, for the gauges (owner, 2026-12-03: games without GPS coordinates).
+    // Bit 14 gives the speed without a place, for the gauges of games without GPS coordinates.
     @Test
     fun `telemetry gives the speed without a place with flag bit 14`() {
         fun gauges() = telemetry(GAUGES, position = false).also { it.putDouble(40, Double.NaN) }
@@ -141,7 +141,9 @@ class TelemetryRecordTest : TelemetryRecordFixture() {
         assertEquals(8, b.order(ByteOrder.LITTLE_ENDIAN).getInt(16) and 8)
         assertEquals(8250f, b.getFloat(60), 0f)
         assertEquals(256, b.getShort(6).toInt())
-        val bare = r.copy(gear = null, rpm = null, paused = false, redline = null, throttle = null, brake = null, steerDegrees = null, topSpeed = null)
+        val bare = r.copy(
+            gear = null, rpm = null, paused = false, redline = null, throttle = null, brake = null, steerDegrees = null, topSpeed = null,
+        )
         TelemetryRecord.write(bare, b)
         assertEquals(bare, TelemetryRecord.parse(b))
     }

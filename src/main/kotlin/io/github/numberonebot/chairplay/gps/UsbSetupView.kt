@@ -1,14 +1,15 @@
 package io.github.numberonebot.chairplay.gps
 
-// The USB setup wizard's state as the page reads it (state.gps.usbSetup). Frozen by A0; the setup controller (A3) makes it.
+// The USB setup wizard's state as the page reads it (state.gps.usbSetup); the setup controller makes it.
 
 enum class SetupStep(val key: String) {
     USB("usb"), TRUST("trust"), DEVELOPER_MODE("developer-mode"), TOOLS("tools"), READY("ready"),
 }
 
 /**
- * A step's state. Unknown is not "missing": a check not made yet, or lost to a passing disconnect, keeps a step done
- * before as it was (03 §3).
+ * A step's state.
+ *
+ * Unknown is not "missing": a check not made yet, or lost to a brief disconnect, keeps a done step done.
  */
 enum class StepStatus(val key: String) {
     UNKNOWN("unknown"),
@@ -17,26 +18,29 @@ enum class StepStatus(val key: String) {
     WAITING("waiting"),
     /** Needs a button of the step (Get Apple Devices, Show Developer Mode, Download, Connect, Try again). */
     ACTION("action"),
-    /** Something is going on the PC's side: downloading, connecting the image. */
+    /** The PC is busy with the step: downloading, or connecting the image. */
     WORKING("working"),
     DONE("done"),
     ERROR("error"),
 }
 
 /**
- * [detail] says which state of the step, [error] what failed (status ERROR); both codes of 10-a0-contracts.md §4:
- * usb: no-device, drivers-missing, apple-devices-closed, several-devices, locked;
- * trust: trust-prompt, locked; developer-mode: hidden, revealed, link-lost;
- * tools: missing, downloading, cached, connecting, unsupported-ios.
+ * A step's status with codes for the page: [detail] names the step's state, [error] what failed (status ERROR).
+ *
+ * The codes per step:
+ *  - usb: no-device, drivers-missing, apple-devices-closed, several-devices, locked;
+ *  - trust: trust-prompt, locked;
+ *  - developer-mode: hidden, revealed, link-lost;
+ *  - tools: missing, downloading, cached, connecting, unsupported-ios.
  */
 data class StepState(val status: StepStatus, val detail: String? = null, val error: String? = null)
 
 enum class SetupIntent(val key: String) {
     /** Opened from USB setup: Done at the end leaves the switch as it was. */
     PREPARE("prepare"),
-    /** Opened by turning the switch on with USB not ready: the final Enable USB GPS saves enabled (F-14, V56). */
+    /** Opened by turning the switch on with USB not ready; only the final Enable USB GPS saves the switch on. */
     ENABLE("enable"),
-    /** Opened to get a prepared USB back after a prerequisite went. */
+    /** Opened to restore a prepared iPhone after a prerequisite is gone. */
     RESUME("resume");
 
     companion object {
@@ -56,7 +60,7 @@ data class UsbSetupView(
     /** The first step not done, the one shown open. */
     val current: SetupStep,
     val download: DownloadProgress?,
-    /** The car has a valid place; without one Enable waits for the user to set it (L-09). */
+    /** The car has a valid position; without one Enable waits for the user to place the car. */
     val positionValid: Boolean,
 ) {
     fun toPage(): Map<String, Any?> = linkedMapOf(
@@ -74,7 +78,7 @@ data class UsbSetupView(
     )
 
     companion object {
-        /** No wizard open: what the state carries between setups. */
+        /** The state between setups, with no wizard open. */
         fun closed(generation: Long = 0) = UsbSetupView(
             open = false, operationId = null, generation = generation, intent = SetupIntent.PREPARE, device = null,
             steps = SetupStep.entries.associateWith { StepState(StepStatus.UNKNOWN) }, current = SetupStep.USB,

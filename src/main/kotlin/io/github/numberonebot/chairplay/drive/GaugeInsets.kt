@@ -9,22 +9,21 @@ import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
 
-// What the dials show in the gaps their scales leave: the tachometer the car's coordinates, the speedometer the wheel
-// and both pedals. German, they stand under the hubs as Audi's; British, on screens set into the dials as Aston
-// Martin's; Italian, as ItalianInsets lays them out.
+// Insets in the dials' scale gaps: coordinates in the tachometer, wheel and pedals in the speedometer.
+// German style puts them under the hubs, British on screens set into the dials, Italian as ItalianInsets lays out.
 
-/** Between the pedals and the wheel, in the face's radius, wherever they lie. */
+/** The gap between the pedals and the wheel, in face radii. */
 internal const val CONTROLS_GAP = 0.045f
 
-/** From the throttle's bar to the brake's, middle to middle, in the face's radius, side by side or one over the other. */
+/** Throttle bar centre to brake bar centre, in face radii. */
 internal const val PEDALS_STEP = 0.08f
 
-/** The pedals' bars, long and thick, and the wheel's radius, in the face's radius: the same in every style. */
+/** Pedal bar length and thickness and the wheel's radius, in face radii, the same in every style. */
 internal const val BAR_LENGTH = 0.3f
 internal const val BAR_THICKNESS = 0.02f
 internal const val WHEEL_RADIUS = 0.112f
 
-/** The pedals' bars, one over the other, and the wheel in a row across [middle] at height [cy]; the wheel first or last. */
+/** Draws the stacked pedal bars and the wheel in a row centred on [middle]. */
 private fun controlsRow(pen: NanoPen, view: GaugeView, middle: Float, cy: Float, face: Float, wheelFirst: Boolean) {
     val start = middle - face * (BAR_LENGTH + CONTROLS_GAP + 2 * WHEEL_RADIUS) / 2
     val barsX = start + face * (if (wheelFirst) 2 * WHEEL_RADIUS + CONTROLS_GAP + BAR_LENGTH / 2 else BAR_LENGTH / 2)
@@ -38,7 +37,7 @@ private fun controlsRow(pen: NanoPen, view: GaugeView, middle: Float, cy: Float,
 internal const val WHEEL = 0xFF1C1C1F.toInt()
 internal const val WHEEL_EDGE = 0xFF55555C.toInt()
 
-/** The tachometer's inset, in the gap of its [sweep]: the coordinates and heading in a dark box. */
+/** Draws the tachometer's inset in its [sweep]'s gap: coordinates and heading in a dark box. */
 internal fun positionInset(pen: NanoPen, view: GaugeView, cx: Float, cy: Float, face: Float, sweep: Sweep) {
     val height = face * 0.3f
     when (view.design) {
@@ -48,15 +47,15 @@ internal fun positionInset(pen: NanoPen, view: GaugeView, cx: Float, cy: Float, 
     }
 }
 
-/** The British screens: black, as the hub. */
 private const val BRITISH_SCREEN = GaugeStyle.HUB_FILL
 
-/** The British screens' room above and below the coordinates' lines, in the face's radius: 0.425 high in all. */
+/** Padding above and below the coordinates on British screens, in face radii: 0.425 high in all. */
 private const val BRITISH_PAD = 0.0625f
 
 /**
- * British, as Aston Martin's displays: the coordinates at their own size on 3 or 9 o'clock, the [side] of the gap, the
- * compass beside them, in a screen set into the dial from inside the hub out to the well's edge, which cuts it.
+ * Draws British coordinates, as Aston Martin's displays, on the gap's [side] with the compass beside them.
+ *
+ * The screen runs from inside the hub out to the well's edge, which clips it.
  */
 private fun britishPosition(pen: NanoPen, view: GaugeView, cx: Float, cy: Float, face: Float, height: Float, side: Float) {
     val pad = BRITISH_PAD * face
@@ -67,13 +66,10 @@ private fun britishPosition(pen: NanoPen, view: GaugeView, cx: Float, cy: Float,
     )
 }
 
-/** The British screens' edge where the well cuts them: almost black, as the screen's glass meets the well's rim. */
+/** The British screens' edge where the well clips them, near black where glass meets rim. */
 private const val BRITISH_RIM = 0xFF0E0E10.toInt()
 
-/**
- * A British screen from [x], [y], [height] high, set into the dial at [cx], [cy] and cut by its well's circle, the cut's
- * edge [BRITISH_RIM] over the box's own.
- */
+/** Draws a British screen set into the dial at [cx], [cy], clipped by the well's circle. */
 private fun britishScreen(pen: NanoPen, x: Float, y: Float, height: Float, cx: Float, cy: Float, face: Float) {
     val vg = pen.vg
     val radius = face / GaugeStyle.FACE
@@ -89,7 +85,7 @@ private fun britishScreen(pen: NanoPen, x: Float, y: Float, height: Float, cx: F
     pen.stroke(BRITISH_RIM)
 }
 
-/** The British screens' width, and the middle of what shows of them, from their inner end to the well's edge. */
+/** The British screens' width, and the middle of their visible part, from the inner end to the well's edge. */
 private const val BRITISH_SCREEN_WIDTH = BRITISH_POSITION_TO - BRITISH_POSITION_FROM
 private const val BRITISH_SCREEN_MIDDLE = (BRITISH_POSITION_FROM + 1 / GaugeStyle.FACE) / 2
 
@@ -97,14 +93,10 @@ private const val BRITISH_SCREEN_MIDDLE = (BRITISH_POSITION_FROM + 1 / GaugeStyl
 private fun britishScreenX(cx: Float, face: Float, side: Float) =
     cx + face * if (side > 0) BRITISH_POSITION_FROM else -BRITISH_POSITION_TO
 
-/**
- * The British speedometer's screen, the coordinates' mirror on the [side] of its gap: both pedals as bars toward the
- * hub, and the wheel toward the rim, together in the middle of what shows of it.
- */
+/** Draws the British speedometer's screen, mirroring the coordinates': pedal bars toward the hub, wheel toward the rim. */
 private fun britishControls(pen: NanoPen, view: GaugeView, cx: Float, cy: Float, face: Float, side: Float) {
     val height = face * (0.3f + 2 * BRITISH_PAD)
     britishScreen(pen, britishScreenX(cx, face, side), cy - height / 2, height, cx, cy, face)
-    // The bars toward the hub, the wheel toward the rim.
     controlsRow(pen, view, cx + side * BRITISH_SCREEN_MIDDLE * face, cy, face, wheelFirst = side < 0)
 }
 
@@ -116,14 +108,14 @@ internal fun trace(vg: Long, points: List<Pair<Float, Float>>) {
 }
 
 /**
- * The outline of a rounded rectangle at [x], [y], [width] x [height] with corners of [corner], cut by the circle of
- * [radius] at [circleX], [circleY]: its points outside the circle moved onto it along their rays from its centre, which
- * keeps the cut on the circle from one edge round to the other. NanoVG clips to rectangles only.
+ * Outlines a rounded rectangle clipped by a circle, since NanoVG clips to rectangles only.
+ *
+ * Points outside the circle move onto it along rays from its centre, so the cut follows the circle.
  */
 internal fun roundedRectInCircle(
     x: Float, y: Float, width: Float, height: Float, corner: Float, circleX: Float, circleY: Float, radius: Float,
 ): List<Pair<Float, Float>> {
-    // The corners clockwise from the top right, each a quarter turn, with the straight sides between them in short steps.
+    // Corners clockwise from the top right, each a quarter turn, with the straight sides between in short steps.
     val turns = listOf(
         Triple(x + width - corner, y + corner, -PI / 2), Triple(x + width - corner, y + height - corner, 0.0),
         Triple(x + corner, y + height - corner, PI / 2), Triple(x + corner, y + corner, PI),
@@ -149,12 +141,13 @@ internal fun roundedRectInCircle(
 }
 
 /**
- * The part of a closed [outline] made by [roundedRectInCircle] that lies on the circle of [radius] at [circleX],
- * [circleY]: the cut's edge, in order from one end to the other; empty for a box the circle does not cut.
+ * Returns the cut edge of a [roundedRectInCircle] outline: its points on the circle, in order.
+ *
+ * Empty when the circle does not cut the box.
  */
 internal fun circleEdge(outline: List<Pair<Float, Float>>, circleX: Float, circleY: Float, radius: Float): List<Pair<Float, Float>> {
     fun on(p: Pair<Float, Float>) = abs(hypot(p.first - circleX, p.second - circleY) - radius) < radius * 1e-4f
-    // Started from a point off the circle, the run on it cannot wrap round the list's end.
+    // Starting from a point off the circle, the run on it cannot wrap round the list's end.
     val off = outline.indexOfFirst { !on(it) }
     if (off < 0) return outline
     val turned = outline.drop(off) + outline.take(off)
@@ -164,10 +157,10 @@ internal fun circleEdge(outline: List<Pair<Float, Float>>, circleX: Float, circl
 private const val CORNER_STEPS = 6
 private const val SIDE_STEPS = 48
 
-/** The speedometer's inset, in the gap of its [sweep]: the wheel, turned by the heading or the steering, and both pedals. */
+/** Draws the speedometer's inset in its [sweep]'s gap: the wheel and both pedals. */
 internal fun controlsInset(pen: NanoPen, view: GaugeView, cx: Float, cy: Float, face: Float, sweep: Sweep) {
     when (view.design) {
-        // Under the hub, the wheel on the left.
+        // Under the hub, wheel on the left.
         GaugeDesign.GERMAN -> controlsRow(pen, view, cx, cy + face * 0.76f, face, wheelFirst = true)
         GaugeDesign.BRITISH -> britishControls(pen, view, cx, cy, face, gapSide(sweep))
         GaugeDesign.ITALIAN -> italianControls(pen, view, cx, cy, face)
@@ -184,7 +177,7 @@ internal inline fun scaledAbout(vg: Long, x: Float, y: Float, scale: Float, draw
     nvgRestore(vg)
 }
 
-/** A pedal's travel: a track filled and edged as the wheel is, filled in colour as far as the pedal is pressed. */
+/** Draws a pedal's travel bar, coloured as far as the pedal is pressed. */
 private fun pedalBar(pen: NanoPen, cx: Float, cy: Float, width: Float, height: Float, pressed: Double, rgb: Int) {
     val vg = pen.vg
     nvgBeginPath(vg)
@@ -202,9 +195,9 @@ private fun pedalBar(pen: NanoPen, cx: Float, cy: Float, width: Float, height: F
 }
 
 /**
- * A schematic three-spoke steering wheel, dark and thin, turned by [turn] radians with its red centre mark on it: a
- * round rim, spokes to the left, the right and down, and a broad pad, each edged a shade lighter to stand off the
- * face.
+ * Draws a schematic three-spoke steering wheel turned by [turn] radians, with a red centre mark.
+ *
+ * A lighter edge sets it off the face.
  */
 internal fun wheel(pen: NanoPen, cx: Float, cy: Float, radius: Float, turn: Double) {
     val vg = pen.vg
@@ -221,7 +214,7 @@ internal fun wheel(pen: NanoPen, cx: Float, cy: Float, radius: Float, turn: Doub
         nvgCircle(vg, cx, cy, radius * 0.36f + widen / 2)
         pen.fill(argb)
     }
-    // The lighter shape a little wider under the dark one leaves an edge round it.
+    // A slightly wider light shape under the dark one leaves an edge round it.
     shape(2.5f, WHEEL_EDGE)
     shape(0f, WHEEL)
     nvgLineCap(vg, NVG_BUTT)

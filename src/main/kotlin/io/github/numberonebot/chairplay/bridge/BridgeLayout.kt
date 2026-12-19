@@ -10,7 +10,7 @@ object BridgeLayout {
     const val STATUS_MAGIC = 0x52425043
     const val TELEMETRY_MAGIC = 0x54435043
     const val VERSION = 1
-    /** Ends every shared name when set; only the Gradle tests set it, so they never take a running ChairPlay's (device.cpp). */
+    /** Suffix of every shared name; only the Gradle tests set it, so they never open a running ChairPlay's (device.cpp). */
     val NAMESPACE: String = System.getenv("CHAIRPLAY_BRIDGE_NAMESPACE").orEmpty()
     val STATUS_FILE = "ChairPlay.Bridge.v1$NAMESPACE"
     val TELEMETRY_FILE = "ChairPlay.Telemetry.v1$NAMESPACE"
@@ -49,7 +49,7 @@ data class BridgeStatus(
     val streamFps: Int,
     val producerPid: Int,
     val textureName: String,
-    /** Whose screen a game's car display shows: 0 CarPlay's (the texture), 1 the car's own; 0 at each open. */
+    /** What a game's car display shows: 0 CarPlay (the texture), 1 the car's own screen; 0 at each open. */
     val screen: Int,
     /** The port of ChairPlay's local API (UiServer), for a launcher; 0 in a record of fewer than 160 bytes. */
     val uiPort: Int,

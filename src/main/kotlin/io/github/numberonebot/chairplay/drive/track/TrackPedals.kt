@@ -3,17 +3,19 @@ package io.github.numberonebot.chairplay.drive.track
 /** The pedals at a moment of a recording, 0 at rest to 1 pressed fully. */
 data class TrackPedals(val throttle: Double, val brake: Double)
 
-// The speed's change is taken over a second around the moment, which smooths a recording's jitter.
+// Speed change is measured over one second around the moment, to smooth a recording's jitter.
 private const val HALF_WINDOW_SECONDS = 0.5
-// m/s²: a gain this quick shows the throttle fully pressed, and a slowing this quick the brake.
+// m/s²: acceleration that reads as full throttle, and deceleration that reads as full brake.
 private const val FULL_THROTTLE = 3.0
 private const val FULL_BRAKE = 8.0
-// m/s²: a slowing up to this is the car coasting off the throttle, drag and rolling, with no brake.
+// m/s²: deceleration up to this is coasting (drag and rolling), with no brake.
 private const val COASTING = 1.5
 
 /**
- * The pedals [seconds] into the recording: its own where it has them, a missing one at rest; else from how fast its
- * speed changes there, a gain as the throttle and a slowing past coasting as the brake.
+ * The pedals [seconds] into the recording.
+ *
+ * Recorded pedals win, a missing one at rest. Otherwise they come from the speed change:
+ * gain as throttle, slowing beyond coasting as brake.
  */
 fun TrackRecording.pedals(seconds: Double): TrackPedals {
     val sample = at(seconds)

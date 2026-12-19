@@ -34,8 +34,8 @@ class KeyControlsTest {
         assertNull(KeyControls(config).input(JoyButton("g", 3), true))
     }
 
-    // A mouse button in a ChairPlay window acts by its binding, as a key (owner, 2026-12-12): the back button goes back by
-    // default, the right one does nothing until bound.
+    // A mouse button in a ChairPlay window acts by its binding, as a key does.
+    // The back button goes back by default; the right one does nothing until bound.
     @Test
     fun `a window's mouse button acts by its binding`() {
         val keys = KeyControls(window = true) { ControlsConfig.DEFAULT }
@@ -46,7 +46,7 @@ class KeyControlsTest {
         assertEquals(Control.Knob(KnobInput(home = true), false), bound.key(MouseButton.key(GLFW_MOUSE_BUTTON_RIGHT), GLFW_PRESS, 0))
     }
 
-    // The game screens' brightness (owner, 2026-12-12): a step a press, and on every third repeat as the volume's.
+    // The game screens' brightness steps once a press, and on every third repeat, as the volume does.
     @Test
     fun `brightness keys step as the volume's do`() {
         val f9 = KeyBinding(org.lwjgl.glfw.GLFW.GLFW_KEY_F9, 0)
@@ -57,7 +57,7 @@ class KeyControlsTest {
         assertEquals(Control.BrightnessStep(-1), keys.key(f9.key, GLFW_REPEAT, 0))
     }
 
-    // Owner 2026-12-12: a binding shows or hides the controls window, as the settings' key does the settings.
+    // A binding shows or hides the controls window, as the settings' key does the settings.
     @Test
     fun `the controls window's key toggles it once a press`() {
         val f8 = KeyBinding(org.lwjgl.glfw.GLFW.GLFW_KEY_F8, 0)
@@ -68,7 +68,7 @@ class KeyControlsTest {
         assertEquals(Control.AltscreenWindow, alt.key(f8.key, GLFW_PRESS, 0))
     }
 
-    // The cockpit cursor is the game's hook's (owner, 2026-12-12): its inputs do nothing in ChairPlay.
+    // The game's hook works the cockpit cursor, so its inputs do nothing in ChairPlay.
     @Test
     fun `the cockpit cursor's inputs do nothing in ChairPlay`() {
         val rb = PadButton(GLFW_GAMEPAD_BUTTON_RIGHT_BUMPER)
@@ -94,15 +94,15 @@ class KeyControlsTest {
         assertEquals(Control.Knob(KnobInput(select = true), false), unfocused(true).input(a, true))
     }
 
-    // Settings is an action as any other: no exception of its own (owner, 2026-12-11).
+    // Settings is an action as any other, with no exception of its own.
     @Test
     fun `the settings' action acts over another app with global joysticks on`() {
         assertEquals(Control.Settings, unfocused(true).input(start, true))
         assertNull(unfocused(false).input(start, true))
     }
 
-    // ChairPlay's windows select with Enter and go back with Esc whatever the bindings say; elsewhere Enter is the bindings'
-    // (owner, 2026-12-11).
+    // ChairPlay's windows select with Enter and go back with Esc whatever the bindings say.
+    // Elsewhere Enter does what the bindings say.
     @Test
     fun `a window's Enter selects and its Esc goes back whatever the bindings say`() {
         val bound = ControlsConfig.parse("key.siri = Enter\nkey.select = Space\nkey.back = Backspace")
@@ -139,7 +139,7 @@ class KeyControlsTest {
         assertEquals(emptySet<ControlAction>(), keys.holding)
     }
 
-    // Owner 2026-12-13: a key to turn 3D audio on and off in a game.
+    // A key turns Binaural 3D on and off in a game.
     @Test
     fun `the 3D audio action presses its toggle`() {
         assertEquals(Control.HeadToggle, pressControl(ControlAction.HEAD))

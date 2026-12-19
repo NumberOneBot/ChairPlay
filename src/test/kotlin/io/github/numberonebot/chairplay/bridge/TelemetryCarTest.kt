@@ -87,8 +87,8 @@ class TelemetryCarTest : TelemetryRecordFixture() {
         }
     }
 
-    // An input profile (bit 15): its name at 156, up to 16 bytes, read only in a record of 172 bytes or more; the
-    // app holds it while it sends it (owner, 2026-12-11).
+    // An input profile (bit 15): its name at 156, up to 16 bytes, read only in a record of 172 bytes or more.
+    // The app holds it while it sends it.
     @Test
     fun `telemetry names an input profile with flag bit 15 in a record of 172 bytes`() {
         fun profile(size: Int = 172, flags: Int = PROFILE) = TelemetryRecord.parse(telemetry(flags).also {
@@ -102,8 +102,8 @@ class TelemetryCarTest : TelemetryRecordFixture() {
         assertEquals(named, TelemetryRecord.parse(buffer().also { TelemetryRecord.write(named, it) }))
     }
 
-    // The game screens' brightness to take (owner, 2026-12-12): its percent at 192 and its sequence at 196, in a record of
-    // 200 bytes or more; 0 or one past 50..100 is none.
+    // The game screens' brightness to take: its percent at 192 and its sequence at 196, in a record of 200 bytes or more.
+    // 0 or a value over 100 is none.
     @Test
     fun `telemetry gives the brightness to take with its sequence in a record of 200 bytes`() {
         fun brightness(size: Int = 200, percent: Int = 80) = TelemetryRecord.parse(telemetry(0).also {
@@ -116,12 +116,14 @@ class TelemetryCarTest : TelemetryRecordFixture() {
         assertNull(brightness(percent = 0))
         assertEquals(GameBrightnessSet(20, 7), brightness(percent = 20))  // ChairPlay raises it to its minimum
         assertNull(brightness(percent = 120))
-        val set = TelemetryRecord(1, false, null, 0.0, 0.0, 0.0, 0.0, null, "Bridge test", position = false, brightness = GameBrightnessSet(65, 3))
+        val set = TelemetryRecord(
+            1, false, null, 0.0, 0.0, 0.0, 0.0, null, "Bridge test", position = false, brightness = GameBrightnessSet(65, 3),
+        )
         assertEquals(set, TelemetryRecord.parse(buffer().also { TelemetryRecord.write(set, it) }))
     }
 
-    // A profile held over the first (a cockpit cursor's over a game's, owner 2026-12-12): its name at 176, read with bit
-    // 15 in a record of 192 bytes or more.
+    // A profile held over the first (a cockpit cursor's over a game's): its name at 176, read with bit 15 in a record
+    // of 192 bytes or more.
     @Test
     fun `telemetry names a profile held over the first in a record of 192 bytes`() {
         fun over(size: Int = 192) = TelemetryRecord.parse(telemetry(PROFILE).also {
@@ -131,12 +133,14 @@ class TelemetryCarTest : TelemetryRecordFixture() {
         })!!.profileOver
         assertEquals("ETS2 Cursor", over())
         assertNull(over(size = 176))
-        val both = TelemetryRecord(1, false, null, 0.0, 0.0, 0.0, 0.0, null, "Bridge test", position = false, profile = "ETS2", profileOver = "ETS2 Cursor")
+        val both = TelemetryRecord(
+            1, false, null, 0.0, 0.0, 0.0, 0.0, null, "Bridge test", position = false, profile = "ETS2", profileOver = "ETS2 Cursor",
+        )
         assertEquals(both, TelemetryRecord.parse(buffer().also { TelemetryRecord.write(both, it) }))
     }
 
     // A mouse wheel over CarPlay (Bridge's preview, the cockpit cursor): its notches at 172, read in a record of 176 bytes
-    // or more, so ChairPlay turns them by its own wheel settings (owner, 2026-12-12).
+    // or more. ChairPlay turns them by its own wheel settings.
     @Test
     fun `telemetry gives a mouse wheel's notches with the controls in a record of 176 bytes`() {
         fun notches(size: Int) = TelemetryRecord.parse(telemetry(CONTROLS).also {

@@ -5,9 +5,10 @@ import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
 
 /**
- * The one GPS operation at a time (S-09): it holds the app's input from [begin] to its end, which comes when its body
- * returns or throws, or at [deadlineMillis] whatever the body still waits for. A body's later steps ask [live] first:
- * an operation ended by the deadline changes nothing more.
+ * Runs one GPS operation at a time and holds the app's input while it runs.
+ *
+ * An operation ends when its body returns or throws, or at [deadlineMillis], whatever the body still waits for.
+ * A body's later steps check [live] first, so an operation ended by the deadline changes nothing more.
  */
 internal class GpsOperations(
     private val clock: () -> Long,
@@ -24,7 +25,7 @@ internal class GpsOperations(
     var current: GpsOperation? = null
         private set
 
-    /** Starts an operation unless one runs: null when busy. The input is held from here. */
+    /** Starts an operation and holds the input; null when one already runs. */
     fun begin(kind: OperationKind, generation: Long, target: GpsMethod?): GpsOperation? {
         val operation = synchronized(this) {
             if (current != null) return null

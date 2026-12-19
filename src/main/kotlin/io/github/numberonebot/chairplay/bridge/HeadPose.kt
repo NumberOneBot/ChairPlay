@@ -7,10 +7,11 @@ import kotlin.math.pow
 import kotlin.math.sqrt
 
 /**
- * The player's head in the car (telemetry flag bit 17): its place from its default one, m, along the cab's axes (x to
- * the right, y up, z to the back), where it looks ([forward]) and where its top points ([up]), in the same axes, any
- * length (owner, 2026-12-14: vectors, as the games' cameras and sound engines give them). [REST]: at its default place,
- * looking straight ahead.
+ * The player's head in the car (telemetry flag bit 17), for the music's head stage.
+ *
+ * [x], [y], [z]: offset from its default place in m, along the cab's axes (x right, y up, z back).
+ * [forward] and [up] are vectors of any length in those axes, as games' cameras and sound engines give them.
+ * [REST] is the default place, looking straight ahead.
  */
 data class HeadPose(val x: Double, val y: Double, val z: Double, val forward: Axis, val up: Axis) {
     /** A direction in the cab's axes. */
@@ -23,10 +24,10 @@ data class HeadPose(val x: Double, val y: Double, val z: Double, val forward: Ax
         private const val AT = 200
         /** The record's size from which the head is given. */
         internal const val SIZE_WITH_HEAD = 236
-        /** Further from its default place than this is no camera round the car (owner, 2026-12-13: a game's camera is the head too). */
+        /** A game's camera counts as the head too; beyond this many m it is no camera round the car. */
         private const val REACH = 1000.0
 
-        /** Finite, within [REACH] of the default place, with both directions, in a record of [SIZE_WITH_HEAD] bytes or more; else none. */
+        /** The head if finite, within [REACH], with both directions, in a record of [SIZE_WITH_HEAD] bytes or more; else null. */
         internal fun read(b: ByteBuffer, size: Int): HeadPose? {
             if (size < SIZE_WITH_HEAD) return null
             val v = DoubleArray(9) { b.getFloat(AT + 4 * it).toDouble() }
@@ -57,10 +58,10 @@ data class CabinEq(val lowDb: Double, val midDb: Double, val highDb: Double, val
 }
 
 /**
- * The cab's box (telemetry flag bit 18), in the head's axes from its default place, which it holds, m: its [left] and
- * [right] sides (x), its [bottom] and [top] (y), its [front] and [back] (z). Past any face the head is in the street
- * (owner, 2026-12-13); only the sides matter in ETS2, whose cabs keep the head from the others. The cab's [eq] colours
- * a sound heard from outside.
+ * The cab's box (telemetry flag bit 18): faces in m from the head's default place, in the head's axes.
+ *
+ * Past any face the head is outside the cab. In ETS2 only the sides matter, as its cabs keep the head off the others.
+ * [eq] colours a sound heard from outside.
  */
 data class CabBox(
     val left: Double, val right: Double, val bottom: Double, val top: Double, val front: Double, val back: Double,
@@ -77,8 +78,8 @@ data class CabBox(
         private fun step(hz: Double) = Math.round(12 * log2(hz / 10)).toInt().coerceIn(0, 255)
 
         /**
-         * The faces either side of the default place, the gains within the game's -80 to 10 dB, and the crossovers
-         * rising up to 22000 Hz; else none.
+         * The box if its faces lie either side of the default place, its gains within the game's -80 to 10 dB,
+         * and its low crossover below the high one, at most 22000 Hz; else null.
          */
         internal fun read(b: ByteBuffer, size: Int): CabBox? {
             if (size < SIZE_WITH_CAB) return null

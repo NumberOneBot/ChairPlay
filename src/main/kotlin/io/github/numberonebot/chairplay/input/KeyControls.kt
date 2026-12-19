@@ -7,13 +7,12 @@ import io.github.numberonebot.chairplay.phone.MediaKey
 import io.github.numberonebot.chairplay.phone.PhoneScreen
 import org.lwjgl.glfw.GLFW.*
 
-/**
- * What a key or the mouse wheel asks of the iPhone, sent to the phone through PhoneControl, or,
- * for [Screenshot], of this PC.
- */
+/** What a key or wheel step asks for: an input for the iPhone, or an action of this app. */
 sealed interface Control {
-    /** PhoneControl.knob: [momentary] releases at once, as a wheel step does. */
-    /** [again]: a held tilt repeating, its own hold let go and taken again so CarPlay sees a new press. */
+    /**
+     * A knob input for PhoneControl.knob. [momentary] releases at once, as a wheel step does.
+     * [again] marks a held tilt's repeat: released and pressed again, so CarPlay sees a new press.
+     */
     data class Knob(val input: KnobInput, val momentary: Boolean, val again: Boolean = false) : Control
     data class Media(val key: MediaKey) : Control
     data class Telephony(val key: CallKey) : Control
@@ -47,28 +46,28 @@ sealed interface Control {
     data object GaugeSize : Control
     /** Shows or hides the gauges, saved as gps.gauges.show; nothing goes to the iPhone. */
     data object GaugesShow : Control
-    /** Switches a game's car display between CarPlay and the car's own screen (BridgeScreen.toggle); nothing goes to the iPhone. */
+    /** Switches a game's car display between CarPlay and the car's own screen (BridgeScreen.toggle). */
     data object CarScreenToggle : Control
     /** Turns Binaural 3D (audio.head) on or off and saves it; nothing goes to the iPhone. */
     data object HeadToggle : Control
-    /** A game's CarPlay button: its car display shows CarPlay again (BridgeScreen); nothing goes to the iPhone. */
+    /** A game's CarPlay button: its car display shows CarPlay again (BridgeScreen). */
     data object CarPlayScreen : Control
-    /** A game's car button: its car display shows the car's own screen (BridgeScreen); nothing goes to the iPhone. */
+    /** A game's car button: its car display shows the car's own screen (BridgeScreen). */
     data object CarScreen : Control
 
-    /** A car's NAV, MEDIA or PHONE key: CarPlay opens [screen] (owner, 2026-12-19). */
+    /** A car's NAV, MEDIA or PHONE key: CarPlay opens [screen]. */
     data class ShowScreen(val screen: PhoneScreen) : Control
 }
 
 /**
- * The keyboard and mouse wheel as a car's knob, media keys and phone buttons, bound as [config] says
- * (input.properties). Knob tilts (its X/Y axes nudge focus in a direction) and the select, back and home
- * buttons hold until the key is released, so CarPlay can tell a long press; knob turns step at once, a held
- * key stepping on every [ControlsConfig.repeatEvery]-th repeat as upstream's CarPlayRemoteKeys does.
- * A key is released by its code alone, so letting go of a modifier first cannot leave a button held, nor can a
- * binding changed while the key is down. [source] gives the bindings in force, which the Keyboard page's saves replace.
- * A [window]'s keys are a ChairPlay window's, where Enter and Esc select and go back before any binding.
- * Called on the GL thread only.
+ * Turns keys, joystick inputs and the mouse wheel into a car's knob, media and phone buttons.
+ *
+ * [source] gives the bindings in force; the Keyboard page's saves replace them.
+ *  - Knob tilts and the select, back and home buttons hold until release, so CarPlay can tell a long press.
+ *  - Knob turns step at once. A held key steps on every [ControlsConfig.repeatEvery]-th repeat, as upstream's
+ *    CarPlayRemoteKeys does.
+ * A key is released by its code alone, so a modifier let go first or a binding changed meanwhile cannot leave it held.
+ * In a ChairPlay [window], Enter and Esc select and go back before any binding. Called on the GL thread only.
  */
 class KeyControls(private val window: Boolean = false, private val source: () -> ControlsConfig) {
     constructor(config: ControlsConfig = ControlsConfig.DEFAULT) : this(false, { config })
@@ -81,12 +80,10 @@ class KeyControls(private val window: Boolean = false, private val source: () ->
     private var scrolled = 0.0
     private var zoomScrolled = 0.0
 
-    /**
-     * Whether a ChairPlay window has the focus. A joystick acts over another app only with global.joysticks on.
-     */
+    /** True while a ChairPlay window has the focus; joysticks act over other apps only with global.joysticks. */
     var windowFocused: () -> Boolean = { true }
 
-    /** The actions a key or joystick input holds now, read from any thread: the controls window holds their buttons down. */
+    /** The actions held down now. Read from any thread: the controls window shows their buttons pressed. */
     @Volatile var holding: Set<ControlAction> = emptySet()
         private set
 
@@ -113,12 +110,14 @@ class KeyControls(private val window: Boolean = false, private val source: () ->
     /** Nanoseconds now, for the joysticks' repeats; a test sets its own. */
     var clock: () -> Long = System::nanoTime
 
-    // When each held joystick input repeats next: Windows repeats only the keyboard, so the joysticks' repeats are made here.
+    // When each held joystick input repeats next. Windows repeats only keyboard keys, so we make the joysticks' repeats.
     private val joyRepeats = HashMap<InputBinding, Long>()
 
     /**
-     * The repeats due of every held joystick input, each with the input that made it, as a held key's repeats do: from
-     * joystick.repeat.delay, joystick.repeat.rate a second. On the window loop's pass, which [repeatDue] says when to run.
+     * The repeats now due for held joystick inputs, each paired with its input, as a held key repeats.
+     *
+     * They start after joystick.repeat.delay and come joystick.repeat.rate times a second.
+     * Runs on the window loop's pass; [repeatDue] says when.
      */
     fun joystickRepeats(): List<Pair<InputBinding, Control>> {
         val now = clock()
@@ -132,7 +131,7 @@ class KeyControls(private val window: Boolean = false, private val source: () ->
                 next += every
                 count++
             }
-            // A loop held up a long time (a dialog, a drag) goes on from now, not with a burst of the repeats it missed.
+            // After a long stall (a dialog, a drag) go on from now, not with a burst of the missed repeats.
             joyRepeats[binding] = if (count == MAX_CATCH_UP) now + every else next
         }
         return out
@@ -164,7 +163,7 @@ class KeyControls(private val window: Boolean = false, private val source: () ->
                 when (action) {
                     GLFW_PRESS -> Control.Knob(state, false)
                     GLFW_RELEASE -> Control.Knob(KnobInput(), false)
-                    // CarPlay moves the focus once a tilt: a held one presses again (owner, 2026-11-30).
+                    // CarPlay moves the focus once per tilt, so a held tilt presses again.
                     else -> if (bound in PRESSED_AGAIN && steps(key, action)) Control.Knob(state, false, again = true) else null
                 }
             } ?: if (action == GLFW_PRESS) pressControl(bound) else null
@@ -181,7 +180,7 @@ class KeyControls(private val window: Boolean = false, private val source: () ->
         return Control.Knob(KnobInput(wheel = steps), true)
     }
 
-    /** [dy] over the altscreen window: a zoom step of its map per notch, up zooming in, as a car's zoom control. */
+    /** [dy] over the altscreen window: one map zoom step per notch, up zooms in, like a car's zoom control. */
     fun altscreenScroll(dy: Double): Control? {
         zoomScrolled += dy
         val steps = zoomScrolled.toInt()
@@ -212,11 +211,12 @@ class KeyControls(private val window: Boolean = false, private val source: () ->
 /** Full deflection of the knob descriptor's X/Y axes (logical -127..127). */
 private const val KNOB_NUDGE = 127
 
-/** The knob holds a held input presses again as it repeats: the tilts, which move the focus. Back acts once (owner, 2026-12-01). */
+/** Knob holds that press again as they repeat: the tilts, which move the focus. Back acts once. */
 private val PRESSED_AGAIN = setOf(ControlAction.KNOB_LEFT, ControlAction.KNOB_RIGHT, ControlAction.KNOB_UP, ControlAction.KNOB_DOWN)
 
 /** The most repeats one pass makes up for a joystick input. */
 private const val MAX_CATCH_UP = 10
+
 /** The knob state [action] holds while its key or button is down; null for actions that are no knob hold. */
 internal fun knobHold(action: ControlAction): KnobInput? = when (action) {
     ControlAction.KNOB_LEFT -> KnobInput(x = -KNOB_NUDGE)

@@ -7,8 +7,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Test
 
 /**
- * A game sending the gauges without a place (flag bit 14, owner 2026-12-03): its speed, rpm, gear, and pedals on the
- * gauges, with the GPS on or off, and the GPS car standing where it is.
+ * A game sending gauges without a position (flag bit 14).
+ *
+ * Its speed, rpm, gear and pedals show on the gauges, GPS on or off, while the GPS car stands still.
  */
 class DrivingGameGaugesTest {
     private val kyiv = GeoPoint(50.4501, 30.5234)
@@ -69,7 +70,7 @@ class DrivingGameGaugesTest {
         assertEquals(kyiv, driving.drive.snapshot().position)
     }
 
-    // The owner's case: ETS2 without coordinates, the GPS off.
+    // ETS2 without coordinates, with the GPS off.
     @Test
     fun `the GPS off, the game drives the gauges`() {
         val driving = driving(enabled = false)

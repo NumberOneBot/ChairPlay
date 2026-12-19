@@ -74,8 +74,7 @@ class DrivingTrackTest {
         assertTrue(driving.drive.snapshot().car.speed > 10)
     }
 
-    // Drive mode is the keys and the gauges: a track blocks the keys only, so the page's switch works while it plays,
-    // and the gauges show the recording (owner, 2026-11-11).
+    // A track blocks only the keys, so the drive mode switch still works while it plays, and the gauges show the recording.
     @Test
     fun `the page's drive mode switch works while a track plays, its gauges showing the recording`() {
         driving.control.scripted = CarInput(1.0, 0.0, 0.5)

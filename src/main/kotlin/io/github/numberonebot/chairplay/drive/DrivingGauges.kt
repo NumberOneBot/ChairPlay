@@ -3,9 +3,10 @@ package io.github.numberonebot.chairplay.drive
 import io.github.numberonebot.chairplay.bridge.TelemetryRecord
 
 /**
- * What [Driving]'s gauges show: the car's, with the game's last limits ([game]) until the gamepad or keys drive again
- * ([ownControls]), or a game's engine while it sends the gauges without a place ([follow]). They show by
- * gps.gauges.show alone: not tied to drive mode or to the GPS.
+ * Picks what [Driving]'s gauges show: the car, or a game's engine when it sends gauges only.
+ *
+ * A game's limits ([game]) stay until the gamepad or keys drive again ([ownControls]).
+ * The gauges follow gps.gauges.show alone, not drive mode or the GPS.
  */
 internal class DrivingGauges(
     private val drive: Drive,
@@ -15,25 +16,21 @@ internal class DrivingGauges(
     /** The game's last limits; set from the window loop's thread. */
     @Volatile var game = GaugeLimits.DEFAULT
 
-    // The game's engine heard this pass (the window loop's thread only), and the one the gauges show from the last pass.
+    // The game's engine heard this pass (window loop thread only), and the one shown from the last pass.
     private var heard: DriveSnapshot? = null
     @Volatile private var engine: DriveSnapshot? = null
 
-    // The gamepad or keys driving the car put a game's dials away: from their first press, the gauges are the GPS car's.
-    // A game sending again brings its own back.
+    // From the first gamepad or key press, the gauges show the GPS car again. A game sending again takes them back.
     fun ownControls() {
         if (drive.snapshot().input == CarInput()) return
         game = GaugeLimits.DEFAULT
         tracks.releaseGauges()
     }
 
-    /**
-     * A game's record without a place (flag bit 14) on the gauges for this pass, with its limits as one with a place has;
-     * the car stands where it is.
-     */
+    /** Shows a game's record without a position (flag bit 14) for this pass; the car stands where it is. */
     fun follow(record: TelemetryRecord) {
         if (drive.moving) drive.stop()
-        // As Drive.follow makes the car's state: the engine at idle at least when the game gives no rpm.
+        // Same state as Drive.follow makes: the engine at least at idle when the game gives no rpm.
         val state = CarModel(drive.spec, CarState(record.speed, rpm = record.rpm ?: 0.0, gear = record.gear ?: 1)).state
         val input = CarInput(record.throttle ?: 0.0, record.brake ?: 0.0, (record.steerDegrees ?: 0.0) / STEER_LOCK_DEGREES)
         heard = DriveSnapshot(drive.snapshot().position, state, input)
@@ -41,13 +38,13 @@ internal class DrivingGauges(
         tracks.releaseGauges()
     }
 
-    /** The window loop's pass is over: the gauges show the game's engine it heard, or the car's own. */
+    /** Ends the window loop's pass: the gauges show the game's engine heard in it, or else the car. */
     fun passed() {
         engine = heard
         heard = null
     }
 
-    /** The view while gps.gauges.show is on; null when they are gone. */
+    /** The gauges' view while gps.gauges.show is on, null when hidden. */
     fun view(): GaugeView? {
         val settings = settings()
         if (!settings.gaugesShown) return null

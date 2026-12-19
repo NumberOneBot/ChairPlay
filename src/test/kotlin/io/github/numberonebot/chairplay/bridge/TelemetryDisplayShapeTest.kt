@@ -7,8 +7,8 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
 /**
- * The display's height in millimetres at 254 (owner 2026-12-16): a game's screen texels need not be square, and the
- * iPhone draws for the millimetres' shape; 0, as every writer before it left those bytes, follows the pixels.
+ * The display's height in millimetres at 254: a game's screen texels need not be square.
+ * The iPhone draws for the millimetres' shape; 0, as older writers leave those bytes, follows the pixels.
  */
 class TelemetryDisplayShapeTest {
     private fun buffer(): ByteBuffer = ByteBuffer.allocate(BridgeLayout.SIZE).order(ByteOrder.LITTLE_ENDIAN)

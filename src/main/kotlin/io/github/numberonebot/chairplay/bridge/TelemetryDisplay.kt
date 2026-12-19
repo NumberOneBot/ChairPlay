@@ -23,9 +23,9 @@ internal object TelemetryDisplay {
     private const val SIZE_WITH_HEIGHT_MM = 256  // the record's size from which DISPLAY_HEIGHT_MM is given
 
     /**
-     * As display.width and display.height take them: even pixels above 0; millimetres above 0; a known dock. A
-     * record shorter than [SIZE_WITH_OPTIONS] (an older writer) leaves the driving side and the dock to the settings,
-     * one shorter than [SIZE_WITH_HEIGHT_MM] the height in millimetres to the pixels.
+     * The display if valid for display.width and display.height: even pixels above 0, mm above 0, a known dock.
+     * A record shorter than [SIZE_WITH_OPTIONS] (an older writer) leaves the driving side and dock to the settings.
+     * One shorter than [SIZE_WITH_HEIGHT_MM] derives the height in mm from the pixels.
      */
     fun read(b: ByteBuffer, size: Int): CarDisplay? {
         val heightMm = if (size >= SIZE_WITH_HEIGHT_MM) b.getShort(DISPLAY_HEIGHT_MM).toInt() and 0xFFFF else 0

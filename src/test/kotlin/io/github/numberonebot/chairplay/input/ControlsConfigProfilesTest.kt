@@ -14,8 +14,8 @@ import org.lwjgl.glfw.GLFW.GLFW_KEY_S
 import java.nio.file.Files
 import java.nio.file.Path
 
-// The bindings in force are a profile's: the one another app holds, else the one chosen; every other setting is
-// input.properties' (owner, 2026-12-11).
+// The bindings in force are a profile's: the one another app holds, else the one chosen.
+// Every other setting comes from input.properties.
 class ControlsConfigProfilesTest {
     private val dir: Path = Files.createTempDirectory("chairplay-profile-config")
 
@@ -74,8 +74,8 @@ class ControlsConfigProfilesTest {
         assertEquals(listOf("wheel.action"), config.ignored)
     }
 
-    // A cockpit cursor's profile, held over a game's, adds to it, its own inputs first (owner, 2026-12-12): what the
-    // player bound for the game works in the cursor too, and the cursor's profile keeps no copy of it.
+    // A cockpit cursor's profile held over a game's adds to it, its own inputs winning.
+    // What the player bound for the game works with the cursor too, and the cursor's profile keeps no copy.
     @Test
     fun `a profile held over a game's adds to it, its own inputs first`() {
         write("input.properties", "")

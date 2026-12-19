@@ -45,10 +45,11 @@ class ControlsFileTest {
     }
 
     private fun plain(): Map<String, String> =
-        java.util.Properties().apply { Files.newBufferedReader(path).use(::load) }.let { p -> p.stringPropertyNames().associateWith { p.getProperty(it) } }
+        java.util.Properties().apply { Files.newBufferedReader(path).use(::load) }
+            .let { p -> p.stringPropertyNames().associateWith { p.getProperty(it) } }
 
-    // A key bound elsewhere moves at once. An action the user never changed stays unchanged, so later defaults still
-    // reach it; it just gives the key up (owner, 2026-11-29).
+    // A key bound elsewhere moves at once. An action the user never changed stays unwritten, so later defaults
+    // still reach it; it just gives the key up.
     @Test
     fun `taking a key from an unwritten action leaves it unwritten`() {
         val controls = file()
@@ -60,7 +61,7 @@ class ControlsFileTest {
         assertEquals(emptyList<String>(), result.config.keys(ControlAction.CALL_ANSWER))
     }
 
-    // An action the user wrote loses the key in the same write, as before.
+    // An action the user wrote loses the key in the same write.
     @Test
     fun `taking a key from a written action rewrites it`() {
         val controls = file("key.home=Home, F6, F7\n")

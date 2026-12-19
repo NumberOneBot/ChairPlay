@@ -6,8 +6,9 @@ import kotlin.math.sin
 /** A place on the earth in degrees, north and east positive. */
 data class GeoPoint(val latitude: Double, val longitude: Double) {
     /**
-     * Where [meters] along [headingDegrees] (0 north, 90 east) lead, on a sphere and in a straight local step: right for
-     * the few metres a car covers between two fixes. Latitude stops at the poles; longitude wraps at the date line.
+     * Moves [meters] along [headingDegrees] (0 north, 90 east) in one flat local step.
+     *
+     * Accurate for the few metres a car covers between fixes. Latitude stops at the poles; longitude wraps.
      */
     fun moved(headingDegrees: Double, meters: Double): GeoPoint {
         val heading = Math.toRadians(headingDegrees)
@@ -16,7 +17,7 @@ data class GeoPoint(val latitude: Double, val longitude: Double) {
         return GeoPoint(latitude, wrapLongitude(longitude))
     }
 
-    // By remainder, not by steps of 360: at a pole the longitude a step gives is enormous, or not a number.
+    // By remainder, not steps of 360: near a pole a step's longitude can be enormous or NaN.
     private fun wrapLongitude(value: Double): Double =
         if (!value.isFinite()) longitude else ((value + 180.0) % 360.0 + 360.0) % 360.0 - 180.0
 
@@ -26,14 +27,14 @@ data class GeoPoint(val latitude: Double, val longitude: Double) {
     }
 }
 
-/** gps.start: a place from a pair of degrees, as a map app shows it, or from the link it shares. */
+/** Parses gps.start from a pair of degrees or a map app's shared link. */
 object Coordinates {
     private const val NUMBER = """(-?\d{1,3}(?:\.\d+)?)"""
     private val pair = Regex("""^\s*$NUMBER\s*[,\s]\s*$NUMBER\s*$""")
     // Google Maps' @lat,lon and q=lat,lon; Apple Maps' ll= and coordinate=.
     private val inLink = Regex("""(?:@|[?&](?:q|ll|coordinate)=)$NUMBER,$NUMBER""")
 
-    /** The place [text] names, or null for none, or one off the globe. */
+    /** The place [text] names, or null when none or off the globe. */
     fun parse(text: String): GeoPoint? {
         val match = inLink.find(text) ?: pair.find(text) ?: return null
         val latitude = match.groupValues[1].toDoubleOrNull() ?: return null

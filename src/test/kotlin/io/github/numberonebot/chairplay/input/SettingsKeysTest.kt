@@ -21,7 +21,6 @@ class SettingsKeysTest {
         assertNull(keys.key(GLFW_KEY_F1, GLFW_RELEASE, 0))
     }
 
-    // A file written before the action existed keeps its own F1.
     @Test
     fun `a file binding F1 elsewhere keeps it`() {
         val config = ControlsConfig.parse("key.siri=F1")

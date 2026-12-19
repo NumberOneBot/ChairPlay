@@ -208,7 +208,8 @@ class ProcessUsbHelperTest {
         val first = (helper.openSession(udid) as UsbResult.Ok).value
         lostHelper = launcher.of(HelperRole.SESSION)[0]
         lostHelper.onInputEnd = {}
-        lostHelper.event("lost", mapOf("session" to first.id, "generation" to lostHelper.requests.first { it["op"] == "open" }["generation"], "code" to "link-lost"))
+        val generation = lostHelper.requests.first { it["op"] == "open" }["generation"]
+        lostHelper.event("lost", mapOf("session" to first.id, "generation" to generation, "code" to "link-lost"))
         eventually { helper.openSession(udid) is UsbResult.Ok }
         assertTrue(!lostHelper.alive())
     }

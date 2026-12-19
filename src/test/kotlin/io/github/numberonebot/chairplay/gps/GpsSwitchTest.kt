@@ -7,7 +7,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** GpsCoordinator: a method chosen is saved and goes in force with the next CarPlay connection (D8). */
+/** GpsCoordinator: a chosen method is saved and goes in force with the next CarPlay connection. */
 class GpsSwitchTest {
     private val usbOn = GpsSettings(enabled = true, method = GpsMethod.USB, usbDevice = "UDID-1")
     private val attached = ChannelState(null, device = UsbDeviceView("r", "iPhone"))
@@ -34,7 +34,7 @@ class GpsSwitchTest {
         assertNull(out.operation)
     }
 
-    // L-01 at the connection: the old USB stops as an explicit stop does, then CarPlay starts; the car stays.
+    // At the connection the old USB stops as an explicit stop does, then CarPlay starts; the car stays.
     @Test
     fun `the next connection stops the old method and starts the chosen one`() {
         val h = runningUsb()
@@ -53,8 +53,8 @@ class GpsSwitchTest {
         assertEquals(0, h.hold.held)
     }
 
-    // An open USB session makes the iPhone refuse the Bluetooth call (2026-11-23): it is closed before connected() returns,
-    // nothing starts while the call lasts, and the saved simulation resumes once the iPhone answered.
+    // An open USB session makes the iPhone refuse the Bluetooth call, so it closes before connected() returns.
+    // Nothing starts while the call lasts, and the saved simulation resumes once the iPhone answers.
     @Test
     fun `a connection closes the USB session before the call and resumes it once the iPhone answered`() {
         val h = runningUsb()
@@ -72,7 +72,7 @@ class GpsSwitchTest {
         assertTrue(h.store.current().enabled)
     }
 
-    // A call nobody reports the end of (Disconnect meanwhile) holds USB no longer than an operation may last.
+    // A call whose end is never reported (Disconnect meanwhile) holds USB no longer than an operation may last.
     @Test
     fun `a call never reported over holds USB only until the operation deadline`() {
         val h = runningUsb()
@@ -84,7 +84,7 @@ class GpsSwitchTest {
         assertTrue(h.usb.running)
     }
 
-    // V13, V14: the same method again is no change; a page that saw an older generation is refused.
+    // The same method again is no change; a page that saw an older generation is refused.
     @Test
     fun `the same method again is no change, and a stale generation is refused`() {
         val h = GpsHarness()
@@ -96,7 +96,7 @@ class GpsSwitchTest {
         assertEquals(listOf("save gps.method=usb"), h.calls)
     }
 
-    // With the simulation off nothing sends, whatever the method: a method chosen is in force at once, no reconnect.
+    // With the simulation off nothing sends, so a chosen method goes in force at once, with no reconnect.
     @Test
     fun `a method chosen with the simulation off is in force at once and starts nothing`() {
         val h = GpsHarness(GpsSettings(enabled = false))
@@ -108,7 +108,7 @@ class GpsSwitchTest {
         assertFalse(h.calls.any { it.contains(".start") || it.contains("release") })
     }
 
-    // D9: while USB stops only the switch waits; the hold lasts as long as the operation.
+    // While USB stops only the switch waits; the hold lasts as long as the operation.
     @Test
     fun `turning off while an operation runs is busy, and the car is held meanwhile`() {
         val h = runningUsb()
@@ -127,7 +127,7 @@ class GpsSwitchTest {
         assertNull(h.output().operation)
     }
 
-    // V15: an operation whose body hangs ends at its deadline.
+    // An operation whose body hangs ends at its deadline.
     @Test
     fun `an operation that hangs ends at its deadline`() {
         val h = GpsHarness(usbOn, timing = GpsTiming(tickMillis = 60_000, operationMillis = 200)).apply {

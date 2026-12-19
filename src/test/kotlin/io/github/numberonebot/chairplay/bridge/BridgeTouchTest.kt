@@ -5,14 +5,14 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** A game's finger on CarPlay's picture (telemetry flag bit 13), held as the buttons are (owner, 2026-11-24). */
+/** A game's finger on CarPlay's picture (telemetry flag bit 13), held like the buttons. */
 class BridgeTouchTest {
     private val sent = mutableListOf<TouchPoint>()
     private val touch = BridgeTouch().also { it.send = { point -> sent += point } }
 
     private fun point(x: Double, y: Double, down: Boolean) = TouchPoint(BridgeTouch.ID, x, y, down)
 
-    // The place goes as the fractions of the picture the game gives, as the window's clicks do; the session scales them.
+    // The place goes in fractions of the picture, as the window's clicks do; the session scales them.
     @Test
     fun `a press, a drag and a release are sent once each`() {
         touch.update(GameTouch(0.25, 0.75, true))

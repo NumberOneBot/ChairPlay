@@ -10,7 +10,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
-/** UsbGpsChannel: the USB channel over the helper's port (A4). */
+/** UsbGpsChannel: the USB channel over the helper's port. */
 class UsbGpsChannelTest {
     private val log = CopyOnWriteArrayList<String>()
     private val phone = UsbDevice("UDID-1", "iPhone", "27.2")
@@ -61,7 +61,7 @@ class UsbGpsChannelTest {
         channel.close()
     }
 
-    // P-03: the car's place goes at the rate, into one session; quiesce stops the offers.
+    // The car's position goes at the rate into one session; quiesce stops the offers.
     @Test
     fun `a started channel offers the car's place at its rate until quiesced`() {
         assertEquals(null, channel.start(GeoPoint(1.0, 2.0), phone))
@@ -76,7 +76,6 @@ class UsbGpsChannelTest {
         assertTrue(channel.running)
     }
 
-    // A tick already reading the car's place when quiesce comes offers nothing after it: the old count grew by one.
     @Test
     fun `a tick under way when quiesced offers nothing after it`() {
         val reading = CountDownLatch(1)
@@ -102,7 +101,7 @@ class UsbGpsChannelTest {
         held.close()
     }
 
-    // L-01, D14: release only closes the session; nothing clears the simulated position.
+    // Release only closes the session; the simulated position is not cleared.
     @Test
     fun `release closes the session and sends nothing more`() {
         channel.start(GeoPoint(1.0, 2.0), phone)
@@ -116,7 +115,7 @@ class UsbGpsChannelTest {
         assertFalse(channel.running)
     }
 
-    // With no session, the iPhone attached or not, nothing is tried (D12).
+    // With no session, the iPhone attached or not, nothing is tried.
     @Test
     fun `release without a session tries nothing, the iPhone attached or not (D12)`() {
         assertEquals(StepOutcome.SKIPPED, channel.release {})

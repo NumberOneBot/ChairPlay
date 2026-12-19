@@ -7,12 +7,12 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * The GPS output's one owner (03 §2): the method chosen and the one in force, the saved switch, the one writer, and
- * the operation the switch waits for. The method the user chooses is only saved; the next CarPlay connection puts it in
- * force ([connected], D8). Commands come from the page ([GpsCommands]) and the USB wizard's final button
- * ([UsbSetupPort.onFinish]); what they start runs on one thread, as does [reconcile], which the channels' changes and a
- * tick each [GpsTiming.tickMillis] run: it keeps the method in force sending when it can and the other quiet, and
- * resumes USB when the iPhone comes back (L-06).
+ * Owns the GPS output: the chosen method, the one in force, the saved switch, and the one writer.
+ *
+ * A chosen method is only saved; the next CarPlay connection puts it in force ([connected]).
+ * Commands come from the page and the USB wizard's final button ([UsbSetupPort.onFinish]).
+ * Their operations run on one thread, as does [reconcile], run on channel changes and each [GpsTiming.tickMillis].
+ * [reconcile] keeps the method in force sending, the other quiet, and resumes USB when the iPhone comes back.
  */
 class GpsCoordinator(
     store: GpsSettingsStore,
@@ -27,16 +27,16 @@ class GpsCoordinator(
     private val worker: ScheduledExecutorService = daemonThread("gps-coordinator"),
     watchdog: ScheduledExecutorService = daemonThread("gps-watchdog"),
 ) : GpsCommands {
-    /** Set by the app: what [output] or [usbSetup] returns changed. */
+    /** Set by the app; called when [output] or [usbSetup] changes. */
     @Volatile var changed: () -> Unit = {}
 
     private val notices = GpsNotices(clock)
-    // An operation's every step tells the page; its end also asks for a reconcile, which waits while one runs.
+    // Each operation step updates the page; its end also asks for a reconcile, which waits while one runs.
     private val ops = GpsOperations(clock, hold, worker, watchdog, timing.operationMillis, log) { changed(); poke() }
     private val flows = GpsFlows(store, car, carplay, usb, setup, ops, log)
     private val queued = AtomicBoolean()
     @Volatile private var connecting = false
-    // Until then a CarPlay bring-up calls the iPhone over Bluetooth, and USB stays closed ([connected]).
+    // Until this time a CarPlay bring-up calls the iPhone over Bluetooth, so USB stays closed ([connected]).
     @Volatile private var callEnds = 0L
     private var wizardWasOpen = false
     private var lastOutput: GpsOutput? = null
@@ -48,20 +48,21 @@ class GpsCoordinator(
         setup.onChanged = { changed() }
     }
 
-    /** Starts looking after the output: a reconcile now and each tick. */
+    /** Reconciles now and on each tick. */
     fun start() {
         worker.scheduleWithFixedDelay(::reconcile, 0, timing.tickMillis, TimeUnit.MILLISECONDS)
     }
 
-    /** Asks for a reconcile soon, once however often asked meanwhile. */
+    /** Asks for one reconcile soon, however often it is called meanwhile. */
     fun poke() {
         if (queued.compareAndSet(false, true)) worker.execute { queued.set(false); reconcile() }
     }
 
     /**
-     * A CarPlay bring-up read the settings and is about to call the iPhone over Bluetooth, which the iPhone refuses while
-     * a USB session is open (2026-11-23): the session closes before this returns, and nothing starts until [called] or
-     * [GpsTiming.operationMillis]. The method chosen since then goes in force (D8).
+     * Closes the USB session before a CarPlay bring-up calls the iPhone over Bluetooth.
+     *
+     * The iPhone refuses that call while a USB session is open.
+     * Nothing starts again until [called] or [GpsTiming.operationMillis]; then the chosen method goes in force.
      */
     fun connected() {
         callEnds = clock() + timing.operationMillis
@@ -80,7 +81,7 @@ class GpsCoordinator(
         closed.await(timing.shutdownMillis, TimeUnit.MILLISECONDS)
     }
 
-    /** The bring-up's call to the iPhone is over, answered or failed: what waited for it goes on. */
+    /** The bring-up's call to the iPhone ended, answered or failed, so waiting work goes on. */
     fun called() {
         callEnds = 0
         poke()
@@ -88,7 +89,7 @@ class GpsCoordinator(
 
     override fun usbSetup(): UsbSetupView = flows.setup.view()
 
-    /** D8: only saved; the next connection puts it in force, and the page says a reconnect is due. */
+    /** Only saves the method; the next connection puts it in force, and the page marks a reconnect as due. */
     override fun selectMethod(method: GpsMethod, generation: Long): CommandOutcome {
         synchronized(flows.lock) {
             if (generation != flows.generation) return CommandOutcome.STALE
@@ -119,8 +120,9 @@ class GpsCoordinator(
         return CommandOutcome.ACCEPTED
     }
 
-    // Enable with USB in force: a never-prepared iPhone opens the wizard at once; else the iPhone is checked, and
-    // opens the wizard unless it is ready. Until the wizard's final Enable nothing is saved (F-14, V56).
+    // Enabling USB with no prepared iPhone opens the wizard at once.
+    // Otherwise the iPhone is checked, and the wizard opens unless it is ready.
+    // Nothing is saved until the wizard's final Enable.
     private fun enableUsb(): CommandOutcome {
         if (flows.store.current().usbDevice == null) {
             return flows.setup.open(SetupIntent.ENABLE).let { if (it == CommandOutcome.ACCEPTED) CommandOutcome.SETUP_OPENED else it }
@@ -148,8 +150,9 @@ class GpsCoordinator(
         flows.setup.act(operationId, action, step)
 
     /**
-     * The wizard's ENABLE or DONE, its readiness just checked: the prepared iPhone is saved; ENABLE saves the switch on
-     * and USB chosen, and starts USB when it is in force (else the next connection does).
+     * Saves the prepared iPhone when the wizard finishes with ENABLE or DONE.
+     *
+     * ENABLE also saves the switch on and USB chosen. It starts USB now when USB is in force, else the next connection does.
      */
     private fun finishSetup(operationId: Long, device: UsbDevice, enable: Boolean): CommandOutcome {
         flows.store.save(mapOf("gps.usb.device" to device.udid))
@@ -175,7 +178,7 @@ class GpsCoordinator(
         flows.store.save(mapOf("gps.enabled" to "true"))
     }
 
-    /** On the coordinator's thread, between operations: see the class. */
+    /** Runs on the coordinator's thread, never during an operation or a bring-up's call. */
     private fun reconcile() {
         if (ops.current != null || clock() < callEnds) return
         val (selected, applied, enabled) = synchronized(flows.lock) { Triple(flows.selected, flows.applied, flows.enabled) }
@@ -183,7 +186,7 @@ class GpsCoordinator(
             connecting = false
             if (selected != applied) return begin(OperationKind.APPLY) { flows.apply(it, applied) }
         }
-        // Off, nothing sends whatever the method: one chosen is in force at once, with no reconnect.
+        // With the switch off nothing sends, so a chosen method goes in force at once, with no reconnect.
         if (!enabled && selected != applied && !flows.carplay.running && !flows.usb.running) {
             synchronized(flows.lock) { flows.applied = selected }
             log("GPS: ${selected.key} in force at once, the simulation being off")
@@ -193,7 +196,7 @@ class GpsCoordinator(
         flows.channel(if (applied == GpsMethod.USB) GpsMethod.CARPLAY else GpsMethod.USB).takeIf { it.running }?.quiesce()
         val usbState = flows.usb.state()
         val wizardOpen = flows.setup.view().open
-        // A wizard closed without its final Enable does not start USB on the next tick (F-14); the next arrival may.
+        // A wizard closed without its final Enable does not start USB on the next tick; the next arrival may.
         if (wizardWasOpen && !wizardOpen) flows.resumeArmed = false
         wizardWasOpen = wizardOpen
         if (usbState.device == null) flows.resumeArmed = true
@@ -203,7 +206,7 @@ class GpsCoordinator(
             !enabled && flows.channel(applied).running -> flows.channel(applied).quiesce()
         }
         keepNotices(applied, enabled)
-        // The page hears of a change only: the tick alone tells it nothing.
+        // Tell the page only of a change, not of every tick.
         val now = output()
         if (now != lastOutput) changed()
         lastOutput = now
@@ -211,11 +214,11 @@ class GpsCoordinator(
 
     private fun resumeUsb(state: ChannelState) {
         if (state.device == null) {
-            // The channel's own why: a silent usbmux is no missing cable.
+            // Prefer the channel's own reason: a silent usbmux is not a missing cable.
             synchronized(flows.lock) { flows.reason = state.reason ?: GpsReason.USB_NOT_CONNECTED }
             return
         }
-        // An explicit Enable that waited for the car's place goes once the user places it (L-09), armed or not.
+        // An Enable that waited for the car's position starts once the user places the car, armed or not.
         val placedSince = flows.reason == GpsReason.NO_POSITION && flows.hasPosition()
         if (!flows.resumeArmed && !placedSince) return
         flows.resumeArmed = false
@@ -227,44 +230,43 @@ class GpsCoordinator(
         ops.run(operation) { body(operation) }
     }
 
-    // A reconnect that waits is the settings' own mark (UiSettings' reconnect pending), not a notice of this.
+    // A pending reconnect shows as the settings' own mark (UiSettings' reconnect pending), not as a notice.
     private fun keepNotices(applied: GpsMethod, enabled: Boolean) {
         val waiting = applied == GpsMethod.USB && enabled && !flows.usb.running
         notices.keep(NoticeCode.USB_UNAVAILABLE, NoticeTone.WARN, waiting && flows.reason == GpsReason.USB_NOT_CONNECTED)
         notices.keep(NoticeCode.USB_DRIVER_OFF, NoticeTone.WARN, waiting && flows.reason == GpsReason.USB_DRIVER_OFF)
     }
 
-    /** Whether the car may drive: the switch on, and CarPlay in force or USB sending; USB on without a cable stands (P-06). */
+    /** Whether the car may drive; with USB in force but no cable it stands still. */
     fun carLive(): Boolean = synchronized(flows.lock) {
         flows.enabled && (flows.applied == GpsMethod.CARPLAY || flows.usb.running)
     }
 
-    /** Whether a track may drive the car: the switch on, USB in force and sending; the page shows tracks for USB only. */
+    /** Whether a track may drive the car; tracks play over USB only. */
     fun trackLive(): Boolean = synchronized(flows.lock) {
         flows.enabled && flows.applied == GpsMethod.USB && flows.usb.running
     }
 
-    /** Shows a notice another part of the app raises, such as track playback's, and tells the page. */
+    /** Shows a notice from another part of the app, such as track playback. */
     fun showNotice(code: NoticeCode, tone: NoticeTone, args: Map<String, String> = emptyMap()) {
         notices.show(code, tone, args)
         changed()
     }
 
-    /** Takes such a notice away, and tells the page. */
     fun dropNotice(code: NoticeCode) {
         notices.drop(code)
         changed()
     }
 
-    /** Whether an operation runs: the switch waits and the car stands (D9). */
+    /** True while an operation runs: the switch waits and the car stands still. */
     val holding: Boolean get() = ops.current != null
 
-    /** The method in force, without the lock: for the settings' reconnect mark, worked out inside saves made under it. */
+    /** The method in force, without the lock: the settings' reconnect mark reads it inside saves made under the lock. */
     val appliedMethod: GpsMethod get() = flows.applied
 
     override fun output(): GpsOutput = synchronized(flows.lock) { GpsOutputs.of(flows, ops.current, notices.current()) }
 
-    /** The app closes: a USB simulation goes as an explicit stop's does, within [GpsTiming.shutdownMillis]; the switch stays saved. */
+    /** Stops a USB simulation as an explicit stop does, within [GpsTiming.shutdownMillis]; the switch stays saved. */
     fun close() {
         val stopping = Thread({
             runCatching {

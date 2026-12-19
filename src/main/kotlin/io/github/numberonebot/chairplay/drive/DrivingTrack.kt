@@ -7,12 +7,13 @@ import io.github.numberonebot.chairplay.drive.track.pedals
 import java.util.concurrent.atomic.AtomicReference
 
 /**
- * The recording the GPS page loaded, as the car's source: while it plays or pauses it puts [drive] where the recording
- * is ([placed] tells the car it is somewhere), and the keys and the gamepad drive nothing. Loading it parks the car at
- * its start. Once it stops, or another file takes its place, the car stands where it is, and at its end at its last
- * point; [remember] saves its place, as a game's car is handed back. A car
- * that cannot send, or USB not in force ([live]), pauses it and hands the car back, as a GPS operation's hold pauses it;
- * coming back does not play it.
+ * Drives the car from the recording loaded on the GPS page.
+ *
+ * While it plays or pauses, the car sits where the recording is, and the keys and gamepad drive nothing.
+ * Loading parks the car at the recording's start.
+ * When it stops or another file replaces it, the car stands where it is (at the end, on the last point).
+ * [remember] then saves that place.
+ * Losing [live] or a GPS operation's hold pauses it; it does not resume by itself.
  */
 internal class DrivingTrack(
     private val drive: Drive,
@@ -26,16 +27,17 @@ internal class DrivingTrack(
     val player: TrackPlayer? get() = loaded.get()?.player
     val gaugeLimits: GaugeLimits? get() = loaded.get()?.takeIf { it.showGauges }?.player?.recording?.gaugeLimits
 
-    // Whether the track has the car; the window loop's thread only.
+    // True while the track has the car. Window loop thread only.
     private var tracking = false
 
     /**
-     * Whether a track may drive the car, on top of the GPS being on: USB in force and sending, where the GPS page shows
-     * track playback. Leaving USB counts as losing it: a playing track pauses (spec §1).
+     * True when a track may drive the car: USB output active and sending, where the GPS page shows playback.
+     *
+     * Leaving USB pauses a playing track.
      */
     @Volatile var live: () -> Boolean = { true }
 
-    /** Loads [recording] stopped at its start, and parks the car at its first point facing its way, before it plays. */
+    /** Loads [recording] stopped, and parks the car on its first point facing its way. */
     fun load(recording: TrackRecording) {
         loaded.set(Loaded(TrackPlayer(recording, nanoTime)))
         val start = recording.at(0.0)
@@ -44,13 +46,17 @@ internal class DrivingTrack(
         placed()
     }
 
-    /** The next source actually drove the car. A simultaneous Open can still select its new track. */
+    /**
+     * Hands the gauges to the source that now drives the car.
+     *
+     * Compare-and-set, so a track opened at the same moment keeps its gauges.
+     */
     fun releaseGauges() {
         val current = loaded.get() ?: return
         if (current.showGauges) loaded.compareAndSet(current, current.copy(showGauges = false))
     }
 
-    /** A GPS operation holds the car: a playing track pauses, so its clock does not run through the hold. */
+    /** Pauses a playing track during a GPS operation, so its clock does not run through the hold. */
     fun hold() {
         val current = player ?: return
         current.pause()
@@ -58,8 +64,9 @@ internal class DrivingTrack(
     }
 
     /**
-     * The window loop's look at the track, with the GPS [on] or not: the player that drives the car this pass, or
-     * null when none does, a car the track had then standing where it is, its place saved.
+     * Returns the player that drives the car this pass, or null.
+     *
+     * When the track lets go, the car stands where it is and its place is saved.
      */
     fun driver(on: Boolean): TrackPlayer? {
         val player = player
@@ -70,7 +77,7 @@ internal class DrivingTrack(
         return null
     }
 
-    /** One pass of [player]: the car where its recording is now, at frame pace while it plays and waiting while paused. */
+    /** Puts the car where [player]'s recording is now; frame pace while playing, null (wait) while paused. */
     fun pass(player: TrackPlayer): Double? {
         if (player.phase == TrackPhase.PLAYING) {
             val current = loaded.get()

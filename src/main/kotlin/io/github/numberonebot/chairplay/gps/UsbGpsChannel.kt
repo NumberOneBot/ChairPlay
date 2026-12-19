@@ -8,9 +8,11 @@ import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
 
 /**
- * USB developer simulation as the GPS output's channel (A4): one [UsbSession] while it sends, fed the car's place
- * [rateHz] times a second (the session keeps only the newest, latest-wins); the attached iPhone looked for each
- * [pollMillis]. [helper] is null while the app has none (no runtime), which makes USB unavailable, never CarPlay.
+ * Sends the car's position to the iPhone through the USB developer location simulation.
+ *
+ * One [UsbSession] is open while it sends, fed the position [rateHz] times a second; the session keeps only the newest.
+ * The attached iPhone is looked for every [pollMillis].
+ * [helper] is null when the app has no helper runtime; that makes USB unavailable, never CarPlay.
  */
 class UsbGpsChannel(
     private val helper: () -> UsbHelper?,
@@ -37,9 +39,9 @@ class UsbGpsChannel(
 
     private fun look() {
         val found = helper()?.devices()
-        // Several iPhones never really happen (D11): the first one.
+        // Several iPhones at once do not happen in practice, so take the first.
         val now = (found as? UsbResult.Ok)?.value?.firstOrNull()
-        // usbmux silent (Apple Devices closed) or no drivers: the cable may well be in; the setup says what to do.
+        // With usbmux silent (Apple Devices closed) or no drivers the cable may still be in; the setup says what to do.
         val silent = found is UsbResult.Failed && found.code in UNREACHABLE
         if (now?.udid != attached?.udid || silent != usbmuxSilent) {
             attached = now
@@ -75,11 +77,11 @@ class UsbGpsChannel(
         return null
     }
 
-    /** Whether the pump may offer; set and cleared under this lock, so a tick under way offers nothing after a stop. */
+    /** Whether the pump may offer; changed under this lock, so a running tick offers nothing after a stop. */
     private var offering = false
 
     private fun tick() {
-        // The car's place is read outside this lock: the coordinator's own locks are taken in the other order.
+        // Read the position outside this lock: the coordinator takes its locks in the other order.
         val point = position() ?: return
         synchronized(this) { if (offering) session?.offer(point) }
     }
@@ -96,7 +98,7 @@ class UsbGpsChannel(
 
     @Synchronized
     override fun quiesce() {
-        // Offers no more; the session's close drops what it still holds.
+        // The session's close drops what it still holds.
         stopPump()
     }
 
@@ -138,7 +140,7 @@ class UsbGpsChannel(
     }
 }
 
-/** The page's name for an iPhone: never its UDID, a short hash of it as the reference (the setup's too). */
+/** The iPhone as the page and the setup name it: a short hash of the UDID, never the UDID itself. */
 fun UsbDevice.view() = UsbDeviceView(
     MessageDigest.getInstance("SHA-256").digest(udid.toByteArray()).take(6).joinToString("") { "%02x".format(it) }, name,
 )

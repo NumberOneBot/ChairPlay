@@ -4,7 +4,7 @@ import org.lwjgl.glfw.GLFW.*
 
 data class GlobalKeyEvent(val key: Int, val action: Int, val mods: Int)
 
-/** Own a physical press from beginning to end. Native callbacks never execute application actions. */
+/** Owns each global key press from down to up; native callbacks only queue keys, never run app actions. */
 class GlobalKeyRouter {
     private val down = HashMap<Int, Boolean>()
     private val globalPresses = HashSet<Int>()
@@ -45,13 +45,15 @@ class GlobalKeyRouter {
 }
 
 /**
- * Short leases that clients renew through the local API while they hold something: a focused page the keyboard, an app
- * the tray. Each runs out 2 s after its last renewal, so a client that crashes or quits holds nothing for long.
+ * Short leases that clients renew through the local API while they hold something.
+ *
+ * A focused page holds the keyboard, an app the tray. Each lease runs out 2 s after its last renewal,
+ * so a client that crashes or quits holds nothing for long.
  */
 class ClientLease(private val nanoTime: () -> Long = System::nanoTime) {
     private val clients = LinkedHashMap<String, Long>()
 
-    /** Renews [client]'s lease ([held]) or ends it; whether it has just taken one: it held none, or its own had run out. */
+    /** Renews [client]'s lease while [held], or ends it. True when it just took one: it had none, or its own ran out. */
     @Synchronized fun update(client: String, held: Boolean): Boolean {
         active()
         if (!held) { clients.remove(client); return false }

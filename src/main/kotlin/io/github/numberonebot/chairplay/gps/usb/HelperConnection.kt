@@ -15,10 +15,13 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 
 /**
- * The client side of the helper's JSON-lines protocol 2 (tools/usb-gps/usb_gps_helper/protocol.py) over one helper's
- * pipes. Requests from any thread are multiplexed by id: each waits for its own reply with its own deadline, so a
- * minutes-long prepare never holds a discovery. One reader thread takes every line; a line that is not the protocol
- * ends the helper. Callbacks ([onEvent], progress, [onEnd]) run on that reader thread and must not block.
+ * Client of the helper's JSON-lines protocol over one helper's pipes.
+ *
+ * The protocol is defined in tools/usb-gps/usb_gps_helper/protocol.py.
+ * Requests from any thread are matched to replies by id, each with its own deadline.
+ * So a minutes-long prepare never holds up a discovery.
+ * One reader thread takes every line; a line outside the protocol ends the helper.
+ * Callbacks ([onEvent], progress, [onEnd]) run on that reader thread and must not block.
  */
 internal class HelperConnection(
     private val pipes: HelperPipes,
@@ -44,7 +47,7 @@ internal class HelperConnection(
         fun await(millis: Long): UsbResult<Map<String, Any?>> =
             poll(millis) ?: abandon().let { UsbResult.Failed(UsbErrorCode.TIMEOUT, "no reply to $op in $millis ms") }
 
-        /** The reply if it came within [millis], else null and the request still waits. */
+        /** The reply if it comes within [millis]; else null, and the request keeps waiting. */
         fun poll(millis: Long): UsbResult<Map<String, Any?>>? = try {
             outcome(future.get(millis, TimeUnit.MILLISECONDS))
         } catch (_: TimeoutException) {
@@ -59,7 +62,7 @@ internal class HelperConnection(
         }
     }
 
-    /** Reads the helper's hello and answers it; a helper of another protocol or one that stays silent is ended. */
+    /** Reads the helper's hello and answers it; ends a helper that stays silent or speaks another protocol. */
     fun start(helloMillis: Long): UsbResult<Unit> {
         Thread(::read, "$name-reader").apply { isDaemon = true }.start()
         pipes.diagnostics?.let { stream -> Thread({ drain(stream) }, "$name-stderr").apply { isDaemon = true }.start() }
@@ -104,7 +107,7 @@ internal class HelperConnection(
 
     fun call(op: String, fields: Map<String, Any?>, millis: Long): UsbResult<Map<String, Any?>> = send(op, fields).await(millis)
 
-    /** Ends the input (the helper's cue to clean up and end), waits up to [graceMillis], then ends the process. */
+    /** Closes stdin, the helper's cue to clean up and exit; kills it after [graceMillis]. */
     fun close(graceMillis: Long) {
         synchronized(writeLock) { runCatching { pipes.output.close() } }
         if (!pipes.waitFor(graceMillis)) pipes.kill()

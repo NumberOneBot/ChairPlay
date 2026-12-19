@@ -17,8 +17,8 @@ data class TelemetryRecord(
     /** Where the tachometer's red zone starts, in rpm; null when not given or not an engine's. */
     val redline: Double? = null,
     /**
-     * The pedals pressed, 0 to 1, and the steering wheel's angle in degrees, below 0 to the left and as far round as the
-     * game turns it; each null when not given.
+     * The pedals, 0 to 1, and the steering wheel's angle in degrees, negative to the left, unbounded.
+     * Each null when not given.
      */
     val throttle: Double? = null,
     val brake: Double? = null,
@@ -26,8 +26,8 @@ data class TelemetryRecord(
     /** The car's top speed, m/s, for the speedometer's scale; null when not given or not above 0. */
     val topSpeed: Double? = null,
     /**
-     * Whether the record gives the car's place (flag bit 8): speed, heading, latitude and longitude, all 0 when it does
-     * not, for a game that sends its controls alone.
+     * Whether the record gives the car's place (flag bit 8): speed, heading, latitude and longitude.
+     * All are 0 without it, for a game that sends only its controls.
      */
     val position: Boolean = true,
     /** The game's buttons and steps (flag bit 9); null when not given. */
@@ -46,13 +46,13 @@ data class TelemetryRecord(
     val profileOver: String? = null,
     /** The game screens' brightness to take, once per change of its sequence (GameBrightness); null when not given. */
     val brightness: GameBrightnessSet? = null,
-    /** The app's play (flag bit 16): a car's ignition on, whose turning on plays the music (BridgePause). */
+    /** The app's play flag (bit 16), like a car's ignition: turning on plays the music (BridgePause). */
     val play: Boolean = false,
     /** The player's head (flag bit 17), for the music's head stage; null when not given. */
     val head: HeadPose? = null,
     /** The cab's box (flag bit 18); null when not given. */
     val cab: CabBox? = null,
-    /** The cab's screen off, the car switched off (flag bit 19), for the held profile's keys (ScreenGate). */
+    /** The cab's screen is off because the car is switched off (flag bit 19); ScreenGate limits the held profile's keys. */
     val screenOff: Boolean = false,
 ) {
     companion object {
@@ -79,7 +79,7 @@ data class TelemetryRecord(
         private const val ZOOM_STEPS = 120
         private const val VOLUME_STEPS = 124
         private const val PROFILE = 156
-        /** A profile name's field: 15 Latin characters and the zero (InputProfiles.MAX, owner 2026-12-13). */
+        /** A profile name's field: 15 Latin characters and the zero (InputProfiles.MAX). */
         private const val PROFILE_MAX = 16
         /** The record's size from which the input profile is given. */
         private const val SIZE_WITH_PROFILE = 172
@@ -113,13 +113,13 @@ data class TelemetryRecord(
         private const val FLAG_HEAD = 131072
         private const val FLAG_CAB = 262144
         private const val FLAG_SCREEN_OFF = 524288
-        /** A red line at or below 1000 rpm or above 20000 is no engine's (and would number a dial past reading). */
+        /** A redline at or below 1000 rpm or above 20000 is no engine's, and would make the dial's numbers unreadable. */
         private const val LOWEST_REDLINE = 1000.0
         private const val HIGHEST_REDLINE = 20000.0
 
         /**
-         * Null when the magic or version differ, or a position given (flag bit 8) is not finite or out of range; without
-         * one, its fields are not read, but for the speed given with the gauges (flag bit 14), which must be finite.
+         * Null when the magic or version differ, or a given position (flag bit 8) is not finite or out of range.
+         * Without a position its fields are not read, except the gauges' speed (flag bit 14), which must be finite.
          */
         fun parse(bytes: ByteBuffer): TelemetryRecord? {
             val b = BridgeLayout.view(bytes)

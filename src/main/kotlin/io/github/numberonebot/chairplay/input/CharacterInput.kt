@@ -14,7 +14,10 @@ internal class CharacterInput(private val enabled: Boolean, private val log: (St
         if (value !in 0L..4L) return false
         val now = State(session, value.toInt())
         val previous = state.getAndSet(now)
-        if (previous != now) log("character input: mode=${now.mode} (${listOf("default", "characters", "scrolling", "characters and scrolling", "dial pad")[now.mode]})")
+        if (previous != now) {
+            val mode = listOf("default", "characters", "scrolling", "characters and scrolling", "dial pad")[now.mode]
+            log("character input: mode=${now.mode} ($mode)")
+        }
         return true
     }
 

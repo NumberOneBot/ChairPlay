@@ -4,8 +4,9 @@ import io.github.numberonebot.chairplay.config.ConfigTemplate
 import io.github.numberonebot.chairplay.config.SettingBlock
 
 /**
- * input.<name>.properties, an input profile's file: input.properties' actions only, with its help on naming keys
- * ([KEYS_HELP]); every other setting stays input.properties' (owner, 2026-12-11).
+ * input.<name>.properties, an input profile's file: only the actions' keys, with the help on naming them ([KEYS_HELP]).
+ *
+ * Every other setting stays in input.properties.
  */
 internal val PROFILE_TEMPLATE: ConfigTemplate by lazy {
     ConfigTemplate(
@@ -30,7 +31,10 @@ internal val CONTROLS_TEMPLATE: ConfigTemplate by lazy {
                 ControlsConfig.PROFILE to InputProfiles.DEFAULT,
             ),
             SettingBlock("A held knob turn, knob tilt, or volume key or button steps on every N-th repeat.", ControlsConfig.REPEAT to "3"),
-            SettingBlock("A held AltScreen zoom key or button steps on every N-th repeat; '0' steps once a press.", ControlsConfig.ZOOM_REPEAT to "10"),
+            SettingBlock(
+                "A held AltScreen zoom key or button steps on every N-th repeat; '0' steps once a press.",
+                ControlsConfig.ZOOM_REPEAT to "10",
+            ),
             SettingBlock(
                 "A held gamepad or wheel input repeats after this many milliseconds, this many times a second; the keyboard\n" +
                     "repeats as Windows' keyboard settings say.",
