@@ -6,7 +6,7 @@ import io.github.numberonebot.chairplay.phone.KnobInput
 class KnobOwners {
     private val pressed = LinkedHashMap<String, KnobInput>()
     fun clear() = pressed.clear()
-    fun apply(owner: String, control: Control.Knob): List<Control.Knob> {
+    fun route(owner: String, control: Control.Knob): List<Control.Knob> {
         if (control.again) {
             // The owner's hold let go and taken again; anyone else's stays held throughout.
             val others = merge(pressed.filterKeys { it != owner }.values)

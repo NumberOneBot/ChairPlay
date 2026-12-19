@@ -134,7 +134,7 @@ internal class RealtimeAudioOutput(
                 val startGain = fadeGain(fadeStartNs, now, fadeNs) * fromVolume * (if (media) ducking.gain(now) else 1f) * start.gain(now - began)
                 val endGain = fadeGain(fadeStartNs, end, fadeNs) * toVolume * (if (media) ducking.gain(end) else 1f) * start.gain(end - began)
                 if (startGain < 1f || endGain < 1f) rampSamples(pcm, length, format.channels, startGain, endGain)
-                head?.apply(pcm, length)
+                head?.process(pcm, length)
                 opened.start()
                 opened.write(pcm, length)
                 writtenFrames += length / frameBytes

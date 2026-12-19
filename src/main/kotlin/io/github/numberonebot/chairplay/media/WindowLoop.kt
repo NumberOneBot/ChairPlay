@@ -133,7 +133,7 @@ internal class WindowLoop(private val owner: VideoWindow) {
             picture = null
         }
         val gl = checkNotNull(this@WindowLoop.gl)
-        tracker?.let { gl.ground = commands.apply(window, it, uiShown = child?.covers == true, pageShown = child?.covers == true) }
+        tracker?.let { gl.ground = commands.runPending(window, it, uiShown = child?.covers == true, pageShown = child?.covers == true) }
         shownRequest.getAndSet(null)?.let { applyShown(window, it) }
         streamRequest.getAndSet(null)?.let { size ->
             minRequest.getAndSet(null)?.let { minSize = it }

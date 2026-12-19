@@ -27,7 +27,7 @@ internal class VideoFrameCopy(private val pool: FramePool) : Closeable {
                 converted.data(), converted.linesize()) == source.height()) { "incomplete converted video frame" }
             converted
         }
-        val picture = pool.take(frame.width(), frame.height())
+        val picture = pool.acquire(frame.width(), frame.height())
         fill(frame, picture.y, 0, picture.strides[0], frame.height())
         fill(frame, picture.u, 1, picture.strides[1], (frame.height() + 1) / 2)
         fill(frame, picture.v, 2, picture.strides[2], (frame.height() + 1) / 2)

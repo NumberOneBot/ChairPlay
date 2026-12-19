@@ -53,7 +53,7 @@ internal class GpsFlows(
     fun hasPosition() = car.position() != null
 
     /** Puts the chosen method in force at a connection: the old one stops as an explicit stop does. */
-    fun apply(operation: GpsOperation, from: GpsMethod) {
+    fun switchMethod(operation: GpsOperation, from: GpsMethod) {
         if (from == GpsMethod.USB && usb.running) stopUsb(operation) else {
             ops.stage(operation, OperationStage.QUIESCE)
             channel(from).quiesce()

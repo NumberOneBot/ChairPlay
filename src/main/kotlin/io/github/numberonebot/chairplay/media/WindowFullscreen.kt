@@ -16,7 +16,7 @@ internal class WindowFullscreen {
     private val requests = AtomicInteger()
     fun toggle() { requests.incrementAndGet() }
 
-    fun apply(window: Long, tracker: PlacementTracker, uiShown: Boolean = false) {
+    fun update(window: Long, tracker: PlacementTracker, uiShown: Boolean = false) {
         // GLFW leaves full screen itself when its monitor is unplugged.
         if (tracker.suspended && glfwGetWindowMonitor(window) == 0L) restore(window, tracker)
         val toggled = requests.getAndSet(0) % 2 != 0

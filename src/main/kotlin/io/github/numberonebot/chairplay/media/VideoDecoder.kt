@@ -47,7 +47,7 @@ internal class FramePool {
         private set
 
     @Synchronized
-    fun take(width: Int, height: Int): DecodedFrame {
+    fun acquire(width: Int, height: Int): DecodedFrame {
         // After a size change the old pictures can never be refilled; dropping them lets the GC have them.
         free.removeAll { it.width != width || it.height != height }
         free.removeFirstOrNull()?.let { return it }

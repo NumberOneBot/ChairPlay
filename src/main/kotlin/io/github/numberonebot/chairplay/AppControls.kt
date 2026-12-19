@@ -189,7 +189,7 @@ internal class AppControls(
             if (knobSession !== session) { knobOwners.clear(); knobSession = session; phone = session.control }
             val target: PhoneControl = phone ?: return@execute
             when (control) {
-                is Control.Knob -> knobOwners.apply(owner, control).forEach { target.knob(it.input, it.momentary) }
+                is Control.Knob -> knobOwners.route(owner, control).forEach { target.knob(it.input, it.momentary) }
                 is Control.Media -> target.media(control.key)
                 is Control.Telephony -> target.call(control.key)
                 Control.Siri -> target.voiceAssistant()

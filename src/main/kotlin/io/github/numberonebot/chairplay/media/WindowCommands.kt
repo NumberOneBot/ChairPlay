@@ -88,9 +88,9 @@ class WindowCommands internal constructor(
      * [uiShown]: the settings page is to cover the window, which then leaves full screen (WindowFullscreen).
      * [pageShown]: the page is on screen, so the title bar turns with it.
      */
-    internal fun apply(window: Long, tracker: PlacementTracker, uiShown: Boolean = false, pageShown: Boolean = false): Int {
+    internal fun runPending(window: Long, tracker: PlacementTracker, uiShown: Boolean = false, pageShown: Boolean = false): Int {
         showTitleBar(window, pageShown)
-        fullscreen.apply(window, tracker, uiShown)
+        fullscreen.update(window, tracker, uiShown)
         applyTopmost(window)
         flashing.getAndSet(null)?.let { on -> runCatching { hooks.flash(window, on) } }
         if (tray.getAndSet(false)) toTray(window)

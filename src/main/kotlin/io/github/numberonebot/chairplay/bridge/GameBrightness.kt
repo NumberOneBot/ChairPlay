@@ -31,23 +31,23 @@ class GameBrightness(private val status: (Int) -> Unit, private val look: (Boole
         app = sending
         if (!sending) {
             seq = null
-            if (take(FULL)) look(false)
+            if (change(FULL)) look(false)
         } else if (set != null && set.seq != seq) {
             val later = seq != null  // the app's own control moved, not its first value: shown like a step
             seq = set.seq
-            if (take(set.percent.coerceIn(min()..FULL)) || later) look(later)
+            if (change(set.percent.coerceIn(min()..FULL)) || later) look(later)
         }
     }
 
     /** Steps 5 % at a time (below 0 darker); only while an app sends. */
     @Synchronized fun step(steps: Int) {
         if (!app || steps == 0) return
-        take((percent + steps * STEP).coerceIn(min()..FULL))
+        change((percent + steps * STEP).coerceIn(min()..FULL))
         look(true)
     }
 
-    /** Takes [value] and tells [status] if it is new; returns whether it was. */
-    private fun take(value: Int): Boolean {
+    /** Sets [value] and tells [status] if it is new; returns whether it was. */
+    private fun change(value: Int): Boolean {
         if (value == percent) return false
         percent = value
         status(value)
