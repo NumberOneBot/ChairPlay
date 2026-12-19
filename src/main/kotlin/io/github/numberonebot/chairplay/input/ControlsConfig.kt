@@ -6,9 +6,6 @@ import java.nio.file.Path
 import java.util.Properties
 import io.github.numberonebot.chairplay.config.renderConfig
 
-/** A GLFW key code with the Shift, Ctrl and Alt bits that must be held. */
-data class KeyBinding(val key: Int, val mods: Int) : InputBinding
-
 enum class WheelAction { KNOB, NONE }
 
 /**
@@ -95,8 +92,6 @@ data class ControlsConfig(
         const val PROFILE = "input.profile"
         /** What every action's setting starts with: a profile's file holds only these. */
         internal const val KEY_PREFIX = "key."
-        private val MODIFIERS = mapOf("shift" to GLFW_MOD_SHIFT, "ctrl" to GLFW_MOD_CONTROL, "alt" to GLFW_MOD_ALT)
-        internal const val MOD_MASK = GLFW_MOD_SHIFT or GLFW_MOD_CONTROL or GLFW_MOD_ALT
 
         /**
          * A key an action always has, so the keyboard's track keys always do what they say. One the file leaves out comes
@@ -123,7 +118,7 @@ data class ControlsConfig(
         /** The pinned keys, with any modifiers: they act only in ChairPlay's windows, never as global shortcuts. */
         val PINNED_KEYS: Set<Int> = FIXED.map { it.binding.key }.toSet()
 
-        // Lazy: parse needs KEY_NAMES, which is initialised below.
+        // Lazy: built on first use, never while the companion starts.
         val DEFAULT: ControlsConfig by lazy { parse(Properties()) }
 
         /**
@@ -243,45 +238,7 @@ data class ControlsConfig(
             return value
         }
 
-        /** "Ctrl+Shift+F5", "kp_enter" or "#290" (a raw GLFW key code); null when it names no key. */
-        internal fun parseBinding(text: String): KeyBinding? {
-            val parts = text.split('+').map(String::trim)
-            if (parts.any(String::isEmpty)) return null
-            var mods = 0
-            for (modifier in parts.dropLast(1)) mods = mods or (MODIFIERS[modifier.lowercase()] ?: return null)
-            val keyName = parts.last()
-            val key = if (keyName.startsWith("#")) {
-                keyName.drop(1).toIntOrNull()?.takeIf { it in 32..GLFW_KEY_LAST }
-            } else {
-                KEY_NAMES[keyName.lowercase()]
-            } ?: return null
-            return KeyBinding(key, mods)
-        }
-
-        /** Key names as GLFW calls the keys, after their place on a US keyboard, whatever the layout. */
-        private val KEY_NAMES: Map<String, Int> = buildMap {
-            for (c in 'A'..'Z') put(c.lowercaseChar().toString(), GLFW_KEY_A + (c - 'A'))
-            for (d in 0..9) {
-                put(d.toString(), GLFW_KEY_0 + d)
-                put("kp_$d", GLFW_KEY_KP_0 + d)
-            }
-            for (n in 1..25) put("f$n", GLFW_KEY_F1 + n - 1)
-            putAll(mapOf(
-                "space" to GLFW_KEY_SPACE, "apostrophe" to GLFW_KEY_APOSTROPHE, "comma" to GLFW_KEY_COMMA,
-                "minus" to GLFW_KEY_MINUS, "period" to GLFW_KEY_PERIOD, "slash" to GLFW_KEY_SLASH,
-                "semicolon" to GLFW_KEY_SEMICOLON, "equal" to GLFW_KEY_EQUAL, "leftbracket" to GLFW_KEY_LEFT_BRACKET,
-                "backslash" to GLFW_KEY_BACKSLASH, "rightbracket" to GLFW_KEY_RIGHT_BRACKET, "graveaccent" to GLFW_KEY_GRAVE_ACCENT,
-                "escape" to GLFW_KEY_ESCAPE, "enter" to GLFW_KEY_ENTER, "tab" to GLFW_KEY_TAB, "backspace" to GLFW_KEY_BACKSPACE,
-                "insert" to GLFW_KEY_INSERT, "delete" to GLFW_KEY_DELETE, "right" to GLFW_KEY_RIGHT, "left" to GLFW_KEY_LEFT,
-                "down" to GLFW_KEY_DOWN, "up" to GLFW_KEY_UP, "pageup" to GLFW_KEY_PAGE_UP, "pagedown" to GLFW_KEY_PAGE_DOWN,
-                "home" to GLFW_KEY_HOME, "end" to GLFW_KEY_END, "capslock" to GLFW_KEY_CAPS_LOCK,
-                "scrolllock" to GLFW_KEY_SCROLL_LOCK, "numlock" to GLFW_KEY_NUM_LOCK, "printscreen" to GLFW_KEY_PRINT_SCREEN,
-                "pause" to GLFW_KEY_PAUSE, "menu" to GLFW_KEY_MENU,
-                "kp_decimal" to GLFW_KEY_KP_DECIMAL, "kp_divide" to GLFW_KEY_KP_DIVIDE, "kp_multiply" to GLFW_KEY_KP_MULTIPLY,
-                "kp_subtract" to GLFW_KEY_KP_SUBTRACT, "kp_add" to GLFW_KEY_KP_ADD, "kp_enter" to GLFW_KEY_KP_ENTER,
-                "kp_equal" to GLFW_KEY_KP_EQUAL,
-                "mediaprevious" to MediaKeys.PREVIOUS, "mediaplaypause" to MediaKeys.PLAY_PAUSE, "medianext" to MediaKeys.NEXT,
-            ))
-        }
+        /** [InputNames.parseBinding], kept here for AppControls. */
+        internal fun parseBinding(text: String): KeyBinding? = InputNames.parseBinding(text)
     }
 }

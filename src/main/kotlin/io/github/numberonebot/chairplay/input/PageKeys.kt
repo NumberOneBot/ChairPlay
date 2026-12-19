@@ -16,7 +16,7 @@ class PageKeys(private val source: () -> ControlsConfig) {
     /** [phase] is [PRESS], [REPEAT] or [RELEASE]; [everything] for the controls window's page. Null for nothing to do. */
     @Synchronized
     fun key(name: String, phase: String, everything: Boolean): Control? {
-        val binding = ControlsConfig.parseBinding(name) ?: return null
+        val binding = InputNames.parseBinding(name) ?: return null
         val action = when (phase) {
             PRESS -> GLFW_PRESS
             REPEAT -> GLFW_REPEAT
@@ -24,7 +24,7 @@ class PageKeys(private val source: () -> ControlsConfig) {
             else -> return null
         }
         if (action == GLFW_PRESS && !everything) {
-            val bound = source().bindings[KeyBinding(binding.key, binding.mods and ControlsConfig.MOD_MASK)]
+            val bound = source().bindings[KeyBinding(binding.key, binding.mods and InputNames.MOD_MASK)]
             if (bound == null || !bound.worksOverSettings) return null
         }
         // A repeat or release follows its press, which the key's hold in KeyControls remembers.
