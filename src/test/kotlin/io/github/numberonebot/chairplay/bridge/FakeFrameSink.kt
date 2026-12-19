@@ -53,6 +53,15 @@ internal class FakeFrameSink(
         events += "screen $screen"
     }
 
+    override fun look(brightness: Int, pill: GamePill?): String? {
+        events += "look $brightness"
+        return null
+    }
+
+    override fun brightness(percent: Int) {
+        events += "brightness $percent"
+    }
+
     fun count(event: String) = events.count { it == event }
 }
 

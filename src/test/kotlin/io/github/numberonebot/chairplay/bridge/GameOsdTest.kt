@@ -14,7 +14,8 @@ class GameOsdTest {
     private val hides = mutableListOf<() -> Unit>()
     private var size = WindowSize(800, 480)
     private var style: PillPainter.Style? = PillPainter.Style.PILL
-    private val osd = GameOsd({ size }, { b, p -> looks += b to p }, { style }, { _, hide -> hides += hide })
+    private var percent = GameBrightness.FULL
+    private val osd = GameOsd({ size }, { b, p -> looks += b to p }, { style }, { _, hide -> hides += hide }, { percent })
 
     @Test
     fun `a volume step shows the pill, gone 2 s after the last`() {
@@ -31,7 +32,8 @@ class GameOsdTest {
     @Test
     fun `the pill scales with the picture's height`() {
         size = WindowSize(1600, 960)
-        osd.brightness(70, min = 50)
+        percent = 70
+        osd.brightness(min = 50)
         val pill = looks.last().second!!
         assertEquals(listOf(440, 92, 580, 32), listOf(pill.width, pill.height, pill.x, pill.y))
         assertEquals(70, looks.last().first)
@@ -39,7 +41,8 @@ class GameOsdTest {
 
     @Test
     fun `the brightness held is applied without a pill, and kept under the next one`() {
-        osd.held(80)
+        percent = 80
+        osd.held()
         assertEquals(80 to null, looks.last())
         osd.volume(50, muted = true)
         assertEquals(80, looks.last().first)
@@ -72,15 +75,17 @@ class GameOsdTest {
     @Test
     fun `the brightness bar runs from the minimum to full`() {
         fun barStart() = looks.last().second!!.let { it.bgra.get((23 * it.width + 53) * 4).toInt() and 255 }
-        osd.brightness(30, min = 30)
+        percent = 30
+        osd.brightness(min = 30)
         assertNotEquals(255, barStart())
-        osd.brightness(35, min = 30)
+        percent = 35
+        osd.brightness(min = 30)
         assertEquals(255, barStart())
     }
 
-    // Owner 2026-12-13: 3D audio switched shows its name and a switch, on or off, in the volume's pill, for 2 s.
+    // Owner 2026-12-13: Binaural 3D switched shows its name and a switch, on or off, in the volume's pill, for 2 s.
     @Test
-    fun `3D audio switched shows its own pill, on or off`() {
+    fun `Binaural 3D switched shows its own pill, on or off`() {
         osd.head(true)
         val on = looks.last().second!!
         assertEquals(listOf(220, 46, 290, 16), listOf(on.width, on.height, on.x, on.y))
@@ -93,7 +98,8 @@ class GameOsdTest {
     @Test
     fun `off shows no pill but keeps the brightness`() {
         style = null
-        osd.brightness(60, min = 50)
+        percent = 60
+        osd.brightness(min = 50)
         assertEquals(60 to null, looks.last())
     }
 }

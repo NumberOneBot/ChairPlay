@@ -85,7 +85,6 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     val altscreen = windows.altscreen
     // Set once the UI exists: the controls window's page hears of what it shows changing.
     val controlsChanged = AtomicReference<() -> Unit> {}
-    val audio = AppAudio(dir, config, window, altscreen) { controlsChanged.get()() }
     val active = AtomicReference<PhoneLink?>()
     // sendTouch writes to the iPhone's socket and can block; the GL thread only maps and enqueues.
     // One thread keeps the press, moves and release in order.
@@ -112,26 +111,27 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     // The spoofed GPS's car (gps.*): driven on the window loop by the drive bindings in drive mode (F2); each
     // connection with gps.enabled sends it to the iPhone.
     val driving = Driving(config.gps, ::log, controls = bindings::get)
-    audio.renderer.head = { audio.head(driving.head) }
+    val game = GameScreens(config)
+    val audio = AppAudio(dir, config, window, altscreen, game, { driving.game.head }) { controlsChanged.get()() }
     // Ctrl+R: set once the bootstrap exists; closing a session talks to the network, so not on the GL thread.
     val restartBootstrap = AtomicReference<() -> Unit> {}
     // Reconnect retires the session unheard: set below, this ends it on the screens as a lost one would, CarPlay giving
     // way to the waiting screen instead of its last picture standing still.
     val sessionDropped = AtomicReference<() -> Unit> {}
     fun reconnect() = Thread({ restartBootstrap.get()() }, "reconnect").apply { isDaemon = true }.start()
-    val appControls = AppControls(bindings, audio.volume, audio.gameBrightness, driving, config, altView, touchSender, active::get, ::screenshots, reconnect = {
+    val appControls = AppControls(bindings, audio.volume, game.brightness, game.screen, driving, config, altView, touchSender, active::get, ::screenshots, reconnect = {
         log("reconnecting at the user's request")
         title.reconnect()
-        audio.reconnecting(config)
+        audio.fadeOut(); game.reconnecting()
         sessionDropped.get()()
         reconnect()
-    }) { controlsChanged.get()() }.apply { fullscreen = window::toggleFullscreen; carPlayScreen = audio.bridgeScreen::carPlay; carScreen = audio.bridgeScreen::carButton; carScreenToggle = audio.bridgeScreen::toggle; carShown = { audio.bridgeScreen.carShown } }
+    }) { controlsChanged.get()() }.apply { fullscreen = window::toggleFullscreen }
     val lockReady = CountDownLatch(1)
     val startBootstrap = AtomicReference<() -> Unit> {}
     val stopBootstrap = AtomicReference<() -> Unit> {}
     // Looks at the system theme for CarPlay's look, at the GPS car for its page, and for a game's telemetry.
     val themeWatch = Executors.newSingleThreadScheduledExecutor { Thread(it, "theme-watch").apply { isDaemon = true } }
-    val theme = CarPlayTheme(config.theme, themeWatch, touchSender, active::get).also { driving.carTheme = it::game }
+    val theme = CarPlayTheme(config.theme, themeWatch, touchSender, active::get).also { driving.game.theme = it::game }
     val gps = AtomicReference<AppGps?>()
     // The windows the settings page's triggers and the menus show: the AltScreen's only while there is one.
     val uiWindows = mapOf("altscreen" to altscreen.asUiWindow { altView.on }, "controls" to controlsWindow.asUiWindow(), "main" to windows.asUiWindow())
@@ -159,7 +159,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
         },
         onSaved = { saved ->
             saved["display.theme"]?.let(theme::saved)
-            audio.saved(saved, config)
+            audio.saved(saved, config); game.saved(saved)
             windows.saved(saved)
             saved["log.level"]?.let { LogLevel.of(it) }?.let { appLog.level = it }
             // A view's part saved: the view moves there at once, among the areas this connection declared.
@@ -173,7 +173,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
         },
         demo = altView.demos, gps = { gps.get()?.state() ?: driving.state() }, driving = uiDriving(driving, window, ::screenshots, ::log),
         bufferedAudio = audio::bufferedAudio, gpsCommands = { gps.get()?.coordinator }, trackCommands = { gps.get()?.track?.act(it) ?: false },
-        gpsApplied = { gps.get()?.coordinator?.appliedMethod?.key }, carPlayShown = audio.bridgeScreen::carPlay, devices = joysticks::devices, inputCapture = joysticks.asUiCapture())
+        gpsApplied = { gps.get()?.coordinator?.appliedMethod?.key }, carPlayShown = game.screen::carPlay, devices = joysticks::devices, inputCapture = joysticks.asUiCapture())
     // The GPS output: CarPlay's and USB's channels for the car, and their one coordinator (gps/).
     val appGps = AppGps(driving, { ui.saveGps(it) }, { active.get() != null }, ::log,
         appUsbHelper(dir, Platforms.current.shell.usbGpsHelper(), ::log))
@@ -188,7 +188,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     appControls.gaugeSize = { ui.saveSettings(mapOf("gps.gauges" to driving.settings.gauges.other().key)) }
     appControls.gaugesShow = { ui.saveSettings(mapOf("gps.gauges.show" to (!driving.settings.gaugesShown).toString())) }
     // Only while a game gives the head: else the binding does nothing and shows no pill (owner, 2026-12-14).
-    appControls.headToggle = { if (driving.head != null) ui.saveSettings(mapOf("audio.head" to (!audio.headOn).toString())) }
+    appControls.headToggle = { if (driving.game.head != null) ui.saveSettings(mapOf("audio.head" to (!audio.headOn).toString())) }
     windowMenus(ui, appControls, windows, uiWindows)
     altscreen.onVisibility = {
         ui.windowsChanged()
@@ -234,7 +234,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     }, STATUS_PAGE_MILLIS, STATUS_PAGE_MILLIS, TimeUnit.MILLISECONDS)
     // CarPlay: the iPhone's sound and screens, its route, song, call and battery messages, its GPS, and the connection.
     val sessions = SessionListener(active, ui, window, title, theme, ::sessionChanged)
-    val carPlay = CarPlayProtocol(dir, config, audio, appControls.textInput, driving, appGps.carplay.gate) { sessions.carButton(); audio.bridgeScreen.carButton() }
+    val carPlay = CarPlayProtocol(dir, config, audio, game.screen, appControls.textInput, driving, appGps.carplay.gate) { sessions.carButton(); game.screen.carButton() }
     // The iPhone's now playing, while a session runs: the controls window's page shows pause or play by it. An incoming
     // call flashes the CarPlay window's taskbar button, and brings the window forward with window.front.on.call.
     appControls.playing = { active.get() != null && carPlay.bus.snapshot().nowPlaying?.playing == true }
@@ -247,7 +247,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
             sessionChanged()
             ui.sessionEnded()
         }
-        audio.clearPicture()
+        window.clearPicture()
     }
     startBootstrap.set(connection::start)
     // A retired stack's session ends unheard (onSessionEnded above stays quiet), so Disconnect clears it here.
@@ -261,7 +261,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     connection.onLink = sessions::linked
     carPlay.onConnection = connectionApplies(ui, window, title, altView, appGps, audio)
     carPlay.onScreens = screenApplies(ui, window, title, audio)
-    // The window and the shared picture are gone (audio.closing below); the sound fades as the session ends. A USB
+    // The window and the shared picture are gone (game.closing below); the sound fades as the session ends. A USB
     // simulation ends as an explicit stop's does, within its budget; the switch stays saved.
     Runtime.getRuntime().addShutdownHook(Thread {
         closeInSteps("controls" to appControls::close, "GPS" to appGps::close, "driving" to driving::close, "settings UI" to ui::close,
@@ -294,6 +294,6 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     }
     runWindows(window, *listOfNotNull(altscreen, controlsWindow).toTypedArray(), pass = windowPass(driving, appControls, joysticks, modes), opened = { windowsOpen(); appControls.global.pass(); ui.checkUpdatesAtStart() })
     log("closing: the main window closed")
-    audio.closing()  // before the exit, not in its hook, so its splash is out before the session ends
+    audio.fadeOut(); game.closing()  // before the exit, not in its hook, so its splash is out before the session ends
     exitProcess(0)
 }

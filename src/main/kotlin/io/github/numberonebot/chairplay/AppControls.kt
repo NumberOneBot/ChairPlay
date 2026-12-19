@@ -37,6 +37,8 @@ internal class AppControls(
     private val bindings: AtomicReference<ControlsConfig>,
     private val volume: Volume,
     private val brightness: io.github.numberonebot.chairplay.bridge.GameBrightness,
+    /** Whose screen a game's car display shows: its CarPlay and car buttons, and the car-screen key. */
+    private val screen: io.github.numberonebot.chairplay.bridge.BridgeScreen,
     private val driving: Driving,
     private val config: DesktopConfig,
     private val altView: AltscreenView,
@@ -63,15 +65,15 @@ internal class AppControls(
 
     init {
         // A game's knob and buttons through the telemetry file go as the keys' do, the knob held apart from theirs.
-        driving.bridgeControls.send = { send(it, owner = "bridge") }
-        driving.bridgeControls.wheel = { keys.scroll(-it.toDouble()) }  // scroll's dy is + up
+        driving.game.controls.send = { send(it, owner = "bridge") }
+        driving.game.controls.wheel = { keys.scroll(-it.toDouble()) }  // scroll's dy is + up
         // A game's pause, its menus, pauses the iPhone's music as a car switched off does.
-        driving.bridgePause.send = { send(it) }
-        driving.bridgePause.playing = { playing() }
+        driving.game.pause.send = { send(it) }
+        driving.game.pause.playing = { playing() }
         // A game's finger goes as the window's clicks do, in order with them on the touch sender, with a queue of its own
         // so neither's moves replace the other's.
         val gameTouches = TouchQueue()
-        driving.bridgeTouch.send = { point ->
+        driving.game.touch.send = { point ->
             if (active() != null) {
                 gameTouches.offer(point)
                 touchSender.execute { gameTouches.poll()?.let { active()?.control?.touch(listOf(it)) } }
@@ -80,7 +82,7 @@ internal class AppControls(
         // A game's car display, sent as its driving starts, holds until the app restarts or a value of the page's own
         // drops it; a session running takes it at once, through a reconnect (owner, 2026-11-24). The game gone, it stays
         // in force, no longer held (owner, 2026-12-08).
-        driving.carDisplay = { display ->
+        driving.game.display = { display ->
             if (display == null) config.leaveGameDisplay() else if (config.takeGameDisplay(display)) {
                 val side = display.rightHandDrive?.let { if (it) "right" else "left" } ?: "as set"
                 val dock = display.dock?.name?.lowercase() ?: "as set"
@@ -92,7 +94,7 @@ internal class AppControls(
         }
         // A game's input profile holds while it sends it, the chosen one back after (owner, 2026-12-11).
         driving.game.profile = { name, over -> HeldProfile.hold(name, over, config.dir, gate::set, ::log).also { changed() } }
-        driving.game.screenOff = { off -> if (gate.screen(off, carShown())) changed() }
+        driving.game.screenOff = { off -> if (gate.screen(off, screen.carShown)) changed() }
         // The game screens' brightness the app sets, once per change (owner, 2026-12-12).
         driving.game.brightness = brightness::given
     }
@@ -126,17 +128,9 @@ internal class AppControls(
     var gaugeSize: () -> Unit = {}
     /** Shows or hides the gauges and saves it; set once the UI exists. */
     var gaugesShow: () -> Unit = {}
-    /** The car-screen key: a game's car display switches; set once the audio exists. */
-    var carScreenToggle: () -> Unit = {}
-    /** 3D audio on or off, saved (audio.head); set once the UI exists. */
+    /** Binaural 3D on or off, saved (audio.head); set once the UI exists. */
     var headToggle: () -> Unit = {}
     var fullscreen: () -> Unit = {}
-    /** A game's CarPlay button: its car display shows CarPlay again; set once the audio exists. */
-    var carPlayScreen: () -> Unit = {}
-    /** A game's car button: its car display shows the car's own screen; set once the audio exists. */
-    var carScreen: () -> Unit = {}
-    /** Whether a game's car display shows the car's own screen now; set once the audio exists. */
-    var carShown: () -> Boolean = { false }
     /** The first key bound to [action] now, as a menu names it. */
     fun keyOf(action: ControlAction): String? = bindings.get().firstKey(action)
     /** The settings' key: the settings over CarPlay; set once the UI exists (WindowMenus). */
@@ -160,12 +154,12 @@ internal class AppControls(
             Control.Fullscreen -> fullscreen()
             Control.GaugeSize -> gaugeSize()
             Control.GaugesShow -> gaugesShow()
-            Control.CarScreenToggle -> carScreenToggle()
+            Control.CarScreenToggle -> screen.toggle()
             Control.HeadToggle -> headToggle()
             Control.Reconnect -> reconnect()
             Control.Settings -> settings()
-            Control.CarPlayScreen -> carPlayScreen()
-            Control.CarScreen -> carScreen()
+            Control.CarPlayScreen -> screen.carPlay()
+            Control.CarScreen -> screen.carButton()
             Control.Screenshot -> screenshots()
             Control.ControlsWindow -> controlsWindow()
             Control.AltscreenWindow -> altscreenWindow()

@@ -40,7 +40,7 @@ class DrivingBridgeControlsTest {
         nanoTime = { now },
         lookup = { it.run() },
         telemetry = { TelemetryInput(source, {}, { now }) },
-    ).also { it.bridgeControls.send = { control -> sent += control } }
+    ).also { it.game.controls.send = { control -> sent += control } }
 
     private fun at(seconds: Double) { now = (seconds * 1e9).toLong() }
 
@@ -134,7 +134,7 @@ class DrivingBridgeControlsTest {
     @Test
     fun `a game's theme is told once per change and given back`() {
         val themes = mutableListOf<Boolean?>()
-        val driving = driving(on.copy(enabled = false)).also { it.carTheme = { dark -> themes += dark } }.found()
+        val driving = driving(on.copy(enabled = false)).also { it.game.theme = { dark -> themes += dark } }.found()
         for ((counter, dark) in listOf(true, true, false, null, true).withIndex()) {
             source.record = record(counter + 2, paused = true).copy(dark = dark)
             driving.step()
@@ -196,7 +196,7 @@ class DrivingBridgeControlsTest {
     @Test
     fun `a game's touch is lifted as the knob is let go`() {
         val touches = mutableListOf<TouchPoint>()
-        val driving = driving(on.copy(enabled = false)).also { it.bridgeTouch.send = { point -> touches += point } }.found()
+        val driving = driving(on.copy(enabled = false)).also { it.game.touch.send = { point -> touches += point } }.found()
         fun touch(counter: Int, touch: GameTouch?) {
             source.record = record(counter, paused = true).copy(touch = touch)
             driving.step()
@@ -223,7 +223,7 @@ class DrivingBridgeControlsTest {
     @Test
     fun `a game's car display is told once per change, and its end once`() {
         val shown = mutableListOf<CarDisplay?>()
-        val driving = driving(on.copy(enabled = false)).also { it.carDisplay = { display -> shown += display } }.found()
+        val driving = driving(on.copy(enabled = false)).also { it.game.display = { display -> shown += display } }.found()
         val small = CarDisplay(800, 480, 180, rightHandDrive = false, dock = Dock.AUTO)
         val large = CarDisplay(1280, 720, 300, rightHandDrive = false, dock = Dock.AUTO)
         val docked = large.copy(rightHandDrive = true, dock = Dock.BOTTOM)

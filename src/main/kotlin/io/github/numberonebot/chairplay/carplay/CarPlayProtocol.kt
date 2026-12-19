@@ -1,8 +1,11 @@
 package io.github.numberonebot.chairplay.carplay
 
 import io.github.numberonebot.chairplay.AppAudio
+import io.github.numberonebot.chairplay.bridge.BridgeScreen
 import io.github.numberonebot.chairplay.config.DesktopConfig
-import io.github.numberonebot.chairplay.config.SettingsFile
+import io.github.numberonebot.chairplay.config.SETTINGS_TEMPLATE
+import io.github.numberonebot.chairplay.config.booleanSetting
+import io.github.numberonebot.chairplay.config.settingsProperties
 import io.github.numberonebot.chairplay.data.PhoneDataBus
 import io.github.numberonebot.chairplay.drive.Driving
 import io.github.numberonebot.chairplay.input.CarPlayTextInput
@@ -22,6 +25,8 @@ internal class CarPlayProtocol(
     dir: Path,
     config: DesktopConfig,
     audio: AppAudio,
+    /** Whose screen a game's car display shows: CarPlay's while Siri or a call lasts. */
+    screen: BridgeScreen,
     textInput: CarPlayTextInput,
     driving: Driving,
     /** What the GPS sends through: the GPS output's coordinator opens it while CarPlay's method sends. */
@@ -29,13 +34,15 @@ internal class CarPlayProtocol(
     carButton: () -> Unit,
 ) : Closeable {
     private val sink = CarPlayMediaSink(audio.screens, audio.renderer, ::log, audio.microphone, config.echoCancellation,
-        audio.duckSetting, audio.bufferedStatus, voice = audio.bridgeScreen::voice)
+        audio.duckSetting, audio.bufferedStatus, voice = screen::voice)
     private val data = CarPlayDataFeed(if (config.logCarPlayData) CarPlayDataLog(dir.resolve("logs"), log = ::log) else null)
     // car.button as the connection running told the iPhone, not as the file has it since: declared before bootstrap.
     @Volatile
     private var carButtonShown = config.carButton
     // car.button.back as the file has it now: read at each request, which is rare, so a change applies at once.
-    private val backLeaves = { SettingsFile(dir.resolve(DesktopConfig.SETTINGS_FILE)).read()["car.button.back"] == "true" }
+    private val backLeaves = {
+        settingsProperties(SETTINGS_TEMPLATE, dir.resolve(DesktopConfig.SETTINGS_FILE), DesktopConfig.SETTINGS_REMEDY).booleanSetting("car.button.back", false)
+    }
     private val bootstrap = WirelessBootstrap(config, sink, textInput.listener(carPlaySessions(carButton, { carButtonShown }, backLeaves)), data).apply {
         // The iPhone's GPS for each connection that identifies with the GPS on, as the settings have it then: the car.
         newLocation = { _ -> CarPlayLocation(driving, ::log, gate = gpsGate) }

@@ -11,7 +11,7 @@ import kotlin.math.roundToInt
  * shape with its Lucide icon, and the bar), sized once for each picture height; nothing is drawn here.
  */
 object PillPainter {
-    /** The sprite's icon; [bar] false: the sprite is whole, its own text and switch in place of the bar (3D audio's). */
+    /** The sprite's icon; [bar] false: the sprite is whole, its own text and switch in place of the bar (Binaural 3D's). */
     enum class Icon(internal val key: String, internal val bar: Boolean = true) {
         VOLUME("volume"), MUTED("muted"), SUN("sun"), HEAD_ON("head-on", false), HEAD_OFF("head-off", false),
     }

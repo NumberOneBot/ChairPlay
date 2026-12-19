@@ -45,7 +45,7 @@ class DrivingGameHeadTest {
     @Test
     fun `a fresh record's head reaches the music with the cab's box, and is read every frame`() {
         found()
-        assertEquals(HeadScene(pose, windows), driving.head)
+        assertEquals(HeadScene(pose, windows), driving.game.head)
         assertEquals(DriveControl.FRAME_SECONDS, step()!!, 0.0)
     }
 
@@ -54,16 +54,16 @@ class DrivingGameHeadTest {
         found()
         source.record = record(2, head = null)
         step()
-        assertNull(driving.head)
+        assertNull(driving.game.head)
         source.record = record(3)
         step()
         now = 600_000_000L
         step()
-        assertNull(driving.head)
+        assertNull(driving.game.head)
         source.record = record(4)
         step()
         driving.saved(driving.settings.copy(external = false), setOf("bridge.telemetry"))
         step()
-        assertNull(driving.head)
+        assertNull(driving.game.head)
     }
 }

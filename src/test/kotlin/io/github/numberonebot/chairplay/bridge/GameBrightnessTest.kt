@@ -8,7 +8,7 @@ import org.junit.Test
 class GameBrightnessTest {
     private val told = mutableListOf<Int>()
     private val steps = mutableListOf<Int>()
-    private val brightness = GameBrightness({ told += it }, { steps += it })
+    private val brightness: GameBrightness = GameBrightness({ told += it }, { stepped -> if (stepped) steps += brightness.percent })
 
     @Test
     fun `an app's value is taken once per sequence`() {
