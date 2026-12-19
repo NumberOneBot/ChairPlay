@@ -282,7 +282,6 @@ internal class AppControls(
             "held" to holders.flatMap { it.holding }.map { it.key.removePrefix("key.") }.distinct(),
             "playing" to playing(),
             "globalKeyboard" to global.state(),
-            "globalJoysticks" to bindings.get().globalJoysticks,
             "profile" to bindings.get().profile,
             "profileHeld" to bindings.get().held,
             "profileLocked" to gate.limited,
