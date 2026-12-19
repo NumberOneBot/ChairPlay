@@ -15,10 +15,12 @@ import java.io.Closeable
 import java.nio.file.Path
 
 /**
- * CarPlay as one module beside the shared app: the sink that plays the iPhone's streams through [audio] and shows its
- * screens, the iPhone's route, song, call and battery messages ([bus]; with log.carplay.data also a file in [dir]'s
- * logs), the GPS car [driving] as the iPhone's GPS, and the wireless [connection] that brings each session up. The
- * session's text input goes through [textInput]; CarPlay asking for the car's own screen calls [carButton].
+ * The CarPlay protocol as one module beside the shared app.
+ *
+ * It plays the iPhone's streams through [audio], shows its screens, and publishes its data on [bus].
+ * With log.carplay.data on, the data also goes to a file in [dir]'s logs.
+ * [driving] is the iPhone's GPS, and [connection] brings each session up.
+ * CarPlay asking for the car's own screen calls [carButton].
  */
 internal class CarPlayProtocol(
     dir: Path,
@@ -28,23 +30,23 @@ internal class CarPlayProtocol(
     voice: (Boolean) -> Unit,
     textInput: CarPlayTextInput,
     driving: Driving,
-    /** What the GPS sends through: the GPS output's coordinator opens it while CarPlay's method sends. */
+    /** Open while the GPS coordinator has CarPlay send the location. */
     gpsGate: SendGate,
     carButton: () -> Unit,
 ) : Closeable {
     private val sink = CarPlayMediaSink(audio.screens, audio.renderer, ::log, audio.microphone, config.echoCancellation,
         audio.duckSetting, audio.bufferedStatus, voice = voice)
     private val data = CarPlayDataFeed(if (config.logCarPlayData) CarPlayDataLog(dir.resolve("logs"), log = ::log) else null)
-    // car.button as the connection running told the iPhone, not as the file has it since: declared before bootstrap.
+    // car.button as the running connection told the iPhone, not as the file has it since; declared before bootstrap.
     @Volatile
     private var carButtonShown = config.carButton
-    // car.button.back as the file has it now: read at each request, which is rare, so a change applies at once.
+    // car.button.back is read from the file at each request, which is rare, so a change applies at once.
     private val backLeaves = {
-        // A value made invalid by hand while the app runs reads as off: the session's request must not fail on it
+        // A value broken by hand reads as off, so the session's request never fails on it
         runCatching { settingsProperties(SETTINGS_TEMPLATE, dir.resolve(DesktopConfig.SETTINGS_FILE), DesktopConfig.SETTINGS_REMEDY).booleanSetting("car.button.back", false) }.getOrDefault(false)
     }
     private val bootstrap = WirelessBootstrap(config, sink, textInput.listener(carPlaySessions(carButton, { carButtonShown }, backLeaves)), data).apply {
-        // The iPhone's GPS for each connection that identifies with the GPS on, as the settings have it then: the car.
+        // Each connection that identifies with the GPS on gets the GPS car as the iPhone's location.
         newLocation = { _ -> CarPlayLocation(driving, ::log, gate = gpsGate) }
     }
 
@@ -66,7 +68,7 @@ internal class CarPlayProtocol(
 
     val connection: PhoneConnection get() = bootstrap
 
-    /** Hears the settings each bring-up offers the iPhone its screens by, read from the file then, on its thread. */
+    /** Hears the settings each bring-up reads to offer the iPhone its screens, on its thread. */
     var onConnection: (DesktopConfig) -> Unit = {}
         set(value) {
             field = value
@@ -76,7 +78,7 @@ internal class CarPlayProtocol(
             }
         }
 
-    /** Hears the screens an AirPlay connection takes when a game's display came after the bring-up's reading. */
+    /** Hears the screens an AirPlay connection takes when a game's display arrived after the bring-up read the settings. */
     var onScreens: (DesktopConfig) -> Unit
         get() = bootstrap.onScreens
         set(value) { bootstrap.onScreens = value }

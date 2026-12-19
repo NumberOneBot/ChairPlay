@@ -23,7 +23,7 @@ describe('ControlsScreen', () => {
     expect(backend.controls).toEqual(['back down', 'back up', 'media.next down', 'media.next up'])
   })
 
-  // The wheel over the knob turns it, a step a notch, down moving the focus forward as the main window's wheel does.
+  // One step per notch; down moves the focus forward, as the main window's wheel does.
   it('turns the knob with the wheel', () => {
     const backend = new FakeBackend()
     render(<ControlsScreen state={appState(live)} backend={backend} />)
@@ -102,7 +102,7 @@ describe('ControlsScreen', () => {
     expect(backend.keys).toEqual(['Up press everything', 'Up release everything'])
   })
 
-  // Num Enter is a key of its own, free by default (owner, 2026-12-11).
+  // Num Enter is a key of its own, unbound by default, not Enter.
   it('hands Num Enter on as Num Enter', () => {
     const backend = new FakeBackend()
     render(<ControlsScreen state={appState(live)} backend={backend} />)
@@ -122,7 +122,7 @@ describe('ControlsScreen', () => {
     expect(backend.keys).toEqual(['Tab press everything', 'Enter press everything'])
   })
 
-  // The Keyboard page's Show keys on the buttons.
+  // The Keyboard page's switch that always shows the keys on the buttons.
   it('shows each button its key always when the settings say so', () => {
     render(<ControlsScreen state={appState({ ...live, controlsKeys: true })} backend={new FakeBackend()} />)
 
@@ -153,7 +153,6 @@ describe('ControlsScreen', () => {
     expect(control('control-volume.mute', 'button').getAttribute('aria-pressed')).toBe('true')
   })
 
-  // The Siri key lights while Siri listens (owner, 2026-12-19).
   it('marks the Siri key while Siri listens', () => {
     const state = appState(live)
     const { rerender } = render(<ControlsScreen state={state} backend={new FakeBackend()} />)

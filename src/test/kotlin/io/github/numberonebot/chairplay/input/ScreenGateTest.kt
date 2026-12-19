@@ -6,7 +6,7 @@ import org.junit.Test
 import org.lwjgl.glfw.GLFW.*
 import java.util.concurrent.atomic.AtomicReference
 
-/** Another app's profile while the cab's screen shows no CarPlay (owner, 2026-12-16). */
+/** Another app's profile while the cab's screen shows no CarPlay. */
 class ScreenGateTest {
     private val select = KeyBinding(GLFW_KEY_SPACE, 0)
     private val siri = KeyBinding(GLFW_KEY_S, 0)

@@ -1,4 +1,4 @@
-// The app's API (UiServer.kt): what it sends and takes, and what the screens need from it; the client is apiClient.ts.
+// Types of the app's HTTP API (UiServer.kt) and what the screens need from it; apiClient.ts is the client.
 import type { DisplayState } from './displayApi'
 import type { TrackAction } from './gps/trackApi'
 import type { GpsBackend } from './gpsApi'
@@ -23,13 +23,13 @@ export type KeyPhase = 'press' | 'repeat' | 'release'
 /** What the AltScreen shows (AltscreenContent in DesktopConfig.kt). */
 export type AltscreenContent = 'hud' | 'map' | 'map-card' | 'card'
 
-/** The Windows pages, folder, and web pages a link can open (UiController.PLACES). */
 /**
  * The demos the Experiments page plays on the AltScreen: the HUD's made-up route and lanes switching under one maneuver,
  * and the gauges run up and down.
  */
 export type DemoKind = 'maneuvers' | 'lanes' | 'gauges'
 
+/** The Windows pages, folders, and web pages a link can open (UiPlaces.PLACES). */
 export type WindowsPlace =
   | 'bluetooth'
   | 'wifi'
@@ -57,7 +57,7 @@ export type WindowsPlace =
   | 'apple-devices'
   | 'apple-devices-app'
 
-/** What the controls window shows beside its buttons (UiControls in Main.kt). */
+/** What the controls window shows beside its buttons (UiControls in AppControls.kt). */
 export interface ControlsState {
   /** Each action's first key as input.properties names it, by its name there without "key."; null when unbound. */
   keys: Record<string, string | null>
@@ -152,7 +152,7 @@ export interface AppState extends SupportState, PlatformState, DisplayState {
   controlsKeys: boolean
   /** Get started is done: an iPhone has connected since the last Forget this iPhone. */
   setupDone: boolean
-  /** ui.accent, #rrggbb: the colour every accent shade of the pages is made from. */
+  /** ui.accent, #rrggbb: the color every accent shade of the pages is made from. */
   accent: string
   /** ui.tint: the palette of greys the settings take (styles/tints.css); black for any value it has none for. */
   tint: string
@@ -197,7 +197,8 @@ export interface AppState extends SupportState, PlatformState, DisplayState {
     pairing?: 'asking' | 'failed'
     /** Forget was pressed and Pair has not paired since: the iPhone holds its old pairing until its user forgets this PC. */
     pairAgain?: boolean
-    /** Messages over the Bluetooth pairing; forbidden by the iPhone's switch for this PC; missing while not connected. */ messages?: 'receiving' | 'forbidden' | null
+    /** Messages over the Bluetooth pairing; forbidden by the iPhone's switch for this PC; missing while not connected. */
+    messages?: 'receiving' | 'forbidden' | null
   }
 }
 

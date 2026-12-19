@@ -52,7 +52,7 @@ export function keyLabel(name: string): string {
     .join('+')
 }
 
-/** Each button's tooltip, what a press does, as the Input page says it (keyGroups.ts); its key follows it. */
+/** Each button's tooltip, worded as on the Input page (keyGroups.ts); the bound key follows it. */
 const TIPS: Record<string, string> = {
   'altscreen.zoom.out': 'Zoom the AltScreen map out',
   'altscreen.zoom.in': 'Zoom the AltScreen map in',
@@ -83,13 +83,14 @@ interface Shared {
   backend: Backend
   keys: Record<string, string | null>
   showKeys: boolean
-  /** The actions a key, gamepad or wheel holds: their buttons show their hover look, not the pointer's pressed one (owner). */
+  /** Actions a key, gamepad or wheel holds; their buttons show the hover look, not the pointer's pressed one. */
   held: string[]
 }
 
 /**
- * A button that holds its control while the pointer holds it, as a key does: down on the press, up on the release,
- * wherever the pointer goes meanwhile. Its key shows while Alt is held.
+ * A button that holds its control while the pointer holds it, as a key does.
+ *
+ * It goes down on the press and up on the release, wherever the pointer goes meanwhile. Its key shows while Alt is held.
  */
 function Key(
   props: Shared & {
@@ -103,7 +104,7 @@ function Key(
     /** The tooltip while disabled: what enables it. */
     disabledTitle?: string
     pressed?: boolean
-    /** Siri listens: the Siri key's icon lights. */
+    /** Lights the Siri key's icon while Siri listens. */
     listening?: boolean
   },
 ) {
@@ -146,7 +147,7 @@ function Key(
     >
       {props.icon}
       {props.text && <span>{props.text}</span>}
-      {/* Over the button in its top-right corner: nothing on it moves as the keys show */}
+      {/* Laid over the top-right corner so nothing on the button moves when the keys show */}
       {props.showKeys && key && (
         <small className="kb" data-testid={`control-${props.action}-key`}>
           {keyLabel(key)}
@@ -157,9 +158,11 @@ function Key(
 }
 
 /**
- * The knob, a puck: Select in the middle, each tilt a quarter of the pad round it; wings over its corners, the
- * AltScreen's zoom over the top ones, which only an AltScreen on screen has, and the turns under the bottom ones; the
- * wheel over it turns it.
+ * The knob as a round pad; the mouse wheel over it turns it.
+ *
+ *  - Select in the middle, a tilt in each quarter around it;
+ *  - the AltScreen's zoom on the top corners, enabled only while an AltScreen map is on screen;
+ *  - the turns on the bottom corners.
  */
 function Knob(props: Shared & { onTurn: (forward: boolean) => void; zoom: boolean }) {
   const part = (action: string, label: string, icon: ReactNode, place: string, disabled = false) => (
@@ -198,14 +201,15 @@ function Knob(props: Shared & { onTurn: (forward: boolean) => void; zoom: boolea
 }
 
 /**
- * The controls window (sized in AppWindows.kt): the knob with its zoom and turns on top, the CarPlay, media, volume
- * and call keys under it. A button press reaches the app at once; the window keeps the keyboard, so the keys work as in the main
- * window, and Alt held there or here shows each button its key.
+ * The controls window's page (sized in AppWindows.kt): the knob, then the CarPlay, media, volume, and call keys.
+ *
+ * A press reaches the app at once. The window keeps the keyboard, so keys work as in the main window.
+ * Holding Alt there or here shows each button its key.
  */
 export function ControlsScreen({ state, backend }: { state: AppState; backend: Backend }) {
   const controls = state.controls
   const [altHere, setAltHere] = useState(false)
-  // A click on a button gives the page the keyboard: every key of the app works over it as over the window.
+  // A click gives the page the keyboard, so every key goes on to the app as over the window.
   useKeysToApp(backend, true)
 
   useEffect(() => {
@@ -229,7 +233,7 @@ export function ControlsScreen({ state, backend }: { state: AppState; backend: B
     showKeys: Boolean(controls?.altHeld || altHere || state.controlsKeys),
     held: controls?.held ?? [],
   }
-  // Only an AltScreen on screen showing a map, Map or Map + card, has a map to zoom.
+  // Only an AltScreen on screen showing Map or Map + card has a map to zoom.
   const view = controls?.altscreen ?? null
   const altOn =
     (view === 'map' || view === 'map-card') &&
@@ -246,7 +250,7 @@ export function ControlsScreen({ state, backend }: { state: AppState; backend: B
     <div className="controls-screen">
       <Knob {...shared} onTurn={turn} zoom={altOn} />
       <div className="key-rows">
-        {/* A car's NAV, MEDIA and PHONE keys: CarPlay opens its navigation, Now Playing, and Phone (owner, 2026-12-19) */}
+        {/* Like a car's NAV, MEDIA and PHONE keys: they open CarPlay's navigation, Now Playing, and Phone */}
         <div className="key-row three">
           <Key {...shared} action="maps" label="Maps" icon={icons.maps} text="Maps" />
           <Key {...shared} action="media.screen" label="Media" icon={icons.media} text="Media" />

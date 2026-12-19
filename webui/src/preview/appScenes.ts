@@ -1,5 +1,5 @@
-// The preview's scenes past the GPS page (gps-preview.tsx): Get started, the waiting screen, Connection's messages, the
-// other settings pages, and the controls window, in the states the mockup (desktop-docs/mockups) drew.
+// The preview's scenes beyond the GPS page (gps-preview.tsx): Get started, the waiting screen, Connection's messages,
+// the other settings pages, and the controls window.
 import type { AppState } from '../api'
 import type { Scene } from '../gps-preview'
 import { outputs } from '../gpsFixtures'

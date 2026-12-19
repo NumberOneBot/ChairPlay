@@ -39,7 +39,7 @@ import java.util.concurrent.atomic.AtomicReference
 import kotlin.system.exitProcess
 
 fun main(args: Array<String>) {
-    // The platform first: nothing native loads before it is chosen, and a system with none says so and stops.
+    // Choose the platform before anything native loads; an unsupported system says so and stops.
     Platforms.refusal()?.let {
         System.err.println(it)
         exitProcess(1)
@@ -47,7 +47,7 @@ fun main(args: Array<String>) {
     if (args.firstOrNull() == "run") guardStart(appLog, start = ::runCarPlay) else exitProcess(runCommand(args))
 }
 
-/** The console and, once the app folder is known, logs\chairplay-<time>.log, at log.level. */
+/** Logs to the console and, once the app folder is known, to logs\chairplay-<time>.log. */
 internal val appLog = AppLog()
 internal fun log(message: String) = appLog.info(message)
 
@@ -61,9 +61,9 @@ private const val STATUS_PAGE_MILLIS = 250L
 internal fun dataDirectory(): Path = Platforms.current.shell.dataDirectory().also { log("settings and keys: $it") }
 
 /**
- * Wireless CarPlay with the screen shown in a window and its sound played through Java Sound. Runs until the window
- * is closed or the process is stopped; every session end or failure restarts the bring-up. [windowsOpen] is called
- * once every window is open.
+ * Runs wireless CarPlay in a window until it closes or the process stops.
+ *
+ * Every session end or failure restarts the bring-up.
  */
 private fun runCarPlay(windowsOpen: () -> Unit) {
     routeAllOutput(appLog)
@@ -83,7 +83,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     val title = MainTitle(window, config)
     val controlsWindow = windows.controls
     val altscreen = windows.altscreen
-    // Set once the UI exists: the controls window's page hears of what it shows changing.
+    // Tells the controls window's page to refresh; set once the UI exists.
     val controlsChanged = AtomicReference<() -> Unit> {}
     val active = AtomicReference<PhoneLink?>()
     // sendTouch writes to the iPhone's socket and can block; the GL thread only maps and enqueues.
@@ -103,20 +103,19 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
         pending.offer(contact)
         touchSender.execute { pending.poll()?.let { point -> active.get()?.control?.touch(listOf(point)) } }
     }
-    // The key bindings in force, which the Keyboard page's saves replace.
+    // The key bindings in force; the Keyboard page's saves replace them.
     val bindings = AtomicReference(controlsConfig)
-    // Every joystick, polled on the window loop; the Keyboard page lists its devices.
+    // Every joystick, polled on the window loop; the Keyboard page lists them.
     val joysticks = JoystickInputs(used = { bindings.get().let { it.bindings.keys + it.driveBindings.keys } })
     GlfwJoysticks.realButtons = { guid -> Platforms.current.joystickButtons(guid).also { log("joystick $guid: ${it ?: "all"} real buttons") } }
-    // The spoofed GPS's car (gps.*): driven on the window loop by the drive bindings in drive mode (F2); each
-    // connection with gps.enabled sends it to the iPhone.
+    // The spoofed GPS car: the drive bindings move it in drive mode (F5); gps.enabled sends it to the iPhone.
     val driving = Driving(config.gps, ::log, controls = bindings::get)
     val game = GameScreens(config)
     val audio = AppAudio(dir, config, window, altscreen, game, { driving.game.head }) { controlsChanged.get()() }
-    // Ctrl+R: set once the bootstrap exists; closing a session talks to the network, so not on the GL thread.
+    // Ctrl+R's restart, set once the bootstrap exists. It runs off the GL thread: closing a session talks to the network.
     val restartBootstrap = AtomicReference<() -> Unit> {}
-    // Reconnect retires the session unheard: set below, this ends it on the screens as a lost one would, CarPlay giving
-    // way to the waiting screen instead of its last picture standing still.
+    // Reconnect retires the session silently, so this ends it on screen as a lost session would.
+    // Otherwise CarPlay's last picture would freeze instead of giving way to the waiting screen.
     val sessionDropped = AtomicReference<() -> Unit> {}
     fun reconnect() = Thread({ restartBootstrap.get()() }, "reconnect").apply { isDaemon = true }.start()
     val appControls = AppControls(bindings, audio.volume, game.brightness, game.screen, driving, config, altView, touchSender, active::get, ::screenshots, reconnect = {
@@ -129,11 +128,11 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     val lockReady = CountDownLatch(1)
     val startBootstrap = AtomicReference<() -> Unit> {}
     val stopBootstrap = AtomicReference<() -> Unit> {}
-    // Looks at the system theme for CarPlay's look, at the GPS car for its page, and for a game's telemetry.
+    // One thread for the periodic checks: the system theme, the GPS page, game telemetry, and link silence.
     val themeWatch = Executors.newSingleThreadScheduledExecutor { Thread(it, "theme-watch").apply { isDaemon = true } }
     val theme = CarPlayTheme(config.theme, themeWatch, touchSender, active::get).also { driving.game.theme = it::game }
     val gps = AtomicReference<AppGps?>()
-    // The windows the settings page's triggers and the menus show: the AltScreen's only while there is one.
+    // Windows the settings page and the menus can show; the AltScreen only while there is one.
     val uiWindows = mapOf("altscreen" to altscreen.asUiWindow { altView.on }, "controls" to controlsWindow.asUiWindow(), "main" to windows.asUiWindow())
     val ui = ChairPlayUi(dir, config, { Platforms.current.firewall.check(CarPlayConfig.PORT, config.uiServer.firewallPort, appLog) }, object : UiActions {
         override fun connect() = Thread({
@@ -162,11 +161,11 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
             audio.saved(saved, config); game.saved(saved)
             windows.saved(saved)
             saved["log.level"]?.let { LogLevel.of(it) }?.let { appLog.level = it }
-            // A view's part saved: the view moves there at once, among the areas this connection declared.
+            // A saved view area applies at once, among the areas this connection declared.
             if (saved.keys.any { key -> AreaGroup.entries.any { areaKey(it) == key } }) {
                 runCatching { config.now() }.onSuccess(altView::areasSaved)
             }
-            // A start or heading saved puts the GPS car there; a power or mass saved remakes it where it is.
+            // A saved start or heading moves the GPS car; a saved power or mass rebuilds it in place.
             if (saved.keys.any { it.startsWith("gps.") || it == "bridge.telemetry" }) runCatching { config.now() }.onSuccess { now -> driving.saved(now.gps, saved.keys) }
             // A saved turn card moves at once, as Shift+F11 moves it.
             saved["altscreen.cards"]?.let(altView::cardsSaved)
@@ -174,7 +173,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
         demo = altView.demos, gps = { gps.get()?.state() ?: driving.state() }, driving = uiDriving(driving, window, ::screenshots, ::log),
         bufferedAudio = audio::bufferedAudio, gpsCommands = { gps.get()?.coordinator }, trackCommands = { gps.get()?.track?.act(it) ?: false },
         gpsApplied = { gps.get()?.coordinator?.appliedMethod?.key }, carPlayShown = game.screen::carPlay, devices = joysticks::devices, inputCapture = joysticks.asUiCapture())
-    // The GPS output: CarPlay's and USB's channels for the car, and their one coordinator (gps/).
+    // The GPS output: the car's CarPlay and USB channels and their shared coordinator.
     val appGps = AppGps(driving, { ui.saveGps(it) }, { active.get() != null }, ::log,
         appUsbHelper(dir, Platforms.current.shell.usbGpsHelper(), ::log))
     appGps.coordinator.changed = ui::gpsChanged
@@ -187,7 +186,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     appControls.controlsPass = { controlsWindow.repaint() }
     appControls.gaugeSize = { ui.saveSettings(mapOf("gps.gauges" to driving.settings.gauges.other().key)) }
     appControls.gaugesShow = { ui.saveSettings(mapOf("gps.gauges.show" to (!driving.settings.gaugesShown).toString())) }
-    // Only while a game gives the head: else the binding does nothing and shows no pill (owner, 2026-12-14).
+    // Works only while a game reports the head; otherwise the binding does nothing and shows no pill.
     appControls.headToggle = { if (driving.game.head != null) ui.saveSettings(mapOf("audio.head" to (!audio.headOn).toString())) }
     windowMenus(ui, appControls, windows, uiWindows)
     altscreen.onVisibility = {
@@ -195,8 +194,8 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
         altView.visibilityChanged()
     }
     audio.screens.onClusterStream = altView::newStream
-    // taskkill without /F asks one of the app's windows to close: the AltScreen's or the controls window's ends the app
-    // as the main window's does, where its close button only hides it.
+    // taskkill without /F may ask any window to close; closing the AltScreen or controls window that way ends the app.
+    // Their own close buttons only hide them.
     altscreen.onOutsideClose = { window.close() }
     controlsWindow.onOutsideClose = { window.close() }
     controlsWindow.onVisibility = { shown ->
@@ -213,30 +212,30 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
         appControls.global.reset()
         pending.clear()
         tracker.reset()
-        // The HUD's waiting line and the session's parts rise and fade as the session comes and goes.
+        // Repaint the HUD so its waiting line and session parts fade in or out.
         if (altscreen.hud) altscreen.repaint()
         if (active.get() == null) altView.sessionGone()
         appGps.carplay.onChanged()
     }
-    // The GPS page follows the car four times a second, on the status tick below, told only when what it shows changed;
-    // the car's place goes into gps.start and gps.heading as it stops.
+    // The car's place goes into gps.start and gps.heading when it stops.
     driving.saveTo { place -> ui.saveSettings(place) }
     appGps.start()
-    // A session the iPhone went quiet on says so in both windows' titles until it speaks or ends.
+    // Both window titles say "iPhone not responding" while a session is silent.
     val silence = LinkSilence(active::get) { silent ->
         listOf(window, altscreen).forEach { it.titleNotice(if (silent) "iPhone not responding" else null) }
     }
+    // The GPS page follows the car four times a second, told only when what it shows changed.
     themeWatch.scheduleWithFixedDelay({
         driving.showPage(ui::gpsChanged)
         driving.lookForGame()
         audio.updateBufferedAudio()
         silence.check()
     }, STATUS_PAGE_MILLIS, STATUS_PAGE_MILLIS, TimeUnit.MILLISECONDS)
-    // CarPlay: the iPhone's sound and screens, its route, song, call and battery messages, its GPS, and the connection.
+    // The CarPlay stack: sound, screens, phone data, GPS, and the connection.
     val sessions = SessionListener(active, ui, window, title, theme, ::sessionChanged)
     val carPlay = CarPlayProtocol(dir, config, audio, game.screen::voice, appControls.textInput, driving, appGps.carplay.gate) { sessions.carButton(); game.screen.carButton() }
-    // The iPhone's now playing, while a session runs: the controls window's page shows pause or play by it. An incoming
-    // call flashes the CarPlay window's taskbar button, and brings the window forward with window.front.on.call.
+    // The controls window's page shows pause or play from the iPhone's now playing.
+    // An incoming call flashes the taskbar button and, with window.front.on.call, brings the window forward.
     appControls.playing = { active.get() != null && carPlay.bus.snapshot().nowPlaying?.playing == true }
     appControls.voiceListening = { active.get() != null && carPlay.voiceListening }
     watchPhoneData(carPlay, appControls.playing, { controlsChanged.get()() }, window, { appControls.inFront(window) }, { action -> listOf(true, false).forEach { appControls.page.control(action, it) } }, title::battery, { config.now().iphoneAddress }) { config.now().windowBehavior }
@@ -251,7 +250,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
         window.clearPicture()
     }
     startBootstrap.set(connection::start)
-    // A retired stack's session ends unheard (onSessionEnded above stays quiet), so Disconnect clears it here.
+    // A retired stack ends its session without onSessionEnded, so Disconnect clears it here.
     stopBootstrap.set {
         connection.stop()
         if (active.getAndSet(null) != null) sessionChanged()
@@ -262,8 +261,8 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     connection.onLink = sessions::linked
     carPlay.onConnection = connectionApplies(ui, window, title, altView, appGps, audio)
     carPlay.onScreens = screenApplies(ui, window, title, audio)
-    // The window and the shared picture are gone (game.closing below); the sound fades as the session ends. A USB
-    // simulation ends as an explicit stop's does, within its budget; the switch stays saved.
+    // Close each part in turn; game.closing below already removed the window and the shared picture.
+    // A USB simulation stops as on an explicit stop, within its budget, and its switch stays saved.
     Runtime.getRuntime().addShutdownHook(Thread {
         closeInSteps("controls" to appControls::close, "GPS" to appGps::close, "driving" to driving::close, "settings UI" to ui::close,
             "theme watch" to { themeWatch.shutdownNow() }, "CarPlay session" to carPlay::close, "touch sender" to { touchSender.shutdownNow() })
@@ -274,7 +273,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
             log("the previous run is still closing; waiting for it")
             title.closingPrevious()
         })
-        // Then a copy in another folder, the installed one or a portable one: only one of them runs.
+        // Then only one copy runs, installed or portable, whatever its folder.
         claimOneCopy(OneCopy.GOING_WAIT_MILLIS)
         lockReady.countDown()
         if (ui.connectsAtStart) {
@@ -285,14 +284,14 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
             title.notConnected()
         }
     }, "instance-lock").apply { isDaemon = true }.start()
-    // GLFW needs its windows and event loop on this, the main, thread; the bring-up runs on its own.
     val modeTitle = ModeTitle(window::titleMode, altscreen::titleMode)
-    // Drive mode however it came or went (F2, the GPS page, the GPS going off): the GPS page's switch follows it.
+    // The GPS page's switch follows drive mode, whatever turned it on or off.
     var driveTold = false
     val modes = { drive: Boolean ->
         if (drive != driveTold) ui.gpsChanged().also { driveTold = drive }
         bindings.get().let { modeTitle.pass(drive, it.globalJoysticks, altView.on && altscreen.visible, it.profile, appControls.gate.limited) }
     }
+    // GLFW needs its windows and event loop on the main thread; the bring-up runs on its own.
     runWindows(window, *listOfNotNull(altscreen, controlsWindow).toTypedArray(), pass = windowPass(driving, appControls, joysticks, modes), opened = { windowsOpen(); appControls.global.pass(); ui.checkUpdatesAtStart() })
     log("closing: the main window closed")
     audio.fadeOut(); game.closing()  // before the exit, not in its hook, so its splash is out before the session ends

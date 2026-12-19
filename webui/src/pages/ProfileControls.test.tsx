@@ -46,7 +46,7 @@ describe('Input profiles', () => {
     expect(disabled('profile-copy')).toBe(false)
   })
 
-  it('restores the defaults all at once on Default alone (owner, 2026-12-11)', async () => {
+  it('restores the defaults all at once on Default alone', async () => {
     const backend = backendWith('ETS2')
     backend.bindings!.actions['key.home'].keys = ['F2']
     await inputPage(backend)
@@ -98,7 +98,7 @@ describe('Input profiles', () => {
     expect(absent('profile-locked')).toBe(true)
   })
 
-  it('shows the lock while the held profile is kept to fewer keys (owner, 2026-12-17)', async () => {
+  it('shows the lock while the held profile is kept to fewer keys', async () => {
     const state = appState()
     state.controls = { ...state.controls!, profileHeld: true, profileLocked: true }
     await inputPage(backendWith('ETS2', true), state)

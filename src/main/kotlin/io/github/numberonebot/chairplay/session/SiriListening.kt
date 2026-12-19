@@ -3,10 +3,14 @@ package io.github.numberonebot.chairplay.session
 import java.util.concurrent.atomic.AtomicReference
 
 /**
- * Whether Siri listens, for the controls window's Siri key. Each modesChanged holds every app state, Siri's
- * (appStateID 1) with its speechMode: 1 as it opens and speaks, 2 while it listens, -1 once closed (owner's session,
- * 2026-12-19). The end of the session that set it, which then never closes it, stops the listening. [onChanged] hears
- * each change, on the session's thread.
+ * Tracks whether Siri listens, so the controls window's Siri key can light up.
+ *
+ * Each modesChanged lists every app state. Siri's (appStateID 1) has a speechMode:
+ *  - 1 as it opens and speaks;
+ *  - 2 while it listens;
+ *  - -1 once closed.
+ * A session that ends never closes Siri, so its end stops the listening it set.
+ * [onChanged] hears each change, on the session's thread.
  */
 internal class SiriListening {
     @Volatile

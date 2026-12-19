@@ -19,7 +19,7 @@ class PhoneAlertTest {
         afterNoticeFlash = { timers += it },
     )
 
-    // A flash on each notification grew tiresome: off unless turned on (owner, 2026-12-06); bringing forward is its own.
+    // Notification flashes are off by default; bringing the window forward has its own switch.
     @Test fun `an iPhone notification flashes nothing by default and its switch brings the window forward`() {
         alert.noticed()
         assertEquals(emptyList<Boolean>(), flashes)
@@ -28,7 +28,7 @@ class PhoneAlertTest {
         assertEquals(1, forwards)
     }
 
-    // On, a notification flashes the button for a few seconds only (owner, 2026-12-06).
+    // With the switch on, a notification flashes the button for a few seconds only.
     @Test fun `with its switch on a notification flashes the button until its time is up`() {
         flashOnNotification = true
         alert.noticed()
@@ -38,7 +38,7 @@ class PhoneAlertTest {
         assertEquals(listOf(true, false), flashes)
     }
 
-    // Each notification gets its whole time: the one before's ending stops nothing.
+    // Each notification gets its whole time: the previous one's timer stops nothing.
     @Test fun `a second notification keeps the flash to its own time`() {
         flashOnNotification = true
         alert.noticed()
@@ -79,14 +79,13 @@ class PhoneAlertTest {
         assertEquals(0, forwards)
     }
 
-    // One the iPhone ends unanswered stops the flash too: it leaves the list.
+    // A call the iPhone ends unanswered leaves the list, which stops the flash too.
     @Test fun `a call that ends unanswered stops the flash`() {
         alert.calls(listOf(call("a", CallStatus.RINGING, direction = null)))
         alert.calls(emptyList())
         assertEquals(listOf(true, false), flashes)
     }
 
-    // Calling out is not something to be told of.
     @Test fun `an outgoing call does not flash`() {
         alert.calls(listOf(call("a", CallStatus.RINGING, CallDirection.OUTGOING)))
         assertEquals(emptyList<Boolean>(), flashes)
@@ -101,7 +100,7 @@ class PhoneAlertTest {
         assertEquals(listOf(true), flashes)
     }
 
-    // While the iPhone ducks the music to speak (a navigation prompt), the button flashes; unducked, it stops (owner, 2026-12-01).
+    // A navigation prompt ducks the music; the button flashes until the iPhone unducks.
     @Test fun `a duck flashes the button until the iPhone unducks`() {
         alert.ducked(true)
         alert.ducked(true)
@@ -110,8 +109,7 @@ class PhoneAlertTest {
         assertEquals(0, forwards)
     }
 
-    // A navigation prompt has no switch to bring the window forward: every few minutes it would take the focus (owner,
-    // 2026-12-01). The other switches are not its either.
+    // No switch brings the window forward for a prompt: it would take the focus every few minutes.
     @Test fun `a duck never brings the window forward`() {
         front = true
         frontOnNotification = true

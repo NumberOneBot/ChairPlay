@@ -28,17 +28,17 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 
 /**
- * What the car's controls do: the keys and the wheel of the app's windows, the controls window's buttons and a page's
- * keys, by the [bindings] in force (the Keyboard page's saves replace them, and the next press reads the new ones).
- * The app's own controls act at once ([screenshots], the [volume], drive mode on the GPS car [driving], and
- * [reconnect]); the rest go to the [active] session through [touchSender], so a tap and a key press reach the iPhone in
- * order. [changed] tells the controls window's page that what it shows changed.
+ * Routes every control press either to an app action or to the iPhone.
+ *
+ * Presses come from the windows' keys and wheel, the controls window's buttons, and a page's keys.
+ * Each press reads the [bindings] in force, so a Keyboard page save applies at the next one.
+ * App actions run at once; the rest go to the [active] session through [touchSender], keeping taps and keys in order.
  */
 internal class AppControls(
     private val bindings: AtomicReference<ControlsConfig>,
     private val volume: Volume,
     private val brightness: io.github.numberonebot.chairplay.bridge.GameBrightness,
-    /** Whose screen a game's car display shows: its CarPlay and car buttons, and the car-screen key. */
+    /** Which screen a game's car display shows, CarPlay or the car's own, for the screen keys. */
     private val screen: io.github.numberonebot.chairplay.bridge.BridgeScreen,
     private val driving: Driving,
     private val config: DesktopConfig,
@@ -49,7 +49,7 @@ internal class AppControls(
     private val reconnect: () -> Unit,
     private val changed: () -> Unit,
 ) {
-    /** Puts bindings in force, a held profile's kept to the keys that bring CarPlay back while the game's screen lacks it. */
+    /** Puts bindings in force; limits a held profile to fewer keys while the game's screen shows no CarPlay. */
     val gate = ScreenGate(bindings)
     /** The windows' keys and wheel as the bindings map them. */
     val keys = KeyControls(window = true) { bindings.get() }
@@ -61,18 +61,18 @@ internal class AppControls(
         send(control, owner = "global:$key", expectedSession = session as PhoneLink?)
     }, driving.control::key, changed)
 
-    // The controls window's page: a button pressed and released there makes the Controls a key does, through ControlPad.
+    // Turns the controls window's button presses into the same Controls a key makes.
     private val pad = ControlPad()
 
     init {
-        // A game's knob and buttons through the telemetry file go as the keys' do, the knob held apart from theirs.
+        // A game's knob and buttons act as keys do; the knob has its own owner so the two don't mix.
         driving.game.controls.send = { send(it, owner = "bridge") }
         driving.game.controls.wheel = { keys.scroll(-it.toDouble()) }  // scroll's dy is + up
-        // A game's pause, its menus, pauses the iPhone's music as a car switched off does.
+        // Pausing the game (its menus) pauses the iPhone's music, as switching a car off does.
         driving.game.pause.send = { send(it) }
         driving.game.pause.playing = { playing() }
-        // A game's finger goes as the window's clicks do, in order with them on the touch sender, with a queue of its own
-        // so neither's moves replace the other's.
+        // A game's touches share the touch sender with the window's clicks, so they stay in order.
+        // Their own queue keeps one source's moves from replacing the other's.
         val gameTouches = TouchQueue()
         driving.game.touch.send = { point ->
             if (active() != null) {
@@ -80,9 +80,8 @@ internal class AppControls(
                 touchSender.execute { gameTouches.poll()?.let { active()?.control?.touch(listOf(it)) } }
             }
         }
-        // A game's car display, sent as its driving starts, holds until the app restarts or a value of the page's own
-        // drops it; a session running takes it at once, through a reconnect (owner, 2026-11-24). The game gone, it stays
-        // in force, no longer held (owner, 2026-12-08).
+        // A game's car display holds until the app restarts or a Display page value replaces it.
+        // A running session reconnects to take it at once. After the game quits, it stays but is no longer held.
         driving.game.display = { display ->
             if (display == null) config.leaveGameDisplay() else if (config.takeGameDisplay(display)) {
                 val side = display.rightHandDrive?.let { if (it) "right" else "left" } ?: "as set"
@@ -91,22 +90,22 @@ internal class AppControls(
                     "driver side $side, dock $dock")
                 if (active() != null) send(Control.Reconnect)
             }
-            changed()  // the Display page holds its fields, or opens them, at once
+            changed()  // the Display page locks or unlocks its fields at once
         }
-        // A game's input profile holds while it sends it, the chosen one back after (owner, 2026-12-11).
+        // A game's input profile holds while the game sends it; the user's choice returns after.
         driving.game.profile = { name, over -> HeldProfile.hold(name, over, config.dir, gate::set, ::log).also { changed() } }
         driving.game.screenOff = { off -> if (gate.screen(off, screen.carShown)) changed() }
-        // The game screens' brightness the app sets, once per change (owner, 2026-12-12).
+        // The brightness a game app asks for its screens, taken once per change.
         driving.game.brightness = brightness::given
     }
 
-    // The keys a page with the keyboard hands on, held and repeated apart from the window's own.
+    // Keys a page with the keyboard hands on, held and repeated apart from the window's own.
     private val pageKeys = PageKeys { bindings.get() }
     private val altHeld = AtomicBoolean()
     private var volumeTitle: VolumeTitle? = null
 
-    // What a window's keys, a gamepad or wheel, a page with the keyboard and the global shortcuts hold: the controls window
-    // holds those buttons down.
+    // Every source of held controls: window keys, gamepads and wheels, pages, and global shortcuts.
+    // The controls window shows their buttons as held.
     private val holders = listOf(keys, pageKeys.keys, global.keys)
 
     init {
@@ -121,26 +120,23 @@ internal class AppControls(
     /** Whether the phone's voice assistant listens, for the Siri key's light; set once the CarPlay data exists. */
     var voiceListening: () -> Boolean = { false }
 
-    /**
-     * A pass of the controls window's loop, which takes the keyboard back from its page once the mouse is up: its window
-     * keeps the keyboard, and the page hands it back after each click. Set once the UI exists.
-     */
+    /** Takes the keyboard back from the controls window's page after each click; set once the UI exists. */
     var controlsPass: () -> Unit = {}
 
     /** Switches the gauges between large and small and saves it, as the GPS page does; set once the UI exists. */
     var gaugeSize: () -> Unit = {}
     /** Shows or hides the gauges and saves it; set once the UI exists. */
     var gaugesShow: () -> Unit = {}
-    /** Binaural 3D on or off, saved (audio.head); set once the UI exists. */
+    /** Turns Binaural 3D (audio.head) on or off and saves it; set once the UI exists. */
     var headToggle: () -> Unit = {}
     var fullscreen: () -> Unit = {}
     /** The first key bound to [action] now, as a menu names it. */
     fun keyOf(action: ControlAction): String? = bindings.get().firstKey(action)
-    /** The settings' key: the settings over CarPlay; set once the UI exists (WindowMenus). */
+    /** Shows the settings over CarPlay; WindowMenus sets it once the UI exists. */
     var settings: () -> Unit = {}
-    /** The controls window's key: shows or hides it; set once the windows exist (WindowMenus). */
+    /** Shows or hides the controls window; WindowMenus sets it once the windows exist. */
     var controlsWindow: () -> Unit = {}
-    /** The AltScreen window's key, the same while there is one. */
+    /** Shows or hides the AltScreen window while there is one. */
     var altscreenWindow: () -> Unit = {}
 
     fun close() {
@@ -208,9 +204,10 @@ internal class AppControls(
     }
 
     /**
-     * A window's keys, dropped while [covered] (a page covering the main window takes its keys itself, through PageKeys).
-     * Alt held shows the keys on the controls window's buttons, as Windows shows access keys; GLFW releases it when a
-     * window loses the focus. In drive mode the arrows are the car's pedals and wheel, not the knob.
+     * A window's key handler; ignores keys while [covered], since the covering page takes them through PageKeys.
+     *
+     * Holding Alt shows the keys on the controls window's buttons, as Windows shows access keys.
+     * GLFW releases Alt when a window loses the focus. In drive mode the arrows drive the GPS car, not the knob.
      */
     fun windowKeys(fullscreen: () -> Unit = this.fullscreen, text: Boolean = false, covered: () -> Boolean): (Int, Int, Int) -> Unit = { key, action, mods ->
         if (key == GLFW_KEY_LEFT_ALT || key == GLFW_KEY_RIGHT_ALT) {
@@ -223,10 +220,10 @@ internal class AppControls(
         }
     }
 
-    // The windows with the focus (GLFW's callbacks, on the main thread); the settings page in the main window counts as it.
+    // The windows with the focus, tracked from GLFW's callbacks on the main thread.
     private val focused: MutableSet<VideoWindow> = java.util.concurrent.ConcurrentHashMap.newKeySet()
 
-    /** Whether [window] is in front, with the focus, or its settings page with the keyboard; from any thread. */
+    /** Whether [window] has the focus or its settings page has the keyboard; safe from any thread. */
     fun inFront(window: VideoWindow): Boolean = window in focused || window.child?.hasKeyboard == true
 
     fun bindWindows(main: VideoWindow, alt: VideoWindow, controls: VideoWindow, mainVolumeTitle: (String?) -> Unit, appInFront: () -> Boolean, covered: () -> Boolean) {
@@ -242,7 +239,7 @@ internal class AppControls(
         track(main, textInput::release)
         track(alt)
         track(controls)
-        keys.windowFocused = { appInFront() && (focused.isNotEmpty() || inFront(main)) } // the system's word first
+        keys.windowFocused = { appInFront() && (focused.isNotEmpty() || inFront(main)) } // Windows' answer first
         alt.keyHandler = windowKeys(fullscreen = alt::toggleFullscreen) { false }
         controls.keyHandler = windowKeys { false }
     }

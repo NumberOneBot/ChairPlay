@@ -59,10 +59,7 @@ class DesktopConfig private constructor(val dir: Path, startedWith: DesktopConfi
     /** True once an iPhone has paired with this app: its AirPlay pairing record is in pairings/. */
     fun iphoneKnown(): Boolean = Files.list(dir.resolve("pairings")).use { it.findAny().isPresent }
 
-    /**
-     * The Wi-Fi network as this reading has it (the app's start, or a bring-up's [now]); null until wifi.ssid is set,
-     * which the start screen asks for.
-     */
+    /** The Wi-Fi network as this reading has it; null until the start screen sets wifi.ssid. */
     val wifi: SavedWifi? = savedWifi(settings)
 
     /** network.ethernet.adapter: the adapter's GUID, blank for the only active one. */
@@ -91,9 +88,9 @@ class DesktopConfig private constructor(val dir: Path, startedWith: DesktopConfi
     // Whether the game still gives it: the Display page holds its fields only then.
     private val gameHeld: AtomicBoolean = startedWith?.gameHeld ?: AtomicBoolean()
 
-    /** The CarPlay screen (display.*) and its window (window.*). */
     // The game's display this reading was made with: current() reads again once another is taken.
     private val readGame = gameDisplay.get()
+    /** The CarPlay screen (display.*) and its window (window.*). */
     internal val display = DisplaySettings(settings, readGame)
     val displayWidth = display.width
     val displayHeight = display.height
@@ -231,10 +228,7 @@ class DesktopConfig private constructor(val dir: Path, startedWith: DesktopConfi
     /** The settings as settings.properties has them now, with this start's identity and pairings. */
     fun now(): DesktopConfig = DesktopConfig(dir, this)
 
-    /**
-     * This reading, or a new one if a game's display was taken or dropped since.
-     * So a connection gives the iPhone the screen the game asked for after the connection started.
-     */
+    /** This reading, or a new one if a game's display changed since, so the iPhone gets the game's screen. */
     fun current(): DesktopConfig = if (gameDisplay.get() == readGame) this else now()
 
     /** The game's car display in force (takeGameDisplay), null without one. */

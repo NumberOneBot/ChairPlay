@@ -10,7 +10,7 @@ class SiriListeningTest {
     private val siri = SiriListening().apply { onChanged = { heard += it } }
     private val session = Any()
 
-    // modesChanged as the owner's iPhone sent it (2026-12-19): the plist's integers come as Long.
+    // modesChanged as a real iPhone sends it; the plist's integers come as Long.
     private fun modes(speechMode: Long) = mapOf(
         "appStates" to listOf(
             mapOf("entity" to 0L, "appStateID" to 2L),
