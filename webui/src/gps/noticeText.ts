@@ -1,4 +1,4 @@
-// What the GPS output's operation and notices say: the app reports codes, never English (gpsApi.ts), so the words are here.
+// The GPS notices' words: the app reports only codes (gpsApi.ts), and the page words them here.
 import type { GpsNotice } from '../gpsApi'
 import type { TrackFormatReason } from './trackApi'
 
@@ -16,7 +16,6 @@ const TRACK_REASON_TEXT: Record<TrackFormatReason, string> = {
   'too-short': 'Its GPS track is too short.',
 }
 
-/** A notice's words. */
 export function noticeText(notice: GpsNotice): NoticeText {
   switch (notice.code) {
     case 'usb-unavailable':
@@ -24,7 +23,7 @@ export function noticeText(notice: GpsNotice): NoticeText {
     case 'usb-driver-off':
       return { head: 'USB GPS unavailable', text: 'Open Apple Devices and connect your iPhone with a USB cable.' }
     case 'track-unreadable': {
-      // A reason this page does not know yet reads as a file it cannot read.
+      // A reason code newer than this page reads as an unreadable file.
       const reason = notice.args.reason
       const known = reason !== undefined && Object.prototype.hasOwnProperty.call(TRACK_REASON_TEXT, reason)
       return { head: "Can't play this file", text: TRACK_REASON_TEXT[known ? (reason as TrackFormatReason) : 'not-gpx'] }

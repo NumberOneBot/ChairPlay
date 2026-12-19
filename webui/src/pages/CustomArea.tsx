@@ -9,10 +9,11 @@ import { clamp, formatRect, parseRect, presetRect, snap, type Frame, type Rect }
 import { Changed, type Pending } from './parts'
 
 /**
- * A group's custom part of the frame, altscreen.<group>.area.custom: its position and size as numbers, a button that
- * shows it on the AltScreen, and the frame drawn with it to drag. A typed number is saved on the grid as the field is
- * left; a drag is saved once, as it is let go. A rectangle the app refuses leaves its reason, the drawing back on the
- * saved one. While none is saved, the group's default part stands in for it, as the app takes it.
+ * A group's custom area (altscreen.<group>.area.custom): number fields, Show, and the frame to drag it in.
+ *
+ * A typed number saves, snapped to the grid, when the field is left; a drag saves once, when let go.
+ * A rectangle the app refuses shows its reason, and the drawing goes back to the saved one.
+ * While none is saved, the group's default part stands in for it, as the app takes it.
  */
 export function CustomArea(props: {
   group: AreaGroup

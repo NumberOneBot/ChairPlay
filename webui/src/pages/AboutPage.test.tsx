@@ -15,8 +15,7 @@ async function about(backend = new FakeBackend()) {
 }
 
 describe('About page, a newer release', () => {
-  // The release the last check found stays offered on About after its dialog is gone, while it is newer than this
-  // build; Download opens the latest release's page (owner, 2026-11-12).
+  // The release the last check found stays offered after its dialog is gone, while it is newer than this build.
   it('offers the release the last check found, and opens the latest release', async () => {
     const backend = new FakeBackend()
     render(<Shell state={appState({ phase: 'active', canShowCarPlay: true, updateAvailable: '1.1.1' })} backend={backend} />)

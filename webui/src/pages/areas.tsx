@@ -1,8 +1,8 @@
 import type { Choice } from '../shell/controls'
 
 /**
- * An empty 8:3 frame cut at the edges of the part from eighth [from], [eighths] long, that part filled: where a view
- * area lies, and the room it leaves for dials.
+ * A preset's icon: an 8:3 frame with the part from eighth [from], [eighths] long, filled.
+ * It shows where a view area lies and the room it leaves for dials.
  */
 export function areaIcon(from: number, eighths: number) {
   const cuts = [from, from + eighths].filter((cut) => cut > 0 && cut < 8)
@@ -18,9 +18,11 @@ export function areaIcon(from: number, eighths: number) {
 }
 
 /**
- * The parts of the AltScreen's frame a view can show in, as AreaPreset (AltscreenAreas.kt) names them, laid out as they
- * lie, three a row: the fives, the halves, then the threes, each left, middle, and right; each with where it starts
- * and how many eighths it takes. The whole frame is Full screen, a choice of its own beside Preset and Custom.
+ * The preset parts of the AltScreen's frame, as AreaPreset (AltscreenAreas.kt) names them.
+ *
+ * Laid out three a row as they lie: fives, halves, then threes, each left, middle, and right.
+ * Each has its first eighth and its length in eighths.
+ * The whole frame is Full screen, a choice of its own beside Preset and Custom.
  */
 export const AREA_PRESETS = [
   ['left5', 'Left 5/8', 'Five eighths at the left, beside a dial', 0, 5],

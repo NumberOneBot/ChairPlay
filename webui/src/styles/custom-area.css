@@ -1,8 +1,8 @@
-/* The AltScreen's custom area: its drawing of the frame */
+/* The drawing of the AltScreen's custom area */
 
 /*
- * The frame on the fields' ground, as wide as the view areas' grid (segmented.css sizes both with one rule) and as high
- * as the frame's aspect makes it; the virtual car's dials dashed, the area tinted as a chosen plate, its corners lit
+ * The frame on the fields' ground, as wide as the view areas' grid (segmented.css sizes both) at the frame's aspect.
+ * The virtual car's dials are dashed; the area is tinted like a chosen plate, its corners lit.
  */
 .shell .area-drawing {
   display: block;
@@ -14,12 +14,12 @@
   user-select: none;
 }
 
-/* Its row keeps the 5 px above and below that a row of 24 px fields gets, so the gap over it is the one between those */
+/* Its row keeps a 24 px field row's 5 px above and below, so the gap over it matches the field rows' */
 .shell .row:has(.area-drawing) {
   padding: 5px 0;
 }
 
-/* The x between Position's two fields as wide as Size's ×, so the second fields of the two rows line up */
+/* The x between Position's fields is as wide as Size's ×, so both rows' second fields line up */
 .shell .unit.pair {
   width: 9px;
   text-align: center;

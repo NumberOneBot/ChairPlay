@@ -13,10 +13,13 @@ import { CURSOR_GROUP, keyGroups } from './keyGroups'
 import { WhenSupported } from '../i18n/platform'
 
 /**
- * The input bindings of input.properties (keys, gamepad and wheel buttons, axes), the wheel, and the key repeat.
- * Changes apply at once. A chip clicked waits for the next input and takes it; + waits for one more; a right-click
- * removes one. An input another action has moves here; Esc cancels the wait; the keyboard's track keys always do what
- * they say, so their chips are locked. The route id stays "keyboard".
+ * The Input page: input bindings, the mouse wheel, and key repeat; changes apply at once.
+ *
+ * Bindings are input.properties' keys, gamepad and wheel buttons, and axes.
+ * A clicked chip waits for the next input to replace it; + waits for one more; a right-click removes one.
+ * An input bound to another action moves here. Esc cancels the wait.
+ * The keyboard's track keys always do what they say, so their chips are locked.
+ * The route id is "keyboard", though the page is called Input.
  */
 export function KeyboardPage({
   state,
@@ -73,12 +76,12 @@ export function KeyboardPage({
     />
   )
   const wheelOff = value('wheel.action') === 'none'
-  // A profile that binds Cursor is a cursor mode's, told by its binding, not its name (owner, 2026-12-12).
+  // A profile that binds Cursor is a cursor mode's, told by its binding, not its name.
   const cursorProfile = (data?.actions['key.cursor']?.keys.length ?? 0) > 0
 
   return (
     <div className="keyboard">
-      {/* As the CarPlay page's notice for another app's car display */}
+      {/* Worded like the CarPlay page's notice for another app's car display. */}
       {data.held && (
         <Message
           tone="info"
@@ -87,7 +90,7 @@ export function KeyboardPage({
           testId="profile-held"
         />
       )}
-      {/* As Audio's Music group: the one setting here that waits (keyboard.text.input), named */}
+      {/* The note names the one setting here that waits (keyboard.text.input), as Audio's Music group does. */}
       <Group title="General" note="Type in CarPlay applies at the next connection" />
       <WhenSupported feature="globalKeyboard">
         <SettingSwitch data={data} save={save} setting="global.enabled" testId="global-shortcuts"
@@ -100,7 +103,7 @@ export function KeyboardPage({
         checked={data.settings['global.joysticks'] === 'true'} label="Global controllers"
         hint="Use the gamepad and wheel inputs while another app has focus; that app also receives them"
         problem={errors['global.joysticks']} />
-      {/* Another app's profile keeps to the keys that bring CarPlay back while the car's screen lacks it (owner, 2026-12-16). */}
+      {/* Another app's profile keeps only the keys that bring CarPlay back while the car's screen doesn't show it. */}
       <SettingSwitch data={data} save={save} setting="held.screen.lock" testId="held-screen-lock"
         checked={data.settings['held.screen.lock'] !== 'false'} label="Limit another app's profile"
         hint="While the car's screen shows its own picture, only the car screen and Siri keys act; with the car switched off or the app's window not in front, none"
@@ -127,7 +130,7 @@ export function KeyboardPage({
         />
         {errors['wheel.action'] && <span className="errtext">{errors['wheel.action']}</span>}
       </Row>
-      {/* The step and the direction, the knob's turn's two parts, in one row (owner, 2026-12-12) */}
+      {/* Step and direction share a row: they are two parts of the knob's turn. */}
       <Row label="Knob step" title={wheelOff ? 'Choose Knob first' : 'Wheel notches for one knob step, and which way the knob turns'}>
         {numberField('wheel.notches.per.step', 'Knob step', wheelOff)}
         <span className="unit">notches</span>
@@ -140,9 +143,8 @@ export function KeyboardPage({
           testId="wheel.invert"
         />
       </Row>
-      {/* Held inputs' repeats (key.repeat.every, key.zoom.repeat.every, joystick.repeat.*) are input.properties' only,
-          their defaults Windows' keyboard repeat (owner, 2026-12-12). The bindings below are the profile's (owner, 2026-12-11) */}
-      {/* A profile that binds Cursor is a cursor mode's, told by its binding, not its name (owner, 2026-12-12) */}
+      {/* Repeat timings (key.repeat.every, key.zoom.repeat.every, joystick.repeat.*) are set in input.properties only;
+          they default to Windows' keyboard repeat. The bindings below are the chosen profile's. */}
       <ProfileControls
         data={data}
         keysLocked={state.controls?.profileLocked === true}

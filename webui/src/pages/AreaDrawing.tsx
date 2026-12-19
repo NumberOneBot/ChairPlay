@@ -27,9 +27,10 @@ interface Drag {
 const same = (a: Rect, b: Rect) => a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height
 
 /**
- * The AltScreen's [frame] drawn as wide as the view areas' grid, in its own pixels: the virtual car's [wells] dashed,
- * and [rect] tinted, which drags whole or by its corners. Each step of a drag goes to [onDrag] on the grid and inside
- * the frame, the rectangle let go to [onRelease]; a drag the system takes away ends with [onDrag] null.
+ * The AltScreen's [frame] drawn to scale, the virtual car's dial [wells] dashed and [rect] tinted.
+ *
+ * [rect] drags whole or by its corners. Each drag step goes to [onDrag], snapped and inside the frame.
+ * The released rectangle goes to [onRelease]; a drag the system cancels ends with [onDrag] null.
  */
 export function AreaDrawing(props: {
   frame: Frame
@@ -64,7 +65,7 @@ export function AreaDrawing(props: {
     if (event.button !== 0) return
     event.preventDefault()
     event.stopPropagation()
-    // The drawn frame is the drawing inside its border; unlaid out (in a test), a screen pixel counts as a frame pixel.
+    // The drawn frame is the drawing inside its border; before layout (in a test), a screen pixel is a frame pixel.
     const drawn = event.currentTarget.ownerSVGElement?.clientWidth ?? 0
     const scale = drawn > 0 ? frame.width / drawn : 1
     event.currentTarget.setPointerCapture?.(event.pointerId)

@@ -30,8 +30,9 @@ function Tick() {
 }
 
 /**
- * One step: its number, or a tick once done, its title and note; what to do shows while it is the open one, or while
- * [open] keeps a step done open for a change. [action] sits at the line's end, before the note.
+ * One setup step: its number (a tick once done), title, and note.
+ *
+ * The body with what to do shows while the step is current, or while [open] keeps a done step open for a change.
  */
 export function Step(props: {
   n: number
@@ -60,22 +61,24 @@ function Waiting({ children }: { children: string }) {
 }
 
 /**
- * The main window before the first connection: steps the app checks on its own, the first one not done open
- * with what to do. Once all are done, You're all set says what comes next, and the toolbar's Connect lights up.
+ * The main window before the first connection: setup steps the app checks by itself.
+ *
+ * The first step not done is open with what to do.
+ * Once all are done, You're all set says what comes next, and the toolbar's Connect lights up.
  */
 export function GetStarted(props: {
   state: AppState
   backend: Backend
   settings: Settings
   steps: Steps
-  /** A password saved: a join that timed out before it no longer reopens the Wi-Fi step. */
+  /** After a password is saved, an earlier join timeout no longer reopens the Wi-Fi step. */
   onPasswordSaved: () => void
   onSkip: () => void
 }) {
   const { state, backend, settings, steps } = props
   const { setup } = state
   useSetupChecks(backend)
-  // A Wi-Fi step done opened again: its tick says only that the settings are complete, not that the password is right.
+  // The user can reopen a done Wi-Fi step: its tick says the settings are complete, not that the password is right.
   const [editing, setEditing] = useState(false)
   // The network starts as the one this PC is on, and is saved with the password.
   const network = settings.value('wifi.ssid') || setup.pcWifi || ''
@@ -128,7 +131,7 @@ export function GetStarted(props: {
         </Step>
       )}
       <Step n={1 + optionalCount} title="Pair the iPhone" {...steps.pair}>
-        {/* Paired in the system's Bluetooth settings where ChairPlay's own LE pairing is off (owner, 2026-12-06) */}
+        {/* Without ChairPlay's own LE pairing, the user pairs in the system's Bluetooth settings */}
         {!supports('iphoneNotifications') && <>
           <span>{t('pair.how')}</span>
           <div className="acts">
@@ -139,7 +142,7 @@ export function GetStarted(props: {
             <Waiting>Waiting for a paired iPhone…</Waiting>
           </div>
         </>}
-        {/* ChairPlay pairs it over Bluetooth LE itself, which its notifications need (owner, 2026-12-05) */}
+        {/* ChairPlay pairs over Bluetooth LE itself, because iPhone notifications need that pairing */}
         {supports('iphoneNotifications') && <>
         {steps.pairAgain ? (
           <span data-testid="setup-pair-again">

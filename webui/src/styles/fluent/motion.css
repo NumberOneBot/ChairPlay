@@ -1,8 +1,10 @@
 /*
- * Fluent's motion on its accent marks (owner, 2026-12-01): a choice folds the old mark to nothing where it stands,
- * then opens the new one where it goes, a segmented group's bar so; the section list's pill leaves and comes in
- * (below); the switch's knob eases as it grows, stretches, and moves. Fluent's fast duration, 167 ms, decelerating; the
- * new mark opens once the old one has folded. With Windows' animation effects off, nothing moves.
+ * Fluent's motion on its accent marks: the old mark folds where it stands, then the new one opens.
+ *
+ *  - a segmented group's bar folds and opens in Fluent's fast duration, 167 ms, the new one after the old;
+ *  - the section list's pill leaves and enters (below);
+ *  - the switch's knob eases as it grows, stretches, and moves.
+ * With Windows' animation effects off, nothing moves.
  */
 
 /* Folding: the mark that loses the choice, at once, speeding up as it goes */
@@ -16,22 +18,19 @@
 }
 
 /*
- * The section list's pill, as Windows' Settings move theirs (owner, 2026-12-06): it never crosses the items between,
- * and is never seen in two items at once. The old one goes out through its item's edge toward the new item, then the
- * new one comes in from the edge toward the old (frame.css shuts each pill at that edge).
- * The timing is WinUI's NavigationView (PlayIndicatorAnimations: 600 ms, the far edge out to the new place in the
- * first 200 on cubic-bezier(0.9, 0.1, 1, 0.2), the near edge after it in the other 400 on (0.1, 0.9, 0.2, 1)), cut at
- * the items' borders for two items side by side: the edge ahead creeps its 8.5 px to the border in 165 ms, the pill
- * stretching; the edge behind whips out after it in 35; the new pill whips in as fast, at its longest; and its edge
- * behind settles the last 8.5 px in what is left. The curves are those parts of WinUI's two.
- * A shut pill is not drawn, so those of the items between change edges unseen.
+ * The section list's pill moves like Windows Settings': it never crosses the items between, nor shows in two at once.
+ *
+ * It leaves through the old item's edge, then enters the new one (frame.css shuts each pill at that edge).
+ * Timing is WinUI NavigationView's 600 ms, split at the item border, with the matching parts of its two curves:
+ * 165 ms stretch → 35 ms out → 35 ms in → settle in the rest.
+ * A shut pill is not drawn, so the items between change edges unseen.
  */
 :where(:root[data-skin='fluent']) .shell .nav {
   --pill-stretch: cubic-bezier(0.5, 0.2, 0.9, 0.6);
   --pill-settle: cubic-bezier(0.2, 0.4, 0.4, 1);
 }
 
-/* Out upward, to an item over this one: the top edge ahead; hidden once the bottom one has followed */
+/* Out upward: the top edge leads; hidden once the bottom edge has followed */
 :where(:root[data-skin='fluent']) .shell .nav button::before {
   transition:
     top 165ms var(--pill-stretch),
@@ -39,7 +38,7 @@
     opacity 0s 200ms;
 }
 
-/* Out downward: the bottom edge ahead */
+/* Out downward: the bottom edge leads */
 :where(:root[data-skin='fluent']) .shell .nav button:has(~ button.sel)::before {
   transition:
     bottom 165ms var(--pill-stretch),
@@ -47,7 +46,7 @@
     opacity 0s 200ms;
 }
 
-/* In from the top, the choice having moved down (Shell.tsx's data-move), once the old pill is gone: the bottom edge ahead */
+/* In from the top after a move down (Shell.tsx's data-move), once the old pill is gone: the bottom edge leads */
 :where(:root[data-skin='fluent']) .shell .nav button.sel::before {
   transition:
     bottom 35ms linear 200ms,
@@ -55,7 +54,7 @@
     opacity 0s 200ms;
 }
 
-/* In from the bottom, the choice having moved up: the top edge ahead */
+/* In from the bottom after a move up: the top edge leads */
 :where(:root[data-skin='fluent']) .shell .nav[data-move='up'] button.sel::before {
   transition:
     top 35ms linear 200ms,
@@ -63,7 +62,7 @@
     opacity 0s 200ms;
 }
 
-/* The knob: its size as the pointer comes and presses, its place as it switches */
+/* The knob eases its size on hover and press, and its place as it switches */
 :where(:root[data-skin='fluent']) .shell .chk input::after {
   transition:
     top 167ms cubic-bezier(0, 0, 0, 1),

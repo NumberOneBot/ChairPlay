@@ -7,8 +7,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-// The window gives the page the keyboard back where it was as it shows again: after F1 that was a focus ring on the
-// button CarPlay was shown by. Hidden, the page keeps no focus to give back.
+// Otherwise the button that showed CarPlay gets a focus ring when the page comes back.
 it('the focused element loses the focus as the page is hidden', () => {
   function Page() {
     useBlurWhenHidden()

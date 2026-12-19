@@ -1,5 +1,5 @@
-// The track playback as the app reports it (state.gps.track) and the command that drives it (POST track {action}).
-// Codes, never English, as gpsApi.ts: the page words them.
+// Track playback's state from the app (state.gps.track) and the commands that drive it.
+// Like gpsApi.ts, the app sends codes only; the page words them.
 
 export type TrackPhase = 'stopped' | 'playing' | 'paused'
 

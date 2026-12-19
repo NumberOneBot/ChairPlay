@@ -29,7 +29,7 @@
 @import './swatches.css';
 @import './alerts.css';
 @import './narrow.css';
-/* The Fluent skin, last: its rules carry Classic's weight and win by coming after (fluent/tokens.css) */
+/* The Fluent skin comes last: its rules have Classic's specificity and win by order (fluent/tokens.css) */
 @import './fluent/tokens.css';
 @import './fluent/cards.css';
 @import './fluent/fields.css';

@@ -9,7 +9,7 @@ import { t } from '../i18n/texts'
 import { CopyButton } from './messages'
 import { UpdateSettings } from './UpdateSettings'
 
-/** An arrow down into a tray, for Download: in the shell's icons' line (icons.tsx), used here alone. */
+/** Download's icon, an arrow into a tray, drawn in the line of the shell's icons (icons.tsx). */
 function DownloadIcon() {
   return (
     <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -30,7 +30,7 @@ function Commit({ commit }: { commit: BuildCommit | null }) {
   )
 }
 
-/** The Application page's head: the app's icon in the labels' column, against it as a label is; its name and line in the values'. */
+/** The Application page's head: the app's icon in the label column, its name and tagline in the value column. */
 export function AboutHead() {
   return (
     <div className="about-head">
@@ -41,17 +41,12 @@ export function AboutHead() {
   )
 }
 
-/*
- * Each group's header stays outside its rows' block (.about, where a row's text wraps as text): as the block's first
- * child it would lose the space above it (rows.css).
- */
-
 /** The Application page's first group: which build this is, and the update checks. */
 export function Version({ state, backend, settings }: { state: AppState; backend: Backend; settings: Settings }) {
   return (
     <>
       <Group title="Version" />
-      {/* The release the last check found, kept after its dialog is gone, while it is newer (owner, 2026-11-12) */}
+      {/* The release the last check found stays offered after its dialog closes, while it is newer than this build. */}
       {state.updateAvailable && (
         <Message tone="info" head={`ChairPlay ${state.updateAvailable} is available.`}
           text="Download it from its release page on GitHub.">
@@ -65,7 +60,6 @@ export function Version({ state, backend, settings }: { state: AppState; backend
         </Message>
       )}
       <div className="about">
-        {/* The update switch first, the build's own figures under it, Check now last (owner, 2026-11-12, 2026-12-07) */}
         <UpdateSettings backend={backend} settings={settings}>
           <Row label="Build">
             {state.about.version && `${state.about.version} · `}
@@ -94,7 +88,7 @@ export function About({ state, backend, onShowGuide }: { state: AppState; backen
       <Group title="Credits" />
       <div className="about">
         <Row label="Author">{link('author', 'Oleksiy Strelets', "Open the author's GitHub profile")}</Row>
-        {/* The coffee button in a row of its own under the author's, as far from it as any row (owner, 2026-12-07) */}
+        {/* A row of its own, so the coffee button sits one row's spacing under the author. */}
         <Row>
           <button type="button" className="coffee-button" title="Open Buy Me a Coffee in your browser"
             onClick={() => backend.open('buy-me-a-coffee', 'about')}>
@@ -117,7 +111,7 @@ export function About({ state, backend, onShowGuide }: { state: AppState; backen
         <Row label="Maneuvers, APAC">LuKa, {link('rgi', 'mib2q-carplay-rgi')}</Row>
         <Row label="License">GPL-3.0 · {link('notices', 'Third-party notices')}</Row>
       </div>
-      {/* Each group its own block: a header inside the one above made Fluent's Credits card lose its top */}
+      {/* Each group's header stays outside the .about block above: inside it, Fluent's card would lose its top edge. */}
       <Group title="Support" />
       <div className="about">
         <Row label="Get started">

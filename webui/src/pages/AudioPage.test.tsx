@@ -47,8 +47,8 @@ describe('Audio page volume', () => {
     )
   })
 
-  // Navigation prompts lower the music to the iPhone's level, as a car's head unit does, or to the level set when it
-  // sends none or is not let.
+  // Navigation prompts lower the music to the iPhone's level, as a car's head unit does.
+  // When the iPhone sends none, or its level is not preferred, the level set here applies.
   it('sets how low prompts put the music', async () => {
     const backend = await audio()
 

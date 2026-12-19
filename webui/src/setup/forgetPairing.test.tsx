@@ -53,7 +53,6 @@ describe('Pair the iPhone after Forget', () => {
     expect(absent('setup-pair')).toBe(true)
   })
 
-  // Where ChairPlay's own LE pairing is off (owner, 2026-12-06), the step sends to the system's Bluetooth settings.
   it('opens the Bluetooth settings where ChairPlay does not pair the iPhone itself', async () => {
     setPlatform({ ...WINDOWS, features: ALL_FEATURES.filter((it) => it !== 'iphoneNotifications') })
     render(<Shell state={paired(null, false)} backend={new FakeBackend()} />)

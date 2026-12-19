@@ -1,5 +1,4 @@
-// The app's API client (UiServer.kt): JSON over HTTP on 127.0.0.1, to the address the page came from. The types it
-// speaks are in api.ts.
+// Client for the app's JSON API (UiServer.kt), at the address the page came from. Types are in api.ts.
 import type {
   AltscreenContent,
   AppState,
@@ -195,8 +194,8 @@ export class Api implements Backend {
   }
 
   /**
-   * Calls [onState] with the state now and on every change, over server-sent events; while those fail (the app is
-   * gone or restarting) it polls instead. Returns a function that stops it.
+   * Calls [onState] with the state now and on every change, over server-sent events.
+   * While the stream fails (the app is gone or restarting) it polls instead. Returns a function that stops it.
    */
   subscribe(onState: (state: AppState) => void, onLost: (lost: boolean) => void): () => void {
     let source: EventSource | null = null
@@ -223,7 +222,7 @@ export class Api implements Backend {
         if (!stopped) poll = window.setTimeout(retry, 2000)
       }
     }
-    // Back from the back/forward cache, the page's stream was closed while it was kept, with no error to say so.
+    // The back/forward cache closes the stream while it keeps the page, and no error reports it.
     const back = (event: PageTransitionEvent) => {
       if (!event.persisted || stopped) return
       source?.close()

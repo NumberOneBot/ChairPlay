@@ -1,9 +1,10 @@
 import { Field } from './fields'
 
 /**
- * A field with a fixed start: one box, [prefix] in gray and not editable, then the field ([Field]) right after it,
- * which alone is the value and saves as a Field does. The box takes the focus ring and the red of a refused value; a
- * click on the prefix puts the focus in the field (the box is its label). The reason shows under the box.
+ * A [Field] behind a fixed, gray [prefix], drawn as one box; only the field's text is the value.
+ *
+ * The box is the field's label, so a click on the prefix focuses the field.
+ * The refusal reason shows under the whole box, not beside the field.
  */
 export function PrefixField(props: {
   prefix: string

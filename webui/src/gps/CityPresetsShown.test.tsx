@@ -1,4 +1,4 @@
-// The city presets show only for a ready USB GPS, as Track playback does (owner, 2026-11-11).
+// The city presets show only for a ready USB GPS, as Track playback does.
 import { cleanup } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { outputs } from '../gpsFixtures'

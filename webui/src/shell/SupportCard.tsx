@@ -1,5 +1,5 @@
 import type { Backend } from '../api'
-// The cup of Buy Me a Coffee's official button (buy-me-a-coffee-dark.png), its dark ground made clear
+// The cup from Buy Me a Coffee's official dark button, with its background made transparent.
 import cup from '../assets/buy-me-a-coffee-cup.png'
 import { Message } from './controls'
 
@@ -14,8 +14,9 @@ function Flag() {
 }
 
 /**
- * The coffee ask on top of every settings page while the app says it is due (AppUiApi.kt): after two hours of CarPlay,
- * until the person supported, and again three days after Later (owner, 2026-11-21).
+ * The support ask on top of every settings page while the app says it is due.
+ *
+ * The app (AppUiApi.kt) makes it due after two hours of CarPlay, and again three days after Later, until the user supports.
  */
 export function SupportCard({ backend }: { backend: Backend }) {
   const coffee = () => {

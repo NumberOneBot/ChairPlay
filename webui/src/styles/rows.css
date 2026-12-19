@@ -1,9 +1,9 @@
-/* A settings page: its groups and rows, labels, units, hints, and the page's buttons */
+/* A settings page's groups, rows, labels, units, hints, and buttons */
 
 /*
- * The scrollbar always there, its track empty while nothing scrolls, so the page keeps its width as it grows. The page
- * runs under the frosted bar (toolbar.css): its first group starts as far under the bar as a group is from the one
- * before it (.grp's 16 px), and its scrollbar and what scrolls into view stop at the bar's edge
+ * The scrollbar is always shown, so the page keeps its width as it grows.
+ * The page runs under the frosted bar (toolbar.css). Its first group starts as far below the bar as groups are apart,
+ * and its scrollbar and scrolled content stop at the bar's edge.
  */
 .shell .page {
   position: relative;
@@ -20,9 +20,8 @@
 }
 
 /*
- * In a larger window the page keeps to the middle, 760 px at most (owner, 2026-11-12), from a window of 928 px; the
- * label column (100cqw) grows with it. In a taller one it keeps to the middle of the height under the bar too: auto
- * margins, which fall to nothing once the page is taller than the window, so it scrolls from its top as before
+ * In a large window the page stays centered, 760 px at most (reached at 928 px); the label column grows with it.
+ * It is also centered vertically under the bar by auto margins, which collapse once it is taller than the window.
  */
 .shell .page-inner {
   container-type: inline-size;
@@ -33,10 +32,10 @@
 }
 
 /*
- * A held part of a page (the AltScreen's while it is off, the GPS car's while it waits): inert keeps the pointer and the keys
- * out, and each control on it looks as one turned off on its own does, no dimmer, its label as it was.
+ * A held part of a page (the AltScreen's while it is off, the GPS car's while it waits).
+ * inert keeps the pointer and keys out. Each control looks like a disabled one, no dimmer, its label unchanged.
+ * A held segmented group uses the disabled group's rule (states.css).
  */
-/* A held segmented group is drawn by the turned-off group's rule (states.css) */
 .shell .held .btn,
 .shell .held .chk {
   opacity: 0.45;
@@ -44,7 +43,7 @@
 
 .shell .held input.t,
 .shell .held select {
-  /* A field turned off (states.css): its edge alone, the text a held segmented group's at its 0.45 opacity */
+  /* Like a disabled field (states.css): the edge alone, the text at a held group's 0.45 opacity */
   border-color: var(--hair);
   background-color: transparent;
   box-shadow: none;
@@ -62,7 +61,7 @@
   margin: 0 0 4px;
   padding: 16px 0 6px;
   border-bottom: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
-  /* Whiter than a label, short of the values' white (owner, 2026-11-12) */
+  /* Whiter than a label, short of the values' white */
   color: color-mix(in srgb, var(--text) 60%, var(--muted));
   font: 700 11px/15px var(--ui);
   letter-spacing: 0.06em;
@@ -70,10 +69,9 @@
 }
 
 /*
- * Only the page's own first group starts at the top: first in the page, in the page's root, or in the hold around
- * it. A group first in a block further in (the Keyboard's key groups, a section) keeps the space between groups. The
- * page's notices above its first group leave it first (owner, 2026-12-09): their own margin is the gap. In the page's
- * root block too, as the Controls page's (owner, 2026-12-12).
+ * Only the page's own first group starts at the top: first in the page, its root block, or the hold around it.
+ * A group first in a deeper block (the Keyboard's key groups, a section) keeps the gap between groups.
+ * Notices above the first group still leave it first; their own margin is the gap.
  */
 .shell :is(.page-inner, .page-inner > :first-child) > .alert:not(.grp ~ .alert) + .grp,
 .shell .page-inner > .grp:first-child,
@@ -92,8 +90,8 @@
 }
 
 /*
- * 34 px with its 4 px above and below: a row taller than one line (a group of choices in several rows, a status that
- * wraps) keeps the same gaps to its neighbours as a one-line row.
+ * 34 px with 4 px above and below, so a row taller than one line keeps the same gaps as a one-line row.
+ * Such rows: a group of choices in several rows, a status that wraps.
  */
 .shell .row {
   display: grid;
@@ -104,8 +102,8 @@
 }
 
 /*
- * A hint under the rows it is about: twice the usual 13 px or so between a control and the text below it, which the
- * row above leaves 4 to 5 px of; the usual 9 px under it
+ * A hint under the rows it is about: about twice the usual 13 px from the control above, of which that row leaves
+ * 4 to 5 px, and the usual 9 px below.
  */
 .shell .row.hint-row {
   align-items: start;
@@ -127,7 +125,7 @@
   min-width: 0;
 }
 
-/* A unit or an inline name is one piece: it never breaks onto a second line beside its field */
+/* A unit or inline name never breaks onto a second line beside its field */
 .shell .x,
 .shell .unit {
   color: var(--dim);
@@ -140,15 +138,12 @@
   font-size: 12px;
 }
 
-/* A hint above the fields it is about, rather than under them: clear of the group's line above, and of the fields */
+/* A hint above its fields rather than under them, clear of the group's line and of the fields */
 .shell .row.hint-row.above {
   padding: 6px 0 4px;
 }
 
-/*
- * A hint that heads off a common mistake: an "i" in the accent beside its first line, centred on it whatever the
- * text's size, the text wrapping by it
- */
+/* A hint against a common mistake: an accent "i" centered on its first line at any text size, the text wrapping by it */
 .shell .icon-hint {
   display: flex;
   align-items: flex-start;
@@ -181,8 +176,7 @@
   cursor: pointer;
 }
 
-/* A tag for what is still being tried: a capsule, its ends wide enough to clear the text */
-/* A tag the same size wherever it stands: beside a control or at the start of a hint's text */
+/* An experimental tag: a capsule, the same size beside a control or at the start of a hint */
 .shell .exp {
   display: inline-block;
   padding: 0 7px;
@@ -202,7 +196,7 @@
   cursor: help;
 }
 
-/* Another app's profile kept to fewer keys (ProfileControls), in the text's color */
+/* Another app's profile limited to fewer keys (ProfileControls), in the text's color */
 .shell .locked {
   color: inherit;
 }
@@ -241,10 +235,10 @@
 }
 
 /*
- * Every section cuts what runs past the column's right end, as long gamepad names and Folders' third button did in
- * a narrow window (owner, 2026-12-01): each piece after a group's header (the pieces of Fluent's cards, fluent/cards.css)
- * clips its content across, never its own shadows nor up and down, where badges stand out; a window-wide veil, fixed,
- * is not its to clip. What is cut no longer widens the page
+ * Each piece after a group header clips what runs past the column's right end, so it can't widen the page.
+ * Long gamepad names or Folders' buttons in a narrow window are the usual cases.
+ * Only sideways: not its own shadows (Fluent's cards, fluent/cards.css), not vertically, where badges stick out,
+ * and not a fixed window-wide veil.
  */
 .shell .page-inner :is(.grp ~ :not(.grp, :has(.grp)), .grp ~ :has(> .grp) > :not(.grp, :has(.grp))) {
   overflow-x: clip;

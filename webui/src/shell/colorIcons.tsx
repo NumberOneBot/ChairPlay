@@ -1,5 +1,5 @@
-// The toolbar's window icons in Fluent's color style, for the Fluent skin (owner, 2026-12-06): the shapes of icons.tsx,
-// filled with gradients. Classic keeps the one-color ones. Mock: desktop-docs/mockups/fluent-color-icons.
+// The toolbar's window icons in Fluent's color style: the shapes of icons.tsx, filled with gradients.
+// Only the Fluent skin uses them; Classic keeps the one-color icons.
 import { useMaskId } from './icons'
 
 type Colors = readonly [string, string]
@@ -28,8 +28,8 @@ function Lift({ id }: { id: string }) {
 }
 
 /**
- * CarPlay's home button: a disc in the scales' blue with the rounded square cut through it, a hole as in the one-color
- * icon. Blue, not green, so it does not read as Apple's green CarPlay mark (owner, 2026-12-16).
+ * CarPlay's home button: a blue disc with the rounded square cut through it.
+ * Blue, not green, so it does not read as Apple's green CarPlay mark.
  */
 export function CarPlayColorIcon() {
   const id = useMaskId('carplay-color')

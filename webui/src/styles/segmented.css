@@ -1,17 +1,18 @@
-/* Groups of choices: their widths, rows, the view areas and the city presets */
+/* Groups of choices: widths and rows, the view areas, and the city presets */
 
 /*
- * Segmented groups as iOS draws them: a faint sunken track with no outline, the chosen item a lighter raised plate
- * inside it, the others with short separators between them that stop short of the track and drop away beside the plate
+ * iOS-style segmented groups: a faint sunken track with no outline, the chosen item a lighter raised plate.
+ * Short separators sit between the others and drop away beside the plate.
  */
 .shell {
-  /* Between plates, odd so a separator stands in its middle with a pixel each side of it (owner, 2026-11-12) */
+  /* Odd, so a separator sits in the middle with a pixel each side */
   --seg-gap: 3px;
 }
 
 /*
- * One choice's width, which the fields as wide as one take too: on a narrow page four, their gaps and the frame are as
- * long as a row's controls (--row-width, 77.75 px each); 90 px on a wider page, below. Set where --row-width is (nav.css)
+ * One choice's width, also used by fields as wide as one.
+ * On a narrow page four choices, gaps, and frame fill --row-width (77.75 px each); 90 px on a wider page (below).
+ * Set where --row-width is (nav.css).
  */
 .shell .body {
   --choice: calc((var(--row-width) - 6px - 3 * var(--seg-gap)) / 4);
@@ -20,10 +21,7 @@
 .shell .seg {
   display: inline-flex;
   gap: var(--seg-gap);
-  /*
-   * 3 px round the plates and no border: under a transparent border the track's colour ran to its edge while its inner
-   * shadow began a pixel in, which drew a light ring round it (owner, 2026-11-12)
-   */
+  /* Padding, not a transparent border: the track color would run under the border, a pixel outside the inner shadow */
   padding: 3px;
   border: 0;
   /* Capsules: the 26 px track and the 20 px plates rounded by half their height */
@@ -32,7 +30,7 @@
   box-shadow: inset 0 1px 2px rgb(0 0 0 / 3%);
 }
 
-/* Plates line up from row to row: one --choice each and a gap between, 90 px on a wider page (see .seg.wide below) */
+/* Plates line up from row to row: one --choice each plus a gap, 90 px on a wider page (.seg.wide below) */
 .shell .seg button {
   position: relative;
   display: flex;
@@ -50,12 +48,11 @@
 }
 
 /*
- * Where the page is narrow, four plates, their gaps, and the frame are as long as a row's controls (--row-width,
- * 326 px), and every group of four choices or more is that long, a group of five squeezed into it. Where the row beside
- * the labels holds four 90 px plates, every plate is 90 px and those groups are four plates long; where it holds five
- * or six, such a group gets them all. Beside a label column of 118 + (page - 450) / 4 the row has 0.75 page - 5.5 px:
- * four plates, three 3 px gaps, and the frame (375 px) need a page of 508 px, five (468 px) 632 px, six (561 px)
- * 756 px.
+ * Groups of four or more choices.
+ *
+ *  - Narrow page: four plates, gaps, and frame fill --row-width (326 px); a group of five squeezes into it.
+ *  - Wider page: plates are 90 px and the group is four, five, or six plates long, as many as the row holds.
+ * The row has 0.75 × page − 5.5 px, so four plates (375 px) need a 508 px page, five (468) 632, six (561) 756.
  */
 .shell .seg.wide {
   box-sizing: border-box;
@@ -91,8 +88,8 @@
 }
 
 /*
- * Short figures: narrow plates, two of which are as long as a size's two fields (.t.short), its × (.x.times) and the
- * gaps (.ctl), as Frame rate's are; Updates has three of them
+ * Short figures, as in Frame rate and Updates: narrow plates, two of which match a size's two fields (.t.short),
+ * its × (.x.times), and the gaps (.ctl).
  */
 .shell .seg.half {
   --plate: calc((2 * 44px + 9px + 2 * 6px - 6px - var(--seg-gap)) / 2);
@@ -121,15 +118,15 @@
   background: var(--hair);
 }
 
-/* Beside the chosen plate the separators drop away; a plate under the pointer stays clear of them across its gap */
+/* Separators drop away beside the chosen plate; a hovered plate stays clear of them across its gap */
 .shell .seg button.on::before,
 .shell .seg button.on + button::before {
   display: none;
 }
 
 /*
- * Six choices or more: two rows of ordinary plates, half of them in each (--columns, set by the group), as long as a
- * group of as many plates as a row holds, three for six; the second row starts without a separator.
+ * Six choices or more: two rows of ordinary plates, --columns to a row (set by the group).
+ * The second row starts without a separator.
  */
 .shell .seg.rows {
   box-sizing: border-box;
@@ -143,10 +140,9 @@
   min-width: 0;
 }
 
-/* The AltScreen's view areas: three plates a row, each with its part of an 8:3 frame before its name */
 /*
- * As long as a group of four, as Content above it, at every width of the page; the custom area's drawing
- * (custom-area.css) under the same rule, so that it lines up with the grid
+ * The AltScreen's view areas: three plates a row, each with its part of an 8:3 frame before its name.
+ * As long as a group of four, like Content above it; the custom area's drawing (custom-area.css) shares the rule.
  */
 .shell .seg.view-areas,
 .shell .area-drawing {
@@ -160,7 +156,7 @@
   }
 }
 
-/* The GPS page's city presets: two rows of five, as long as a group of four, as the view areas are */
+/* The GPS page's city presets: two rows of five, as long as a group of four, like the view areas */
 .shell .seg.cities {
   width: var(--row-width);
 }
@@ -171,7 +167,7 @@
   }
 }
 
-/* The picture at the left, the name centred in the rest */
+/* The picture at the left, the name centered in the rest */
 .shell .seg.view-areas button {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -181,7 +177,7 @@
   white-space: nowrap;
 }
 
-/* An empty frame cut into its parts, the one shown filled */
+/* An empty frame cut into its parts, with this plate's part filled */
 .shell .area-icon {
   flex: none;
   width: 24px;

@@ -1,6 +1,6 @@
 /*
- * The Experiments page's folder buttons, each with what its folder holds hung under it: the buttons stay in line with
- * the row's label whether one, both, or neither shows a size, and the row makes room below while one does.
+ * The Experiments page's folder buttons, each with its folder's size under it.
+ * The buttons stay in line with the label whether or not a size shows; the row makes room below while one does.
  */
 
 .shell .folder {

@@ -36,7 +36,7 @@ describe('Input page', () => {
     await waitFor(() => expect(backend.controlsSaved).toEqual([{ 'key.siri': 'S, X' }]))
   })
 
-  // The mouse's buttons but the left one, which clicks the page (owner, 2026-12-12).
+  // Every mouse button but the left one, which clicks the page.
   it.each([
     [2, 'Mouse Right'],
     [1, 'Mouse Middle'],
@@ -139,7 +139,7 @@ describe('Input page', () => {
     }
   })
 
-  // Ruling T4-a: a signed axis on Steering steers toward its side only, so a wheel resting in the middle is bound whole.
+  // A signed axis on Steering steers toward its side only, so a wheel resting in the middle is bound whole.
   const wheel = '030000006d04000072c2000000000000'
   it.each([
     ['key.steering', 'Pad RightX-', 'Pad LeftX, Pad RightX'],

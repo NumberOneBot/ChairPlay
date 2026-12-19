@@ -3,8 +3,9 @@ import type { AppState, Backend } from '../api'
 import { describe } from '../status'
 
 /**
- * What the main window shows while the app connects on its own, black under a dark theme (shell.css): the app's icon
- * and where the connection stands. The settings come when an attempt fails, or at once from Settings.
+ * The main window while the app connects by itself: the app's icon and the connection status.
+ *
+ * The settings replace it when an attempt fails, or at once from the Settings button.
  */
 export function Waiting({ state, backend }: { state: AppState; backend: Backend }) {
   const status = describe(state)

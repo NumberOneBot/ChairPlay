@@ -26,7 +26,6 @@ async function onApplication(backend = new FakeBackend(), server = uiServer({}))
 }
 
 describe('Settings browser', () => {
-  // It moved to Application: nothing on Connection opens the settings to the network any more.
   it('is not on the Connection page', async () => {
     const backend = new FakeBackend()
     render(<Shell state={appState({ phase: 'active', canShowCarPlay: true })} backend={backend} />)

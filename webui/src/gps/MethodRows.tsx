@@ -10,13 +10,13 @@ const METHODS: readonly Choice[] = [
   ['usb', 'USB'],
 ]
 
-// What enables the held switch, by why the phone is out of reach.
+// The held switch's tooltip: what brings the phone back, by why it is out of reach.
 const WAIT_TITLE: Partial<Record<NonNullable<GpsOutput['reason']>, string>> = {
   'usb-not-connected': 'Connect your iPhone with a USB cable to resume simulation',
   'usb-driver-off': 'Open Apple Devices and connect your iPhone with a USB cable to resume simulation',
 }
 
-/** USB saved as the method and the switch as on, with the phone out of reach: the switch holds, checked, until it is back. */
+/** True when USB GPS is on but the phone is out of reach; the switch then stays checked and disabled. */
 export function waitsForCable(output: GpsOutput): boolean {
   return (
     output.enabledIntent &&
@@ -27,9 +27,9 @@ export function waitsForCable(output: GpsOutput): boolean {
   )
 }
 
-/** The one Enable signal simulation switch, whichever method carries it. */
+/** The Enable signal simulation switch, shared by both methods. */
 export function EnableRow({ output, backend, pending }: { output: GpsOutput; backend: Backend; pending: Pending }) {
-  // While USB starts or stops the switch waits; the rest of the window does not.
+  // Only the switch waits for the phone or a running operation; the rest of the window stays usable.
   const waiting = waitsForCable(output)
   const busy = output.operation !== null
   return (
@@ -46,14 +46,11 @@ export function EnableRow({ output, backend, pending }: { output: GpsOutput; bac
   )
 }
 
-/**
- * How the position reaches the iPhone: CarPlay or USB. For USB, the advanced feature's hint, the button that opens
- * its setup, and, until a USB iPhone was ever prepared, what is left to do.
- */
+/** The GPS method choice, CarPlay or USB, with each method's hint and USB's setup button. */
 export function MethodRows({ output, backend, pending }: { output: GpsOutput; backend: Backend; pending: Pending }) {
   return (
     <>
-      {/* CarPlay is the only method where the system has no USB GPS: nothing to choose. */}
+      {/* Without USB GPS on this system, CarPlay is the only method, so there is no choice. */}
       {supports('usbGps') && <Row label="GPS method" title="Send the position over the CarPlay connection, or over a USB cable">
         <Segmented
           label="GPS method"
@@ -62,9 +59,9 @@ export function MethodRows({ output, backend, pending }: { output: GpsOutput; ba
           testId="gps-method"
           onChange={(method) => void backend.gpsMethod(method as GpsOutput['selected'], output.generation)}
         />
-        {/* USB's tag beside the choice, as a control's own tag is (AltScreen, Audio); CarPlay's has none. */}
+        {/* The same Advanced tag as other advanced controls (AltScreen, Audio) */}
         {output.selected === 'usb' && <span className="exp">Advanced</span>}
-        {/* A method chosen applies at the next connection (D8), marked as any such setting. */}
+        {/* A new method applies at the next connection, marked like any such setting */}
         <Changed keys={['gps.method']} pending={pending} />
       </Row>}
       {output.selected === 'carplay' && (

@@ -39,7 +39,6 @@ it('shows the gamepad and wheel switch on and locked as another app takes a prof
   expect((control('global-joysticks', 'switch') as HTMLInputElement).disabled).toBe(true)
 })
 
-// Owner 2026-12-16: on by default, saved at once.
 it('saves the held profile screen lock at once', async () => {
   const backend = new FakeBackend()
   render(<Shell state={appState()} backend={backend} />)

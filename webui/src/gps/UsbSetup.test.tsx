@@ -18,7 +18,6 @@ describe('USB setup', () => {
     expect(screen.queryByRole('radiogroup', { name: 'GPS method' })).toBeNull()
   })
 
-  // The header is one button with the arrow: it cancels, as Cancel does.
   it('cancels from its header and from Cancel', async () => {
     const { backend } = await wizard(setups.connect)
     fireEvent.click(screen.getAllByRole('button').find((each) => each.textContent?.includes('USB GPS setup'))!)
@@ -83,7 +82,6 @@ describe('USB setup', () => {
     expect(screen.queryByRole('progressbar')).toBeNull()
   })
 
-  // The error and the wait of one operation are never shown together; Try again asks for the same step again.
   it('shows an error alone, and tries the same step again', async () => {
     const { backend } = await wizard(setups.downloadError)
     expect(screen.getByRole('alert')).toBeTruthy()
@@ -92,7 +90,7 @@ describe('USB setup', () => {
     await waitFor(() => expect(backend.gpsCommands).toEqual(['usb-setup 7 retry tools']))
   })
 
-  // D12: one generic error for any code but the download's; it too is tried again for its own step.
+  // Only a broken download has its own words; any other code gets the one generic error.
   it('shows any other error as one generic error that can be tried again', async () => {
     const { backend } = await wizard({
       ...setups.connecting,
@@ -132,7 +130,7 @@ describe('USB setup, ready', () => {
     expect(backend.saved).toEqual([])
   })
 
-  // F-12/F-14: with the simulation on, the final action starts USB GPS; Done would start nothing.
+  // With the simulation on, the final action must start USB GPS; a plain Done would start nothing.
   it('enables from the final action whenever the simulation is on', async () => {
     const { backend } = await wizard(setups.ready, { ...outputs.usbUnprepared, enabledIntent: true })
     expect(button('Done')).toBeNull()
@@ -158,7 +156,7 @@ describe('USB setup, ready', () => {
 })
 
 describe('USB setup, leaving it', () => {
-  // The app closes the setup; a download answering late finds the GPS page and no wizard to open again (V17).
+  // The app closes the setup; a download's late answer must not open the wizard again.
   it('goes back to the page on the app closing it, and a late state does not open it again', async () => {
     const { backend, update } = await wizard(setups.downloading)
     click('Cancel')
@@ -170,7 +168,7 @@ describe('USB setup, leaving it', () => {
     expect(backend.gpsCommands).toEqual(['usb-setup 7 cancel'])
   })
 
-  // V56: opening the setup from the switch leaves the saved switch off until the final action.
+  // A setup opened from the switch leaves the saved switch off until its final action.
   it('leaves the switch off after Cancel of a setup the switch opened', async () => {
     const { backend, update } = await wizard({ ...setups.connect, intent: 'enable' })
     click('Cancel')

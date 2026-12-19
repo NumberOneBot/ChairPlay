@@ -1,12 +1,12 @@
-/* Fluent's groups: their headers, rows, and labels, and the card each group's rows stand on */
+/* Fluent's group headers, rows, and labels, and the card under each group's rows */
 
 /*
- * Fluent's BodyStrong, sentence case as written, no rule under it; 24 px from the card above (owner, 2026-12-01), the
- * padding 11 px more, which the card's bottom edge takes
+ * Group headers in Fluent's BodyStrong, sentence case, no rule under them.
+ * 24 px from the card above; the padding is 11 px more because the card's bottom edge takes that.
  */
 :where(:root[data-skin='fluent']) .shell .grp {
   border-bottom: 0;
-  /* Out to the cards' edges, which stand 15 px out of the column (below), as the Settings app lines them up */
+  /* Out to the cards' edges, 15 px past the column, as the Settings app aligns them */
   margin-inline: -15px;
   margin-bottom: 15px;
   padding: 35px 0 6px;
@@ -16,7 +16,7 @@
   text-transform: none;
 }
 
-/* About's first header as far from the app's icon as every header from the card above, 29 px (owner, 2026-12-03) */
+/* About's first header sits as far below the app's icon as other headers below their card, 29 px */
 :where(:root[data-skin='fluent']) .shell .about-head + .grp {
   padding-top: 20px;
 }
@@ -37,40 +37,40 @@
 }
 
 /*
- * The label column fits "Bluetooth address" at 14 px (111 px and the 10 px gap); past 474 px it grows as Classic's,
- * so the widest groups of plates still fit beside it in every window
+ * The label column fits "Bluetooth address" at 14 px (111 px plus the 10 px gap).
+ * Past 474 px it grows as Classic's does, so the widest plate groups still fit beside it.
  */
 :where(:root[data-skin='fluent']) .shell .body {
   --label-width: max(124px, 118px + (100cqw - 450px) / 4);
 }
 
-/* Rows a little airier, nearer the Settings app's (owner, 2026-12-01): 40 px instead of 34; hint rows keep theirs */
+/* Rows 40 px tall instead of 34, nearer the Settings app's; hint rows keep their height */
 :where(:root[data-skin='fluent']) .shell .row {
   min-height: 40px;
   padding-block: 5px;
 }
 
 /*
- * Each group's rows on one card, as the Settings app draws its groups. Group renders only its header and its rows
- * follow it as siblings, so every element after a header that holds no header is a piece of the card, and pieces side
- * by side draw as one plate. A block holding headers (a held part, the USB setup) is no piece; its own leading rows
- * go on with the card above (AltScreen's Display).
- *
- * A piece stays in the column and keeps its own padding, borders, and background (a notice its colour); the card round
- * it is its shadows: 15 px each side, into the page's padding, which grows by as much, so every width the rows are laid
- * out by (the label column, --row-width, the plates) stays as Classic computes it; 10 px above the first piece and below
- * the last (--up, --down), and a piece's own margin to the next (--down, set below for each kind that has one). The
- * card's 1 px edge is the same shadows a pixel further out.
- */
-/*
- * The last card ends as far from the window's bottom as the first header's text starts below the toolbar, 21 px: its
- * 11 px of edge, and 21 more (owner, 2026-12-03)
+ * The last card ends 21 px above the window's bottom, as far as the first header's text starts below the toolbar.
+ * The bottom padding is that plus the card's 11 px of edge.
  */
 :where(:root[data-skin='fluent']) .shell .page {
   padding-inline: 33px;
   padding-bottom: 32px;
 }
 
+/*
+ * Each group's rows stand on one card, as in the Settings app.
+ *
+ * Group renders only its header, and its rows follow as siblings. So every element after a header that holds no
+ * header is a piece of the card, and adjacent pieces draw as one plate. A block holding headers (a held part, the USB
+ * setup) is not a piece; its leading rows continue the card above (AltScreen's Display).
+ *
+ * The card is drawn with shadows, so a piece keeps its own padding, borders, background, and layout width:
+ *  - 15 px each side, into the page's padding, which grows by as much, so rows lay out exactly as in Classic;
+ *  - 10 px above the first piece and below the last (--up, --down), plus a piece's own margin to the next;
+ *  - the 1 px edge: the same shadows a pixel further out.
+ */
 :where(:root[data-skin='fluent'] .shell .page-inner :is(.grp ~ :not(.grp, :has(.grp)), .grp ~ :has(> .grp) > :not(.grp, :has(.grp)))) {
   --up: 0px;
   --down: 0px;
@@ -96,15 +96,12 @@
     var(--bottom-line, 0 0 transparent);
 }
 
-/*
- * Square corners, but the card's own: the shadows take a piece's shape, so a notice's rounded corners notched the card
- * round it
- */
+/* Square corners except the card's own: the shadows take a piece's shape, so rounded pieces would notch the card */
 :where(:root[data-skin='fluent']) .shell .page-inner :is(.grp ~ :not(.grp, :has(.grp)), .grp ~ :has(> .grp) > :not(.grp, :has(.grp))) {
   border-radius: 0;
 }
 
-/* The first piece: the card's top, rounded, its edge along it; as weighty as the square corners' rule above, and after it */
+/* The first piece: the card's rounded top with its edge; same specificity as the rule above, so it must follow it */
 :where(:root[data-skin='fluent']) .shell .page-inner :is(.grp ~ :not(.grp, :has(.grp)), .grp ~ :has(> .grp) > :not(.grp, :has(.grp))):is(.grp + *) {
   --up: 10px;
   --top-line:
@@ -114,7 +111,8 @@
 }
 
 /* The last piece: before the next header, last in its block, or before a block that starts with a header */
-:where(:root[data-skin='fluent']) .shell .page-inner :is(.grp ~ :not(.grp, :has(.grp)), .grp ~ :has(> .grp) > :not(.grp, :has(.grp))):is(:last-child, :has(+ .grp), :has(+ * > .grp:first-child)) {
+:where(:root[data-skin='fluent']) .shell .page-inner
+  :is(.grp ~ :not(.grp, :has(.grp)), .grp ~ :has(> .grp) > :not(.grp, :has(.grp))):is(:last-child, :has(+ .grp), :has(+ * > .grp:first-child)) {
   --down: calc(10px + var(--margin-below, 0px));
   --bottom-line:
     0 calc(var(--down) + 1px) 0 var(--edge),
@@ -125,9 +123,8 @@
 }
 
 /*
- * A notice on a card: the piece itself is the card, its corners the card's, and the notice's plate is drawn under its
- * text with its own 4 px corners all round, as off a card; the piece's corners had made the plate square at the bottom
- * and 6 px at the top (owner, 2026-12-03)
+ * A notice on a card: the piece takes the card's color and corners.
+ * Its tinted plate is a ::before with its own 4 px corners, so it stays rounded like a notice off a card.
  */
 :where(:root[data-skin='fluent']) .shell .page-inner :is(.grp ~ .alert, .grp ~ :has(> .grp) > .alert) {
   position: relative;
@@ -155,24 +152,23 @@
   background: var(--info-bg);
 }
 
-/* A notice above the page's first group, off any card: out to the cards' edges as the groups go (owner, 2026-12-09),
-   in the page's root block too (rows.css) */
+/* A notice above the first group, off any card, reaches the cards' edges as headers do; also in the root block (rows.css) */
 :where(:root[data-skin='fluent']) .shell :is(.page-inner, .page-inner > :first-child) > .alert:not(.grp ~ .alert) {
   margin-inline: -15px;
 }
 
-/* Pieces with a margin of their own, filled with the card: a notice's below it, Folders' sizes under its buttons */
+/* Pieces with a bottom margin of their own fill it with the card: notices, and Folders' sizes under its buttons */
 :where(:root[data-skin='fluent']) .shell .page-inner .alert {
   --margin-below: 10px;
   --down: var(--margin-below);
 }
 
-/* A notice first on its card: as far from the card's top as from its sides, 15 px (owner, 2026-12-12) */
+/* A notice first on its card: 15 px from the card's top, as from its sides */
 :where(:root[data-skin='fluent']) .shell .page-inner :is(.grp ~ .alert, .grp ~ :has(> .grp) > .alert):is(.grp + *) {
   --up: 15px;
   --top-line:
     0 -16px 0 var(--edge), -15px -16px 0 var(--edge), 15px -16px 0 var(--edge);
-  /* The header's 15 px margin, which this one's collapses into, and the 5 px more above the notice */
+  /* The header's 15 px margin, which this collapses into, plus 5 px */
   margin-top: 20px;
 }
 
@@ -195,8 +191,9 @@
 }
 
 /*
- * The Keyboard page's row buttons by Fluent's rows (keys.css): Add as far from the chips as they are from the label (its
- * 10 px less the 4 px gap), Reset as far from the row's left as from its top and bottom in a 40 px row (owner, 2026-12-11)
+ * The Keyboard page's row buttons in Fluent's 40 px rows (keys.css).
+ * Add sits as far from the chips as they sit from the label: 10 px less the 4 px gap.
+ * Reset sits as far from the row's left as from its top and bottom.
  */
 :where(:root[data-skin='fluent']) .shell .keys-row .add {
   margin-left: 6px;

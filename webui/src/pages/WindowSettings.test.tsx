@@ -44,7 +44,7 @@ describe('Windows', () => {
     expect(backend.reconnects).toBe(0)
   })
 
-  // On unless turned off (owner, 2026-12-05); turned off, nothing of a notification brings the window forward.
+  // On unless turned off; when off, no notification brings the window forward.
   it('shows the iPhone notifications by default, and off it holds what a notification does to the window', async () => {
     const backend = new FakeBackend()
     await page('application', backend)
@@ -68,12 +68,12 @@ describe('Windows', () => {
     for (const id of ['app-carplay-front-on-notification', 'app-carplay-flash-on-notification']) {
       expect((control(id, 'switch') as HTMLInputElement).disabled).toBe(true)
     }
-    // And says why they are held (owner, 2026-12-06).
+    // And says why they are held.
     control('notifications-need-le', 'status')
   })
 
-  // Where the system has no notifications yet (owner, 2026-12-06), their switches show, held, under the same notice;
-  // the call's switch works.
+  // Where the system has no notifications yet, their switches show held under the same notice.
+  // The call's switch works.
   it('holds every notification switch where the system has neither the iPhone notifications nor its messages', async () => {
     setPlatform({ ...WINDOWS, features: ALL_FEATURES.filter((it) => it !== 'iphoneNotifications' && it !== 'iphoneMessages') })
     const backend = new FakeBackend()
@@ -86,8 +86,7 @@ describe('Windows', () => {
     await waitFor(() => expect(backend.saved).toEqual([{ 'window.front.on.call': 'true' }]))
   })
 
-  // The messages come over the plain pairing (owner, 2026-12-07): with them alone the switches work, and nothing
-  // asks for Bluetooth LE.
+  // The messages come over the plain pairing: with them alone the switches work, and nothing asks for Bluetooth LE.
   it('lets the notification switches work where the system has the iPhone messages alone', async () => {
     setPlatform({ ...WINDOWS, features: ALL_FEATURES.filter((it) => it !== 'iphoneNotifications') })
     const backend = new FakeBackend()

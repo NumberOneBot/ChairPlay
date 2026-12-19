@@ -1,7 +1,8 @@
 /**
- * The GPS car's start presets: a busy road in each city, several lanes wide, facing along it, with a junction or a
- * roundabout ahead to try maneuvers and lane changes on. Each point was checked against OpenStreetMap: it lies on the
- * road named, and the heading follows the road's direction of travel there.
+ * The GPS car's start presets: a busy multi-lane road in each city, facing along it.
+ *
+ * A junction or a roundabout lies ahead, to try maneuvers and lane changes on.
+ * Each point lies on the road named in OpenStreetMap, and the heading follows its direction of travel.
  */
 export interface City {
   /** The city's code, the preset's button. */

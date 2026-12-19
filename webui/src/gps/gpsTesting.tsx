@@ -1,4 +1,4 @@
-// Helpers of the GPS screens' tests: the settings window on a GPS output and USB setup, as the app would report them.
+// Test helpers: render the settings window with a given GPS output and USB setup state.
 import { fireEvent, render, screen } from '@testing-library/react'
 import type { AppState, GpsState } from '../api'
 import { FakeBackend } from '../fakeBackend'

@@ -6,7 +6,7 @@ import { appState, control } from '../testing'
 
 afterEach(cleanup)
 
-// The wheel's step and direction matter only while it turns the knob (owner, 2026-12-12).
+// The wheel's step and direction matter only while it turns the knob.
 it('holds the knob step and invert while the wheel is off', async () => {
   const backend = new FakeBackend()
   render(<Shell state={appState()} backend={backend} />)

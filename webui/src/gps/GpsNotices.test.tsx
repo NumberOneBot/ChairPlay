@@ -11,7 +11,7 @@ const page = () => screen.getByRole('tabpanel')
 const blocks = () => within(page()).queryAllByRole('status')
 
 describe('GPS notices', () => {
-  // An operation under way shows no block: the switch waiting is all it needs.
+  // The waiting switch already says an operation runs.
   it('shows no block for an operation under way', async () => {
     const { update } = await openSection(gpsState(outputs.stoppingUsb))
     expect(blocks()).toHaveLength(0)
@@ -19,8 +19,7 @@ describe('GPS notices', () => {
     expect(blocks()).toHaveLength(0)
   })
 
-  // D8: a method chosen waits for the next connection with the settings' own mark, not a notice; the app reconnects
-  // nothing by itself.
+  // A new method waits for the next connection like any other setting; the app never reconnects by itself.
   it('marks a method that waits for the next connection as any such setting', async () => {
     const { backend } = await openSection(gpsState(outputs.reconnectNeeded, undefined, { reconnectPending: ['gps.method'] }))
     expect(within(page()).getByTitle('Changed; applies at the next connection')).toBeTruthy()
@@ -43,7 +42,6 @@ describe('GPS warning (USB unavailable)', () => {
     return found
   }
 
-  // On the GPS page alone, inside it as a section's own warning is; no other section shows it (owner, 2026-11-11).
   it('is on the GPS page, inside it, and on no other section', async () => {
     const { backend } = await openSection(gpsState(outputs.usbStartupMissing))
     expect(warnings()).toHaveLength(1)
@@ -72,7 +70,7 @@ describe('GPS warning (USB unavailable)', () => {
   })
 })
 
-// usbmux silent: the warning opens Apple Devices itself, and the switch waits as for the cable (owner, 2026-11-23).
+// Apple Devices runs usbmux, so the warning opens it; the switch waits as it does for the cable.
 describe('GPS warning (Apple Devices closed)', () => {
   it('opens Apple Devices from the warning and holds the switch until usbmux answers', async () => {
     const { backend, update } = await openSection(gpsState(outputs.usbDriverOff))
@@ -94,7 +92,6 @@ describe('GPS warning (Apple Devices closed)', () => {
   })
 })
 
-// D9: an operation holds the switch and nothing else.
 describe('the window while an operation runs', () => {
   it('holds the switch only, on every part of the window', async () => {
     const { update } = await openSection(gpsState(outputs.stoppingUsb))

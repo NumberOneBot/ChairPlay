@@ -1,6 +1,5 @@
 /* The safe area's four fields round a frame */
 
-/* Safe-area cross: four numbers round a little frame */
 .shell .safe-row {
   padding-top: 4px;
 }
@@ -21,7 +20,7 @@
   border-radius: 2px;
 }
 
-/* Top and bottom centred; the side numbers sit against the frame: left one to the right, right one to the left */
+/* Top and bottom centered; the side fields hug the frame, the left one right-aligned, the right one left-aligned */
 .shell .safe input.c {
   text-align: center;
 }

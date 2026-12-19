@@ -1,7 +1,6 @@
-// The USB GPS screens' icons, each the mock's own drawing as it is (desktop-docs/mockups/usb-gps: views.js,
-// experiments.js, and track-playback.js), its attributes written for JSX.
+// The USB GPS screens' icons, copied as they are from the USB GPS mock; only the attributes are JSX.
 
-/** A treasure map's route, a dashed way from a start dot to a cross, on Open… (the mock's trackIcon). */
+/** A treasure map's route, a dashed way from a start dot to a cross, on the Open… button. */
 export function TrackIcon() {
   return (
     <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -15,8 +14,7 @@ export function TrackIcon() {
   )
 }
 
-/** A square, the track's Stop key (the mock's stop glyph). */
-/** The seek keys' double triangles, as the mock draws them. */
+/** The seek keys' double triangles. */
 export function RewindIcon() {
   return (
     <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -33,7 +31,7 @@ export function ForwardIcon() {
   )
 }
 
-/** The speed key's dial and the small chevron that says it opens a list, as the mock draws them. */
+/** The speed key's dial; ChevronIcon below says the key opens a list. */
 export function SpeedIcon() {
   return (
     <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -52,7 +50,7 @@ export function ChevronIcon() {
   )
 }
 
-/** The track's Play and Pause keys' glyphs, as the mock draws them; [data-glyph] tells which shows. */
+/** The track's Play and Pause glyphs; [data-glyph] tells which shows. */
 export function PlayIcon() {
   return (
     <svg viewBox="0 0 16 16" aria-hidden="true" data-glyph="play">
@@ -69,6 +67,7 @@ export function PauseIcon() {
   )
 }
 
+/** A square, the track's Stop key. */
 export function StopIcon() {
   return (
     <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -77,7 +76,7 @@ export function StopIcon() {
   )
 }
 
-/** The USB trident, on USB setup (the mock's usbIcon). */
+/** The USB trident, on USB setup. */
 export function UsbIcon() {
   return (
     <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -90,7 +89,7 @@ export function UsbIcon() {
   )
 }
 
-/** The Microsoft Store's bag with the Windows logo, on Get Apple Devices (the mock's storeIcon). */
+/** The Microsoft Store's bag with the Windows logo, on Get Apple Devices. */
 export function StoreIcon() {
   return (
     <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -100,7 +99,7 @@ export function StoreIcon() {
   )
 }
 
-/** A phone, on the Developer tools folder and Open Apple Devices (the mock's phoneIcon). */
+/** A phone, on the Developer tools folder and Open Apple Devices. */
 export function PhoneIcon() {
   return (
     <svg viewBox="0 0 14 14" aria-hidden="true">
@@ -110,7 +109,7 @@ export function PhoneIcon() {
   )
 }
 
-/** A triangle with "!", a step's error line (the mock's errorIcon). */
+/** A triangle with "!", on a step's error line. */
 export function ErrorIcon() {
   return (
     <svg className="error-icon" viewBox="0 0 16 16" aria-hidden="true">
@@ -121,7 +120,7 @@ export function ErrorIcon() {
   )
 }
 
-/** An arrow to the left, the way out of the setup (the mock's usb-back arrow). */
+/** An arrow to the left, the way out of the setup. */
 export function BackIcon() {
   return (
     <svg viewBox="0 0 16 16" aria-hidden="true">

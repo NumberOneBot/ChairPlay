@@ -1,5 +1,5 @@
-// Fixtures of the GPS output and the USB setup for the tests and the preview, one per screen the mock draws
-// (desktop-docs/mockups/usb-gps), and the few the owner added. Add a state here rather than a local copy of the types.
+// GPS output and USB setup fixtures for the tests and the preview, one per screen the page can show.
+// Add a state here rather than a local copy of the types.
 import type { TrackState } from './gps/trackApi'
 import type { GpsNotice, GpsOutput, SetupStep, StepState, UsbSetupView } from './gpsApi'
 
@@ -43,8 +43,8 @@ export const outputs = {
   carplayOff: gpsOutput(),
   carplayOn: gpsOutput({ enabledIntent: true, activeMethod: 'carplay', running: true, successfulSends: 412 }),
   /**
-   * USB chosen but CarPlay not reconnected since: CarPlay still sends, and the settings' reconnect mark (the state's
-   * reconnectPending, gps.method) says the choice waits (D8).
+   * USB chosen but CarPlay not reconnected since: CarPlay still sends.
+   * The settings' reconnect mark (gps.method in reconnectPending) shows the choice waits.
    */
   reconnectNeeded: gpsOutput({
     selected: 'usb', applied: 'carplay', enabledIntent: true, activeMethod: 'carplay', running: true, usbPrepared: true,
@@ -58,12 +58,12 @@ export const outputs = {
     selected: 'usb', applied: 'usb', enabledIntent: true, activeMethod: 'usb', running: true, usbPrepared: true,
     device: PHONE, successfulSends: 567, rateHz: 10,
   }),
-  /** usb + enabled saved, started without the phone: checked and disabled, the warning above Settings (L-04). */
+  /** USB and enabled saved, started without the phone: shown checked and disabled, with a warning above Settings. */
   usbStartupMissing: gpsOutput({
     selected: 'usb', applied: 'usb', enabledIntent: true, availability: 'unavailable', reason: 'usb-not-connected',
     usbPrepared: true, rateHz: 10, notices: [notice('usb-unavailable', 'warn')],
   }),
-  /** USB prepared and the iPhone on the cable, signal simulation off (the mock's 17). */
+  /** USB prepared and the iPhone on the cable, signal simulation off. */
   usbOff: gpsOutput({ selected: 'usb', applied: 'usb', usbPrepared: true, device: PHONE, rateHz: 10 }),
   /** usbOn, and the file Open… chose could not be read. */
   usbTrackUnreadable: gpsOutput({
@@ -71,7 +71,7 @@ export const outputs = {
     device: PHONE, successfulSends: 567, rateHz: 10,
     notices: [notice('track-unreadable', 'bad', { args: { reason: 'no-track' } })],
   }),
-  /** As usbStartupMissing, but usbmux silent (Apple Devices closed): the cable may be in (owner, 2026-11-23). */
+  /** As usbStartupMissing, but usbmux is silent (Apple Devices closed), so the cable may be plugged in. */
   usbDriverOff: gpsOutput({
     selected: 'usb', applied: 'usb', enabledIntent: true, availability: 'unavailable', reason: 'usb-driver-off',
     usbPrepared: true, rateHz: 10, notices: [notice('usb-driver-off', 'warn')],
@@ -88,7 +88,7 @@ export const outputs = {
 
 const SPA = { name: 'spa-racebox-2024-08-10.gpx', duration: 1075, speed: 1, distanceKm: 34.41 }
 
-/** Track playback's recording, by the mock's states: stoppedAway is stopped at the end, as the last point leaves it. */
+/** Track playback's recording in each phase; stoppedAway is stopped at the end, where the last point leaves it. */
 export const tracks = {
   stopped: { ...SPA, phase: 'stopped', time: 0 },
   playing: { ...SPA, phase: 'playing', time: 134 },
@@ -96,7 +96,7 @@ export const tracks = {
   stoppedAway: { ...SPA, phase: 'stopped', time: 1075 },
 } satisfies Record<string, TrackState>
 
-/** The wizard's states, step by step (02 §3). */
+/** The wizard's states, step by step. */
 export const setups = {
   connect: usbSetup('usb', step('waiting', 'no-device')),
   drivers: usbSetup('usb', step('action', 'drivers-missing')),

@@ -119,7 +119,7 @@ describe('Track playback, the car', () => {
     expect(inert(control('drive-mode', 'switch'))).toBe(false)
   })
 
-  // Drive mode is the keys and the gauges: a track blocks its keys (the app does), not the switch (owner, 2026-11-11).
+  // Drive mode also covers the gauges, so a track blocks only its keys (in the app), never the switch.
   it.each([
     ['on', true, [false]],
     ['off', false, [true]],

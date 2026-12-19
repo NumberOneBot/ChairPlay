@@ -3,7 +3,7 @@ import type { Backend } from '../api'
 import { Row, Switch } from '../shell/controls'
 import type { Settings } from '../shell/useSettings'
 
-/** The update switch, then [children], the section's other rows, then Check now in its last row (owner, 2026-12-07). */
+/** The update switch, then [children] (the section's other rows), then Check now in the last row. */
 export function UpdateSettings({ backend, settings, children }: { backend: Backend; settings: Settings; children?: ReactNode }) {
   const [checking, setChecking] = useState(false)
   const [failed, setFailed] = useState(false)

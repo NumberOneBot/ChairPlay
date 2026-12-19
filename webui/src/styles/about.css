@@ -1,4 +1,4 @@
-/* The Application page's head and its last groups, which say what the app is (About.tsx) */
+/* The Application page's head and its closing groups about the app (About.tsx) */
 
 /* The app's icon, then its name over what it is, on the property grid */
 .shell .about-head {
@@ -63,8 +63,8 @@
 }
 
 /*
- * The artwork is drawn for a dark ground (its black made clear by the filter): over the white tint the button keeps a
- * dark plate, a dark tint's button, lightened when hovered (owner, 2026-11-12)
+ * The artwork is drawn for a dark ground, its black cleared by the filter.
+ * So over the white tint the button keeps a dark tint's plate, lightened on hover.
  */
 :root[data-tint='white'] .shell .coffee-button {
   background-color: #2a2a2e;

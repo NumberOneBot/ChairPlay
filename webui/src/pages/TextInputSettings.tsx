@@ -3,7 +3,7 @@ import { Row, Switch } from '../shell/controls'
 import type { Settings } from '../shell/useSettings'
 import { Changed, pendingOf } from './parts'
 
-/** Typing into CarPlay's text fields, its hint under the switch as Global shortcuts has one (owner). */
+/** Typing into CarPlay's text fields, with its hint under the switch as Global shortcuts has. */
 export function TextInputSettings({ state, settings }: { state: AppState; settings: Settings }) {
   return (
     <>

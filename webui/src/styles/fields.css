@@ -1,8 +1,8 @@
 /* Text fields, drop-down lists, and the reasons under refused ones */
 
 /*
- * Fields are wells: darker than the page inside a thin light edge, capsules as the chips are (owner, 2026-11-12); the
- * edge lighter under the pointer, in the accent with focus
+ * Fields are wells: capsules darker than the page, inside a thin light edge.
+ * The edge lightens on hover and takes the accent with focus.
  */
 .shell input.t {
   height: 24px;
@@ -21,12 +21,12 @@
   color: var(--dim);
 }
 
-/* Under the pointer, unless the field has the focus or a refused value: their edges stay */
+/* Hover, except with focus or a refused value, whose edges stay */
 .shell input.t:hover:not(:disabled, .err, :focus) {
   border-color: color-mix(in srgb, var(--text) 26%, transparent);
 }
 
-/* Focus is the edge alone, in the accent thinned: no ring round the well */
+/* Focus shows only on the edge, in a thinned accent, with no ring round the well */
 .shell input.t:focus {
   border-color: color-mix(in srgb, var(--accent) 60%, transparent);
 }
@@ -39,12 +39,12 @@
   width: 60px;
   text-align: center;
 }
-/* A count of up to three digits (the Keyboard page's steps and repeats), centred as every number in a field is */
+/* A count of up to three digits (the Keyboard page's steps and repeats), centered like every number in a field */
 .shell .t.n3 {
   width: 46px;
   text-align: center;
 }
-/* A screen's size and insets, a size centred; a size's two fields and its × are as long as the Frame rate group */
+/* A screen's size and insets, centered; a size's two fields and its × are as long as the Frame rate group */
 .shell .t.short {
   width: 44px;
   text-align: right;
@@ -52,12 +52,12 @@
 .shell .t.short.c {
   text-align: center;
 }
-/* The × between a size's fields: a set width, so that the Frame rate group (.seg.half) can be as long as the pair */
+/* The × between a size's fields has a set width, so the Frame rate group (.seg.half) can match the pair */
 .shell .x.times {
   width: 9px;
   text-align: center;
 }
-/* A coordinate, -122.41942 at most, beside its name: as wide as one choice of a segmented group */
+/* A coordinate, up to -122.41942: as wide as one choice of a segmented group */
 .shell .t.choice-wide {
   width: var(--choice);
   text-align: center;
@@ -91,8 +91,8 @@
 }
 
 /*
- * The caret, in the tint's muted grey: a list draws nothing after itself, so its wrapper does, the triangle a mask
- * filled with --muted, 9 px in from the list's padding at the right, centred in it
+ * The caret is drawn by the wrapper, because a select can't draw after itself.
+ * A triangle mask filled with --muted, centered in the list's right padding.
  */
 .shell .caret {
   position: relative;
@@ -100,7 +100,7 @@
   max-width: 100%;
 }
 
-/* A flex item would keep its full width in a narrow row: the list still shrinks to the wrapper, as it did alone */
+/* A flex item would keep its full width in a narrow row; this lets the list shrink with the wrapper */
 .shell .caret > select {
   min-width: 0;
 }
@@ -132,7 +132,7 @@
   line-height: 15px;
 }
 
-/* In a row, the reason goes on a line of its own under the controls, so it never pushes apart two fields */
+/* In a row, the reason goes on its own line under the controls, so it never pushes two fields apart */
 .shell .ctl:has(> .errtext) {
   flex-wrap: wrap;
 }
@@ -143,8 +143,8 @@
 }
 
 /*
- * Beside its label, such a row grows downwards: its controls (24 px, keys 22 px) and its label keep the places they
- * have centred in a row without the reason (34 px, keys 32 px).
+ * Beside its label, such a row grows downwards.
+ * Its controls and label stay where they sit in a row without the reason (34 px, keys 32 px).
  */
 @container shell (min-width: 640px) {
   .shell .row:has(> .ctl > .errtext) {
@@ -164,7 +164,7 @@
     line-height: 22px;
   }
 
-  /* The safe area's row has its own padding, and its label beside the middle of the 78 px frame */
+  /* The safe area's row has its own padding, with its label beside the middle of the 78 px frame */
   .shell .safe-row > .ctl:has(> .errtext) {
     padding-top: 0;
   }

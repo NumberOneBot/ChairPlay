@@ -40,7 +40,7 @@ function SeekKey({ seek, track, held, send }: {
 
 const SPEED_CHOICES = TRACK_SPEEDS.map((pace) => [String(pace), `×${pace}`] as const)
 
-/** The speed key: the dial over the pace, and the settings' drop-down list, unseen, over it to open on a press. */
+/** The speed key: a dial over the pace, with an invisible drop-down list on top that opens on a press. */
 function SpeedKey({ track, held, send }: {
   track: TrackState
   held: string | null
@@ -83,10 +83,11 @@ function recordingLine(track: TrackState): string {
 }
 
 /**
- * Track playback, between Position and Virtual car on the GPS page (desktop-docs/gps-track-playback-ui-spec.md): Open…
- * asks the app for the Windows Open dialog, the recording it loaded and where the player is come back as state, and
- * the keys play, pause, and stop it. Shown for a ready USB GPS only (usbGpsReady); while simulation is off it waits whole.
- * A file it could not play is said here, under the header, rather than at the top of the page.
+ * The GPS page's Track playback section: plays a recorded GPX or VBO track as the car's route.
+ *
+ * Open… asks the app for the Windows Open dialog; the loaded recording and the player's place come back as state.
+ * The section shows only for a ready USB GPS (usbGpsReady), and waits as a whole while simulation is off.
+ * A file it could not play is reported here, under the header, rather than at the top of the page.
  */
 export function TrackPlayback({
   output,
@@ -101,7 +102,7 @@ export function TrackPlayback({
   const notices = useLiveNotices(output.notices).filter(({ code }) => code === 'track-unreadable')
   const send = (action: TrackAction) => void backend.track(action)
   const playing = track?.phase === 'playing'
-  // While the section waits, the key's tooltip says why; its name stays what it does.
+  // The key's accessible name stays its action; the tooltip says why it waits.
   const playName = playing ? 'Pause the recording' : 'Play the recording'
   return (
     <section

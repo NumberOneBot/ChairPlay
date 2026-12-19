@@ -10,7 +10,6 @@ const button = (testId: string) => control(testId, 'button') as HTMLButtonElemen
 const live = { phase: 'active', canShowCarPlay: true } as const
 
 describe('Waiting screen', () => {
-  // Connecting on its own, the app shows black, not the settings.
   it('shows the waiting screen instead of the settings while the app connects on its own', () => {
     render(<Shell state={appState({ phase: 'calling', waiting: true })} backend={new FakeBackend()} />)
 
@@ -18,8 +17,8 @@ describe('Waiting screen', () => {
     expect(absent('tb-connect')).toBe(true)
   })
 
-  // The hidden view keeps its last frame and shows it again as it comes back: under CarPlay it must be the settings, or
-  // the waiting screen flashes as they first open (owner, 2026-12-11).
+  // The hidden view shows its last frame again as it comes back.
+  // Were that the waiting screen, it would flash before the settings open.
   it('draws the settings, not the waiting screen, while CarPlay covers the window', () => {
     render(<Shell state={appState({ ...live, screen: 'carplay', waiting: true })} backend={new FakeBackend()} />)
 
@@ -38,7 +37,6 @@ describe('Waiting screen', () => {
 })
 
 describe('Section list', () => {
-  // The tab already chosen takes its page back to the top; another tab only opens its page (owner, 2026-11-12).
   it('scrolls the page to the top when its own tab is clicked again', () => {
     render(<Shell state={appState(live)} backend={new FakeBackend()} />)
     fireEvent.click(control('tab-keyboard', 'tab'))
@@ -53,7 +51,6 @@ describe('Section list', () => {
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' })
   })
 
-  // Every page opens at its top, not where the page before it was scrolled to (owner, 2026-11-12).
   it('opens each page at its top', () => {
     render(<Shell state={appState(live)} backend={new FakeBackend()} />)
     const page = screen.getByRole('tabpanel')
@@ -65,7 +62,7 @@ describe('Section list', () => {
     expect(top).toBe(0)
   })
 
-  // The input page draws its bindings in the click's own pass, as other pages their settings: no blank one between.
+  // Like the settings, the bindings are read ahead, so no blank page shows between the click and them.
   it('opens the input page with its bindings at once', async () => {
     render(<Shell state={appState(live)} backend={new FakeBackend()} />)
     await act(async () => {})
@@ -77,8 +74,8 @@ describe('Section list', () => {
 })
 
 describe('Shell', () => {
-  // Every page stays open while the iPhone connects: the attempt tells the app which values it read, so a change it has
-  // already read is marked to wait for the next connection, as on Connection, Audio, and Keyboard (owner, 2026-11-12).
+  // Pages stay editable while the iPhone connects.
+  // A change to a value the attempt already read is marked to wait for the next connection instead.
   it('keeps the CarPlay and AltScreen pages open while the iPhone connects', async () => {
     const inert = (element: HTMLElement) => element.closest('[inert]') !== null
     for (const phase of ['starting', 'calling', 'joining', 'retrying'] as const) {
@@ -124,8 +121,8 @@ describe('Shell', () => {
     expect(backend.shown).toEqual(['carplay'])
   })
 
-  // The settings have the keyboard while they show: the app's own keys (F11, F12 and such) still reach it, as pressed
-  // on the window, and the app keeps the arrows, Enter and the like to the page. What is typed in a field stays there.
+  // The page has the keyboard while it shows, so it hands the app's own keys (F11, F12) on.
+  // Arrows, Enter, and what is typed in a field stay with the page.
   it("hands the app's keys on, not what is typed in a field", async () => {
     const backend = new FakeBackend()
     render(<Shell state={appState(live)} backend={backend} />)

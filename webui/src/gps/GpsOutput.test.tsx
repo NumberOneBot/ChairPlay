@@ -30,7 +30,7 @@ describe('GPS page, the switch and the method', () => {
     expect(backend.saved).toEqual([])
   })
 
-  // D8: the choice is saved at once and lights at once; the method in force changes at the next reconnect.
+  // The choice is saved and lit at once; the method in force changes only at the next reconnect.
   it('follows the method chosen, not the one in force, until CarPlay reconnects', async () => {
     await openSection(gpsState(outputs.reconnectNeeded))
     expect(method('USB').getAttribute('aria-checked')).toBe('true')
@@ -54,12 +54,11 @@ describe('GPS page, the switch and the method', () => {
     expect(screen.queryByRole('switch', { name: /satellites/i })).toBeNull()
   })
 
-  // The saved switch is kept while the phone is away: checked, disabled, until it is back (P-06, UI-24, UI-25a).
+  // The saved switch survives the phone being away, so it comes back on with the phone.
   it('holds the switch checked while the cable is missing, and frees it when the phone is back', async () => {
     const { update } = await openSection(gpsState(outputs.usbStartupMissing))
     expect(enable().checked).toBe(true)
     expect(enable().disabled).toBe(true)
-    // The method stays choosable.
     expect((method('CarPlay') as HTMLButtonElement).disabled).toBe(false)
 
     update(gpsState(outputs.usbOn))
@@ -107,7 +106,7 @@ describe('GPS page, what each method shows', () => {
     await waitFor(() => expect(backend.gpsCommands).toEqual(['usb-setup open resume']))
   })
 
-  // With no place for the car, Position is how it gets one, whatever the switch (L-09).
+  // With no place for the car, Position is the only way to give it one, whatever the switch.
   it('leaves the position open with no place for the car, though the simulation is off', async () => {
     const backend = gpsBackend()
     backend.data.values['gps.start'] = ''
@@ -146,7 +145,7 @@ describe('GPS page, what waits', () => {
     expect(inert(screen.getByRole('textbox', { name: 'Power' }))).toBe(true)
   })
 
-  // Waiting for a position: the position is how it ends, so it stays open; the car waits for it.
+  // Entering a position ends the wait for one, so Position stays open.
   it('leaves the position open while one is awaited, and the car waits', async () => {
     const { backend } = await openSection(gpsState(outputs.usbNoPosition))
     expect(inert(screen.getByRole('textbox', { name: 'latitude' }))).toBe(false)

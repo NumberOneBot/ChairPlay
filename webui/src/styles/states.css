@@ -1,8 +1,8 @@
-/* The chosen choice, and disabled choices, lists and fields */
+/* The chosen choice, and disabled choices, lists, and fields */
 
 .shell .seg button.on {
   z-index: 1;
-  /* A light plate raised off the track as iOS's chosen segment, lit along its top, its name bold; no accent in it */
+  /* A light plate raised off the track like iOS's chosen segment, lit along its top, its name bold; no accent */
   background: var(--chosen);
   color: var(--strong);
   font-weight: 600;
@@ -17,9 +17,9 @@
 }
 
 /*
- * A control that does nothing now, turned off itself or on a held page (rows.css), one look for both (owner,
- * 2026-11-12): its choices and the chosen plate fade to 0.45, once however many reasons hold it, and its track stays,
- * barely there; faded with the rest, it was gone on a group's card
+ * One look for a disabled control and a control on a held page (rows.css).
+ * Its choices and chosen plate fade to 0.45 once, however many reasons hold it.
+ * The track stays unfaded, or it would vanish on a group's card.
  */
 .shell .seg:has(button:disabled),
 .shell .held .seg {
@@ -33,8 +33,8 @@
 }
 
 /*
- * A group turned off shows nothing chosen (Segmented): on a held page, where its choices stay enabled, the chosen one
- * is drawn as the others are, no plate, and its separators back (owner, 2026-11-12)
+ * A disabled group shows nothing chosen (Segmented).
+ * On a held page its choices stay enabled, so here the chosen one drops its plate and gets its separators back.
  */
 .shell .held .seg button.on {
   background: transparent;
@@ -50,7 +50,7 @@
 
 .shell input.t:disabled,
 .shell select:disabled {
-  /* No well, its edge alone; the text a segmented group's at its 0.45 opacity above */
+  /* No well, only its edge; the text at a segmented group's 0.45 opacity (above) */
   border-color: var(--hair);
   background-color: transparent;
   box-shadow: none;

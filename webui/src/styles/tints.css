@@ -1,7 +1,8 @@
 /*
- * The interface's tint, ui.tint, which the page sets as the root's data-tint (accent.ts): the greys of the settings and
- * the controls window. Every other grey in the stylesheets is made from these, so it follows the tint: a fill is
- * --fill made translucent, a shade a token's channels moved by the black palette's offsets.
+ * The interface tint, ui.tint, set as the root's data-tint (accent.ts): the greys of the settings and controls window.
+ *
+ * Every other grey is derived from these so it follows the tint: a fill is --fill made translucent, a shade a token's
+ * channels moved by the black palette's offsets.
  */
 
 /* Black, the default: the HUD's black ground */
@@ -11,7 +12,7 @@
   --raised: #1c1c1f;
   --bar: #212125;
   --field: #08080a;
-  /* A light ground in the fields and under the segmented groups, so they read as places to type and choose */
+  /* A distinct ground in the fields and under segmented groups, so they read as places to type and choose */
   --ground: #121214;
   --line: #2a2a2e;
   --edge: #3a3a3f;
@@ -24,7 +25,7 @@
   --fill: rgb(118 118 128);
 }
 
-/* Black's settings text a shade softer than the controls window's white, its labels and hints lighter than there */
+/* Black's settings text is a shade softer than the controls window's white, its labels and hints lighter */
 .shell {
   --text: #f2f2f4;
   --muted: #a3a3ab;
@@ -32,9 +33,9 @@
 }
 
 /*
- * What the settings' fields, switches, and groups of choices are drawn with, the same over every tint: a field is a
- * well (darker than the page, a thin light edge), and a group of choices or a switch is a faint track with a light
- * plate on it
+ * How fields, switches, and choice groups are drawn, the same on every tint.
+ * A field is a well: darker than the page, with a thin light edge.
+ * A choice group or switch is a faint track with a light plate.
  */
 .shell {
   --well: rgb(0 0 0 / 30%);
@@ -45,7 +46,7 @@
   --hair: rgb(255 255 255 / 9%);
 }
 
-/* Cool grey, twice as tinted as it was and still well short of slate's blue (owner, 2026-11-12) */
+/* Cool grey, well short of slate's blue */
 :root[data-tint='graphite'] {
   --bg: #0d0f13;
   --panel: #14161b;
@@ -88,7 +89,7 @@
   --dim: #576869;
 }
 
-/* Dracula: dark greys with a purple cast, of the dark themes' depth (owner, 2026-11-12) */
+/* Dracula: dark greys with a purple cast, as deep as the other dark themes */
 :root[data-tint='dracula'] {
   --bg: #110e17;
   --panel: #18141f;
@@ -104,9 +105,8 @@
 }
 
 /*
- * White, the light theme (owner, 2026-11-12): iOS's light greys, a light page under white panels and fields, dark
- * text, lines and fills of black where the dark tints have white, and the accent, orange, green, and red deepened to
- * read on white
+ * White, the light theme: iOS's light greys, a light page under white panels and fields, dark text.
+ * Lines and fills use black where the dark tints use white; the accent, orange, green, and red are deepened for white.
  */
 :root[data-tint='white'] {
   color-scheme: light;
@@ -118,12 +118,12 @@
   --ground: #e8e8ed;
   --line: #d1d1d6;
   --edge: #c4c4ca;
-  /* Darker than iOS's own greys: Reddit Sans is thinner than SF on white (owner, 2026-11-12) */
+  /* Darker than iOS's own greys, because Reddit Sans is thinner than SF on white */
   --text: #000;
   --muted: #45454b;
   --dim: #74747b;
   --strong: #000;
-  /* The accent darkened to read on white, for any ui.accent: as text by 30 % black, as a fill by 6 % (owner, 2026-11-12) */
+  /* The accent darkened to read on white, for any ui.accent: 30 % black as text, 6 % as a fill */
   --accent-text: color-mix(in srgb, var(--accent), black 30%);
   --accent-ink: color-mix(in srgb, var(--accent), black 30%);
   --accent-fill: color-mix(in srgb, var(--accent), black 6%);
@@ -152,22 +152,21 @@
   --well-edge: rgb(0 0 0 / 14%);
   --track: rgb(0 0 0 / 6%);
   --chosen: #fff;
-  /* The chosen plate's shadow half the dark tints' (owner, 2026-11-12), and a switch's knob's as soft and tight, so
-     it stays within the track */
+  /* The chosen plate's shadow is half the dark tints'; a switch knob's is as soft and tight, so it stays within the track */
   --chosen-shadow: rgb(0 0 0 / 14%);
   /* The toolbar's and the section list's shadows a little lighter on white than the dark tints' 22 % */
   --float-shadow: rgb(0 0 0 / 14%);
   --knob-shadow: 0 1px 2px rgb(0 0 0 / 18%);
-  /* A switch under the pointer moves half as far as over the dark tints (checkbox.css) */
+  /* A hovered switch shifts half as much as on the dark tints (checkbox.css) */
   --switch-hover: color-mix(in srgb, var(--fill) 22%, transparent);
   --switch-on-hover: color-mix(in srgb, var(--accent-fill), white 10%);
-  /* A page's button in the section list under the pointer, half the dark tints' grey (nav.css) */
+  /* A hovered section-list button, half the dark tints' grey (nav.css) */
   --nav-hover: color-mix(in srgb, var(--fill) 8%, transparent);
   --hair: rgb(0 0 0 / 10%);
   --lighten: linear-gradient(rgb(0 0 0 / 4%), rgb(0 0 0 / 4%));
 }
 
-/* A tint's text is the same on both pages, and its fill sits between its muted and dim greys */
+/* A tint's text is the same on both pages; its fill sits between its muted and dim greys */
 :root[data-tint]:not([data-tint='black']) {
   --fill: color-mix(in srgb, var(--muted) 55%, var(--dim));
 }

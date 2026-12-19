@@ -10,7 +10,6 @@ afterEach(() => {
   setPlatform(WINDOWS)
 })
 
-// A card's button to the system's own page shows only where the system has that page (owner, 2026-11-24).
 it('opens the system page it names', () => {
   const backend = new FakeBackend()
   render(<SystemPageButton place="bluetooth" backend={backend} title="">x</SystemPageButton>)

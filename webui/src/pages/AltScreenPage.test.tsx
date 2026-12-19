@@ -44,7 +44,7 @@ describe('AltScreen page', () => {
     await waitFor(() => expect(backend.saved).toEqual([{ 'altscreen.enabled': 'true' }]))
   })
 
-  // Off, the AltScreen has nothing to set: everything but Enabled waits for it.
+  // With the AltScreen off, every setting but Enabled is held.
   it('holds every other setting while the AltScreen is off', async () => {
     await altscreen()
     const held = radio('altscreen-size', '1440x540').closest('[inert]') as HTMLElement
@@ -81,7 +81,7 @@ describe('AltScreen page', () => {
     expect(chosen('altscreen-size', SIZES)).toEqual([])
   })
 
-  // The AltScreen's window dragged to another size: Actual size brings it back to one screen pixel per picture pixel.
+  // After the AltScreen window is resized, Actual size brings it back to one screen pixel per picture pixel.
   it('offers Actual size while the AltScreen window differs from its picture', async () => {
     const altscreenWindow = {
       width: 1200,
@@ -101,7 +101,7 @@ describe('AltScreen page', () => {
     expect(backend.actualSized).toEqual(['altscreen'])
   })
 
-  // The saved insets drawn on the AltScreen for a moment: a dotted green frame round what stays clear.
+  // The saved insets show on the AltScreen for a moment, as a dotted green frame around what stays clear.
   it('shows the safe area on the AltScreen window, which it needs', async () => {
     const altscreenWindow = {
       width: 1440,
@@ -124,7 +124,7 @@ describe('AltScreen page', () => {
     expect(absent('altscreen-show-frame')).toBe(true)
   })
 
-  // The view as the controls window switches it: what the AltScreen shows now, changed at once.
+  // Content switches the AltScreen's view at once, as the controls window does.
   it('switches what the AltScreen shows, as the controls window does', async () => {
     const backend = await altscreen()
     expect(chosen('altscreen-view', VIEWS)).toEqual(['map'])
@@ -144,8 +144,8 @@ describe('AltScreen page', () => {
     expect(backend.altscreens).toEqual([])
   })
 
-  // The turn card's place means nothing but on Map + card: over the map, the turn card alone, or the HUD, it is not
-  // there at all. Without a session, the view the AltScreen opens on decides.
+  // The turn card's place matters only on Map + card; on Map, Turn card, or the HUD the row is gone.
+  // Without a session, the view the AltScreen opens on decides.
   it("offers the turn card's place on Map + card alone", async () => {
     const state = appState({ phase: 'active', canShowCarPlay: true })
     for (const view of ['card', 'hud', 'map'] as const) {
@@ -183,7 +183,7 @@ describe('AltScreen page', () => {
     await waitFor(() => expect(backend.saved).toEqual([{ 'altscreen.cards': 'top' }]))
   })
 
-  // The margins are the view's the AltScreen shows, inside its part of the frame: Map's here.
+  // The margins belong to the view shown, inside its part of the frame: Map's here.
   it('saves the safe area of the view shown', async () => {
     const backend = await altscreen()
     fireEvent.change(textbox('altscreen.map.safe.bottom'), { target: { value: '60' } })

@@ -1,5 +1,4 @@
-// What the settings pages build their rows from, bound to the shared settings: a field and a segmented choice that
-// save their key, the note a group's header gives, and the safe-area cross.
+// Row parts bound to the shared settings: fields and choices that save their key, group notes, and the safe area.
 import type { ReactNode } from 'react'
 import type { AppState, Backend, PictureWindow, WindowSizes } from '../api'
 import { Row, Segmented, type Choice } from '../shell/controls'
@@ -142,9 +141,10 @@ export function SizeRows(props: {
 }
 
 /**
- * Back to the picture in use: brings a window dragged to another size back to one screen pixel per picture pixel; not
- * there while it is. The window's smallest size never outgrows its picture, so it can always get there. A size chosen
- * on the page becomes the picture at the next connection, which its mark says; it is left as it is.
+ * Actual size: brings a resized window back to one screen pixel per picture pixel; hidden while it already is.
+ *
+ * The window's smallest size never outgrows its picture, so it can always get there.
+ * A size chosen on the page becomes the picture only at the next connection, as its mark says, so it is left alone.
  */
 export function ActualSize(props: { sizes: WindowSizes | null; window: PictureWindow; backend: Backend }) {
   const { sizes } = props

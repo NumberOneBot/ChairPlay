@@ -24,27 +24,28 @@ import { Waiting } from './Waiting'
 export type { Section } from './sections'
 
 /**
- * The main window's page whenever CarPlay does not cover it: the toolbar, the section list, and the chosen
- * section's settings, or Get started in their place until an iPhone has connected, and again from Show again. Escape
- * shows CarPlay when it can, unless a page used the key itself.
+ * The main window when CarPlay doesn't cover it: toolbar, section list, and the chosen section's settings.
+ *
+ * Get started replaces the settings until an iPhone has connected, or when Show again asks for it.
+ * Escape shows CarPlay when it can, unless a page used the key itself.
  */
 export function Shell({ state, backend }: { state: AppState; backend: Backend }) {
   const [section, setSection] = useState<Section>('connection')
   const page = useRef<HTMLDivElement>(null)
-  // A tab opens its page; the tab already open takes its page back to the top (owner, 2026-11-12).
-  // Which way the choice last moved in the section list: Fluent's pill comes in from the side it left (motion.css).
+  // Which way the selection last moved, so Fluent's pill enters from the side it left (motion.css).
   const [move, setMove] = useState<'up' | 'down'>('down')
+  // Clicking the open tab scrolls its page back to the top.
   const choose = (id: Section) => {
     if (id === section) return page.current?.scrollTo?.({ top: 0, behavior: 'smooth' })
     const place = (of: Section) => SECTIONS.findIndex((item) => item.id === of)
     setMove(place(id) < place(section) ? 'up' : 'down')
     setSection(id)
   }
-  // Every page opens at its top, however the one before it was scrolled (owner, 2026-11-12).
+  // Every page opens at its top, however far the previous one was scrolled.
   useLayoutEffect(() => {
     if (page.current) page.current.scrollTop = 0
   }, [section])
-  // Get started shows on its own until the setup is done, unless skipped; Show again opens it whatever.
+  // Get started shows by itself until the setup is done, unless skipped; Show again always opens it.
   const [guide, setGuide] = useState<'auto' | 'shown' | 'skipped'>('auto')
   const [joinFailureSeen, setJoinFailureSeen] = useState<string | null>(null)
   const ids = useId()
@@ -54,10 +55,8 @@ export function Shell({ state, backend }: { state: AppState; backend: Backend })
   const guiding = guide === 'shown' || (guide === 'auto' && !state.setupDone)
   const steps = guiding ? setupSteps(state, joinFailureSeen) : null
   const showGuide = () => setGuide('shown')
-  // Every page stays open while the iPhone connects: each attempt tells the app which values it read (UiSettings
-  // .connected), so a change it has already read is marked to wait for the next connection (owner, 2026-11-12).
 
-  // Forget this iPhone undoes the setup: Get started comes back, though it was skipped before.
+  // Forget this iPhone undoes the setup, so Get started comes back even if it was skipped.
   useEffect(() => {
     if (!state.setupDone) setGuide((current) => (current === 'skipped' ? 'auto' : current))
   }, [state.setupDone])
@@ -76,8 +75,8 @@ export function Shell({ state, backend }: { state: AppState; backend: Backend })
     return () => window.removeEventListener('keydown', onKey)
   }, [backend, showable])
 
-  // Connecting on its own the app waits, black, instead of showing the settings, until CarPlay covers it. Under CarPlay
-  // the hidden view draws the settings: it shows its last frame again as it comes back (owner, 2026-12-11).
+  // While the app connects by itself, show black until CarPlay covers the window.
+  // Under CarPlay the hidden view draws the settings, because it shows its last frame again as it comes back.
   if (state.waiting && state.screen !== 'carplay') return <Waiting state={state} backend={backend} />
 
   return (

@@ -17,7 +17,7 @@ const PRESETS = [
 
 const DISPLAY_KEYS = ['altscreen.enabled', 'altscreen.width', 'altscreen.height']
 
-/** What the AltScreen can show, as the controls window lists it; the HUD is drawn by ChairPlay, the rest by the iPhone. */
+/** What the AltScreen can show, as the controls window lists it. ChairPlay draws the HUD, the iPhone the rest. */
 const VIEWS: readonly Choice[] = [
   ['hud', 'HUD'],
   ['map', 'Map'],
@@ -25,7 +25,7 @@ const VIEWS: readonly Choice[] = [
   ['card', 'Turn card'],
 ]
 
-/** The iPhone's views that can show in a part of the frame; the HUD is ChairPlay's own and takes the whole window. */
+/** The views that fit in a part of the frame; ChairPlay's HUD always takes the whole window. */
 const AREA_VIEWS: readonly string[] = ['map', 'map-card', 'card']
 
 /** Where the turn card goes over a map view (altscreen.cards). */
@@ -45,7 +45,7 @@ function sizeOf(settings: Settings, side: 'width' | 'height') {
   return Number.isInteger(saved) && saved > 0 ? saved : ALTSCREEN_FALLBACK[side]
 }
 
-/** The second, cluster-sized window: whether it opens, its size, what it starts with, and its safe area. */
+/** The AltScreen page: whether the cluster-sized window opens, its size, its content, and its safe area. */
 export function AltScreenPage({ state, backend, settings }: { state: AppState; backend: Backend; settings: Settings }) {
   const pending = pendingOf(state)
   const off = settings.value('altscreen.enabled') !== 'true'
@@ -53,8 +53,8 @@ export function AltScreenPage({ state, backend, settings }: { state: AppState; b
   const view = state.controls?.altscreen
   const viewOn = state.controls?.altscreen != null && state.windows.altscreen.available && state.canShowCarPlay
   const cardsKey = state.controls?.keys['altscreen.cards']
-  // The view chosen in Content, or the one the AltScreen opens on without a session, is the one whose part of the
-  // frame and margins the page sets; the HUD, which ChairPlay draws on the whole window, has neither: both are off.
+  // The page sets the part of the frame and the margins of this view: the one in Content, else the one it opens on.
+  // The HUD covers the whole window, so it has neither and both are off.
   const shown = view ?? (settings.value('altscreen.content') || 'map-card')
   // Only Map + card has a turn card to place.
   const placesCards = shown === 'map-card'
@@ -76,7 +76,7 @@ export function AltScreenPage({ state, backend, settings }: { state: AppState; b
         />
         <Changed keys={['altscreen.enabled']} pending={pending} />
       </Row>
-      {/* Off, the AltScreen has nothing to set: the rest waits for it. */}
+      {/* With the AltScreen off, the rest of the page is held. */}
       <div className={off ? 'held' : undefined} inert={off} title={off ? 'Turn on the AltScreen to set it' : undefined}>
         <SizeRows
           settings={settings}
@@ -91,7 +91,7 @@ export function AltScreenPage({ state, backend, settings }: { state: AppState; b
             Most instrument clusters have an 8:3 aspect ratio, so the area presets below split the width into eighths
           </span>
         </Row>
-        {/* As Audio's Music group: the one setting here that waits (altscreen.hud.stream), named */}
+        {/* The note names the one setting here that waits (altscreen.hud.stream), as Audio's Music group does. */}
         <Group title="Appearance" note="Map stream applies at the next connection" />
         <Row
           label="Content"
@@ -107,7 +107,6 @@ export function AltScreenPage({ state, backend, settings }: { state: AppState; b
             onChange={(content) => void backend.altscreen(content as AltscreenContent)}
           />
         </Row>
-        {/* Map + card alone has a turn card to place: elsewhere the row is not there. */}
         {placesCards && (
           <Row
             label="Card position"

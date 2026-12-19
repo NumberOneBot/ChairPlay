@@ -1,4 +1,4 @@
-/** The GPS car's city presets, kept off the GPS page for now. */
+/** The GPS car's city presets. */
 
 import { Row, Segmented } from '../shell/controls'
 import type { Settings } from '../shell/useSettings'

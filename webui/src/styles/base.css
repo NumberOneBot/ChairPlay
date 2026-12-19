@@ -1,8 +1,8 @@
-/* The fonts, the colour and size tokens, and the page itself */
+/* The fonts, the color and size tokens, and the page itself */
 
 /*
- * Dark like the HUD (HudPainter.kt): black ground, its blue, green, orange, and red. Text is in Reddit Sans, a variable
- * font for every weight, as the HUD's is; Windows' Segoe UI draws the scripts it lacks, Cyrillic and Greek.
+ * Dark like the HUD (HudPainter.kt): black ground with its blue, green, orange, and red.
+ * Text is in Reddit Sans, the HUD's variable font; Segoe UI draws the scripts it lacks, Cyrillic and Greek.
  */
 @font-face {
   font-family: 'Reddit Sans';
@@ -11,7 +11,7 @@
   src: url('@fonts/RedditSans-Variable.ttf') format('truetype');
 }
 
-/* The gauges' numbers' face (GaugePainter.kt), for the wizards' step numbers (owner, 2026-12-06) */
+/* The gauges' number face (GaugePainter.kt), for the wizards' step numbers */
 @font-face {
   font-family: 'Roboto Flex Wide';
   font-weight: 600;
@@ -21,19 +21,16 @@
 
 /* The greys are the tint's, ui.tint (tints.css). */
 :root {
-  /*
-   * The accent, ui.accent in settings.properties, which the page sets here (accent.ts); every lighter, darker, or
-   * fainter shade of it is made from it, on both pages.
-   */
+  /* The accent, ui.accent, set here by accent.ts; every shade of it on both pages is derived from it. */
   --accent: #52c4ff;
   --accent-light: color-mix(in srgb, var(--accent), white 20%);
   --accent-dark: color-mix(in srgb, var(--accent), black 12%);
   /* Text and icons on the accent's tint, light enough to read on it */
   --accent-text: color-mix(in srgb, var(--accent), white 45%);
-  /* The accent as text, links and icons, and as a solid fill: the accent itself over the dark tints (tints.css) */
+  /* The accent for text, links, icons, and solid fills; the accent itself over the dark tints (tints.css) */
   --accent-ink: var(--accent);
   --accent-fill: var(--accent);
-  /* The CarPlay button's and the scales' blue (colorIcons.tsx), its light end */
+  /* The light end of the CarPlay button's and the scales' blue (colorIcons.tsx) */
   --blue: #35c6ff;
   --green: #30d158;
   --orange: #ff9f0a;
@@ -59,17 +56,18 @@ body {
 }
 
 /*
- * The scrollbar always there, its track empty while nothing scrolls: a classic scrollbar takes width in WebView2, so
- * one that came and went would shift the page sideways as its content grew past the window.
+ * The scrollbar is always shown, its track empty while nothing scrolls.
+ * A classic scrollbar takes width in WebView2, so one that came and went would shift the page sideways.
  */
 html {
   overflow-y: scroll;
 }
 
 /*
- * Thin and barely there: a dark grey thumb on no track, and no arrow buttons, which Chromium draws on Windows even for
- * scrollbar-width: thin, and even on a track with nothing to scroll. These pseudo-elements are what hides them; they
- * are ignored on an element that sets scrollbar-width or scrollbar-color, so neither is set.
+ * A thin scrollbar: a dark grey thumb, no track, no arrow buttons.
+ *
+ * Chromium on Windows draws the arrows even with scrollbar-width: thin; only these pseudo-elements hide them.
+ * They are ignored once an element sets scrollbar-width or scrollbar-color, so neither is set.
  */
 ::-webkit-scrollbar {
   width: 8px;
@@ -97,8 +95,8 @@ html:has(.controls-screen) {
 }
 
 /*
- * Text stays put on a touch screen: no accidental selection while tapping. The pointer stays an arrow over text, as
- * over a Windows dialog's; only a field to type in shows the text cursor.
+ * No text selection, so tapping on a touch screen selects nothing by accident.
+ * The pointer stays an arrow over text, as in a Windows dialog; only text fields show the text cursor.
  */
 body {
   user-select: none;
@@ -118,7 +116,7 @@ code {
   user-select: text;
 }
 
-/* What the page says before the app's state is in, or without the key in its address */
+/* Shown before the app's state arrives, or when the address lacks the key */
 .app-message {
   display: flex;
   align-items: center;
@@ -128,7 +126,7 @@ code {
   color: var(--muted);
 }
 
-/* Lost contact with the app: a strip over the window's bottom edge until it answers again */
+/* Lost contact with the app: a strip along the window's bottom until it answers again */
 .lost {
   position: fixed;
   left: 0;

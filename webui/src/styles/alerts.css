@@ -1,6 +1,6 @@
 /* Messages in a frame, their code and buttons; and links */
 
-/* A message's colours, dark ones here; the white tint has its own (tints.css) */
+/* Message colors for the dark tints; the white tint has its own (tints.css) */
 :root {
   --bad-bg: #3a1716;
   --warn-bg: #3a2a10;
@@ -18,8 +18,8 @@
 }
 
 /*
- * What is wrong, shown only while it is: the problem in the message's colour, the cause and what to do under it in
- * one light grey, then its actions; a command field and its buttons drawn in the message's own colour
+ * A message, shown only while its problem lasts: the problem in its tone's color, then the cause and what to do in
+ * light grey, then its actions. A command field and its buttons take the message's color.
  */
 .shell .alert {
   display: grid;
@@ -31,19 +31,17 @@
   border-radius: 4px;
 }
 
-/* A notice first under its group's header: as far below the header's line as it is above a row's control under it
-   (owner, 2026-12-12); Fluent's on a card, fluent/cards.css */
+/* A notice first under its header sits as far below the header's line as a row's control would (Fluent: cards.css) */
 .shell .grp + .alert {
   margin-top: 10px;
 }
 
-/* A notice over a row: as far from its control as one row's control is from the next, the space a row leaves under
-   its control (owner, 2026-12-12) */
+/* A notice over a row keeps the gap between two rows' controls */
 .shell .alert:has(+ .row) {
   margin-bottom: 5px;
 }
 
-/* A notice under a row: as far from it as the next row's control would be, the row's own padding again (owner, 2026-12-12) */
+/* A notice under a row sits where the next row's control would, the row's padding again */
 .shell .row + .alert {
   margin-top: 4px;
 }
@@ -86,13 +84,13 @@
   vertical-align: -1px;
 }
 
-/* The support card's coffee button on Buy Me a Coffee's own dark, in every tint (owner, 2026-11-21) */
+/* The support card's coffee button keeps Buy Me a Coffee's own dark in every tint */
 .shell .alert.info .btn.coffee {
   background-color: #0d0c22;
   color: #fff;
 }
 
-/* A lighter touch than other buttons' 9 %: on this near black, 9 % reads as another colour */
+/* Lighter hover than other buttons' 9 %, which reads as another color on this near black */
 .shell .alert .btn.coffee:hover {
   background-image: linear-gradient(rgb(255 255 255 / 4%), rgb(255 255 255 / 4%));
 }
@@ -116,7 +114,7 @@
   color: rgb(from var(--text) calc(r - 23) calc(g - 23) calc(b - 21));
 }
 
-/* A card whose only button opens a system page this system lacks keeps no empty row for it. */
+/* No empty row when the card's only button opens a system page this system lacks. */
 .shell .alert .acts:empty {
   display: none;
 }
@@ -148,7 +146,7 @@
   color: var(--warn-code-text);
 }
 
-/* A message's buttons one width, so the fields beside them end on one line */
+/* A message's buttons share one width, so the fields beside them end in line */
 .shell .alert .btn {
   justify-content: center;
   min-width: 52px;
@@ -173,7 +171,7 @@
   cursor: pointer;
 }
 
-/* A link in a message: in its text colour, underlined, so it sits in the tinted block */
+/* A link in a message takes its text color, underlined, to fit the tinted block */
 .shell .alert .link,
 .shell .alert a {
   color: var(--text);

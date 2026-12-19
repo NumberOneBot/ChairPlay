@@ -1,7 +1,7 @@
 /* Fluent's switches, accent swatches, and segmented groups (tokens.css) */
 
 /* ---------- Toggle switch ---------- */
-/* 40 × 20: off an outline with a grey knob, on the accent with a knob in the accent's text colour */
+/* 40 × 20. Off: an outline with a grey knob. On: the accent, with a knob in the accent's text color */
 :where(:root[data-skin='fluent']) .shell .chk input {
   width: 40px;
   height: 20px;
@@ -75,11 +75,11 @@
   color: var(--text);
 }
 
-/* Every plate has the bar, folded to nothing but under the chosen one, so a choice folds one and opens the other (motion.css) */
+/* Every plate has the bar, folded away except under the chosen one, so motion.css can fold one and open another */
 :where(:root[data-skin='fluent']) .shell .seg button::after {
   content: '';
   position: absolute;
-  /* Under the 20 px plate, in the track's 3 px margin: inside it the bar crossed the name's descenders */
+  /* Below the 20 px plate, in the track's 3 px margin, so the bar doesn't cross the text's descenders */
   bottom: -3px;
   left: 50%;
   width: 16px;
@@ -94,7 +94,7 @@
   transform: scaleX(1);
 }
 
-/* The switch's knob grows under the pointer and stretches toward its way while pressed, as Windows' does */
+/* The switch's knob grows on hover and stretches toward its travel while pressed, as Windows' does */
 :where(:root[data-skin='fluent']) .shell .chk input:not(:disabled):hover::after {
   top: 2px;
   left: 2px;
@@ -110,7 +110,7 @@
   border-radius: 7px;
 }
 
-/* On, the knob keeps 2 px from the right end whatever its width (the track's inside is 38 px) */
+/* When on, the knob keeps 2 px from the right end at any width (the track is 38 px inside) */
 :where(:root[data-skin='fluent']) .shell .chk input:checked:not(:disabled):active::after {
   transform: translateX(17px);
 }

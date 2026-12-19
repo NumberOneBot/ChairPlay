@@ -1,6 +1,6 @@
 /* The accent's swatches (Swatches.tsx): round dots, as macOS draws them; Fluent's are square (fluent/choices.css) */
 
-/* Padded by the chosen one's ring (2 px of ground and 2 px of color, below), which stays within the row (owner, 2026-12-02) */
+/* Padded by the chosen swatch's ring (2 px of ground and 2 px of color, below), so it stays within the row */
 .shell .swatches {
   display: inline-flex;
   gap: 8px;

@@ -1,5 +1,5 @@
-// The Input page's profiles: a list to choose one, a key deck to copy, rename, delete, restore, and clear it; held by
-// another app, the list and the keys that would change its profile are locked (owner, 2026-12-11).
+// The Input page's profiles: a list to choose one, and a key deck to copy, rename, delete, restore, and clear it.
+// While another app holds the profile, the list and the keys that would change it are locked.
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { FakeBackend } from '../fakeBackend'

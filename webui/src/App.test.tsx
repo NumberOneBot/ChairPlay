@@ -15,8 +15,9 @@ afterEach(() => {
 })
 
 /**
- * Opens the app at [address], its event stream sending [state]; answers the requests the page makes, and lists the
- * actions it asks for (not where the keyboard is, which every page reports, nor the setup checks Connection asks for).
+ * Opens the app at [address] with [state] on its event stream, and records the actions the page asks for.
+ *
+ * Keyboard focus reports and Connection's setup checks are left out: every page sends them.
  */
 function open(address: string, state: AppState) {
   const posts: string[] = []
@@ -40,8 +41,8 @@ function open(address: string, state: AppState) {
   return posts
 }
 
-// ui.tint, saved on the Application page, colours the settings; the controls window takes the state's controlsTint,
-// black unless ui.tint.controls lets the tint reach it (owner).
+// ui.tint colors the settings. The controls window takes the state's controlsTint: black unless ui.tint.controls
+// passes the tint on.
 describe('the tint', () => {
   it('colours the settings with the state tint', () => {
     open('/', appState({ tint: 'teal', controlsTint: 'black' }))
@@ -66,7 +67,7 @@ it('takes the system and its features from the state', () => {
   expect(supports('usbGps')).toBe(false)
 })
 
-// The app's state says what its window shows; ChairPlay's window opens the page at ?window, a browser tab without it.
+// ChairPlay's window opens the page at ?window; a browser tab opens it without.
 describe('the window and a browser tab', () => {
   const live = { phase: 'active', canShowCarPlay: true, embedded: true } as const
 

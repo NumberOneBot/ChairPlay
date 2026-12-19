@@ -1,8 +1,8 @@
 /*
- * Fluent, the second skin (ui.skin = fluent, data-skin on the root; owner, 2026-12-01): Windows 11's Fluent
- * over the same pages, light or dark (the white or the black tint, accent.ts). Its rules carry Classic's weight:
- * :where() keeps the skin's condition out of their specificity, so they override exactly what they name and nothing
- * else. Mock: desktop-docs/mockups/fluent-2026-12-01.
+ * Fluent skin: Windows 11's look over the same pages, light or dark (ui.skin = fluent, data-skin on the root).
+ *
+ * The tint picks light or dark (white or black, accent.ts).
+ * :where() keeps the skin's condition out of the specificity, so each rule overrides exactly what it names.
  */
 
 /* ---------- Dark, over Fluent's Mica fallback grey ---------- */
@@ -19,7 +19,7 @@
   --f-accent-hover: color-mix(in srgb, var(--accent), black 10%);
   --f-on-accent: #000;
   --f-card: #2b2b2b;
-  /* Opaque, as Fluent's 25 % black looks over the ground: the card's edge is drawn by overlapping shadows (cards.css) */
+  /* Fluent's 25 % black over the ground, made opaque because the card's edge is overlapping shadows (cards.css) */
   --f-card-edge: #181818;
   --f-fill: rgb(255 255 255 / 6%);
   --f-fill-hover: rgb(255 255 255 / 8.4%);
@@ -46,7 +46,7 @@
   background: var(--bg);
 }
 
-/* Fluent's body text, 14/20 in both its densities (owner, 2026-12-01: up to Compact where Classic was below it) */
+/* Fluent's body text, 14/20 in both its densities */
 :where(:root[data-skin='fluent']) .shell {
   font-size: 14px;
   line-height: 20px;
@@ -56,27 +56,29 @@
   font-size: 14px;
 }
 
-/* A page's own title in Fluent's Subtitle, 20/28 semibold: Fluent has no bold, and Classic's 18 and 22 px are not steps
-   of its ramp. Not the waiting screen's: its title goes with the AltScreen's loading screen (owner, 2026-12-06) */
+/*
+ * Page titles in Fluent's Subtitle, 20/28 semibold: Fluent has no bold, and Classic's 18 and 22 px aren't on its ramp.
+ * The waiting screen's title is excluded because it matches the AltScreen's loading screen.
+ */
 :where(:root[data-skin='fluent']) .shell .setup h2,
 :where(:root[data-skin='fluent']) .shell .about-name,
 :where(:root[data-skin='fluent']) .shell .input-wait-action {
   font: 600 20px/28px var(--ui);
 }
 
-/* What is typed or chosen in a field, a size under the page's (owner, 2026-12-01) */
+/* A field's value, a size under the page's text */
 :where(:root[data-skin='fluent']) .shell input.t,
 :where(:root[data-skin='fluent']) .shell select.t,
 :where(:root[data-skin='fluent']) .shell .pre {
   font-size: 13px;
 }
 
-/* Hints in Fluent's Caption, 12/16: the body's 20 px line spread them apart */
+/* Hints in Fluent's Caption, 12/16, since the body's 20 px line height spreads them apart */
 :where(:root[data-skin='fluent']) .shell .hint {
   line-height: 16px;
 }
 
-/* ---------- Light (the white tint); the controls window stays dark in every theme (owner, 2026-12-01) ---------- */
+/* ---------- Light (the white tint); the controls window stays dark in every theme ---------- */
 :root:where([data-skin='fluent'])[data-tint='white'] .shell {
   --bg: #f3f3f3;
   --panel: #f3f3f3;
@@ -85,10 +87,12 @@
   --muted: #5d5d5d;
   --dim: #8a8a8a;
   /*
-   * The accent as Windows' light theme has it, its darker shade (AccentDark1): lightness fixed at 0.49, so every accent
-   * reads alike on white; chroma up a fifth, where mixing in black lost a third; and the hue turned 20° toward blue
-   * near blue only, as Windows' ramp turns it. Our blue, #52c4ff, which is Windows' dark-theme blue, gives Windows'
-   * light-theme blue, #005fb8, exactly (owner, 2026-12-01). Hover is it at 90 % over white, as Fluent's
+   * The accent's darker shade for light theme, as Windows' AccentDark1.
+   *  - lightness fixed at 0.49, so every accent reads alike on white;
+   *  - chroma up a fifth;
+   *  - hue turned up to 20° toward blue, near blue only, as Windows' ramp does.
+   * This maps our blue #52c4ff (Windows' dark-theme blue) exactly to Windows' light-theme blue #005fb8.
+   * Hover is it at 90 % over white, as in Fluent.
    */
   --f-accent: oklch(from var(--accent) 0.491 calc(c * 1.212) calc(h + 19.8 * pow(max(0, cos((h - 235) * 1deg)), 4)));
   --f-accent-hover: color-mix(in srgb, var(--f-accent) 90%, white);

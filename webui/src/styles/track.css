@@ -1,9 +1,6 @@
-/*
- * The GPS page's Track playback, as the mock draws it (desktop-docs/mockups/usb-gps/track-playback.css), and its
- * transport keys, which the HUD demo takes too
- */
+/* The GPS page's Track playback and its transport keys, which the HUD demo also uses */
 
-/* The section makes its header :first-child; it keeps the gap above every other group's */
+/* The section makes its header :first-child; it keeps the gap other groups have above */
 .shell .track-playback > .grp:first-child {
   padding-top: 16px;
 }
@@ -37,8 +34,8 @@
 }
 
 /*
- * The deck is as long as the city presets, and a key a seventh of it as in the mock. The HUD demo on the Application
- * page takes the same keys, a third of the deck each (owner, 2026-12-02)
+ * The deck is as long as the city presets, each key a seventh of it.
+ * The HUD demo on the Application page uses the same keys, a third of the deck each.
  */
 .shell .track-keys-row {
   --track-deck: var(--row-width);
@@ -56,8 +53,7 @@
   gap: 4px;
 }
 
-/* The HUD demos: alike, each as wide as the widest label (owner, 2026-12-11): equal fr columns of a grid as wide as its
-   content */
+/* The HUD demos: equal fr columns of a content-wide grid, each as wide as the widest label */
 .shell .track-keys.demos {
   display: inline-grid;
   grid-template-columns: repeat(3, 1fr);
@@ -72,9 +68,9 @@
 }
 
 /*
- * The transport: between the settings' flat .btn and the Controls window's raised keys. The .btn's fill, edge, corner
- * and type; from the keys, the icon over its label, a faint light along the top and a short shadow under it, and a
- * press that sinks the key. A little taller than a row's controls.
+ * Transport keys, between the settings' flat .btn and the Controls window's raised keys.
+ * From .btn: fill, edge, corners, and type. From the keys: icon over label, a faint top light, a short shadow,
+ * and a press that sinks. A little taller than a row's controls.
  */
 .shell .track-keys .key {
   display: flex;
@@ -125,7 +121,7 @@
   box-shadow: none;
 }
 
-/* The speed key: the dial and a small chevron over its pace; the list, unseen over the whole key, takes the press */
+/* The speed key: the dial and a small chevron over its pace; an invisible list over the whole key takes the press */
 .shell .track-keys .key.speed {
   position: relative;
   box-sizing: border-box;

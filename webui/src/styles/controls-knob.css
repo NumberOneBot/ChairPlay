@@ -1,8 +1,8 @@
-/* The controls window's knob: its tilts and select; and the rows of keys */
+/* The controls window's knob with its tilts and Select, and the rows of keys */
 
 /*
- * The knob, drawn at 230 px and zoomed to 206, so all its geometry scales together; its type is set larger by as
- * much, so Select shows at 12 px and the keys at 10.
+ * The knob is drawn at 230 px and zoomed to 206, so all its geometry scales together.
+ * Its type is set larger by as much, so Select shows at 12 px and the keys at 10.
  */
 .controls-screen .knob {
   position: relative;
@@ -64,8 +64,9 @@
 }
 
 /*
- * Each tilt is a quarter of the pad: a disc as large as the pad, cut to the wedge between two diagonals, so hover and
- * press light the whole quarter; Select, above them, takes the middle. Its chevron sits at the quarter's outer part.
+ * Each tilt is a quarter of the pad: a pad-sized disc cut to the wedge between two diagonals.
+ * So hover and press light the whole quarter. Select, above them, takes the middle.
+ * The chevron sits in the quarter's outer part.
  */
 .controls-screen .key.tilt {
   position: absolute;
@@ -179,7 +180,7 @@
   background: radial-gradient(circle at 50% 22%, var(--accent-light), var(--accent) 58%, var(--accent-dark));
 }
 
-/* Select's key on its plate just under its label, which keeps its place as the keys show */
+/* Select's key sits just under its label, which keeps its place when the keys show */
 .controls-screen .key.select .kb {
   top: calc(50% + 8px);
   left: 50%;
@@ -193,7 +194,7 @@
   display: grid;
   grid-auto-rows: 1fr;
   gap: 6px;
-  /* The window's whole width, where the knob above is centred */
+  /* The window's whole width, in which the knob above is centered */
   justify-self: stretch;
 }
 

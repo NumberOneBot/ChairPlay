@@ -6,7 +6,7 @@ import { ControlsScreen } from './ControlsScreen'
 import { setPlatform } from './i18n/platform'
 import { Shell } from './shell/Shell'
 
-/** Windows' app mode, which WebView2 gives the page as prefers-color-scheme, followed as it changes; dark without it. */
+/** Follows Windows' app mode, which WebView2 passes on as prefers-color-scheme; dark if matchMedia is missing. */
 function useSystemDark(): boolean {
   const query = useMemo(() => window.matchMedia?.('(prefers-color-scheme: dark)'), [])
   return useSyncExternalStore(
@@ -22,8 +22,8 @@ export function App() {
   const api = useMemo(() => new Api(), [])
   const [state, setState] = useState<AppState | null>(null)
   const [lost, setLost] = useState(false)
-  // ChairPlay's window opens the page at ?window (ChairPlayUi.kt). Any other page is a browser tab: never in the
-  // window, nor waiting there, black. Esc and Open (the browser) are the window's.
+  // ChairPlay's window opens the page at ?window (ChairPlayUi.kt); anything else is a browser tab.
+  // A tab never acts as the embedded window and never shows the black waiting screen.
   const windowPage = useMemo(() => new URLSearchParams(window.location.search).has('window'), [])
 
   useEffect(
@@ -33,12 +33,11 @@ export function App() {
   useEffect(() => applyAccent(state?.accent), [state?.accent])
   // The controls window opens /controls; everything else is the main window's settings.
   const controlsPage = window.location.pathname === '/controls'
-  // Classic's settings take ui.tint, its controls window its own; Fluent is light or dark, its controls window dark.
   const systemDark = useSystemDark()
   const tint = state ? tintFor(state, controlsPage, systemDark) : undefined
   useEffect(() => applyTint(tint), [tint])
   useEffect(() => applySkin(state?.skin), [state?.skin])
-  // Before the pages render: they pick their texts and parts by it.
+  // Set before the pages render, since they pick their texts and parts by the platform.
   if (state) setPlatform(state)
   if (controlsPage) {
     return state ? <ControlsScreen state={state} backend={api} /> : <div className="controls-screen" />

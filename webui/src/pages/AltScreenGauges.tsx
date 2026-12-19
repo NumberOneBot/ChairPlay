@@ -26,13 +26,13 @@ const WHEEL: readonly Choice[] = [
   ['heading', 'Heading'],
 ]
 
-/** The hint under Wheel, for the choice made only, as GPS method's is. */
+/** The hint under Wheel, for the chosen option only, as under GPS method. */
 const WHEEL_HINTS: Readonly<Record<string, string>> = {
   steering: 'Track-up maps (Google Maps): the wheel follows input, car fixed up.',
   heading: 'North-up maps (Apple Maps): the wheel shows the car’s course.',
 }
 
-/** The speedometer and tachometer on the AltScreen: whether they show, and how. They need neither drive mode nor the GPS. */
+/** The AltScreen's speedometer and tachometer; they need neither drive mode nor the GPS. */
 export function AltScreenGauges({ state, settings }: { state: AppState; settings: Settings }) {
   const { value, save } = settings
   const keys = state.controls?.keys

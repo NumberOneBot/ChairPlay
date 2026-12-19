@@ -1,7 +1,7 @@
-// The Application page's "Settings browser" group: the address the settings open at on this PC, its port (ui.port)
-// applying at the next start, and Open (the window's page only), which opens the default browser there;
-// a word when ui.port was taken at start and this run serves them on another port; and ui.network, which opens them
-// to the local network at this PC's addresses (listed, as links, while this run listens on them).
+// The Application page's Settings browser group: the settings' address, port, Open, and local network access.
+//  - ui.port applies at the next start; a note says when it was taken and this run serves on another port;
+//  - Open, in the window only, opens the default browser at the address;
+//  - ui.network opens the settings to the local network, listing this PC's addresses while this run listens on them.
 import type { AppState, Backend } from '../api'
 import { Group, Message, Row, Switch } from '../shell/controls'
 import { BrowserIcon } from '../shell/icons'
@@ -34,7 +34,7 @@ export function BrowserAccess({ state, backend, settings }: { state: AppState; b
           testId="browser-port"
         />
         <Changed keys={['ui.port']} pending={pendingOf(state)} />
-        {/* A tab is in a browser already. */}
+        {/* Open shows in the window only: a browser tab is in a browser already. */}
         {state.embedded && (
           <button
             type="button"

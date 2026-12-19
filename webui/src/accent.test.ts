@@ -39,7 +39,7 @@ describe('tintFor', () => {
     expect(tintFor(fluent, false, false)).toBe('white')
   })
 
-  // The controls window is dark in every skin and theme (owner, 2026-12-01).
+  // The controls window is dark in every skin and theme.
   it('keeps the controls window dark in Fluent, even when light', () => {
     expect(tintFor({ ...look, skin: 'fluent', theme: 'light', controlsTint: 'white' }, true, false)).toBe('black')
   })
