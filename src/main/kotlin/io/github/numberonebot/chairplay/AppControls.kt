@@ -9,7 +9,6 @@ import io.github.numberonebot.chairplay.input.ControlsConfig
 import io.github.numberonebot.chairplay.input.GameProfile
 import io.github.numberonebot.chairplay.input.InputNames
 import io.github.numberonebot.chairplay.input.KeyControls
-import io.github.numberonebot.chairplay.input.KnobOwners
 import io.github.numberonebot.chairplay.input.PageKeys
 import io.github.numberonebot.chairplay.input.ScreenGate
 import io.github.numberonebot.chairplay.input.TouchQueue
@@ -17,7 +16,6 @@ import io.github.numberonebot.chairplay.input.CarPlayTextInput
 import io.github.numberonebot.chairplay.media.Volume
 import io.github.numberonebot.chairplay.media.VideoWindow
 import io.github.numberonebot.chairplay.phone.AltscreenContent
-import io.github.numberonebot.chairplay.phone.PhoneControl
 import io.github.numberonebot.chairplay.phone.PhoneLink
 import io.github.numberonebot.chairplay.ui.UiControls
 import org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT_ALT
@@ -49,14 +47,12 @@ internal class AppControls(
     private val reconnect: () -> Unit,
     private val changed: () -> Unit,
 ) {
-    /** Puts bindings in force; limits a held profile to fewer keys while the game's screen shows no CarPlay. */
+    /** Puts bindings in force; limits a game's profile to fewer keys while the game's screen shows no CarPlay. */
     val gate = ScreenGate(bindings)
     /** The windows' keys and wheel as the bindings map them. */
     val keys = KeyControls(window = true) { bindings.get() }
     val textInput = CarPlayTextInput.of(active, touchSender, ::log)
-    private val knobOwners = KnobOwners()
-    private var knobSession: PhoneLink? = null
-    private var phone: PhoneControl? = null
+    private val phoneSender = PhoneSender(touchSender, active, altView)
     val global = AppGlobalKeys(bindings::get, active, { key, control, session ->
         send(control, owner = "global:$key", expectedSession = session as PhoneLink?)
     }, driving.control::key, changed)
@@ -148,7 +144,13 @@ internal class AppControls(
     fun send(control: Control?, fullscreen: () -> Unit = this.fullscreen, owner: String = "local", expectedSession: PhoneLink? = active()) {
         control ?: return
         if (active() !== expectedSession) return
-        // The app's own controls act here, at once; none reaches the iPhone.
+        if (actLocally(control, fullscreen)) return
+        val session = expectedSession ?: return
+        phoneSender.send(control, owner, session)
+    }
+
+    // Runs the app's own controls at once, so none reaches the iPhone; false for the iPhone's.
+    private fun actLocally(control: Control, fullscreen: () -> Unit): Boolean {
         when (control) {
             Control.Fullscreen -> fullscreen()
             Control.GaugeSize -> gaugeSize()
@@ -163,44 +165,22 @@ internal class AppControls(
             Control.ControlsWindow -> controlsWindow()
             Control.AltscreenWindow -> altscreenWindow()
             is Control.BrightnessStep -> brightness.step(control.steps)
-            else -> null
-        }?.let { return }
-        if (control is Control.VolumeStep) {
-            volume.change(control.steps)
-            volumeTitle?.show(volume.level, volume.muted)
-            return
-        }
-        if (control == Control.MuteToggle) {
-            volume.toggleMute()
-            volumeTitle?.show(volume.level, volume.muted)
-            return
-        }
-        if (control == Control.DriveMode) {
-            when {
+            is Control.VolumeStep -> {
+                volume.change(control.steps)
+                volumeTitle?.show(volume.level, volume.muted)
+            }
+            Control.MuteToggle -> {
+                volume.toggleMute()
+                volumeTitle?.show(volume.level, volume.muted)
+            }
+            Control.DriveMode -> when {
                 driving.toggleKeyboard() -> log("drive mode on: the arrows drive the GPS car")
                 driving.settings.enabled -> log("drive mode off")
                 else -> log("drive mode needs the GPS: turn it on on the GPS page")
             }
-            return
+            else -> return false
         }
-        val session = expectedSession ?: return
-        touchSender.execute {
-            if (active() !== session) return@execute
-            if (knobSession !== session) { knobOwners.clear(); knobSession = session; phone = session.control }
-            val target: PhoneControl = phone ?: return@execute
-            when (control) {
-                is Control.Knob -> knobOwners.route(owner, control).forEach { target.knob(it.input, it.momentary) }
-                is Control.Media -> target.media(control.key)
-                is Control.Telephony -> target.call(control.key)
-                Control.Siri -> target.voiceAssistant()
-                is Control.ShowScreen -> target.showScreen(control.screen)
-                is Control.MapZoom -> target.mapZoom(control.steps)
-                Control.NextAltscreenContent, Control.NextAltscreenCards, is Control.ShowAltscreenContent ->
-                    altView.step(control, session)
-                Control.Fullscreen, Control.Screenshot, Control.Reconnect, is Control.VolumeStep, is Control.BrightnessStep, Control.MuteToggle, Control.DriveMode, Control.GaugeSize, Control.GaugesShow, Control.CarScreenToggle, Control.HeadToggle,
-                Control.CarPlayScreen, Control.CarScreen, Control.Settings, Control.ControlsWindow, Control.AltscreenWindow -> Unit
-            }
-        }
+        return true
     }
 
     /**
