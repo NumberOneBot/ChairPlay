@@ -1,9 +1,10 @@
 package io.github.numberonebot.chairplay.media
 
 /**
- * The PCM a stream last wrote to its line, as much as the line can still hold unplayed ([keepFrames]), so where the
- * music stops the frames the device has not played end in a fall to silence instead of mid-wave, as WASAPI's output
- * does (BufferedMusicOutput). Used by the stream's writer alone.
+ * The PCM a stream last wrote to its line, as much as the line can still hold unplayed ([keepFrames]).
+ *
+ * Where the music stops, the frames the device has not played then end in a fall to silence instead of mid-wave,
+ * as WASAPI's output does (BufferedMusicOutput). Used by the stream's writer alone.
  */
 internal class SentPcm(private val frameBytes: Int, private val keepFrames: Int) {
     private val blocks = ArrayDeque<ByteArray>()

@@ -68,8 +68,7 @@ class HeadRendererTest {
         assertArrayEquals(ByteArray(2048) { it.toByte() }, mono)
     }
 
-    // Owner 2026-12-13: a game's camera outside the cab, held still looking ahead, keeps its distance's level: the seat
-    // is learned only inside the cab.
+    // A game's camera outside the cab, held still looking ahead, keeps its distance's level.
     @Test
     fun `a camera held still outside the cab keeps its level`() {
         val behind = HeadScene(HeadPose.turned(0.0, 0.0, 3.0, 0.0, 0.0, 0.0), windows)
@@ -92,8 +91,8 @@ class HeadRendererTest {
         assertTrue(energy(back, 0) > 2 * energy(back, 1))
     }
 
-    // Owner 2026-12-13: turned 90° right, both speakers are on the left, and the far ear still hears them, quieter and
-    // later, as a head's shadow lets it; the pan alone had given the right ear nothing.
+    // Turned 90° right, both speakers are on the left, and the far ear still hears them, quieter and later, as a
+    // head's shadow lets it. A pan alone would give the right ear nothing.
     @Test
     fun `turned away, the far ear hears the speaker too, quieter and later`() {
         val turned = scene(heading = -PI / 2)
@@ -195,8 +194,8 @@ class HeadRendererTest {
         return (0..1).map { 10 * log10(outs[it] / ins[it]) } to clipped
     }
 
-    // Owner 2026-12-13: the HRTF over the diffuse field, chosen by ear over a rest equalizer: at rest each ear plays
-    // about as loud as the music through the whole band, and a loud track's peaks are rounded, never cut.
+    // The HRTF over the diffuse field: at rest each ear plays about as loud as the music through the whole band,
+    // and a loud track's peaks are rounded, never cut.
     @Test
     fun `at rest each ear is about as loud as the music through the band, and loud bass never clips`() {
         val rest = HeadScene(HeadPose.REST, windows)
@@ -209,7 +208,7 @@ class HeadRendererTest {
         assertEquals(0, sineThrough(100.0, 30000, rest).second)
     }
 
-    // Owner 2026-12-13: the filters are made again only once a way turns over a degree, as a game's head never stays still.
+    // The filters are made again only once a way turns over a degree, as a game's head never stays still.
     @Test
     fun `a turn under a degree keeps the sound's filters, over one makes them again`() {
         val first = pcm(block, noise(21), noise(22))

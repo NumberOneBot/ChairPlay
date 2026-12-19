@@ -32,10 +32,11 @@ class DecodedFrame internal constructor(
 }
 
 /**
- * Pictures handed back through [DecodedFrame.release], for the decoder to fill again. Direct memory is
- * returned only when the GC gets to a buffer: three fresh planes per picture were some 83 MB/s at
- * 1280x720x60, growing the process and forcing System.gc pauses on the way. A frame is reused only
- * after its consumer released it, so the decoder never writes planes another thread may still read.
+ * Pictures handed back through [DecodedFrame.release], for the decoder to fill again.
+ *
+ * Direct memory is returned only when the GC gets to a buffer. Three fresh planes per picture would be some
+ * 83 MB/s at 1280x720x60, growing the process and forcing System.gc pauses. A frame is reused only after its
+ * consumer released it, so the decoder never writes planes another thread may still read.
  */
 internal class FramePool {
     private val free = ArrayDeque<DecodedFrame>()
@@ -132,7 +133,7 @@ class VideoDecoder internal constructor(
 
     /**
      * Starts the stream again with [parameterSets], the Annex B parameter sets (H.264 SPS and PPS; HEVC VPS, SPS and PPS)
-     * put before the next frame; none (empty) leaves the stream to bring its own.
+     * put before the next frame. None (empty) leaves the stream to bring its own.
      */
     @Synchronized
     fun configure(parameterSets: ByteArray) {

@@ -19,8 +19,9 @@ internal class HrtfTable private constructor(
     private val binHz = SAMPLE_RATE / (2.0 * (bins - 1))
 
     /**
-     * The left ear's level in dB at [hz] for a sound from [azimuth] degrees (clockwise from ahead, to the right) and
-     * [elevation] degrees (up), held to the measured -40 to 90; above the highest bin, the highest bin's.
+     * The left ear's level in dB at [hz] for a sound from [azimuth] and [elevation].
+     * Azimuth is degrees clockwise from ahead, to the right; elevation is degrees up, held to the measured -40 to 90.
+     * Above the highest bin, the level is the highest bin's.
      */
     fun leftLevel(azimuth: Double, elevation: Double, hz: Double): Double {
         val bin = (hz / binHz).coerceIn(0.0, bins - 1.0)

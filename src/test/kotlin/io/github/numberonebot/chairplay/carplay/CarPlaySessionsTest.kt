@@ -26,7 +26,7 @@ class CarPlaySessionsTest {
         assertEquals(0, asked)
     }
 
-    // Owner 2026-12-13: Back pressed again and again to leave a menu went on past CarPlay's home screen and out of it.
+    // Back pressed again and again to leave a menu must not go on past CarPlay's home screen and out of it.
     @Test
     fun `a request right after Back stays in CarPlay unless Back may leave it`() {
         var asked = 0

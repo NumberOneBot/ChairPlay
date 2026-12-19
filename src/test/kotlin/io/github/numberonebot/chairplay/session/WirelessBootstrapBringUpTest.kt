@@ -53,8 +53,8 @@ class WirelessBootstrapBringUpTest : WirelessBootstrapFixture() {
         }
     }
 
-    // Owner 2026-12-12: a game's display came half a second after the reading; the iPhone got it, but the window's title
-    // and the game screens' pill kept the file's 1280x720, the pill off centre on the 1168x560 picture.
+    // A game's display that comes half a second after the reading reaches the iPhone, the window's title and the game
+    // screens' pill alike. Otherwise the pill keeps the file's 1280x720 and sits off centre on a 1168x560 picture.
     @Test(timeout = 30_000)
     fun `a game's display taken after the reading reaches the app as the iPhone connects`() {
         Harness().use { harness ->
@@ -69,7 +69,7 @@ class WirelessBootstrapBringUpTest : WirelessBootstrapFixture() {
     }
 
     // The page marks a change against what the connection was made with, so the network and the screens come from one
-    // reading of the file: a network saved as the network starts waits for the next connection, for both alike.
+    // reading of the file. A network saved as the network starts waits for the next connection, for both alike.
     @Test(timeout = 30_000)
     fun `a bring-up takes the network and the screens from one reading of the settings`() {
         val save = { dir: java.nio.file.Path -> SettingsFile(dir.resolve("settings.properties")).write(mapOf("wifi.ssid" to "Garage")) }
@@ -79,7 +79,7 @@ class WirelessBootstrapBringUpTest : WirelessBootstrapFixture() {
         }
     }
 
-    // Missing MFi files stopped the start in the caller's thread, so the reason reached only the console.
+    // Missing MFi files fail the bring-up on its own thread, so the reason reaches the start screen, not only the console.
     @Test(timeout = 30_000)
     fun `parts that cannot be made fail the bring-up with the reason`() {
         val dir = Files.createTempDirectory("chairplay-bootstrap")

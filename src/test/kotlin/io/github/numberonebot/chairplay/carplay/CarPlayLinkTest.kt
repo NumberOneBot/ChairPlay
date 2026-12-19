@@ -64,8 +64,8 @@ class CarPlayLinkTest {
         assertEquals(2, reported.size)
     }
 
-    // DiPlay reports a session active on every RECORD: the same session stays the same link, so what is keyed by the
-    // link (knob owners, held keys, the AltScreen's stop) does not start over; another session is another link.
+    // DiPlay reports a session active on every RECORD. The same session stays the same link, so what is keyed by the
+    // link (knob owners, held keys, the AltScreen's stop) does not start over. Another session is another link.
     @Test
     fun `a session reported active again stays the same link`() {
         val session = idleSession()

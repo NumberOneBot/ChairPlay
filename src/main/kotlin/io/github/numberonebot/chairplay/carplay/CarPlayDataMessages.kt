@@ -11,9 +11,9 @@ import com.shilapi.xcertplay.iap2.wire.Iap2WireCodec
 data class CodedValue(val code: Int, val name: String?)
 
 /**
- * A decoded parameter list: known parameters by name, in wire order, as Int, Long, Boolean, String,
- * [CodedValue], a list of Int, or nested [DecodedFields] (a list of them for a repeated group); the rest
- * as they came.
+ * A decoded parameter list: known parameters by name, in wire order; the rest as they came.
+ * A known value is an Int, Long, Boolean, String, [CodedValue], a list of Int, or nested [DecodedFields]
+ * (a list of them for a repeated group).
  */
 class DecodedFields(val values: Map<String, Any>, val unknown: List<Iap2Parameter>) {
     fun has(name: String): Boolean = name in values

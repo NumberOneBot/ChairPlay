@@ -13,7 +13,9 @@ class AudioRendererAltTest : AudioRendererFixture() {
     fun `the alternate volume lowers stream 101 and leaves the music`() {
         val lines = ConcurrentHashMap<Int, RecordingLine>()
         // Media in stereo and the alternate stream in mono, so each line is known by its channels.
-        val renderer = AudioRenderer({}, { _, channels, _ -> RecordingLine().also { lines[channels] = it } }, System::nanoTime, 5, altVolume = { 0.5f })
+        val renderer = AudioRenderer(
+            {}, { _, channels, _ -> RecordingLine().also { lines[channels] = it } }, System::nanoTime, 5, altVolume = { 0.5f },
+        )
         val media = AudioStreamId(102, "media")
         val alt = AudioStreamId(101, "default")
         renderer.start(media, AudioFormat(AudioCodecKind.LPCM, 48_000, 2, 96, "media"))

@@ -18,14 +18,12 @@ import java.nio.ByteBuffer
 import java.time.Instant
 
 /**
- * Characterization: one scripted drive of the GPS car, nowhere and then placed, by the gamepad through park, drive and
- * reverse, then by a game's telemetry forward, backing up and paused, and what its location sends the iPhone: each
- * update's NMEA parameters on the tunnel as framed, the once-a-second answer unattached, its status, and the log. The
- * expected transcript (iap2/location-transcript.txt) was recorded from DriveLocation, built as Driving.location built
- * it, before it moved here as CarPlayLocation: the move changed nothing the iPhone is sent. From "a game drives" on it
- * was recorded again once the status tick, not the window loop, looked for a game: the car follows it a tick later.
- * Its $GPGSV went with the satellites in view, the rest unchanged. Recorded again once $PASCD carried one sample, the
- * car's speed at each update (owner, 2026-11-24): $GPGGA and $GPRMC unchanged.
+ * Characterization: one scripted drive of the GPS car, and what its location sends the iPhone.
+ *
+ * The car is nowhere, then placed. The gamepad drives it through park, drive and reverse; then a game's telemetry
+ * drives it forward, backing up and paused. The transcript (iap2/location-transcript.txt) holds each update's NMEA
+ * parameters on the tunnel as framed, the once-a-second answer unattached, its status, and the log.
+ * The status tick looks for a game, so the car follows it a tick later.
  */
 class CarPlayLocationTranscriptTest {
     private val kyiv = GeoPoint(50.4501, 30.5234)

@@ -97,7 +97,7 @@ class AudioRendererFadeTest : AudioRendererFixture() {
         renderer.stop(id)
     }
 
-    // A turn of the volume between blocks jumped the gain at the block's edge, a click on loud music.
+    // A volume turn between blocks ramps through the next block; a jump at the block's edge clicks on loud music.
     @Test
     fun `a volume turn ramps through the next block instead of stepping`() {
         val line = RecordingLine()
@@ -122,8 +122,8 @@ class AudioRendererFadeTest : AudioRendererFixture() {
         renderer.close()
     }
 
-    // The iPhone's first second or two of music after a connection arrive in bursts, and the line runs dry: the music
-    // starts silent and fades in after it, while a prompt plays from its first word.
+    // The iPhone's first second or two of music after a connection arrive in bursts, and the line runs dry.
+    // So the music starts silent and fades in after it, while a prompt plays from its first word.
     @Test
     fun `a media stream starts silent and fades in, a prompt at once`() {
         val lines = ConcurrentHashMap<Int, RecordingLine>()

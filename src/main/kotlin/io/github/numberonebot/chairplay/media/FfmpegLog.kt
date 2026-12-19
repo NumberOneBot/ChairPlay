@@ -20,7 +20,7 @@ fun avLevelFor(level: LogLevel): Int = when (level) {
     LogLevel.INFO, LogLevel.WARNING, LogLevel.ERROR -> avutil.AV_LOG_ERROR
 }
 
-/** FFmpeg's native log, which printed to the console, goes to the app's log as "[ffmpeg] ..." lines. */
+/** Sends FFmpeg's native log to the app's log as "[ffmpeg] ..." lines instead of the console. */
 object FfmpegLog {
     // The native side keeps only a pointer: this reference stops the garbage collector from freeing the callback.
     private var callback: LogCallback? = null

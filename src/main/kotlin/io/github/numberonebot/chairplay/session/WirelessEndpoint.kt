@@ -22,7 +22,7 @@ internal fun desktopIdentification(
     gps: GpsSettings = GpsSettings(enabled = false),
 ) = Iap2IdentificationConfig(
     name = name,
-    // ChairPlay's own since 1.0.9 (before, DiPlayDesktop, DiPlay and DIPLAY-<radio>): an iPhone may see a new accessory.
+    // ChairPlay's own name. Changing it can make an iPhone see a new accessory.
     modelIdentifier = "ChairPlay",
     manufacturer = "ChairPlay",
     serialNumber = "CHAIRPLAY-" + radio.replace(":", ""),

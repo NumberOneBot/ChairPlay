@@ -42,8 +42,8 @@ internal object SpatialRuntime {
 }
 
 /**
- * Whether a connection offers APAC: Buffered playback, the decoder loaded, the output device opened. Only a
- * connection's configuration asks (DesktopConfig.now()): at the start, before any window, it took most of a second.
+ * Whether a connection offers APAC: Buffered playback, the decoder loaded, the output device opened.
+ * Only a connection's configuration asks (DesktopConfig.now()): asking at app start costs most of a second.
  */
 internal fun spatialConfigured(dir: Path, settings: Properties): Boolean {
     val mode = settings.getProperty("audio.music.mode", "buffered").trim().lowercase().ifEmpty { "buffered" }

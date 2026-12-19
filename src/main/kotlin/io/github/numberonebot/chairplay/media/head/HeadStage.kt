@@ -5,8 +5,8 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
 /**
- * One music stream's [HeadRenderer], made at the first head a game sends (owner, 2026-12-09: music only; Siri, calls,
- * and prompts never pass here). [head] is read for every block.
+ * One music stream's [HeadRenderer], made at the first head a game sends. [head] is read for every block.
+ * Only music passes here; Siri, calls, and prompts never do.
  */
 internal class HeadStage(private val sampleRate: Int, private val channels: Int, private val head: () -> HeadScene?) {
     private var renderer: HeadRenderer? = null

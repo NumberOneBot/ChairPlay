@@ -13,12 +13,13 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 
 /**
- * The CarPlay screen in a GLFW window. GLFW wants its window and event loop on one thread (the main
- * one), so [run] owns that thread until the window closes. Other threads only call [show] and [close]:
- * [show] leaves the newest frame in an [AtomicReference] and wakes the loop, so a frame that arrives
- * while the previous one is still being drawn simply replaces it — nothing queues, latency stays one frame.
- * Each frame is released exactly once, by whichever side takes it out of [latest]: [show] for a frame
- * replaced unseen, the GL thread once the upload has copied the planes into textures.
+ * The CarPlay screen in a GLFW window.
+ *
+ * GLFW wants its window and event loop on one thread (the main one), so [run] owns that thread until the window
+ * closes. Other threads only call [show] and [close]. [show] leaves the newest frame in an [AtomicReference] and
+ * wakes the loop. A frame that arrives while the previous one is still being drawn replaces it: nothing queues,
+ * latency stays one frame. Each frame is released exactly once, by whichever side takes it out of [latest].
+ * That is [show] for a frame replaced unseen, or the GL thread once the upload has copied the planes into textures.
  *
  * The window opens [width] x [height] where Windows puts it, or at [placement] when that is still on a monitor,
  * and hands where it was to [onPlacement] when it closes. Several windows share one loop through [runWindows].
@@ -42,7 +43,7 @@ class VideoWindow(
     /** Whether the window shows as it opens; one that does not waits for [setShown]. */
     shown: Boolean = true,
     /**
-     * True when [width] and [height] are a page's, in the web view's pixels: the window opens at them times the
+     * True when [width] and [height] are a page's, in the web view's pixels. The window opens at them times the
      * monitor's display scale, follows it to a monitor of another scale, and takes back only its place.
      */
     internal val pageSized: Boolean = false,
@@ -85,8 +86,8 @@ class VideoWindow(
     internal var frame: FrameRequest? = null
 
     /**
-     * Safe from any thread: frames the picture's safe area, the insets in the pixels of a frame [of] that size (the
-     * picture's own when null), in green dots for [millis], over whatever the window shows, the picture or the HUD.
+     * Safe from any thread: frames the picture's safe area in green dots for [millis], over the picture or the HUD.
+     * The insets are in the pixels of a frame [of] that size, the picture's own when null.
      */
     fun showFrame(top: Int, bottom: Int, left: Int, right: Int, millis: Long = 1_000, of: Size? = null) {
         frame = FrameRequest(top, bottom, left, right, System.nanoTime() + millis * 1_000_000, of)
@@ -96,9 +97,10 @@ class VideoWindow(
     }
 
     /**
-     * Safe from any thread: the picture is [size] from now on, as a connection with another display size brings. The
-     * window takes its shape, if it keeps one, and its smallest size; one at one pixel per pixel of the old picture
-     * goes to the new one's size, another keeps its width. [min] replaces the smallest size, for a minimum that follows
+     * Safe from any thread: the picture is [size] from now on, as a connection with another display size brings.
+     *
+     * The window takes its shape, if it keeps one, and its smallest size. A window showing the old picture 1:1 goes
+     * to the new one's size; another keeps its width. [min] replaces the smallest size, for a minimum that follows
      * the picture's shape.
      */
     fun setStream(size: WindowSize, min: WindowSize? = null) {
@@ -140,10 +142,12 @@ class VideoWindow(
     val hud: Boolean get() = view.hud
 
     /**
-     * Safe from any thread: shows the HUD ([hud]) or the iPhone's view [key], through black when that changes. [onBlack]
-     * runs once the window is black, on a thread of its own, to ask the iPhone for the view: it starts drawing it only
-     * then, so nothing of the change shows; the window stays black until the view's pictures are in (or [hud] needs none,
-     * or [onBlack] says the iPhone drew the view already). Unchanged, [onBlack] runs at once. [log] tells the waits.
+     * Safe from any thread: shows the HUD ([hud]) or the iPhone's view [key], through black when that changes.
+     *
+     * [onBlack] runs once the window is black, on a thread of its own, to ask the iPhone for the view. The iPhone
+     * starts drawing it only then, so nothing of the change shows. The window stays black until the view's pictures
+     * are in, unless [hud] needs none or [onBlack] says the iPhone drew the view already. Unchanged, [onBlack] runs
+     * at once. [log] tells the waits.
      */
     fun showView(hud: Boolean, key: Any? = null, onBlack: () -> Boolean = { false }) {
         // Under the HUD the iPhone's view is not seen: changing it is no change of what shows.
@@ -173,7 +177,7 @@ class VideoWindow(
 
     /**
      * Runs on the GL thread when a window that hides on its close button is asked to close from outside the app
-     * (taskkill without /F), which asks the app to end; the close button and Alt+F4 only hide it.
+     * (taskkill without /F). That asks the app to end; the close button and Alt+F4 only hide it.
      */
     @Volatile
     var onOutsideClose: () -> Unit = {}

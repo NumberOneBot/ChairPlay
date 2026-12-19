@@ -65,8 +65,8 @@ class CarPlayControl internal constructor(private val wire: CarPlayWire) : Phone
     override fun touch(points: List<TouchPoint>) = wire.sendTouch(points.map { AirPlayContact(it.id, it.x, it.y, it.down) })
 
     /**
-     * The car asks CarPlay for a screen as a car's hard key does: requestUI with the screen's URL, which the iPhone
-     * opens on the main display (proven 2026-12-19: maps: opens the default navigation app, not Apple Maps alone).
+     * The car asks CarPlay for a screen as a car's hard key does: requestUI with the screen's URL.
+     * The iPhone opens it on the main display; maps: opens the default navigation app, not only Apple Maps.
      */
     override fun showScreen(screen: PhoneScreen) = wire.requestUi(
         when (screen) {

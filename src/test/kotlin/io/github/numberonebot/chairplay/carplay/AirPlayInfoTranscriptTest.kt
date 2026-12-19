@@ -14,12 +14,12 @@ import java.security.MessageDigest
 import java.util.HexFormat
 
 /**
- * Characterization: what the iPhone is told of the receiver and its screens for a set of settings files, the CarPlay
- * screen's size, insets, dock, corners and touch, the AltScreen's areas, margins and view: the AirPlayConfig, and the
- * /info plist as its bytes and its displays. The expected transcript (airplay/info-transcript.txt) was recorded from
- * DesktopConfig.airPlay and airPlayNow, built in DesktopConfig from DiPlay's types, before the screens were described
- * in ChairPlay's own (ScreenSpec, ClusterSpec) and CarPlayConfig built it from them: the move changed nothing the
- * iPhone is told. A run that differs writes what it got to build/airplay-info-transcript.txt.
+ * Characterization: what the iPhone is told of the receiver and its screens for a set of settings files.
+ *
+ * It covers the CarPlay screen's size, insets, dock, corners and touch, and the AltScreen's areas, margins and view:
+ * the AirPlayConfig, and the /info plist as its bytes and its displays. The expected transcript
+ * (airplay/info-transcript.txt) pins all of it, so a refactor changes nothing the iPhone is told.
+ * A run that differs writes what it got to build/airplay-info-transcript.txt.
  */
 class AirPlayInfoTranscriptTest {
     private val hex = HexFormat.of()
@@ -85,7 +85,7 @@ class AirPlayInfoTranscriptTest {
     private fun appFolder(settings: List<String>): Path {
         val dir = Files.createTempDirectory("chairplay-info")
         writeTestSettings(dir)
-        // Recorded while H.265 was offered by default: it still is here, and a scenario's own codecs come after.
+        // The transcript offers H.265 by default; a scenario's own codecs come after.
         val written = listOf("video.codecs=h264+h265") + settings
         Files.writeString(dir.resolve("settings.properties"), written.joinToString("") { "$it\n" }, StandardOpenOption.APPEND)
         Files.writeString(dir.resolve("identity.properties"), "privateKey=${"11".repeat(32)}\npublicKey=${"22".repeat(32)}\n" +

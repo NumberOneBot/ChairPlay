@@ -4,8 +4,8 @@ import org.junit.Assert.assertSame
 import org.junit.Test
 
 /**
- * The diffuse field is made once per rate and kept: each new music stream (every pause, seek and track) remade it on
- * the audio thread, about 25 ms against a 21 ms block (measured 2026-12-19).
+ * The diffuse field is made once per rate and kept. Making it takes about 25 ms on the audio thread, more than a
+ * 21 ms block, so each new music stream (every pause, seek and track) must not make it again.
  */
 class HeadDiffuseFieldTest {
     @Test

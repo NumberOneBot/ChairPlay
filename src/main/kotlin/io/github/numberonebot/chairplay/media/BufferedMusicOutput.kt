@@ -115,8 +115,8 @@ internal class BufferedMusicOutput(
         active = false
         thread.interrupt()
         if (Thread.currentThread() !== thread) {
-            // The worker fades out and closes the line. Java Sound write may ignore interruption: a write stuck on
-            // the device is cut by closing the line, as before the fade.
+            // The worker fades out and closes the line. Java Sound write may ignore interruption,
+            // so a write stuck on the device is cut by closing the line.
             thread.join(FADE_WAIT_MILLIS)
             closeLine()
             thread.join(AudioRenderer.JOIN_MILLIS)

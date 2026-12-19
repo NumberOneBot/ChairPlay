@@ -1,10 +1,11 @@
 package io.github.numberonebot.chairplay.media
 
 /**
- * A switch between a window's contents through black: when the wanted one changes, the content on screen dims to
- * black over [millis], the wanted one takes its place, and comes up over [millis] again, once it may rise. Taken back
- * half way, the content on screen comes back up from where it was. [update] runs on each pass of the window's loop;
- * [moving] asks for more passes until it is done.
+ * Switches a window's contents through black.
+ *
+ * When the wanted content changes, the shown one dims to black over [millis]. The wanted one takes its place and
+ * comes up over [millis], once it may rise. Taken back halfway, the shown content comes back up from where it was.
+ * [update] runs on each pass of the window's loop; [moving] asks for more passes until it is done.
  */
 class Fade<T>(initial: T, private val millis: Long = FADE_MILLIS, private val now: () -> Long = System::nanoTime) {
     /** The content on screen now, which lags the wanted one while it dims away. */

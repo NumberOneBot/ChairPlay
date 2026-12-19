@@ -52,8 +52,8 @@ class ScreenDecodersTest {
         assertEquals(2, tap.events.count { it == "frame MAIN" })
     }
 
-    // The AltScreen's state goes to the iPhone once per stream it sets up, on that stream's first picture: not on each
-    // picture, nor on a decoder configured again, which a view asked for can bring and would ask again, in a loop.
+    // The AltScreen's state goes to the iPhone once per stream it sets up, on that stream's first picture. Not on each
+    // picture, nor on a decoder configured again: a view asked for can bring one, and would be asked again, in a loop.
     @Test
     fun `alt screen first frame sets up the altscreen once`() {
         var reported = 0

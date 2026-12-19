@@ -23,8 +23,7 @@ enum class MediaKey { PREVIOUS, PLAY_PAUSE, NEXT, PLAY, PAUSE }
 enum class CallKey { ANSWER, HANG_UP }
 
 /**
- * The screens a car's NAV, MEDIA and PHONE keys open (owner, 2026-12-19): the navigation app, Now Playing, and the
- * Phone app.
+ * The screens a car's NAV, MEDIA and PHONE keys open: the navigation app, Now Playing, and the Phone app.
  */
 enum class PhoneScreen { NAVIGATION, NOW_PLAYING, PHONE }
 

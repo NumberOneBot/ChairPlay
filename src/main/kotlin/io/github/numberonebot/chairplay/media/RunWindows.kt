@@ -12,9 +12,11 @@ fun glfwErrorCallback(log: AppLog): GLFWErrorCallback = GLFWErrorCallback.create
 }
 
 /**
- * GLFW's default window hints. With [startupShow] the window's first show takes the show state its starter gave the
- * process (STARTUPINFO: a shortcut's Run, `start /min`, or CreateProcess with SW_SHOWMINNOACTIVE), so it can start
- * minimized; without, or when the starter gave none, it shows as GLFW shows any window.
+ * GLFW's default window hints.
+ *
+ * With [startupShow], the window's first show takes the show state its starter gave the process, so it can start
+ * minimized. That state comes from STARTUPINFO: a shortcut's Run, `start /min`, or CreateProcess with
+ * SW_SHOWMINNOACTIVE. Without it, or when the starter gave none, it shows as GLFW shows any window.
  */
 internal fun defaultWindowHints(startupShow: Boolean) {
     glfwDefaultWindowHints()
@@ -25,15 +27,16 @@ internal fun defaultWindowHints(startupShow: Boolean) {
 private const val FADE_FRAME_SECONDS = 0.008
 
 /**
- * Runs the GLFW event loop for [main] and [others] on the calling (main) thread until [main] closes. GLFW wants
- * every window and its events on one thread, so the windows take turns after each wake-up. Closing one of
- * [others] closes only that window. [pass] runs on each pass, before the windows draw, and says how soon the next
- * is due (the GPS car while it drives); null leaves the loop to sleep until something happens. [opened] runs once every
- * window is open, as the loop starts.
+ * Runs the GLFW event loop for [main] and [others] on the calling (main) thread until [main] closes.
+ *
+ * GLFW wants every window and its events on one thread, so the windows take turns after each wake-up. Closing one
+ * of [others] closes only that window. [pass] runs on each pass, before the windows draw. It says how soon the next
+ * pass is due (the GPS car while it drives); null lets the loop sleep until something happens. [opened] runs once
+ * every window is open, as the loop starts.
  */
 fun runWindows(main: VideoWindow, vararg others: VideoWindow, pass: () -> Double? = { null }, opened: () -> Unit = {}) {
     glfwErrorCallback(appLog).set()
-    // A joystick's hats are hats alone, not four more buttons each: a D-pad was bound as a button.
+    // A joystick's hats are hats alone, not four more buttons each, so a D-pad is never bound as a button.
     glfwInitHint(GLFW_JOYSTICK_HAT_BUTTONS, GLFW_FALSE)
     check(glfwInit()) { "cannot initialise GLFW" }
     val open = mutableListOf(main)

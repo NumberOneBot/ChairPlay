@@ -26,8 +26,8 @@ class VideoDecoderTest {
         }
     }
 
-    // A configuration starts the stream again: a frame before its keyframe refers to pictures this decoder never had, so
-    // it is dropped, and the decoder asks for a keyframe instead of staying black until the iPhone sends one.
+    // A configuration starts the stream again. A frame before its keyframe refers to pictures this decoder never had,
+    // so it is dropped, and the decoder asks for a keyframe instead of staying black until the iPhone sends one.
     @Test
     fun `a frame before the first keyframe asks for one`() {
         val frames = mutableListOf<DecodedFrame>()

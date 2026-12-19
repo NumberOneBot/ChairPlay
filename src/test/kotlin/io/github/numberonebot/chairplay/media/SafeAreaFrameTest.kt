@@ -25,7 +25,7 @@ class SafeAreaFrameTest {
     }
 
     // Insets saved for another frame size than the picture's (a new size waiting for the next connection) scale to the
-    // picture: the middle half of a 1440 px frame is the middle half of a 1280 px picture.
+    // picture. The middle half of a 1440 px frame is the middle half of a 1280 px picture.
     @Test
     fun `insets of another frame size scale to the picture`() {
         val rect = safeAreaRect(Size(1280, 480), 1280, 480, top = 0, bottom = 0, left = 360, right = 360, of = Size(1440, 540))

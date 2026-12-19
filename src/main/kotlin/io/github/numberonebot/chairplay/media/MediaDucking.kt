@@ -21,10 +21,11 @@ data class DuckSetting(val level: Float = MediaDucking.DEFAULT_LEVEL, val iPhone
 internal data class DuckRequest(val level: Float, val rampMillis: Long)
 
 /**
- * The params of duckAudio or unduckAudio: the ramp's length (durationMs) and, for a duck, the level to lower the music
- * to (volume, in decibels: an iPhone sends -13.98, a fifth of the volume, and 0 with its unduck). The level is
- * [setting]'s unless it lets the iPhone's win and one came. A missing or nonsensical value takes the default, and a ramp
- * is kept between [MediaDucking.MIN_RAMP_MILLIS] and [MediaDucking.MAX_RAMP_MILLIS].
+ * The request in duckAudio's or unduckAudio's params: the ramp's length (durationMs) and, for a duck, a level.
+ *
+ * The level is volume, in decibels: an iPhone sends -13.98 (a fifth of the volume), and 0 with its unduck.
+ * It is [setting]'s unless that lets the iPhone's win and one came. A missing or nonsensical value takes the default.
+ * A ramp is kept between [MediaDucking.MIN_RAMP_MILLIS] and [MediaDucking.MAX_RAMP_MILLIS].
  */
 internal fun duckRequest(params: Map<String, Any?>, setting: DuckSetting): DuckRequest {
     val sent = (params[VOLUME_PARAM] as? Number)?.toDouble()?.takeIf { it.isFinite() && it <= 0 }?.let(::decibelGain)

@@ -61,8 +61,8 @@ class SpatialWorkerTest {
         assertTrue(worker.cleanupComplete)
     }
 
-    // A seek lands inside a unit, so the first block can be a few frames: the rise still spans the first 10 ms of
-    // sound, into the next block, instead of ending at a fifth and the next block starting whole (heard 2026-12-16).
+    // A seek lands inside a unit, so the first block can be a few frames. The rise still spans the first 10 ms of
+    // sound, into the next block, instead of ending at a fifth and the next block starting whole.
     @Test fun `the rise from silence spans the first 10 ms across a short first block`() {
         val device = TestSpatialDevice()
         val worker = SpatialWorker({ device },

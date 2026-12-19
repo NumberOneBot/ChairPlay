@@ -18,11 +18,13 @@ internal fun meanLuma(y: ByteBuffer, width: Int, height: Int): Int {
 internal fun meanLuma(frame: DecodedFrame) = meanLuma(frame.y, frame.width, frame.height)
 
 /**
- * Keeps a window black after it changed to another view of the iPhone's picture, until that view is in: the iPhone
- * draws a view only once asked (showUI), which the window does on black, and its first pictures after the ask can
- * still be the view left or a blank one. Pictures that came before the ask are the old view's. The picture may rise
- * once pictures have come for [settleMillis] since the first after the ask, or after [maxMillis] on black whatever
- * came, so a lost ask never leaves the window black. [log] gets each wait's times and the first pictures' brightness.
+ * Keeps a window black after it switches to another view of the iPhone's picture, until that view is in.
+ *
+ * The iPhone draws a view only once asked (showUI), which the window does on black. Its first pictures after the ask
+ * can still be the old view or a blank one; pictures that came before the ask are the old view's. The picture rises:
+ *  - once pictures have come for [settleMillis] since the first after the ask;
+ *  - or after [maxMillis] on black whatever came, so a lost ask never leaves the window black.
+ * [log] gets each wait's times and the first pictures' brightness.
  *
  * [hold], [picture] and [open] run on the window's thread, [sent] on the one that asked.
  */

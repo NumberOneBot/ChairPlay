@@ -15,13 +15,13 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** CarPlay's GPS as one of the GPS output's channels (A4): it sends only while the coordinator lets it. */
+/** CarPlay's GPS as one of the GPS output's channels: it sends only while the coordinator lets it. */
 class CarPlayGpsChannelTest {
     private val driving = Driving(GpsSettings(enabled = true, start = GeoPoint(50.45, 30.52)), locate = { LocationResult.Unknown })
     private var session = false
     private val channel = CarPlayGpsChannel({ session }, { driving.location })
 
-    // V04, A4.2: the iPhone hears of the GPS only with it on and CarPlay chosen.
+    // The iPhone hears of the GPS only with it on and CarPlay chosen.
     @Test
     fun `a connection identifies with the GPS only for CarPlay's method`() {
         assertTrue(desktopIdentification("10:5A:95:75:B2:AA", gps = GpsSettings(enabled = true)).locationInformationEnabled)

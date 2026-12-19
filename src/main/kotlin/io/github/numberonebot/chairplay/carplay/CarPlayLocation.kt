@@ -21,12 +21,14 @@ import java.util.Locale
 import kotlin.math.abs
 
 /**
- * The spoofed car as the iPhone's GPS, for iAP2 LocationInformation: its place, speed and course in the sentences
- * gps.nmea picks; and $PASCD, its wheel speed at the same moment, when asked, for the iPhone to reckon between the fixes.
- * A car not [placed] anywhere yet sends no position, only its wheel speed.
+ * The spoofed car as the iPhone's GPS, for iAP2 LocationInformation.
  *
- * [attach]ed to the tunnel, it sends on its own at gps.carplay.rate updates a second (the iPhone asks for one every
- * 250 ms), each with its own time, and DiPlay's once-a-second update sends nothing; unattached, it answers that update.
+ * It sends its place, speed and course in the sentences gps.nmea picks. When asked, it adds $PASCD, its wheel speed
+ * at the same moment, for the iPhone to reckon between the fixes. A car not [placed] anywhere yet sends no position,
+ * only its wheel speed.
+ *
+ * [attach]ed to the tunnel, it sends on its own at gps.carplay.rate updates a second, each with its own time; the
+ * iPhone asks for one every 250 ms. DiPlay's once-a-second update then sends nothing; unattached, it answers that update.
  */
 class CarPlayLocation(
     private val drive: Drive,
@@ -144,7 +146,7 @@ class CarPlayLocation(
     }
 
     // One sample, the car's speed in the same snapshot as the position: everything the iPhone gets goes at one rate,
-    // gps.carplay.rate (owner, 2026-11-24).
+    // gps.carplay.rate.
     private fun wheelSpeed(car: DriveSnapshot): VehicleSpeedReading {
         val samples = listOf(VehicleSpeedSample(nanoTime() / 1_000_000, abs(car.car.speed)))
         val gear = when {

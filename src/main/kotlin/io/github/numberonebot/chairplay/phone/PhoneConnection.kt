@@ -3,8 +3,8 @@ package io.github.numberonebot.chairplay.phone
 import java.io.Closeable
 
 /**
- * The connection to the phone, whatever its protocol: it brings the link up, reports how far it got, and every session
- * end or failure brings it up again until [stop] or [close].
+ * The connection to the phone, whatever its protocol. It brings the link up and reports how far it got.
+ * Every session end or failure brings it up again until [stop] or [close].
  */
 interface PhoneConnection : Closeable {
     /** Brings the link up, unless it is already. */

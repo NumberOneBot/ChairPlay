@@ -13,7 +13,7 @@ class MediaDuckingTest {
     private fun ms(millis: Long) = TimeUnit.MILLISECONDS.toNanos(millis)
     private val iPhoneFirst = DuckSetting(iPhoneFirst = true)
 
-    // An iPhone 2026 sends duckAudio with durationMs=500.0, volume=-13.979399681091309: the level in decibels, a fifth
+    // An iPhone sends duckAudio with durationMs=500.0, volume=-13.979399681091309: the level in decibels, a fifth
     // of the volume; unduckAudio comes with volume=0.0.
     @Test
     fun `duckAudio's level in decibels and its ramp are read from its params`() {

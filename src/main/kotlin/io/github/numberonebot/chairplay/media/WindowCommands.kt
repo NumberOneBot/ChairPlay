@@ -11,7 +11,7 @@ import java.util.concurrent.atomic.AtomicReference
 
 /**
  * Whether the title bar turns dark while the window shows CarPlay's picture, a light theme's look kept for the settings
- * page; false keeps the theme's look over CarPlay too (owner, 2026-12-02: on for now).
+ * page; false keeps the theme's look over CarPlay too.
  */
 internal const val TITLE_BAR_DARK_OVER_CARPLAY = true
 
@@ -27,7 +27,7 @@ class WindowCommands internal constructor(
     private val tray = AtomicBoolean()
     private val trayHide = TrayHide()
 
-    /** The title bar's look over the settings page; over CarPlay it is dark while [darkOverCarPlay] (owner, 2026-12-02). */
+    /** The title bar's look over the settings page; over CarPlay it is dark while [darkOverCarPlay]. */
     @Volatile
     private var pageLook = TitleBarLook.DARK
 
@@ -73,7 +73,7 @@ class WindowCommands internal constructor(
         private set
 
     /**
-     * Apply a saved preference before the newly created window is shown; one opening under the page ([pageShown]) has
+     * Apply a saved preference before the newly created window is shown. One opening under the page ([pageShown]) has
      * its title bar at once, as the web view takes a while to come.
      */
     internal fun open(window: Long, pageShown: Boolean = false) {

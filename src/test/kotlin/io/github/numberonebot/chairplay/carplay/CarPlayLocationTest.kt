@@ -81,7 +81,7 @@ class CarPlayLocationTest {
     }
 
     // $PASCD when asked (selector 4), with the gear: one sample, the car's speed at the moment the position is taken.
-    // One rate, gps.carplay.rate, for all the iPhone gets: place, course, speed and wheel speed alike (owner, 2026-11-24).
+    // One rate, gps.carplay.rate, for all the iPhone gets: place, course, speed and wheel speed alike.
     @Test
     fun `wheel speed goes with the position when asked`() {
         val drive = drive()
@@ -181,12 +181,18 @@ class CarPlayLocationTest {
 
         schedule.tick!!()
         assertEquals(1, messages.size)
-        assertEquals(listOf("\$GPGGA", "\$GPRMC", "\$PASCD"), messages[0].single().split("\r\n").filter(String::isNotEmpty).map { it.substringBefore(',') })
+        assertEquals(
+            listOf("\$GPGGA", "\$GPRMC", "\$PASCD"),
+            messages[0].single().split("\r\n").filter(String::isNotEmpty).map { it.substringBefore(',') },
+        )
 
         settings = GpsSettings(true, rate = 4, framing = NmeaFraming.MESSAGES)
         messages.clear()
         schedule.tick!!()
-        assertEquals(listOf(listOf("\$GPGGA"), listOf("\$GPRMC"), listOf("\$PASCD")), messages.map { message -> message.map { it.substringBefore(',') } })
+        assertEquals(
+            listOf(listOf("\$GPGGA"), listOf("\$GPRMC"), listOf("\$PASCD")),
+            messages.map { message -> message.map { it.substringBefore(',') } },
+        )
         assertTrue(messages.all { message -> message.single().endsWith("\r\n") })
 
         settings = GpsSettings(true, rate = 4, framing = NmeaFraming.PARAMETERS)

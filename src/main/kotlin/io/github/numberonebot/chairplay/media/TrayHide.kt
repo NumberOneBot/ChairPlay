@@ -1,9 +1,10 @@
 package io.github.numberonebot.chairplay.media
 
 /**
- * When a window going to the system tray hides (owner, 2026-12-19): [MS] after it was minimized, so Windows plays its
- * minimize to the taskbar first, as hidden at once the window vanished without it. A window back from minimized by
- * then stays. On the window's GL thread.
+ * When a window going to the system tray hides: [MS] after it was minimized.
+ *
+ * Windows then plays its minimize to the taskbar first; hidden at once, the window would vanish without it.
+ * A window back from minimized by then stays. On the window's GL thread.
  */
 internal class TrayHide(private val clock: () -> Long = System::currentTimeMillis) {
     private var at = 0L

@@ -10,8 +10,8 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 /**
- * HeadStage on 16-bit samples, as the buffered music's spatial path writes them (owner, 2026-12-13: in Buffered the
- * head changed nothing, the APAP stream passing no head stage).
+ * HeadStage on 16-bit samples, as the buffered music's spatial path writes them, so Buffered music follows the
+ * head too.
  */
 class HeadStageTest {
     private fun tone(frames: Int) = ShortArray(2 * frames) { (8000 * sin(2 * PI * 440 * (it / 2) / 48_000)).toInt().toShort() }
