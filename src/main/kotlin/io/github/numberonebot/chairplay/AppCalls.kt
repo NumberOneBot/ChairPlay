@@ -21,16 +21,14 @@ import java.util.concurrent.atomic.AtomicBoolean
  *
  * The taskbar button [flash]es:
  *  - while a call rings or the music is ducked for a prompt, one flash for both;
- *  - for a few seconds per notification, with [flashOnNotification] on, ended by [afterNoticeFlash].
- * A call or notification also brings the window forward with [frontOnCall] or [frontOnNotification] on.
+ *  - for a few seconds per notification, with flashOnNotification on, ended by [afterNoticeFlash].
+ * A call or notification also brings the window forward with frontOnCall or frontOnNotification on in [behavior].
  * Windows stops the flash once the window is in front.
  */
 class PhoneAlert(
     private val flash: (Boolean) -> Unit,
     private val bringForward: () -> Unit,
-    private val frontOnCall: () -> Boolean,
-    private val frontOnNotification: () -> Boolean = { false },
-    private val flashOnNotification: () -> Boolean = { false },
+    private val behavior: () -> WindowBehavior,
     private val afterNoticeFlash: (() -> Unit) -> Unit = {},
 ) {
     private enum class Reason { RINGING, DUCKED }
@@ -43,7 +41,7 @@ class PhoneAlert(
     /** The iPhone's calls as they are now. */
     @Synchronized
     fun calls(now: List<Call>) =
-        told(Reason.RINGING, now.any { it.status == CallStatus.RINGING && it.direction != CallDirection.OUTGOING }, frontOnCall)
+        setReason(Reason.RINGING, now.any { it.status == CallStatus.RINGING && it.direction != CallDirection.OUTGOING }) { frontOnCall }
 
     /**
      * duckAudio (true) and unduckAudio (false).
@@ -51,7 +49,7 @@ class PhoneAlert(
      * A prompt never brings the window forward: it would take the focus every few minutes.
      */
     @Synchronized
-    fun ducked(on: Boolean) = told(Reason.DUCKED, on) { false }
+    fun ducked(on: Boolean) = setReason(Reason.DUCKED, on) { false }
 
     /**
      * An iPhone notification popped up.
@@ -59,21 +57,24 @@ class PhoneAlert(
      */
     @Synchronized
     fun noticed() {
-        if (lasting.isEmpty() && runCatching(flashOnNotification).getOrDefault(false)) {
+        if (lasting.isEmpty() && setting { flashOnNotification }) {
             val mine = ++noticeFlash
             flash(true)
             afterNoticeFlash { synchronized(this) { if (mine == noticeFlash && lasting.isEmpty()) flash(false) } }
         }
-        if (runCatching(frontOnNotification).getOrDefault(false)) bringForward()
+        if (setting { frontOnNotification }) bringForward()
     }
 
-    private fun told(reason: Reason, on: Boolean, front: () -> Boolean) {
+    private fun setReason(reason: Reason, on: Boolean, front: WindowBehavior.() -> Boolean) {
         if (on == reason in lasting) return
         val was = lasting.isNotEmpty()
         if (on) lasting += reason else lasting -= reason
         if (lasting.isNotEmpty() != was) flash(lasting.isNotEmpty())
-        if (on && runCatching(front).getOrDefault(false)) bringForward()
+        if (on && setting(front)) bringForward()
     }
+
+    // A settings file that can't be read leaves the setting off.
+    private fun setting(read: WindowBehavior.() -> Boolean) = runCatching { behavior().read() }.getOrDefault(false)
 }
 
 // How long a notification flashes the taskbar button.
@@ -108,11 +109,9 @@ internal fun watchPhoneData(
     }
     val wasPlaying = AtomicBoolean()
     val later = Executors.newSingleThreadScheduledExecutor { Thread(it, "call-notices").apply { isDaemon = true } }
-    val alert = PhoneAlert(
-        window.commands::flash, { window.setShown(true) },
-        { behavior().frontOnCall }, { behavior().frontOnNotification }, { behavior().flashOnNotification },
-        { stop -> later.schedule(stop, NOTICE_FLASH_SECONDS, TimeUnit.SECONDS) },
-    )
+    val alert = PhoneAlert(window.commands::flash, { window.setShown(true) }, behavior) { stop ->
+        later.schedule(stop, NOTICE_FLASH_SECONDS, TimeUnit.SECONDS)
+    }
     // Read the battery each second so a switch change shows at once; the iPhone may send nothing for minutes.
     // The title hears only of changes.
     later.scheduleWithFixedDelay({

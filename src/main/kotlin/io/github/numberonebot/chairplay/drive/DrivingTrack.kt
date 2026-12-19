@@ -13,7 +13,7 @@ import java.util.concurrent.atomic.AtomicReference
  * Loading parks the car at the recording's start.
  * When it stops or another file replaces it, the car stands where it is (at the end, on the last point).
  * [remember] then saves that place.
- * Losing [live] or a GPS operation's hold pauses it; it does not resume by itself.
+ * Losing [live] or a GPS operation pauses it; it does not resume by itself.
  */
 internal class DrivingTrack(
     private val drive: Drive,
@@ -56,8 +56,8 @@ internal class DrivingTrack(
         if (current.showGauges) loaded.compareAndSet(current, current.copy(showGauges = false))
     }
 
-    /** Pauses a playing track during a GPS operation, so its clock does not run through the hold. */
-    fun hold() {
+    /** Pauses a playing track during a GPS operation, so its clock does not run through it. */
+    fun pause() {
         val current = player ?: return
         current.pause()
         if (tracking && current.phase == TrackPhase.STOPPED) release(current)

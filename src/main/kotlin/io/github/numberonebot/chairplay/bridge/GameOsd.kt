@@ -11,12 +11,12 @@ class GamePill(val bgra: ByteBuffer, val width: Int, val height: Int, val x: Int
  *
  * The brightness ([percent], from GameBrightness) always applies.
  * For 2 s after a volume or brightness step, or a Binaural 3D switch, a pill or notch shows it.
- * [style] is bridge.osd; null shows no pill. [apply] gets each look ([FrameSink.look]).
+ * [style] is bridge.osd; null shows no pill. [draw] gets each look ([FrameSink.look]).
  * [later] runs the hide after the given milliseconds. Safe from any thread.
  */
 class GameOsd(
     private val size: () -> WindowSize,
-    private val apply: (Int, GamePill?) -> Unit,
+    private val draw: (Int, GamePill?) -> Unit,
     private val style: () -> PillPainter.Style?,
     private val later: (Long, () -> Unit) -> Unit,
     private val percent: () -> Int,
@@ -38,7 +38,7 @@ class GameOsd(
     fun head(on: Boolean) = show(if (on) PillPainter.Icon.HEAD_ON else PillPainter.Icon.HEAD_OFF, 0)
 
     /** The brightness changed without a pill (the app's first value, or no app). */
-    fun held() = apply(percent(), synchronized(this) { pill })
+    fun redraw() = draw(percent(), synchronized(this) { pill })
 
     private fun show(icon: PillPainter.Icon, value: Int) {
         val frame = size()
@@ -47,7 +47,7 @@ class GameOsd(
             pill = drawn
             ++shown
         }
-        apply(percent(), drawn)
+        draw(percent(), drawn)
         if (drawn != null) later(SHOWN_MILLIS) { hide(token) }
     }
 
@@ -56,7 +56,7 @@ class GameOsd(
             if (token != shown) return
             pill = null
         }
-        apply(percent(), null)
+        draw(percent(), null)
     }
 
     companion object {

@@ -12,18 +12,18 @@ internal class HeadStage(private val sampleRate: Int, private val channels: Int,
     private var renderer: HeadRenderer? = null
 
     /** The block of [length] bytes in [pcm] as the head hears it now, in place. */
-    fun apply(pcm: ByteArray, length: Int) {
+    fun process(pcm: ByteArray, length: Int) {
         val scene = head()
         val r = renderer ?: if (scene != null && channels == 2) HeadRenderer(sampleRate).also { renderer = it } else return
         r.process(pcm, length, channels, scene)
     }
 
     /** The interleaved 16-bit block [pcm] as the head hears it now, in place: the buffered music's spatial path's. */
-    fun apply(pcm: ShortArray) {
+    fun process(pcm: ShortArray) {
         if (channels != 2 || (renderer == null && head() == null)) return
         val bytes = ByteArray(pcm.size * 2)
         ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().put(pcm)
-        apply(bytes, bytes.size)
+        process(bytes, bytes.size)
         ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(pcm)
     }
 }

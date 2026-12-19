@@ -16,7 +16,7 @@ import kotlin.math.abs
 internal class JoystickCapture {
     private val current = AtomicReference<CompletableFuture<String?>?>()
     private var armed: CompletableFuture<String?>? = null
-    private var held = emptySet<String>()
+    private var down = emptySet<String>()
     private val rests = HashMap<String, Float>()
     private val last = HashMap<String, Float>()
     private val calm = HashMap<String, Int>()
@@ -35,15 +35,15 @@ internal class JoystickCapture {
         val progress = progress(present, fresh = wait !== armed)
         if (wait !== armed) {
             armed = wait
-            held = progress.filterValues { it > 0.5f }.keys
+            down = progress.filterValues { it > 0.5f }.keys
             return true
         }
-        val pressed = progress.filterValues { it > 0.5f }.keys - held
-        held = held.filter { (progress[it] ?: 0f) >= 0.4f }.toSet()
+        val pressed = progress.filterValues { it > 0.5f }.keys - down
+        down = down.filter { (progress[it] ?: 0f) >= 0.4f }.toSet()
         if (pressed.isNotEmpty()) {
             current.compareAndSet(wait, null)
             wait.complete(pressed.sorted().first())
-            held = progress.filterValues { it >= 0.4f }.keys
+            down = progress.filterValues { it >= 0.4f }.keys
         }
         return true
     }

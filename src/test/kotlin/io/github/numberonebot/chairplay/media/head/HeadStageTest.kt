@@ -21,14 +21,14 @@ class HeadStageTest {
         var scene: HeadScene? = null
         val stage = HeadStage(48_000, 2) { scene }
         val sent = tone(4096)
-        val atRest = sent.copyOf().also { block -> repeat(4) { stage.apply(block) } }
+        val atRest = sent.copyOf().also { block -> repeat(4) { stage.process(block) } }
         assertArrayEquals(sent, atRest)
 
         scene = HeadScene(HeadPose.turned(0.0, 0.0, 0.0, -1.5, 0.0, 0.0), null)
         val turned = sent.copyOf()
         for (b in 0 until 4) {
             val part = turned.copyOfRange(b * 2048, (b + 1) * 2048)
-            stage.apply(part)
+            stage.process(part)
             part.copyInto(turned, b * 2048)
         }
         assertTrue("the head turned to the right changes the music", !turned.contentEquals(sent))

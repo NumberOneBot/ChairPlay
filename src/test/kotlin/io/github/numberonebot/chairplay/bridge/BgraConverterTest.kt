@@ -9,7 +9,7 @@ import org.junit.Assert.assertTrue
 
 class BgraConverterTest {
     private fun solid(width: Int, height: Int, y: Int, u: Int, v: Int): DecodedFrame {
-        val frame = FramePool().take(width, height)
+        val frame = FramePool().acquire(width, height)
         for (i in 0 until frame.y.capacity()) frame.y.put(i, y.toByte())
         for (i in 0 until frame.u.capacity()) frame.u.put(i, u.toByte())
         for (i in 0 until frame.v.capacity()) frame.v.put(i, v.toByte())

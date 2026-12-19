@@ -35,19 +35,19 @@ class DriveControlTest {
 
     // The drive actions press the pedals and turn the wheel smoothly: all the way over a moment held, back sooner let go.
     @Test
-    fun `the held actions press the pedals and turn the wheel smoothly`() {
+    fun `the pressed actions press the pedals and turn the wheel smoothly`() {
         val keys = DriveKeys { now }
         fun at(seconds: Double) {
             now = (seconds * 1e9).toLong()
         }
-        val held = setOf(ControlAction.THROTTLE, ControlAction.STEER_LEFT)
-        assertEquals(CarInput(), keys.input(held))
+        val pressed = setOf(ControlAction.THROTTLE, ControlAction.STEER_LEFT)
+        assertEquals(CarInput(), keys.input(pressed))
         at(DriveKeys.PRESS_SECONDS / 2)
-        val half = keys.input(held)
+        val half = keys.input(pressed)
         assertEquals(0.5, half.throttle, 1e-6)
         assertEquals(-0.5, half.steer, 1e-6)
         at(DriveKeys.PRESS_SECONDS)
-        assertEquals(CarInput(throttle = 1.0, steer = -1.0), keys.input(held))
+        assertEquals(CarInput(throttle = 1.0, steer = -1.0), keys.input(pressed))
         at(DriveKeys.PRESS_SECONDS + DriveKeys.RELEASE_SECONDS / 2)
         assertEquals(0.5, keys.input(emptySet()).throttle, 1e-6)
         at(DriveKeys.PRESS_SECONDS + DriveKeys.RELEASE_SECONDS)
@@ -159,7 +159,7 @@ class DriveControlTest {
 
     // An arrow held as the knob when drive mode begins: its repeats and its release go on to the knob, and nothing drives.
     @Test
-    fun `a key held before drive mode keeps its repeats on the knob`() {
+    fun `a key pressed before drive mode keeps its repeats on the knob`() {
         val control = control()
         assertFalse(control.key(GLFW_KEY_UP, GLFW_PRESS))
         control.toggleKeyboard()

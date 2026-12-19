@@ -180,7 +180,7 @@ internal class SpatialWorker(
                 val (fromVolume, toVolume) = volumeRamp.next()
                 fun gain(at: Long) = duck(at) * fadeGain(fadeAt, at, fadeDuration)
                 spatialGain(pcm, output.channels, fromGain * fromVolume * gain(now), metadataGain * toVolume * gain(end))
-                if (output.channels == 2) stage.apply(pcm)
+                if (output.channels == 2) stage.process(pcm)
                 if (risen < SPATIAL_FADE_FRAMES) risen = spatialFadeIn(pcm, output.channels, risen)
                 try { output.write(pcm) } catch (error: IOException) {
                     if (epoch != generation || !active) continue else throw error

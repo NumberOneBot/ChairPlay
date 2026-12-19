@@ -151,13 +151,13 @@ class DrivingTrackTest {
 
     @Test
     fun `a GPS operation pauses the track, so its clock does not run through it`() {
-        var held = false
-        driving.held = { held }
+        var paused = false
+        driving.inputPaused = { paused }
         playing()
         drive(1.0)
         val time = driving.track!!.time
 
-        held = true
+        paused = true
         drive(5.0)
 
         assertEquals(TrackPhase.PAUSED, driving.track!!.phase)

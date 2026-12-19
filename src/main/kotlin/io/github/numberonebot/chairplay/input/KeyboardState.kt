@@ -4,37 +4,37 @@ import org.lwjgl.glfw.GLFW.*
 
 /** Windows key lifetime and held modifiers, translated into ordered complete HID states. */
 internal class KeyboardState {
-    private val held = linkedSetOf<Int>()
+    private val pressed = linkedSetOf<Int>()
     private var reported = ByteArray(8)
 
     fun accepts(key: Int): Boolean = modifier(key) != 0 || KeyboardKeys.report(key, 0) != null
 
     fun event(key: Int, action: Int, mods: Int): List<ByteArray> {
         if (!accepts(key)) return emptyList()
-        if (action == GLFW_RELEASE && key !in held && (modifier(key) == 0 || reported.all { it == 0.toByte() })) return emptyList()
+        if (action == GLFW_RELEASE && key !in pressed && (modifier(key) == 0 || reported.all { it == 0.toByte() })) return emptyList()
         if (action == GLFW_REPEAT) {
-            if (key !in held || modifier(key) != 0) return emptyList()
+            if (key !in pressed || modifier(key) != 0) return emptyList()
             val usage = KeyboardKeys.report(key, mods)?.get(2) ?: return emptyList()
             val without = reported.copyOf().apply { for (i in 2..7) if (this[i] == usage) this[i] = 0 }
             return listOf(without, reported.copyOf())
         }
-        if (action == GLFW_PRESS) held += key else held -= key
+        if (action == GLFW_PRESS) pressed += key else pressed -= key
         // Windows can swallow a modifier's release (switching the layout with Alt+Shift does), so trust this event's
         // modifiers. Otherwise the modifier would reach the iPhone with every later key.
-        held.removeAll { it != key && modifier(it) != 0 && mods and modifier(it) == 0 }
+        pressed.removeAll { it != key && modifier(it) != 0 && mods and modifier(it) == 0 }
         var logicalMods = mods and (GLFW_MOD_SHIFT or GLFW_MOD_CONTROL or GLFW_MOD_ALT or GLFW_MOD_SUPER)
         if (action == GLFW_RELEASE) logicalMods = logicalMods and modifier(key).inv()
-        held.forEach { logicalMods = logicalMods or modifier(it) }
-        val keys = held.filter { modifier(it) == 0 }
+        pressed.forEach { logicalMods = logicalMods or modifier(it) }
+        val keys = pressed.filter { modifier(it) == 0 }
         val next = KeyboardKeys.report(keys.lastOrNull() ?: GLFW_KEY_SPACE, logicalMods)!!
         for (i in 2..7) next[i] = 0
         if (keys.size > 6) for (i in 2..7) next[i] = 1 // USB six-key rollover state.
-        else keys.forEachIndexed { index, heldKey -> next[index + 2] = KeyboardKeys.report(heldKey, logicalMods)!![2] }
+        else keys.forEachIndexed { index, pressedKey -> next[index + 2] = KeyboardKeys.report(pressedKey, logicalMods)!![2] }
         return transition(next)
     }
 
     fun release(): List<ByteArray> {
-        held.clear()
+        pressed.clear()
         return transition(ByteArray(8))
     }
 

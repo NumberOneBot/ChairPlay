@@ -48,7 +48,7 @@ internal class GameScreens(
 
     /** The game screens' brightness: set by telemetry, stepped by the bindings (AppControls); drawn once it has a value. */
     val brightness: GameBrightness = GameBrightness(
-        frames::brightness, { step -> if (step) osd.brightness(display.get().brightnessMin) else osd.held() }, { display.get().brightnessMin },
+        frames::brightness, { step -> if (step) osd.brightness(display.get().brightnessMin) else osd.redraw() }, { display.get().brightnessMin },
     )
 
     /** Whether a game shows CarPlay or its car's own screen, as a car decides. */

@@ -82,10 +82,10 @@ class InputRepeatTest {
 
     @Test
     fun `a repeat lets go of the input's own hold and takes it again, another's hold kept`() {
-        val holds = KnobOwners()
-        holds.apply("other", Control.Knob(KnobInput(select = true), false))
-        holds.apply("mine", left)
-        val again = holds.apply("mine", leftAgain)
+        val knobs = KnobOwners()
+        knobs.route("other", Control.Knob(KnobInput(select = true), false))
+        knobs.route("mine", left)
+        val again = knobs.route("mine", leftAgain)
         assertEquals(listOf(KnobInput(select = true), KnobInput(select = true, x = -127)), again.map { it.input })
         assertNull(again.firstOrNull { it.momentary })
     }

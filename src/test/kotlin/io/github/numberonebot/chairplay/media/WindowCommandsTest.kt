@@ -33,13 +33,13 @@ class WindowCommandsTest {
             assertEquals(GLFW_FALSE, glfwGetWindowAttrib(first, GLFW_VISIBLE))
             Thread { commands.setAlwaysOnTop(false) }.apply { start(); join() }
             assertTrue(topmost(first))
-            commands.apply(first, tracker)
+            commands.runPending(first, tracker)
             assertFalse(topmost(first))
             assertEquals(before, tracker.placement())
             assertEquals(2, wakes)
             commands.setAlwaysOnTop(true)
             commands.setAlwaysOnTop(false)
-            commands.apply(first, tracker)
+            commands.runPending(first, tracker)
             assertFalse(topmost(first))
         } finally {
             windows.forEach { glfwFreeCallbacks(it); glfwDestroyWindow(it) }
@@ -56,9 +56,9 @@ class WindowCommandsTest {
             val commands = WindowCommands({}, hooks)
             commands.flash(true)
             assertEquals(emptyList<Pair<Long, Boolean>>(), hooks.flashes)
-            commands.apply(window, PlacementTracker(window, false))
+            commands.runPending(window, PlacementTracker(window, false))
             assertEquals(listOf(window to true), hooks.flashes)
-            commands.apply(window, PlacementTracker(window, false))
+            commands.runPending(window, PlacementTracker(window, false))
             assertEquals(listOf(window to true), hooks.flashes)
         } finally {
             glfwFreeCallbacks(window)
@@ -105,11 +105,11 @@ class WindowCommandsTest {
         try {
             val hooks = FakeWindowHooks()
             val commands = WindowCommands({}, hooks)
-            assertEquals(0x000000, commands.apply(window, PlacementTracker(window, false)))
+            assertEquals(0x000000, commands.runPending(window, PlacementTracker(window, false)))
             hooks.ground = 0xF3F3F3
-            assertEquals(0xF3F3F3, commands.apply(window, PlacementTracker(window, false), pageShown = true))
+            assertEquals(0xF3F3F3, commands.runPending(window, PlacementTracker(window, false), pageShown = true))
             // CarPlay's picture keeps black around it, whatever the title bar shows.
-            assertEquals(0x000000, commands.apply(window, PlacementTracker(window, false), pageShown = false))
+            assertEquals(0x000000, commands.runPending(window, PlacementTracker(window, false), pageShown = false))
         } finally {
             glfwFreeCallbacks(window)
             glfwDestroyWindow(window)

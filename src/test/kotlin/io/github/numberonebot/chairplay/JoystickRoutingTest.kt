@@ -27,13 +27,13 @@ class JoystickRoutingTest {
 
     // The knob states the iPhone gets, through the owners as the touch sender keeps them.
     private fun route(changes: List<Pair<InputBinding, Boolean>>) = routeJoystick(changes, drive, keys) { control, owner ->
-        (control as? Control.Knob)?.let { knob -> owners.apply(owner, knob).forEach { sent += it.input } }
+        (control as? Control.Knob)?.let { knob -> owners.route(owner, knob).forEach { sent += it.input } }
     }
 
     // A gamepad button let go must not let go of an arrow held on the keyboard.
     @Test
     fun `a joystick release keeps a key's knob hold`() {
-        owners.apply("local", Control.Knob(KnobInput(y = -127), false))
+        owners.route("local", Control.Knob(KnobInput(y = -127), false))
         route(listOf(PadButton(GLFW_GAMEPAD_BUTTON_A) to true))
         route(listOf(PadButton(GLFW_GAMEPAD_BUTTON_A) to false))
 

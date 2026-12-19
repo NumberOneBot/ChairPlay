@@ -184,7 +184,7 @@ class GpsCoordinator(
         val (selected, applied, enabled) = synchronized(flows.lock) { Triple(flows.selected, flows.applied, flows.enabled) }
         if (connecting) {
             connecting = false
-            if (selected != applied) return begin(OperationKind.APPLY) { flows.apply(it, applied) }
+            if (selected != applied) return begin(OperationKind.APPLY) { flows.switchMethod(it, applied) }
         }
         // With the switch off nothing sends, so a chosen method goes in force at once, with no reconnect.
         if (!enabled && selected != applied && !flows.carplay.running && !flows.usb.running) {

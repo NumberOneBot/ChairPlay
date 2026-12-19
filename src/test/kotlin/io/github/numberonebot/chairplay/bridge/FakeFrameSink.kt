@@ -67,7 +67,7 @@ internal class FakeFrameSink(
 
 /** A grey YUV420P picture of [luma], chroma neutral. */
 internal fun testFrame(width: Int = 64, height: Int = 64, luma: Int = 16): DecodedFrame {
-    val frame = FramePool().take(width, height)
+    val frame = FramePool().acquire(width, height)
     for (i in 0 until frame.y.capacity()) frame.y.put(i, luma.toByte())
     for (i in 0 until frame.u.capacity()) frame.u.put(i, 128.toByte())
     for (i in 0 until frame.v.capacity()) frame.v.put(i, 128.toByte())

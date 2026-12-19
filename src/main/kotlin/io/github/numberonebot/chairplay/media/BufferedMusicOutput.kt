@@ -78,7 +78,7 @@ internal class BufferedMusicOutput(
                 val from = fromVolume * ducking.gain(now) * fadeGain(fadeStartNs, now, fadeNs)
                 val to = toVolume * ducking.gain(end) * fadeGain(fadeStartNs, end, fadeNs)
                 if (from < 1f || to < 1f) rampSamples(pcm, pcm.size, format.channels, from, to)
-                head?.apply(pcm, pcm.size)
+                head?.process(pcm, pcm.size)
                 if (!started) fadeInStart(pcm, pcm.size, format.channels, format.sampleRate)
                 synchronized(lineLock) {
                     if (!active) return

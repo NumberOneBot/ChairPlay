@@ -222,7 +222,7 @@ internal class UiSettings(
             "devices" to devices(),
             "profiles" to (bindings?.profiles() ?: emptyList()),
             "profile" to config.profile,
-            "held" to config.held,
+            "held" to config.fromGame,
             "settings" to linkedMapOf(
                 "global.enabled" to config.globalEnabled.toString(),
                 "global.joysticks" to config.globalJoysticks.toString(),

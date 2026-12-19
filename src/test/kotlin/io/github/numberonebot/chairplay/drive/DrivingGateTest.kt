@@ -37,15 +37,15 @@ class DrivingGateTest {
         drive(1.0)
         assertTrue(driving.drive.snapshot().car.speed > 0)
 
-        var held = true
-        driving.held = { held }
+        var paused = true
+        driving.inputPaused = { paused }
         drive(5.0)
         val there = driving.drive.snapshot()
         assertEquals(0.0, there.car.speed, 0.0)
         assertEquals(CarInput(), there.input)
         assertTrue(driving.control.keyboard)
 
-        held = false
+        paused = false
         now += 1_000_000_000
         driving.pass()
         assertTrue("one pass after the hold moves no further than a frame",

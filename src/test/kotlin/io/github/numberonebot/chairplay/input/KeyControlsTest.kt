@@ -116,27 +116,27 @@ class KeyControlsTest {
     @Test
     fun `an action holds while any of its keys is down, and each change is told once`() {
         var told = 0
-        val keys = KeyControls(window = true) { config }.apply { holdChanged = { told++ } }
+        val keys = KeyControls(window = true) { config }.apply { pressedChanged = { told++ } }
         keys.key(GLFW_KEY_Q, GLFW_PRESS, 0)
-        assertEquals(emptySet<ControlAction>(), keys.holding)
+        assertEquals(emptySet<ControlAction>(), keys.pressedActions)
         keys.key(GLFW_KEY_ENTER, GLFW_PRESS, 0)
         keys.key(GLFW_KEY_ENTER, GLFW_REPEAT, 0)
         keys.key(GLFW_KEY_SPACE, GLFW_PRESS, 0)
         keys.key(GLFW_KEY_ENTER, GLFW_RELEASE, 0)
-        assertEquals(setOf(ControlAction.SELECT), keys.holding)
+        assertEquals(setOf(ControlAction.SELECT), keys.pressedActions)
         keys.key(GLFW_KEY_SPACE, GLFW_RELEASE, 0)
-        assertEquals(emptySet<ControlAction>(), keys.holding)
+        assertEquals(emptySet<ControlAction>(), keys.pressedActions)
         assertEquals(2, told)
     }
 
     @Test
     fun `a joystick input holds its action until let go, one that does not act holds nothing`() {
-        assertEquals(emptySet<ControlAction>(), unfocused(false).apply { input(a, true) }.holding)
+        assertEquals(emptySet<ControlAction>(), unfocused(false).apply { input(a, true) }.pressedActions)
         val keys = KeyControls(config)
         keys.input(a, true)
-        assertEquals(setOf(ControlAction.SELECT), keys.holding)
+        assertEquals(setOf(ControlAction.SELECT), keys.pressedActions)
         keys.input(a, false)
-        assertEquals(emptySet<ControlAction>(), keys.holding)
+        assertEquals(emptySet<ControlAction>(), keys.pressedActions)
     }
 
     // A key turns Binaural 3D on and off in a game.
