@@ -12,6 +12,7 @@ import io.github.numberonebot.chairplay.config.altscreenTitle
 import io.github.numberonebot.chairplay.config.fittedTo
 import io.github.numberonebot.chairplay.config.titleBarLook
 import io.github.numberonebot.chairplay.media.VideoWindow
+import io.github.numberonebot.chairplay.ui.ChairPlayUi
 import java.nio.file.Path
 
 /*
@@ -93,6 +94,31 @@ internal class AppWindows(dir: Path, config: DesktopConfig, mainTitle: String) {
         }
         tray = AppTray(main, listOf(altscreen, controls)).also { it.enabled(config.windowBehavior.tray) }
         main.commands.titleBar(titleBarLook(look))
+    }
+
+    /**
+     * Puts the settings [ui]'s pages in the windows and tells it when one resizes, shows, or hides.
+     *
+     * Only the window loop calls these handlers, so their order before it starts does not matter.
+     */
+    fun showUi(ui: ChairPlayUi, altView: AltscreenView) {
+        // The CarPlay page offers Actual size while the window's size differs from the picture's.
+        main.onResize = { ui.windowsChanged() }
+        altscreen.onResize = { ui.windowsChanged() }
+        altscreen.onVisibility = {
+            ui.windowsChanged()
+            altView.visibilityChanged()
+        }
+        // taskkill without /F may ask any window to close; closing the AltScreen or controls window that way ends the app.
+        // Their own close buttons only hide them.
+        altscreen.onOutsideClose = { main.close() }
+        controls.onOutsideClose = { main.close() }
+        controls.onVisibility = { shown ->
+            runCatching { controlsShown.save(shown) }.onFailure { log("controls window state not saved: $it") }
+            ui.windowsChanged()
+        }
+        main.child = ui.view
+        controls.child = ui.controlsView
     }
 
     fun saved(changes: Map<String, String>) {
