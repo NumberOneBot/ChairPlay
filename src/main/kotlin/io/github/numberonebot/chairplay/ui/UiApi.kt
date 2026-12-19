@@ -103,7 +103,6 @@ interface UiControls {
      */
     fun key(name: String, phase: String, everything: Boolean): Boolean = false
     fun keyboardFocus(client: String, focused: Boolean) {}
-    fun trayHost(client: String, held: Boolean) {}
 
     /** Shows [content] ("hud", "map", "map-card", "card") on the AltScreen; false when it cannot be shown. */
     fun altscreenContent(content: String): Boolean

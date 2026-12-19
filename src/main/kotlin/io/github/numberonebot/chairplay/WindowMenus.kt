@@ -14,8 +14,10 @@ import io.github.numberonebot.chairplay.ui.UiWindow
 internal fun windowMenus(ui: ChairPlayUi, controls: AppControls, windows: AppWindows, uiWindows: Map<String, UiWindow>) {
     // The key toggles, as F does full screen; a menu's item, chosen by sight, only opens them.
     controls.settings = ui::toggleSettings
-    // Their keys show a window or hide it (owner, 2026-12-12), the AltScreen's only while there is one.
+    // Their keys show a window or hide it (owner, 2026-12-12), the AltScreen's only while there is one: one minimized
+    // or waiting in the tray counts as hidden (asUiWindow), and the toolbar's triggers follow its minimizing.
     fun toggle(name: String) = uiWindows.getValue(name).let { if (it.available) it.setShown(!it.visible) }
+    windows.tray.minimizedChanged = ui::windowsChanged
     controls.controlsWindow = { toggle("controls") }
     controls.altscreenWindow = { toggle("altscreen") }
     // The windows in the toolbar's order, AltScreen before Controls (owner, 2026-12-02); each with its key now.

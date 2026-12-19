@@ -1,5 +1,7 @@
 package io.github.numberonebot.chairplay.media
 
+import io.github.numberonebot.chairplay.input.ClientLease
+
 /**
  * Which of the app's windows, [main] and [others] (the AltScreen, the controls), wait in the system tray while [enabled]
  * (window.tray): each minimized goes there alone (owner, 2026-12-19). A click on the icon brings back all that wait
@@ -19,7 +21,7 @@ internal class TrayWindows<W>(
     var enabled = false
         set(value) = synchronized(this) {
             field = value
-            if (!value) bringBack()
+            if (!value) restore()
         }
 
     /** [window] was minimized: by its button, [main] as it started, or by [move] hiding it, heard once more. */
@@ -39,17 +41,25 @@ internal class TrayWindows<W>(
     @Synchronized
     fun clicked() {
         if (!enabled) return
-        if (waiting.isEmpty()) (listOf(main) + others.filter(shown)).forEach(::minimized) else bringBack()
+        if (waiting.isEmpty()) (listOf(main) + others.filter(shown)).forEach(::minimized) else restore()
     }
 
-    /** Brings back all that waits in the tray, before the tray menu's item shows a window; none waiting moves nothing. */
+    /**
+     * Brings back all that waits in the tray, before the tray menu's item shows a window; none waiting moves nothing.
+     * The main window last: the window brought back last takes the focus.
+     */
     @Synchronized
-    fun restore() = bringBack()
-
-    // The main window last: the window brought back last takes the focus.
-    private fun bringBack() {
+    fun restore() {
         val back = waiting.sortedBy { it == main }
         waiting.clear()
         back.forEach { move(it, false) }
+    }
+
+    companion object {
+        /**
+         * The apps keeping the tray for ChairPlay (ChairPlay Bridge, its setting; owner, 2026-12-19): each renews its
+         * lease through the local API (POST tray-host) within 2 s, so one that quits or fails gives the icon back.
+         */
+        val HOSTS = ClientLease()
     }
 }

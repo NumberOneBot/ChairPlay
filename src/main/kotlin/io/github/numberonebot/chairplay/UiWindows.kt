@@ -4,9 +4,12 @@ import io.github.numberonebot.chairplay.media.VideoWindow
 import io.github.numberonebot.chairplay.ui.UiMainWindow
 import io.github.numberonebot.chairplay.ui.UiWindow
 
-/** A window as the settings screen's triggers see it; there for them while [available] says so. */
+/**
+ * A window as the settings screen's triggers and its key see it; there for them while [available] says so. One
+ * minimized, on the taskbar or waiting in the tray, is not on screen: they show it rather than hide it.
+ */
 internal fun VideoWindow.asUiWindow(available: () -> Boolean = { true }) = object : UiWindow {
-    override val visible get() = this@asUiWindow.visible
+    override val visible get() = this@asUiWindow.visible && !commands.minimized
     override val available get() = available()
     override fun setShown(shown: Boolean) = this@asUiWindow.setShown(shown)
 }

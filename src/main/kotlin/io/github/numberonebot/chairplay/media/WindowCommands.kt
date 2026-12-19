@@ -4,8 +4,9 @@ import io.github.numberonebot.chairplay.platform.MenuItem
 import io.github.numberonebot.chairplay.platform.TitleBarLook
 import io.github.numberonebot.chairplay.platform.WindowHooks
 import org.lwjgl.glfw.GLFW.*
-import java.util.Timer
-import java.util.TimerTask
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 
 /**
@@ -23,7 +24,7 @@ class WindowCommands internal constructor(
     private val fullscreen = WindowFullscreen()
     private val topmost = AtomicReference<Boolean?>()
     private val flashing = AtomicReference<Boolean?>()
-    private val tray = AtomicReference<Boolean?>()
+    private val tray = AtomicBoolean()
     private val trayHide = TrayHide()
 
     /** The title bar's look over the settings page; over CarPlay it is dark while [darkOverCarPlay] (owner, 2026-12-02). */
@@ -37,6 +38,18 @@ class WindowCommands internal constructor(
     @Volatile
     var onMinimized: (Boolean) -> Unit = {}
 
+    /** Whether the window is minimized: on the taskbar, or waiting in the system tray (hidden there minimized). */
+    @Volatile
+    var minimized = false
+        private set
+
+    /** The window's minimize callback, on the GL thread: a window back from minimized hides no more for the tray. */
+    internal fun minimizedChanged(minimized: Boolean) {
+        this.minimized = minimized
+        if (!minimized) trayHide.cancel()
+        onMinimized(minimized)
+    }
+
     fun setAlwaysOnTop(enabled: Boolean) { topmost.set(enabled); wake() }
     internal fun toggleFullscreen() { fullscreen.toggle(); wake() }
 
@@ -46,8 +59,8 @@ class WindowCommands internal constructor(
      */
     fun flash(on: Boolean) { flashing.set(on); wake() }
 
-    /** Hides the window, minimized and off the taskbar, for the system tray ([on]), or brings it back. */
-    fun tray(on: Boolean) { tray.set(on); wake() }
+    /** Hides the window, minimized and off the taskbar, for the system tray; VideoWindow.setShown brings it back. */
+    fun toTray() { tray.set(true); wake() }
 
     /** The title bar's [look] while the settings page shows ([showTitleBar]). */
     fun titleBar(look: TitleBarLook) { pageLook = look; wake() }
@@ -64,7 +77,7 @@ class WindowCommands internal constructor(
      * its title bar at once, as the web view takes a while to come.
      */
     internal fun open(window: Long, pageShown: Boolean = false) {
-        glfwSetWindowIconifyCallback(window) { _, minimized -> onMinimized(minimized) }
+        glfwSetWindowIconifyCallback(window) { _, minimized -> minimizedChanged(minimized) }
         applyTopmost(window)
         showTitleBar(window, pageShown)
         if (menu.isNotEmpty()) runCatching { hooks.menu(window, menu) }
@@ -80,7 +93,7 @@ class WindowCommands internal constructor(
         fullscreen.apply(window, tracker, uiShown)
         applyTopmost(window)
         flashing.getAndSet(null)?.let { on -> runCatching { hooks.flash(window, on) } }
-        tray.getAndSet(null)?.let { on -> applyTray(window, on) }
+        if (tray.getAndSet(false)) toTray(window)
         if (trayHide.due(glfwGetWindowAttrib(window, GLFW_ICONIFIED) == GLFW_TRUE)) glfwHideWindow(window)
         return ground(window, pageShown)
     }
@@ -109,22 +122,15 @@ class WindowCommands internal constructor(
         }
     }
 
-    private fun applyTray(window: Long, on: Boolean) {
-        if (on) {
-            // Minimized first, then hidden as the minimize has played: a pass comes then (TrayHide)
-            if (glfwGetWindowAttrib(window, GLFW_ICONIFIED) == GLFW_FALSE) glfwIconifyWindow(window)
-            trayHide.arm()
-            TIMER.schedule(object : TimerTask() { override fun run() = wake() }, TrayHide.MS)
-        } else {
-            trayHide.cancel()
-            glfwShowWindow(window)
-            glfwRestoreWindow(window)
-            glfwFocusWindow(window)
-        }
+    // Minimized first, then hidden as the minimize has played: a pass comes then (TrayHide)
+    private fun toTray(window: Long) {
+        if (glfwGetWindowAttrib(window, GLFW_ICONIFIED) == GLFW_FALSE) glfwIconifyWindow(window)
+        trayHide.arm()
+        TIMER.schedule(wake, TrayHide.MS, TimeUnit.MILLISECONDS)
     }
 
     private companion object {
         /** Wakes a window's loop as its tray hide comes due; one daemon thread for all the windows. */
-        val TIMER = Timer("tray hide", true)
+        val TIMER = Executors.newSingleThreadScheduledExecutor { Thread(it, "tray hide").apply { isDaemon = true } }
     }
 }

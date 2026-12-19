@@ -10,6 +10,13 @@ internal fun postRoute(api: UiApi, route: String, body: Map<*, *>): Pair<Int, Ma
     fun json(status: Int, reply: Map<String, Any?>) {
         answer = status to reply
     }
+    // A client's lease (ClientLease): its name, 1 to 80 characters, and whether it holds it ([held]'s field).
+    fun lease(held: String, error: String, renew: (String, Boolean) -> Unit) {
+        val client = body["client"] as? String
+        val holds = body[held] as? Boolean
+        if (client == null || client.length !in 1..80 || holds == null) json(400, mapOf("error" to error))
+        else { renew(client, holds); json(200, mapOf("ok" to true)) }
+    }
     when (route) {
         "settings", "controls" -> {
             val changes = body["changes"] as? Map<*, *>
@@ -61,18 +68,8 @@ internal fun postRoute(api: UiApi, route: String, body: Map<*, *>): Pair<Int, Ma
                 else -> json(404, mapOf("error" to "no button $action"))
             }
         }
-        "keyboard-focus" -> {
-            val client = body["client"] as? String
-            val focused = body["focused"] as? Boolean
-            if (client == null || client.length !in 1..80 || focused == null) json(400, mapOf("error" to "invalid focus lease"))
-            else { api.keyboardFocus(client, focused); json(200, mapOf("ok" to true)) }
-        }
-        "tray-host" -> {
-            val client = body["client"] as? String
-            val held = body["held"] as? Boolean
-            if (client == null || client.length !in 1..80 || held == null) json(400, mapOf("error" to "invalid tray lease"))
-            else { api.trayHost(client, held); json(200, mapOf("ok" to true)) }
-        }
+        "keyboard-focus" -> lease("focused", "invalid focus lease", api::keyboardFocus)
+        "tray-host" -> lease("held", "invalid tray lease", api::trayHost)
         "key" -> {
             val name = body["name"] as? String
             val phase = body["phase"] as? String

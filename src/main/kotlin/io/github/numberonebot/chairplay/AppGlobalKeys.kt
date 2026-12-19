@@ -14,7 +14,7 @@ internal class AppGlobalKeys(
     private val factory: (GlobalKeyboardCallbacks) -> GlobalKeyboardSource = Platforms.current::globalKeyboard,
 ) : AutoCloseable {
     private val router = GlobalKeyRouter()
-    private val leases = KeyboardFocusLease()
+    private val leases = ClientLease()
     val keys = KeyControls(source = config)
     private val held = HashMap<Int, Boolean>()
     private var applied: ControlsConfig? = null

@@ -68,7 +68,7 @@ class GlobalKeyRouterTest {
 
     @Test fun `browser focus lease expires and cannot grow without bound`() {
         var time = 0L
-        val lease = KeyboardFocusLease { time }
+        val lease = ClientLease { time }
         lease.update("page", true)
         assertTrue(lease.active())
         time = 2_100_000_000L

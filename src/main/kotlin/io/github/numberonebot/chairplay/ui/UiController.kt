@@ -6,6 +6,7 @@ import io.github.numberonebot.chairplay.config.SetupStore
 import io.github.numberonebot.chairplay.config.WindowSize
 import io.github.numberonebot.chairplay.input.ControlsConfig
 import io.github.numberonebot.chairplay.input.ControlsFile
+import io.github.numberonebot.chairplay.media.TrayWindows
 import io.github.numberonebot.chairplay.platform.Platforms
 import io.github.numberonebot.chairplay.update.newerRelease
 import java.time.format.DateTimeFormatter
@@ -102,7 +103,7 @@ class UiController(
         }
     }
 
-    /** Tells the page that a window was shown or hidden, by its trigger or by its own close button, or resized. */
+    /** Tells the page that a window was shown or hidden (by its trigger, its own close button, or minimizing), or resized. */
     fun windowsChanged() = changed()
 
     /** The picture is the one the window shows now: a changed display.width comes with the next connection. */
@@ -186,7 +187,7 @@ class UiController(
 
     override fun control(action: String, down: Boolean): Boolean = controls?.control(action, down) ?: false
     override fun keyboardFocus(client: String, focused: Boolean) { controls?.keyboardFocus(client, focused) }
-    override fun trayHost(client: String, held: Boolean) { controls?.trayHost(client, held) }
+    override fun trayHost(client: String, held: Boolean) { TrayWindows.HOSTS.update(client, held) }
     override fun key(name: String, phase: String, everything: Boolean): Boolean =
         controls?.key(name, phase, everything) ?: false
 

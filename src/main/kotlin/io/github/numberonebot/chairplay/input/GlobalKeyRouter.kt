@@ -44,14 +44,17 @@ class GlobalKeyRouter {
     @Synchronized fun drain(): List<GlobalKeyEvent> = queue.toList().also { queue.clear() }
 }
 
-/** Browser pages renew only while focused; a crashed/closed page cannot disable keys permanently. */
-class KeyboardFocusLease(private val nanoTime: () -> Long = System::nanoTime) {
+/**
+ * Short leases that clients renew through the local API while they hold something: a focused page the keyboard, an app
+ * the tray. Each runs out 2 s after its last renewal, so a client that crashes or quits holds nothing for long.
+ */
+class ClientLease(private val nanoTime: () -> Long = System::nanoTime) {
     private val clients = LinkedHashMap<String, Long>()
 
-    /** Whether [client] has just taken the focus: it held no lease, or its lease had run out. */
-    @Synchronized fun update(client: String, focused: Boolean): Boolean {
+    /** Renews [client]'s lease ([held]) or ends it; whether it has just taken one: it held none, or its own had run out. */
+    @Synchronized fun update(client: String, held: Boolean): Boolean {
         active()
-        if (!focused) { clients.remove(client); return false }
+        if (!held) { clients.remove(client); return false }
         val taken = client !in clients
         if (taken && clients.size >= 32) clients.remove(clients.keys.first())
         clients[client] = nanoTime() + 2_000_000_000L
