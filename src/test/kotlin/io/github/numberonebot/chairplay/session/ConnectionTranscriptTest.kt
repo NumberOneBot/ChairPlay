@@ -31,9 +31,9 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
 
 /**
- * What the app makes of a connection, step by step: each bring-up status, each session that goes active or ends, the
- * car button, and the theme, as the start screen's state and the night mode the session is to send the iPhone. Pinned
- * before the connection ran through phone-neutral types, to stay the same after.
+ * What the app makes of a connection, step by step, as the start screen's state and the night mode to send the iPhone.
+ * The steps are each bring-up status, each session that goes active or ends, the car button, and the theme.
+ * Pinned so a refactor of the connection changes none of it.
  */
 class ConnectionTranscriptTest : WirelessBootstrapFixture() {
     private val events = CopyOnWriteArrayList<String>()

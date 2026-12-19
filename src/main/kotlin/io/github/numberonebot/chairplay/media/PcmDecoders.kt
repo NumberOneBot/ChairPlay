@@ -15,9 +15,9 @@ import java.io.Closeable
 private const val RTP_HEADER_LEN = 12
 
 /**
- * The RTP payload of [rtp]: past the fixed header and any CSRC entries. [AudioStream][com.shilapi.xcertplay.airplay.AudioStream]
- * hands over the 12-byte header followed by the already decrypted payload (the AEAD tag and nonce are
- * gone), so for CarPlay streams, which carry no CSRC, this is simply byte 12 onwards.
+ * The RTP payload of [rtp]: past the fixed header and any CSRC entries.
+ * [AudioStream][com.shilapi.xcertplay.airplay.AudioStream] hands over the 12-byte header and the decrypted payload,
+ * without the AEAD tag and nonce. CarPlay streams carry no CSRC, so this is simply byte 12 onwards.
  */
 fun rtpPayload(rtp: ByteArray): ByteArray {
     val start = RTP_HEADER_LEN + 4 * (rtp[0].toInt() and 0x0f)

@@ -13,14 +13,17 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
- * The music's head stage, the last step before the sound device: stereo 16-bit PCM changed in place by where the
- * player's head is in the cab (owner, 2026-12-09). With no head, or a mono stream, the sound is left as it came, bit for
- * bit. Otherwise each speaker reaches each ear by [HeadGeometry]'s paths, at rest too (owner, 2026-12-13: the scene is
- * always the speakers in the box): delayed and scaled by its way's change from the head's default place, and filtered by
- * the ear's HRTF for its direction over the diffuse field, the HRTF's mean over all directions, as a minimum-phase filter
- * ([MinimumPhase]) (owner, 2026-12-13: chosen by ear over the change from the ear's own speaker at rest with a rest
- * equalizer); the cab's equalizer joins that filter for a way out by a window. Dry: no room sound (owner, 2026-12-09).
- * A new pose crossfades from the old one over the block, so a turn never clicks; the stage adds no latency of its own.
+ * The music's head stage: stereo 16-bit PCM changed in place by where the player's head is in the cab.
+ *
+ * It is the last step before the sound device. With no head, or a mono stream, the sound is left bit for bit.
+ * Otherwise each speaker reaches each ear by [HeadGeometry]'s paths, at rest too. Each way is:
+ *  - delayed and scaled by its change from the head's default place;
+ *  - filtered by the ear's HRTF for its direction over the diffuse field (the HRTF's mean over all directions),
+ *    as a minimum-phase filter ([MinimumPhase]);
+ *  - for a way out by a window, also filtered by the cab's equalizer, joined into that filter.
+ * By ear, the diffuse field beats equalizing to the ear's own speaker at rest.
+ * Dry: no room sound. A new pose crossfades from the old one over the block, so a turn never clicks.
+ * The stage adds no latency of its own.
  */
 internal class HeadRenderer(private val sampleRate: Int, private val table: HrtfTable = HrtfTable.KEMAR) {
     private class Tap(val channel: Int, val gain: Float, val delay: Double)
@@ -37,9 +40,8 @@ internal class HeadRenderer(private val sampleRate: Int, private val table: Hrtf
     private var designed: Design? = null
 
     /**
-     * The ways a head hears the speakers: their filters are made again only once a way turns over [DEGREES], or the head
-     * moves over [METERS] (owner, 2026-12-13: a game's head never stays still, and each new design costs as much as the
-     * block's sound).
+     * The ways a head hears the speakers, redesigned only once a way turns over [DEGREES] or the head moves over [METERS].
+     * A game's head never stays still, and each new design costs as much as rendering the block.
      */
     private class Design(val scene: HeadScene, val paths: List<SoundPath>) {
         fun near(o: Design): Boolean {
@@ -132,8 +134,8 @@ internal class HeadRenderer(private val sampleRate: Int, private val table: Hrtf
 
     /**
      * The routes for [design]'s head: each path's taps (its delays from the shortest way, when shorter than at rest) and
-     * filters. Each ear's filter is its HRTF over the diffuse field; both ears hear every path, the far one behind the
-     * near one by the head's interaural delay (owner, 2026-12-13: turned away, the far ear heard nothing).
+     * filters. Each ear's filter is its HRTF over the diffuse field. Both ears hear every path, the far one behind the
+     * near one by the head's interaural delay, so a head turned away still hears with its far ear.
      */
     private fun routes(design: Design): List<Route> {
         val paths = design.paths
@@ -197,8 +199,9 @@ internal class HeadRenderer(private val sampleRate: Int, private val table: Hrtf
         }
 
         /**
-         * Gets Binaural 3D ready off the audio thread as it turns on, so no stream waits: the music's usual rates' fields,
-         * and a few idle filter designs so the JVM has compiled that code before the first real one (about 20 ms cold).
+         * Gets Binaural 3D ready off the audio thread as it turns on, so no stream waits.
+         * It makes the fields for the music's usual rates and runs a few idle filter designs. The JVM then has that
+         * code compiled before the first real design, which costs about 20 ms cold.
          */
         fun warm(): Thread = Thread({
             MUSIC_RATES.forEach { diffuseField(HrtfTable.KEMAR, it) }
@@ -224,7 +227,7 @@ internal class HeadRenderer(private val sampleRate: Int, private val table: Hrtf
         /** How far a filter may cut or boost, dB: a measured notch's depth, and a near ear's gain. */
         private const val LEAST_DB = -40.0
         private const val MOST_DB = 15.0
-        /** Lifted from the diffuse field, dB: the music at rest about as loud as sent (owner's A/B, 2026-12-13). */
+        /** Lifted from the diffuse field, dB, so the music at rest is about as loud as sent (set by A/B listening). */
         private const val DIFFUSE_TRIM_DB = 4.0
         /** Woodworth's head radius, m. */
         private const val HEAD_RADIUS = 0.0875

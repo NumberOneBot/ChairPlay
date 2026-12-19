@@ -33,7 +33,10 @@ class AltscreenAreaMoveTest {
 
         assertEquals("updateViewArea", command["type"])
         assertEquals(
-            mapOf("uuid" to AirPlayInfoPlist.ALT_UUID, "viewAreaIndex" to 1, "animationDurationMillis" to 300, "adjacentViewAreas" to listOf(0, 2, 3, 4, 5)),
+            mapOf(
+                "uuid" to AirPlayInfoPlist.ALT_UUID, "viewAreaIndex" to 1, "animationDurationMillis" to 300,
+                "adjacentViewAreas" to listOf(0, 2, 3, 4, 5),
+            ),
             command["params"],
         )
     }

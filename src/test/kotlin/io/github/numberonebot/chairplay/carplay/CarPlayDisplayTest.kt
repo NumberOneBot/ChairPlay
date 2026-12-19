@@ -32,7 +32,9 @@ class CarPlayDisplayTest {
     // features: 0x02 a knob, 0x04 a touchscreen that only taps, 0x08 one that swipes; primary input 1 touch, 3 knob.
     @Test
     fun `touch declares the knob always, and the touch the screen can do`() {
-        val declared = TouchMode.entries.associateWith { screen.copy(touch = it).toAirPlay().let { main -> main.features to main.primaryInputDevice } }
+        val declared = TouchMode.entries.associateWith {
+            screen.copy(touch = it).toAirPlay().let { main -> main.features to main.primaryInputDevice }
+        }
 
         assertEquals(mapOf(TouchMode.SWIPE to (0x0A to 1), TouchMode.TAP to (0x06 to 1), TouchMode.NONE to (0x02 to 3)), declared)
     }
@@ -101,7 +103,10 @@ class CarPlayDisplayTest {
             AltscreenContent.MAP_CARD to "maps:/car/instrumentcluster",
             AltscreenContent.CARD to "maps:/car/instrumentcluster/instructioncard",
         ), urls)
-        assertEquals("maps:/car/instrumentcluster?showETA=yes&maneuverLayout=rightAligned", altscreenUrl(AltscreenContent.MAP_CARD, AltscreenCards.RIGHT))
+        assertEquals(
+            "maps:/car/instrumentcluster?showETA=yes&maneuverLayout=rightAligned",
+            altscreenUrl(AltscreenContent.MAP_CARD, AltscreenCards.RIGHT),
+        )
         assertEquals("maps:/car/instrumentcluster/map?showETA=yes&maneuverLayout=topAligned", altscreenUrl(AltscreenContent.MAP, AltscreenCards.TOP))
     }
 }

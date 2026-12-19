@@ -25,8 +25,10 @@ import java.util.concurrent.ConcurrentHashMap
 import javax.sound.sampled.Mixer
 
 /**
- * What CarPlay's media engine hands the car: its two screen streams go to [screens] (stream type 110 the main screen, 111
- * the AltScreen, the car's instrument cluster), each configuration made Annex B parameter sets first.
+ * What CarPlay's media engine hands the car.
+ *
+ * Its two screen streams go to [screens]: stream type 110 is the main screen, 111 the AltScreen (the car's instrument
+ * cluster). Each configuration is made Annex B parameter sets first.
  *
  * Audio goes to [audio], which decodes and plays each stream on its own thread. A microphone stream
  * gets one [MicrophoneSender] capturing [microphone] until the iPhone stops it. With [echoCancellation], a call's
@@ -172,7 +174,8 @@ private val START_CODE = byteArrayOf(0, 0, 0, 1)
 
 /**
  * A CarPlay screen configuration ([codecData]: an AVCDecoderConfigurationRecord, avcC, or an HEVC one, hvcC) as the
- * Annex B parameter sets a decoder takes: H.264's first SPS and PPS, HEVC's VPS, SPS and PPS. Empty when it holds none.
+ * Annex B parameter sets a decoder takes. Those are H.264's first SPS and PPS, HEVC's VPS, SPS and PPS. Empty when it
+ * holds none.
  */
 internal fun annexBParameterSets(codecData: ByteArray, codec: VideoCodec): ByteArray = when (codec) {
     VideoCodec.H264 -> {

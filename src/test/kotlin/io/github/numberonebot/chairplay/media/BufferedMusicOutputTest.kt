@@ -72,7 +72,7 @@ class BufferedMusicOutputTest : AudioRendererFixture() {
     }
 
     // As DiPlay's AndroidMediaSink.applyFadeIn: an output's first 10 ms rise from silence, so a start mid-wave
-    // (play, a seek, a new track) does not click; no longer start muting than that.
+    // (play, a seek, a new track) does not click; nothing is muted for longer than that.
     @Test fun `buffered starts on the upstream anchor and rises over its first 10 ms`() {
         val clock = AtomicLong(1)
         val line = RecordingLine()
@@ -92,7 +92,7 @@ class BufferedMusicOutputTest : AudioRendererFixture() {
         assertTrue(line.closed)
     }
 
-    // As WASAPI's output does: a pause, a seek or a new track no longer cuts the queued music mid-wave.
+    // As WASAPI's output does: a pause, a seek or a new track never cuts the queued music mid-wave.
     @Test fun `stopping plays the next 20 ms the line has not played, falling to silence`() {
         val clock = AtomicLong(1)
         val line = RecordingLine()

@@ -6,9 +6,11 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
 /**
- * The GL side of one VideoWindow, made in its context once that is current, and used only with it current: the
- * picture's three plane textures and the program that turns them from BT.709 YUV to RGB, the black that dims it in
- * the fades, and the safe-area frame's dots. Every program draws a strip of four vertices generated from gl_VertexID.
+ * The GL side of one VideoWindow, made and used only with its context current.
+ *
+ * It holds the picture's three plane textures and the program that turns them from BT.709 YUV to RGB. It also draws
+ * the black that dims the picture in the fades, and the safe-area frame's dots. Every program draws a strip of four
+ * vertices generated from gl_VertexID.
  */
 internal class PictureGl(initialGround: Int = 0x000000) {
     private val program: Int
@@ -16,7 +18,6 @@ internal class PictureGl(initialGround: Int = 0x000000) {
     // Black over the window at the fades' depth: one layer dims the picture and the HUD alike.
     private val dimProgram = buildProgram(DIM_FRAGMENT)
     private val dimUniform = glGetUniformLocation(dimProgram, "alpha")
-    // The safe-area frame's dots.
     private val frameProgram = buildProgram(FRAME_FRAGMENT)
     private val frameUniform = glGetUniformLocation(frameProgram, "rect")
     private val vao: Int

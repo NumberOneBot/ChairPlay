@@ -34,7 +34,7 @@ internal class SpatialWorker(
     private val targets: Map<Int, Float>,
     private val clock: () -> Long = System::nanoTime,
     private val startDelayNs: Long = 400_000_000L,
-    /** The player's head a game sends; stereo output passes a head stage last (owner, 2026-12-13). */
+    /** The player's head a game sends; stereo output passes a head stage last. */
     private val head: () -> HeadScene? = { null },
 ) : Closeable {
     private val stage = HeadStage(48_000, 2, head)

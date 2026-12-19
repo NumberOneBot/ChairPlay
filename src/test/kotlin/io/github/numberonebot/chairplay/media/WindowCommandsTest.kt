@@ -68,7 +68,7 @@ class WindowCommandsTest {
     }
 
     // The title bar takes the page's look only while the settings page shows; over CarPlay it stays dark, and a look
-    // saved while the page shows applies at once (owner, 2026-12-02).
+    // saved while the page shows applies at once.
     @Test fun `the title bar takes the page's look only while the page shows`() {
         val hooks = FakeWindowHooks()
         val commands = WindowCommands({}, hooks)
@@ -87,7 +87,7 @@ class WindowCommandsTest {
         )
     }
 
-    // With the flag off the title bar keeps the theme's look over CarPlay too, as before 2026-12-02.
+    // With the flag off the title bar keeps the theme's look over CarPlay too.
     @Test fun `with dark over CarPlay off the title bar keeps the page's look`() {
         val hooks = FakeWindowHooks()
         val commands = WindowCommands({}, hooks, darkOverCarPlay = false)
@@ -117,8 +117,8 @@ class WindowCommandsTest {
         }
     }
 
-    // A window that opens under the page has the page's title bar and ground from its first frame, before any pass:
-    // the web view takes a while to come, and the window started black under a light theme (owner, 2026-12-02).
+    // A window that opens under the page has the page's title bar and ground from its first frame, before any pass.
+    // The web view takes a while to come, and the window would otherwise start black under a light theme.
     @Test fun `a window opening under the page has the page's look at once`() {
         assertTrue(glfwInit())
         val window = hiddenWindow()

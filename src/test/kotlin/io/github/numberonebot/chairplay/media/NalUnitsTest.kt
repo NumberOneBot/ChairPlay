@@ -8,7 +8,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** NalUnits.isRandomAccess decides, as DiPlay's MediaCodecSupport did, whether a decoder waiting may start at a frame. */
+/** NalUnits.isRandomAccess decides, as DiPlay's MediaCodecSupport does, whether a decoder waiting may start at a frame. */
 class NalUnitsTest {
     private fun resource(path: String) = javaClass.getResourceAsStream(path)!!.use { it.readBytes() }
 

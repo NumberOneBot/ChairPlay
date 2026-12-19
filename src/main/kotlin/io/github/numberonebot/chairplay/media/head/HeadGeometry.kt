@@ -26,21 +26,22 @@ internal data class SoundPath(val feeds: List<Feed>, val direction: Direction, v
 }
 
 /**
- * Where the music comes from for a head at [HeadPose], all in the cab's axes from the head's default place, its rest
- * looking ahead (owner, 2026-12-14: the scene is always the speakers in the box; no seat is learned). With the cab's
- * box, two speakers in its doors, on its sides, [DOOR_DROP] below the default place and [DOOR_AHEAD] before it, as a
- * truck's are; without one, two speakers standing symmetric round it ([SPEAKER_DEGREES] each side of ahead,
- * [SPEAKER_METERS] away, at ear height). Past any face
- * of the box the head is in the street (owner, 2026-12-13): the music reaches it from the nearest point of the box
- * with the cab's own equalizer, as the game hears its street from inside, mirrored (owner, 2026-12-09). The game
- * switches its sound within about 5 cm; so does this, over [CROSSFADE_METERS] centred on the face.
+ * Where the music comes from for a head at [HeadPose], in the cab's axes from the head's default place.
+ *
+ * At rest the head looks ahead. The scene is always the speakers in the box; no seat is learned.
+ *  - With the cab's box: two door speakers on its sides, [DOOR_DROP] below the default place and [DOOR_AHEAD] before it.
+ *  - Without one: two speakers symmetric round it, [SPEAKER_DEGREES] each side of ahead, [SPEAKER_METERS] away, at
+ *    ear height.
+ * Past any face of the box the head is in the street. The music then reaches it from the nearest point of the box,
+ * through the cab's own equalizer, as the game hears its street from inside, mirrored.
+ * The game switches its sound within about 5 cm; so does this, over [CROSSFADE_METERS] centred on the face.
  */
 internal object HeadGeometry {
     const val SPEAKER_DEGREES = 30.0
     const val SPEAKER_METERS = 1.0
     /**
-     * Owner 2026-12-14: 35 cm under the head, not 55, so the near door sits inside KEMAR's -40° and up and down are
-     * heard; 25 cm put the stage on the A-pillars (two-way doors: desktop-docs/2026-12-14-two-way-door-speakers.md).
+     * 35 cm under the head, so the near door stays inside KEMAR's -40° and up and down are heard.
+     * At 25 cm the stage moves up to the A-pillars.
      */
     const val DOOR_DROP = -0.35
     const val DOOR_AHEAD = -0.35
@@ -48,8 +49,8 @@ internal object HeadGeometry {
     /** The least way from the head to the box, so its direction never turns over at the face. */
     private const val NEAREST_OPENING = 0.02
     /**
-     * How far from the cab the street's level falls as 1/distance; past it 3 dB a doubling, not 6 (owner, 2026-12-13:
-     * the game's cameras following the truck from afar, behind, above, and cinematic, were too quiet; near ones fine).
+     * How far from the cab the street's level falls as 1/distance; past it, 3 dB a doubling instead of 6.
+     * At 6 dB the game's far cameras (behind, above, and cinematic) are too quiet.
      */
     private const val FAR_METERS = 3.0
 

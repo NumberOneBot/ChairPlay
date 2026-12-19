@@ -19,13 +19,15 @@ import javax.sound.sampled.TargetDataLine
 import javax.sound.sampled.AudioFormat as JavaAudioFormat
 
 /**
- * Seals each captured frame the way MicrophoneUplink does on Android (big-endian PCM body, or the Opus
- * packets [encode] makes of it, one [MicrophoneCounters] per stream) and hands the packet to [send]. [capture] blocks until a whole
- * frame of `config.frameBytes` little-endian PCM is ready and returns null when capture has ended;
- * both are injected so tests never touch a sound device or a socket. [release] frees the line and
- * socket; it must be idempotent and unblock a pending [capture], and runs when the loop ends or on close.
- * With a [canceller] and an [echoReference], each frame first has the call's far end taken out of it, as
- * MicrophoneUplink does; a canceller that fails is closed and the call goes on without it.
+ * Sends captured microphone frames to the iPhone, sealed the way Android's MicrophoneUplink does.
+ *
+ * Each frame becomes a big-endian PCM body, or the Opus packets [encode] makes of it, with one [MicrophoneCounters]
+ * per stream; [send] takes each packet. [capture] blocks until a whole frame of `config.frameBytes` little-endian PCM
+ * is ready and returns null when capture has ended. Both are injected so tests never touch a sound device or a socket.
+ *
+ * [release] frees the line and socket. It must be idempotent and unblock a pending [capture]; it runs when the loop
+ * ends or on close. With a [canceller] and an [echoReference], each frame first has the call's far end taken out of
+ * it, as MicrophoneUplink does. A canceller that fails is closed and the call goes on without it.
  */
 class MicrophoneSender internal constructor(
     private val config: MicrophoneConfig,
@@ -128,10 +130,11 @@ class MicrophoneSender internal constructor(
 }
 
 /**
- * Opens [device] (the Windows default recording device when null) at the rate the iPhone asked for and a socket to its data port, or
- * returns null after logging why not. No resampling: a device that cannot record at [MicrophoneConfig.sampleRate]
- * fails this stream and leaves the session running. With [echoReference] (a call's far end), a mono stream at its rate
- * runs SpeexDSP's echo canceller.
+ * Opens [device] at the rate the iPhone asked for, and a socket to its data port; null after logging why not.
+ *
+ * A null [device] is the Windows default recording device. No resampling: a device that cannot record at
+ * [MicrophoneConfig.sampleRate] fails this stream and leaves the session running. With [echoReference] (a call's
+ * far end), a mono stream at its rate runs SpeexDSP's echo canceller.
  */
 internal fun openMicrophoneSender(
     config: MicrophoneConfig,

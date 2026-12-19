@@ -18,8 +18,8 @@ enum class AltscreenContent(val key: String) {
 /**
  * Where CarPlay lays out the navigation app's ETA and turn card on the altscreen, on Map + card: the other views
  * have none to place. DashBoard reads it from the cluster URL for every app (notes of the MHI2Q CarPlay project).
- * Without one, AUTO, it takes the driver's side the main screen was declared with (display.right.hand.drive): seen
- * with Google Maps, the left for a left-hand drive car, the right for a right-hand drive one. Neither Google Maps nor
+ * Without one (AUTO), it takes the driver's side the main screen was declared with (display.right.hand.drive).
+ * Google Maps puts it on the left for a left-hand drive car, on the right for a right-hand drive one. Neither Google Maps nor
  * Apple Maps takes the card away for showETA=no&maneuverLayout=no, so there is no off.
  */
 enum class AltscreenCards(val key: String) {

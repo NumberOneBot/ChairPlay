@@ -4,10 +4,11 @@ import io.github.numberonebot.chairplay.media.AudioDuckSink
 import java.util.concurrent.atomic.AtomicReference
 
 /**
- * A command's line for the log: its type and its params in key order. Numbers, booleans and short texts are shown, and
- * small dictionaries and lists with them (modesChanged's appStates say whether Siri speaks or listens, owner
- * 2026-12-19); data, long texts, and large or deep dictionaries and lists only by their size, and anything under a key
- * that sounds secret not at all.
+ * A command's line for the log: its type and its params in key order.
+ *
+ * Numbers, booleans and short texts are shown, and small dictionaries and lists with them; modesChanged's appStates
+ * say whether Siri speaks or listens. Data, long texts, and large or deep dictionaries and lists show only their size.
+ * Anything under a key that sounds secret is left out.
  */
 internal fun describeCommand(type: String, params: Map<String, Any?>): String {
     if (params.isEmpty()) return "airplay command $type (no params)"

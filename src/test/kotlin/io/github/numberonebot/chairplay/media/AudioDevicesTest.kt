@@ -28,7 +28,7 @@ class AudioDevicesTest {
         assertEquals("SPDIF Interface (4- FX-AUDIO-DA", matchDevice("audio.output", "FX-AUDIO", outputs))
     }
 
-    // An unplugged headset or USB card named in the settings stopped the start; the Windows default plays instead.
+    // An unplugged headset or USB card named in the settings must not stop the start; the Windows default plays instead.
     @Test
     fun `a device that is gone gives way to the Windows default, with a warning`() {
         val warnings = mutableListOf<String>()

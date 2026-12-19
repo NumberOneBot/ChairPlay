@@ -16,10 +16,9 @@ import java.util.Collections
 import java.util.zip.CRC32
 
 /**
- * Characterization: one scripted CarPlay session of both screens through the sink, and what comes out of it: each
- * picture (screen, size, checksum of its planes) and stream event as the frame tap sees them, and the keyframes asked
- * for. The expected transcript was recorded from DesktopMediaSink, the screens and the sink in one class, before the
- * screens moved into ScreenDecoders: the move changed nothing the iPhone or the frame tap can see.
+ * Characterization: one scripted CarPlay session of both screens through the sink, and what comes out of it.
+ * The transcript holds each picture (screen, size, checksum of its planes) and stream event as the frame tap sees
+ * them, and the keyframes asked for. A refactor must change nothing the iPhone or the frame tap can see.
  */
 class CarPlayMediaSinkTranscriptTest {
     private fun resource(path: String) = javaClass.getResourceAsStream(path)!!.use { it.readBytes() }

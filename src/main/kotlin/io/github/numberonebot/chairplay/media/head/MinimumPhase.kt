@@ -7,9 +7,9 @@ import kotlin.math.ln
 import kotlin.math.sin
 
 /**
- * Minimum-phase FIR design by the real cepstrum (homomorphic method): the log magnitude's cepstrum folded onto its
- * causal half, exponentiated back, then cut to the taps wanted with a half-Hann fade over its last quarter. A flat
- * 0 dB response gives a unit impulse.
+ * Minimum-phase FIR design by the real cepstrum (homomorphic method).
+ * The log magnitude's cepstrum is folded onto its causal half and exponentiated back. It is then cut to the taps
+ * wanted, with a half-Hann fade over its last quarter. A flat 0 dB response gives a unit impulse.
  */
 internal object MinimumPhase {
     /** A FIR of [taps] following [decibels], one level per bin from 0 Hz to half the rate (a power of 2, plus one). */

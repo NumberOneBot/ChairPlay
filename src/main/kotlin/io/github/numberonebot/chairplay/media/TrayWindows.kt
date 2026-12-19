@@ -3,10 +3,11 @@ package io.github.numberonebot.chairplay.media
 import io.github.numberonebot.chairplay.input.ClientLease
 
 /**
- * Which of the app's windows, [main] and [others] (the AltScreen, the controls), wait in the system tray while [enabled]
- * (window.tray): each minimized goes there alone (owner, 2026-12-19). A click on the icon brings back all that wait
- * there, or takes each window [shown] (not hidden by its close button) there when none does. [move] hides a window
- * into the tray (true) or brings it back (false).
+ * Which of the app's windows, [main] and [others] (the AltScreen, the controls), wait in the system tray.
+ *
+ * While [enabled] (window.tray), each window minimized goes there on its own. A click on the icon brings back all
+ * that wait there, or takes each window [shown] (not hidden by its close button) there when none does. [move] hides
+ * a window into the tray (true) or brings it back (false).
  */
 internal class TrayWindows<W>(
     private val main: W,
@@ -57,8 +58,8 @@ internal class TrayWindows<W>(
 
     companion object {
         /**
-         * The apps keeping the tray for ChairPlay (ChairPlay Bridge, its setting; owner, 2026-12-19): each renews its
-         * lease through the local API (POST tray-host) within 2 s, so one that quits or fails gives the icon back.
+         * The apps keeping the tray for ChairPlay (ChairPlay Bridge, by its setting). Each renews its lease through
+         * the local API (POST tray-host) within 2 s, so one that quits or fails gives the icon back.
          */
         val HOSTS = ClientLease()
     }

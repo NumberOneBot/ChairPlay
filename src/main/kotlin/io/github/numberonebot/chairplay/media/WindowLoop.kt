@@ -83,8 +83,8 @@ internal class WindowLoop(private val owner: VideoWindow) {
         installWindowInput(window, hooks, { event, size -> framebufferSize = size; inputHandler(event) },
             { key, action, mods -> keyHandler(key, action, mods) }, { scrollHandler(it) }, { characterHandler(it) }, { focusChanged(it) })
         val gl = PictureGl(commands.ground(window, child?.covers == true)).also { this@WindowLoop.gl = it }
-        // The title bar's ground from the start (black but under a light page), not the system's white till the first frame:
-        // drawn before the window shows, as OpenGL starts up, and once more as it shows, at a maximized one's new size.
+        // Paint the title bar's ground from the start (black, but light under a light page), not the system's white.
+        // It is drawn before the window shows, as OpenGL starts up, and once more as it shows, at a maximized one's new size.
         fun ground() {
             glfwGetFramebufferSize(window, w, h)
             gl.clear(w[0], h[0])
@@ -95,9 +95,9 @@ internal class WindowLoop(private val owner: VideoWindow) {
             if (restore?.maximized == true) glfwMaximizeWindow(window) else glfwShowWindow(window)
             ground()
         }
-        // While an edge is dragged Windows runs its own message loop, and runWindows' passes wait for it to end: the
-        // window draws, and lays out the web view, from the repaints Windows asks for meanwhile, or the part it grows
-        // by stays white until the mouse lets go.
+        // While an edge is dragged, Windows runs its own message loop, and runWindows' passes wait for it to end.
+        // So the window draws, and lays out the web view, from the repaints Windows asks for meanwhile.
+        // Otherwise the part it grows by stays white until the mouse lets go.
         glfwSetWindowRefreshCallback(window) { _ -> step() }
         running.set(true)
         child?.attach(hooks.nativeHandle(window))
@@ -124,8 +124,8 @@ internal class WindowLoop(private val owner: VideoWindow) {
         // GLFW leaves no context current when wglMakeCurrent fails: draw nothing then, not into nothing.
         if (glfwGetCurrentContext() != window) return@with true.also { contextLost = true }
         GL.setCapabilities(capabilities)
-        // After a sleep the picture's objects drew it in wrong colors until a restart (2026-12-08): make them anew. The
-        // layers keep theirs: a layer's close is final (the HUD's ends its repaint timer).
+        // After a sleep the picture's old objects draw it in wrong colors, so make them anew. The layers keep
+        // theirs: a layer's close is final (the HUD's ends its repaint timer).
         if (contextLost) {
             contextLost = false
             this@WindowLoop.gl?.delete()
@@ -166,7 +166,7 @@ internal class WindowLoop(private val owner: VideoWindow) {
         framebufferSize = Size(w[0], h[0])
         titles.next(framebufferSize, pictureSize)?.let { glfwSetWindowTitle(window, it) }
         resized?.let(onResize)
-        // The settings cover CarPlay and leave it at once (owner, 2026-12-11); the AltScreen's HUD and views change through black.
+        // The settings cover CarPlay and leave it at once; the AltScreen's HUD and views change through black.
         child?.layout(w[0], h[0])
         val wanted = view
         val content = (viewFade ?: Fade(wanted).also { viewFade = it }).apply { update(wanted, reveal.open()) }

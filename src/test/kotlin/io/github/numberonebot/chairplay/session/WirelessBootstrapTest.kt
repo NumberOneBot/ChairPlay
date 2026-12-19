@@ -19,7 +19,7 @@ import java.util.concurrent.atomic.AtomicInteger
 
 /** WirelessBootstrap: the Bluetooth bootstrap, the session on the Wi-Fi, and when a session's end restarts it. */
 class WirelessBootstrapTest : WirelessBootstrapFixture() {
-    // A new iPhone needs time for the driver to accept CarPlay on it; one that paired before only has to join
+    // A new iPhone needs time for the driver to accept CarPlay on it. One that paired before only has to join
     // the Wi-Fi, so a phone that lost the Wi-Fi meanwhile gets the network again after seconds, not minutes.
     @Test(timeout = 30_000)
     fun `the Bluetooth bootstrap waits minutes for a new iPhone and seconds for a known one`() {

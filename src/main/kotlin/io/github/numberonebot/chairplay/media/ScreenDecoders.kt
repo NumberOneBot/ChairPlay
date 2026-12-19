@@ -9,9 +9,10 @@ import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Shows a phone's screens, each in its window of [windows]: the main screen, and the car's instrument cluster when there
- * is a window for it (a screen without one is ignored). Each screen stream's thread hands its Annex B data here; it is
- * decoded on that thread and each picture goes to [frameTap] and then to its window, which draws it on the GL thread.
+ * Shows a phone's screens, each in its window of [windows]: the main screen, and the car's instrument cluster.
+ *
+ * A screen without a window is ignored. Each screen stream's thread hands its Annex B data here and decodes it on
+ * that thread. Each picture goes to [frameTap], then to its window, which draws it on the GL thread.
  */
 class ScreenDecoders(
     windows: Map<ScreenKind, VideoWindow>,
@@ -70,9 +71,9 @@ class ScreenDecoders(
         }
 
         /**
-         * A configuration starts a stream, so it starts a fresh decoder and awaits that stream's first picture. The same
-         * one again keeps the decoder: at 1920x1080 the iPhone can repeat it right after the keyframe and send no new
-         * keyframe, which a fresh decoder would wait for (AndroidMediaSink keeps its decoder too).
+         * A configuration starts a stream, so it starts a fresh decoder and awaits that stream's first picture.
+         * The same one again keeps the decoder, as AndroidMediaSink does. At 1920x1080 the iPhone can repeat it right
+         * after the keyframe and send no new keyframe, which a fresh decoder would wait for.
          */
         fun configure(parameterSets: ByteArray) = synchronized(lock) {
             if (decoder != null && configured.contentEquals(parameterSets)) {
@@ -82,8 +83,9 @@ class ScreenDecoders(
             configured = parameterSets
             decoder?.close()
             // The window releases the picture once drawn, so the tap reads it first.
-            decoder = VideoDecoder({ frame -> tap(frame); window.show(frame) }, ::recover, codec, { log("video screen $name: $it") }, hardwareDecoding())
-                .also { it.configure(parameterSets) }
+            decoder = VideoDecoder(
+                { frame -> tap(frame); window.show(frame) }, ::recover, codec, { log("video screen $name: $it") }, hardwareDecoding(),
+            ).also { it.configure(parameterSets) }
             firstFramePending.set(true)
         }
 

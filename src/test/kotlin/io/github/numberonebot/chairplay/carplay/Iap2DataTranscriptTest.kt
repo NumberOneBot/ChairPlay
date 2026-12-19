@@ -9,10 +9,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * Characterization: one scripted session of the iPhone's data messages, the frames of the decoder tests and more, and
- * what the decoder and its bus make of them: the events each step raises and the snapshot after it. The expected
- * transcript (iap2/data-transcript.txt) was recorded from CarPlayDataBus, iAP2 decoding and the bus in one class,
- * before the decoding moved into Iap2DataDecoder: the split changed nothing the bus's listeners can see.
+ * Characterization: one scripted session of the iPhone's data messages, the frames of the decoder tests and more.
+ * The transcript (iap2/data-transcript.txt) holds what the decoder and its bus make of them: the events each step
+ * raises and the snapshot after it. A refactor must change nothing the bus's listeners can see.
  */
 class Iap2DataTranscriptTest {
     private var now = 0L

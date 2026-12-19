@@ -33,8 +33,10 @@ data class StartFade(val silenceMillis: Long, val fadeMillis: Long) {
 }
 
 /**
- * The app's volume through one stream's blocks: each goes from where the last one left it to the volume now, so a
- * turn ramps over a block instead of stepping at its edge, which clicks on loud music. One per writer thread.
+ * The app's volume through one stream's blocks, ramped so a volume turn never clicks.
+ *
+ * Each block goes from where the last one left it to the volume now. A turn then ramps over a block instead of
+ * stepping at its edge, which clicks on loud music. One per writer thread.
  */
 internal class VolumeRamp(private val volume: () -> Float) {
     private var last = Float.NaN
@@ -47,8 +49,8 @@ internal class VolumeRamp(private val volume: () -> Float) {
 }
 
 /**
- * DiPlay's fade-in where an output starts (AndroidMediaSink.applyFadeIn): the first 10 ms of [length] bytes rise from
- * silence, so music that starts mid-wave after a play, a seek or a new track does not click.
+ * DiPlay's fade-in where an output starts (AndroidMediaSink.applyFadeIn): the first 10 ms of [length] bytes rise
+ * from silence. Music that starts mid-wave after a play, a seek or a new track then does not click.
  */
 internal fun fadeInStart(pcm: ByteArray, length: Int, channels: Int, sampleRate: Int) {
     val frameBytes = channels * 2

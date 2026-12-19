@@ -9,7 +9,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.sqrt
 
-/** HeadGeometry: the cab's box, past any face of which the head is in the street (owner, 2026-12-13). */
+/** HeadGeometry: the cab's box, past any face of which the head is in the street. */
 class HeadGeometryTest {
     private val eq = CabinEq(-4.0, -8.0, -23.0, 640.0, 5120.0)
     private val cab = CabBox(-0.5, 1.8, -1.2, 0.8, -1.5, 1.0, eq)
@@ -35,8 +35,8 @@ class HeadGeometryTest {
         return street.feeds.map { it.gain * (it.extraMeters + rest[it.channel]) / rest[it.channel] }
     }
 
-    // Owner 2026-12-13: the cameras following the truck from afar (behind, above, cinematic) were too quiet; within 3 m
-    // of the cab the level is 1/distance as before, past it it falls 3 dB a doubling, not 6.
+    // The cameras following the truck from afar (behind, above, cinematic) must not be too quiet. Within 3 m of the
+    // cab the level is 1/distance; past it, it falls 3 dB a doubling, not 6.
     @Test
     fun `past 3 m from the cab the street falls 3 dB a doubling`() {
         for (g in overDistance(1.0 + 2.5)) assertEquals(1.0, g, 1e-9)

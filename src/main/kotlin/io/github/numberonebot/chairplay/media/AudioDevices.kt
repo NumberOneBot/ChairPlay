@@ -7,9 +7,10 @@ import javax.sound.sampled.SourceDataLine
 import javax.sound.sampled.TargetDataLine
 
 /**
- * The device name [setting] picks among [names] for [key] (audio.output or audio.input): null for the Windows
- * default (blank or "default"), else the name it equals or the single one containing it, ignoring case.
- * Java Sound cuts Windows device names to 31 characters, so a part of the name is the practical form.
+ * The device name [setting] picks among [names] for [key] (audio.output or audio.input).
+ *
+ * Null for the Windows default (blank or "default"). Else the name it equals, or the single one containing it,
+ * ignoring case. Java Sound cuts Windows device names to 31 characters, so a part of the name is the practical form.
  */
 fun matchDevice(key: String, setting: String?, names: List<String>): String? {
     val wanted = setting?.trim()?.ifEmpty { null } ?: return null
@@ -22,8 +23,9 @@ fun matchDevice(key: String, setting: String?, names: List<String>): String? {
 }
 
 /**
- * [matchDevice], but a device that is gone, or a name several devices share, gives way to the Windows default (null)
- * with [warn] saying so: an unplugged headset or USB card named in the settings stopped the start.
+ * [matchDevice], falling back to the Windows default (null) for a device that is gone or a name several share.
+ *
+ * [warn] says so. An unplugged headset or USB card named in the settings must not stop the start.
  */
 fun matchDeviceOrDefault(key: String, setting: String?, names: List<String>, warn: (String) -> Unit): String? =
     try {

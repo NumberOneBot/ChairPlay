@@ -15,7 +15,7 @@ class WindowFullscreenTest {
     }
 
     // The settings cannot show over full screen: CarPlay asking for them, or the start screen, takes the window back to
-    // its own size, and F waits while they show (owner, 2026-11-12).
+    // its own size, and F waits while they show.
     @Test fun `the settings take the window out of full screen and keep it out`() = withWindow { window, tracker ->
         glfwPollEvents()
         val saved = tracker.placement()

@@ -4,7 +4,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-// Owner 2026-12-19: a window going to the tray hides once Windows has played its minimize, not at once.
+// A window going to the tray hides once Windows has played its minimize, not at once.
 class TrayHideTest {
     private var now = 1_000L
     private val hide = TrayHide { now }

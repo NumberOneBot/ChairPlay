@@ -9,7 +9,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.random.Random
 
-/** The cab's door speakers, and the music out of the head at rest (owner, 2026-12-13). */
+/** The cab's door speakers, and the music out of the head at rest. */
 class HeadCabTest {
     private val rate = 48_000
     private val block = 1024
@@ -53,8 +53,8 @@ class HeadCabTest {
         assertTrue("near $nearGain, far $farGain", nearGain > 1.05 && farGain < 0.95)
     }
 
-    // Owner 2026-12-14: a look at the floor or the roof held straight ahead was taken as the seat within seconds and the
-    // sound went back as at rest; no seat is learned now, so a held look keeps its sound.
+    // A look at the floor or the roof, held, keeps its sound. No seat is learned, so a held look is never taken for
+    // the seat and turned back into the sound at rest.
     @Test
     fun `a look down held straight ahead keeps its sound`() {
         val down = HeadScene(HeadPose.turned(0.0, -0.008, 0.098, 0.0, -0.84, 0.0), cab)

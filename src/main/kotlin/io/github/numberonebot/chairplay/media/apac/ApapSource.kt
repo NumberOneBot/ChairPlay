@@ -53,7 +53,7 @@ internal class ApapSource(
     }
 
     // A stream's first packets can come a moment before the SETMAGICCOOKIE naming their cookie (2 ms seen on a
-    // reconnect): wait for it, the lock released, rather than end the stream. One that never comes still fails.
+    // reconnect). Wait for it, the lock released, rather than end the stream. One that never comes still fails.
     private fun awaitCookie(id: Long) {
         var left = TimeUnit.MILLISECONDS.toNanos(cookieWaitMillis)
         while (!closed && !cookies.knows(id) && left > 0) left = remembered.awaitNanos(left)

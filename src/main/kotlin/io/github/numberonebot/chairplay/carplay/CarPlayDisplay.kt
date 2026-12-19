@@ -28,8 +28,10 @@ private const val ALTSCREEN_WIDTH_MM = 292
 private fun Insets.toAirPlay(): AirPlayInsets? = if (isNone) null else AirPlayInsets(top, bottom, left, right)
 
 /**
- * The main screen as /info declares it: [ScreenSpec.touch] as its features and primary input, the knob always
- * declared; the dock edge as one view area over the whole screen, auto declaring none; insets all zero as no safe area.
+ * The main screen as /info declares it:
+ *  - [ScreenSpec.touch] as its features and primary input, the knob always declared;
+ *  - the dock edge as one view area over the whole screen, auto declaring none;
+ *  - insets all zero as no safe area.
  * Square corners fill the screen (mainDisplayCornerMasks) and, as upstream, leave out a safe area that is not set.
  */
 fun ScreenSpec.toAirPlay(): AirPlayDisplayConfig {
@@ -67,7 +69,7 @@ fun ScreenArea.toAirPlay(): AirPlayViewArea = AirPlayViewArea(width, height, ori
 
 /**
  * The AltScreen as /info declares it: DiPlay's cluster display, with even margins as for its virtual cluster rather
- * than its car cluster's crop, and the view areas. DiPlay rounds its cluster stream to multiples of 8; the AltScreen
+ * than its car cluster's crop, and the view areas. DiPlay rounds its cluster stream to multiples of 8. The AltScreen
  * goes out at the size set, 1440x540 by default for Audi's panel (the MHI2Q CarPlay project declares it as 1440x542).
  * Nothing covers a window on a PC, so the safe area is the whole panel unless insets leave room for an overlay.
  */

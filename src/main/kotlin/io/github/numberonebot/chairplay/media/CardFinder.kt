@@ -17,9 +17,11 @@ data class PixelRect(val left: Int, val top: Int, val right: Int, val bottom: In
 
 /**
  * Where the turn card is in the AltScreen's card-only stream, from its luma plane [y] (tightly packed, [width] x
- * [height]). Apple Maps fills the panel with one flat colour and draws the card's content on it, so the card is every
- * pixel that differs from the colour of the corners, grown by [margin]; null on an empty screen. Neither Apple nor
- * the MHI2Q CarPlay project gives the card's size, so it is found in each picture rather than assumed.
+ * [height]).
+ *
+ * Apple Maps fills the panel with one flat colour and draws the card on it. So the card is every pixel that differs
+ * from the corners' colour, grown by [margin]; null on an empty screen. Neither Apple nor the MHI2Q CarPlay project
+ * gives the card's size, so it is found in each picture rather than assumed.
  */
 fun cardBounds(y: ByteBuffer, width: Int, height: Int, margin: Int = 16): PixelRect? {
     val background = backgroundLuma(y, width, height)
@@ -62,9 +64,10 @@ private const val THRESHOLD = 16
 private const val CORNER = 8
 
 /**
- * Steadies the card's rectangle from picture to picture: it grows at once, so nothing of a longer maneuver text
- * is cut, and shrinks only after [shrinkAfterFrames] pictures in a row that are smaller. A picture with no card,
- * as while the screen is redrawn, keeps the last one.
+ * Steadies the card's rectangle from picture to picture.
+ *
+ * It grows at once, so nothing of a longer maneuver text is cut. It shrinks only after [shrinkAfterFrames] smaller
+ * pictures in a row. A picture with no card, as while the screen is redrawn, keeps the last one.
  */
 class CardTracker(private val shrinkAfterFrames: Int = 15) {
     private var current: PixelRect? = null

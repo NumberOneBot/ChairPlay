@@ -41,8 +41,8 @@ object CarPlayConfig {
     )
 
     /**
-     * [airPlay] for the next connection: what the iPhone learns of its screens, which it asks at each connection, as
-     * [now] has it; the name as the app started with it ([config]), as the radio keeps it.
+     * [airPlay] for the next connection. The iPhone asks about its screens at each connection, so they come from [now].
+     * The name stays as the app started with it ([config]), as the radio keeps it.
      */
     fun airPlayNow(config: DesktopConfig, now: DesktopConfig = config.now()): AirPlayConfig =
         airPlay(now).copy(deviceName = config.deviceName)

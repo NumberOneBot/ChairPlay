@@ -36,7 +36,7 @@ class AirPlayCommandsTest {
         )
     }
 
-    // modesChanged's appStates say whether Siri speaks or listens (speechMode): the log shows them (owner, 2026-12-19).
+    // modesChanged's appStates say whether Siri speaks or listens (speechMode): the log shows them.
     @Test
     fun `modesChanged's app states show what they hold`() {
         val line = describeCommand("modesChanged", mapOf(

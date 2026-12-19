@@ -23,7 +23,7 @@ class AltscreenUiTest {
     private val ui = AltscreenUi()
     private val phone = Phone()
 
-    // The iPhone draws the AltScreen's view only while it shows: under the HUD, or with the window closed, it is told
+    // The iPhone draws the AltScreen's view only while it shows. Under the HUD, or with the window closed, it is told
     // the view is not wanted (stopUI), and keeps the URL for when it is again.
     @Test
     fun `a view that shows is asked for, one that does not is stopped`() {

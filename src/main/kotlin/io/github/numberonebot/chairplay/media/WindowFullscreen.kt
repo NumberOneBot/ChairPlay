@@ -6,10 +6,11 @@ import org.lwjgl.glfw.GLFW.*
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * Requests may come from WebView; all native changes stay on the window's event thread. The settings page cannot show
- * over full screen (its web view is a child window the full-screen picture leaves out): while it is to show
- * ([uiShown]) the window leaves full screen for its own size, and F does nothing until CarPlay shows again; back on
- * CarPlay the window stays as it is until F (owner, 2026-11-12).
+ * A window's full screen, changed only on the window's event thread; requests may come from WebView.
+ *
+ * The settings page cannot show over full screen: its web view is a child window the full-screen picture leaves out.
+ * While it is to show ([uiShown]), the window leaves full screen for its own size, and F does nothing until CarPlay
+ * shows again. Back on CarPlay, the window stays as it is until F.
  */
 internal class WindowFullscreen {
     private val requests = AtomicInteger()

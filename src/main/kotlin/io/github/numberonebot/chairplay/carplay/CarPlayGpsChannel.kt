@@ -31,7 +31,7 @@ class SendGate(open: Boolean) {
 /**
  * CarPlay's GPS as the GPS output's channel: each connection's [CarPlayLocation] sends through [gate], which the
  * coordinator opens and closes. Whether a session runs comes from [session]; whether it identified with the GPS, from
- * [identified], told as each bring-up reads the settings. It never reconnects anything (D4).
+ * [identified], told as each bring-up reads the settings. It never reconnects anything.
  */
 class CarPlayGpsChannel(
     private val session: () -> Boolean,

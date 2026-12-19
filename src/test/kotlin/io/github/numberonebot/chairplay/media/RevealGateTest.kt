@@ -31,7 +31,7 @@ class RevealGateTest {
     }
 
     // The iPhone draws the asked-for view only after the ask, and its first pictures can still be the old view or a
-    // blank one: the window stays black until pictures have come for a while after the ask went out.
+    // blank one. The window stays black until pictures have come for a while after the ask went out.
     @Test
     fun `on black it waits for pictures that came after the ask, then for them to settle`() {
         gate.hold()

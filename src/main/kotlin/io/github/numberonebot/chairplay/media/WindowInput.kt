@@ -52,7 +52,7 @@ internal fun installWindowInput(
 }
 
 /**
- * The key a mouse button stands for (MouseButton.key), which acts by the bindings (owner, 2026-12-12). Null for a button
- * that is no key: the left one touches.
+ * The key a mouse button stands for (MouseButton.key), which acts by the bindings. Null for a button that is no key:
+ * the left one touches.
  */
 internal fun mouseButtonKey(button: Int): Int? = if (button in MouseButton.BUTTONS) MouseButton.key(button) else null

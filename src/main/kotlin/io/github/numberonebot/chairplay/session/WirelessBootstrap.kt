@@ -35,7 +35,7 @@ import java.io.IOException
  * Wireless CarPlay bring-up in the order of upstream CarPlayController.runWireless: network,
  * AirPlay listener, Bonjour, then iAP2 over Bluetooth hands the iPhone the Wi-Fi endpoint. Every
  * bring-up owns one [BringUpStack]. The end of an AirPlay session that went active, or a failure before
- * the iPhone joined over Wi-Fi, closes it and starts the next one exactly once; callbacks from a
+ * the iPhone joined over Wi-Fi, closes it and starts the next one exactly once. Callbacks from a
  * stack already replaced are ignored. The data the iPhone sends over either iAP2 link (route guidance,
  * now playing, calls, battery, artwork) goes to [data] until its stack is retired.
  */
@@ -153,8 +153,8 @@ class WirelessBootstrap internal constructor(
 
     private fun bringUp(stack: BringUpStack) {
         try {
-            // One reading of the file for the whole connection, the network's and the screens' alike: what onConnection
-            // hears is what this connection runs with, against which the page marks a change.
+            // One reading of the file for the whole connection, the network's and the screens' alike.
+            // What onConnection hears is what this connection runs with; the page marks changes against it.
             val now = config.now()
             val parts = stack.makeParts()
             val network = stack.own(parts.network(now))
@@ -172,7 +172,7 @@ class WirelessBootstrap internal constructor(
                 sessionConfig.port,
                 { socket ->
                     // A game's display taken since the reading (Bridge starts ChairPlay as the game drives): the iPhone gets
-                    // it, and so do the window, its title and the game screens' pill (owner, 2026-12-12).
+                    // it, and so do the window, its title and the game screens' pill.
                     val reading = now.current()
                     if (reading !== now && !stack.closed) onScreens(reading)
                     val screens = if (reading === now) sessionConfig else CarPlayConfig.airPlayNow(config, reading).copy(btMac = radio)

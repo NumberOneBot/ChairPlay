@@ -7,10 +7,11 @@ import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.min
 
 /**
- * A window's title: the one its owner sets ([base], from any thread), and, while the picture is not shown one to one,
- * its scale right after the resolution, between the titles' separators ("1280×720 · 1.05× · connecting…"). The picture
- * keeps its shape in the window, so the scale is the letterbox's: the smaller of the two ratios. [next] runs on the GL
- * thread each pass and gives the title only when it changed, as GLFW sets titles on that thread.
+ * A window's title: the one its owner sets ([base], from any thread), plus the picture's scale when not 1:1.
+ *
+ * The scale goes right after the resolution, between the titles' separators ("1280×720 · 1.05× · connecting…").
+ * The picture keeps its shape in the window, so the scale is the letterbox's: the smaller of the two ratios.
+ * [next] runs on the GL thread each pass and gives the title only when it changed, as GLFW sets titles on that thread.
  */
 internal class WindowTitle {
     private val wanted = AtomicReference<String?>()

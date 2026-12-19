@@ -9,7 +9,7 @@ class TrayWindowsTest {
     private val shown = mutableSetOf("main", "alt")
     private val tray = TrayWindows("main", listOf("alt"), { it in shown }) { window, on -> moves += if (on) "$window in" else "$window out" }
 
-    // Each window minimizes on its own (owner, 2026-12-19).
+    // Each window minimizes on its own.
     @Test
     fun `a minimized window goes into the tray alone`() {
         tray.enabled = true

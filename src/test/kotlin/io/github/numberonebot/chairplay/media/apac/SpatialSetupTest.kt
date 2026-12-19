@@ -16,7 +16,7 @@ class SpatialSetupTest {
         }
     }
 
-    // Owner 2026-12-13: SoundCloud offered its music as spokenAudio at times, was declined, and nothing played.
+    // SoundCloud offers its music as spokenAudio at times; declining it leaves nothing playing.
     @Test fun `APAP takes any audio mode, a hint that changes nothing it decodes`() {
         assertEquals(23, spatialSetup(setup(23) + ("audioMode" to "spokenAudio")).index)
     }

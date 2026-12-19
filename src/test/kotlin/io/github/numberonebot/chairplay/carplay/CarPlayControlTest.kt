@@ -25,7 +25,7 @@ class CarPlayControlTest {
         override fun requestUi(url: String) { sent += "ui" to url }
     }
 
-    // Owner 2026-12-19, proven on the iPhone: a car's NAV, MEDIA and PHONE keys ask CarPlay for these screens.
+    // A car's NAV, MEDIA and PHONE keys ask CarPlay for these screens, as checked on an iPhone.
     @Test
     fun `each screen key asks CarPlay for its screen by the URL the iPhone opens`() {
         PhoneScreen.entries.forEach(control::showScreen)

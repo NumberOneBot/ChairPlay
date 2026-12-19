@@ -17,11 +17,12 @@ import java.util.HexFormat
 enum class DataLink(val label: String) { BLUETOOTH("bluetooth"), WIFI("wifi") }
 
 /**
- * log.carplay.data: every data message the iPhone sends (see [CarPlayDataMessages.isData]) as one JSON object
- * per line, in `carplay-data-<yyyy-MM-dd-HHmmss>.jsonl` in [directory], made at the first message. A line holds
- * the time, the link, the message id and name, and the decoded fields, with any parameter the decoder does not
- * know as `"<id>:<hex>"`; a message it cannot decode is written as hex. Other messages are never written, so
- * the Wi-Fi passphrase and the MFi exchange stay out. A failure to write stops the log, never the session.
+ * log.carplay.data: every data message the iPhone sends (see [CarPlayDataMessages.isData]), one JSON object a line.
+ *
+ * The file is `carplay-data-<yyyy-MM-dd-HHmmss>.jsonl` in [directory], made at the first message. A line holds the
+ * time, the link, the message id and name, and the decoded fields. A parameter the decoder does not know goes as
+ * `"<id>:<hex>"`; a message it cannot decode is written as hex. Other messages are never written, so the Wi-Fi
+ * passphrase and the MFi exchange stay out. A failure to write stops the log, never the session.
  */
 class CarPlayDataLog(
     private val directory: Path,

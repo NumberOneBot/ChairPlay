@@ -30,8 +30,8 @@ class ApapSourceTest {
         assertArrayEquals(aac, source.resolve(unit()).metadata.cookie)
     }
 
-    // Seen on a reconnect with Apple Music: the stream's first packet came 2 ms before the SETMAGICCOOKIE naming its
-    // cookie, and the stream ended; the iPhone tore it down and the music stayed silent until stop and play.
+    // On a reconnect with Apple Music, the stream's first packet can come 2 ms before the SETMAGICCOOKIE naming its
+    // cookie. Ending the stream then leaves the music silent until stop and play.
     @Test fun `a packet naming a cookie still on its way waits for it`() {
         val source = ApapSource()
         val late = Thread { Thread.sleep(50); source.remember(7, aac) }.apply { start() }

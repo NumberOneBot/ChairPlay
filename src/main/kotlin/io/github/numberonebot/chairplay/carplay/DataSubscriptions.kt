@@ -5,16 +5,21 @@ import com.shilapi.xcertplay.iap2.message.Iap2Messages
 import com.shilapi.xcertplay.iap2.wire.Iap2Frame
 
 /**
- * More of three subscriptions upstream's control client already sends (Iap2ControlMessages.subscriptions), sent
- * again on the same link right after them. A second Start replaces the first, as upstream's album recovery
- * relies on for now playing. Only the requested parameters grow: every message here is already in the
- * identification's MessagesSentByAccessory, which upstream builds with no way to add to it, so nothing new is
- * declared and the identification the iPhone accepts stays as it is. The parameter ids are Apple's order, the
- * same as the fields of [CarPlayDataMessages]; upstream's own requests are all included.
+ * Asks for more parameters in three subscriptions upstream's control client already sends.
  *
- * Not asked for: StartRouteGuidanceUpdates already requests all three of its parameters; StartPowerUpdates' other
- * parameters are about current drawn over a cable; persistent ids, likes and bans of the media item; the call's
- * address-book id; and the call-control flags of CommunicationsUpdate, for calls this accessory cannot place.
+ * Upstream sends them in Iap2ControlMessages.subscriptions; these go again on the same link right after. A second
+ * Start replaces the first, as upstream's album recovery relies on for now playing. Only the requested parameters
+ * grow. Every message here is already in the identification's MessagesSentByAccessory, which upstream builds with no
+ * way to add to it. So nothing new is declared, and the identification the iPhone accepts stays as it is. The
+ * parameter ids are Apple's order, the same as the fields of [CarPlayDataMessages]; upstream's own requests are all
+ * included.
+ *
+ * Not asked for:
+ *  - StartRouteGuidanceUpdates: it already requests all three of its parameters;
+ *  - StartPowerUpdates' other parameters: they are about current drawn over a cable;
+ *  - the media item's persistent ids, likes and bans;
+ *  - the call's address-book id;
+ *  - CommunicationsUpdate's call-control flags, for calls this accessory cannot place.
  * Lane guidance (0x5204), lists (0x4171) and every other message need the identification to declare them.
  */
 internal object DataSubscriptions {
