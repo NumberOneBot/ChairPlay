@@ -3,7 +3,7 @@ package io.github.numberonebot.chairplay.bridge
 import io.github.numberonebot.chairplay.phone.TouchPoint
 import java.nio.ByteBuffer
 
-/** A game's touch (telemetry flag bit 13): [x] and [y] in 0..1 of CarPlay's picture from its top-left, [down] while on it. */
+/** A game's touch (telemetry flag bit 13): [x], [y] in 0..1 of CarPlay's picture from top-left; [down] while touching. */
 data class GameTouch(val x: Double, val y: Double, val down: Boolean) {
     companion object {
         private const val TOUCH_X = 144
@@ -12,7 +12,7 @@ data class GameTouch(val x: Double, val y: Double, val down: Boolean) {
         /** The record's size from which the touch is given. */
         private const val SIZE_WITH_TOUCH = 156
 
-        /** On the picture (x and y finite, in 0..1) and in a record of [SIZE_WITH_TOUCH] bytes or more; else none. */
+        /** The touch when on the picture and the record has [SIZE_WITH_TOUCH] bytes or more; else null. */
         internal fun read(b: ByteBuffer, size: Int): GameTouch? {
             if (size < SIZE_WITH_TOUCH) return null
             val touch = GameTouch(b.getFloat(TOUCH_X).toDouble(), b.getFloat(TOUCH_Y).toDouble(), b.getInt(TOUCH_DOWN) != 0)
@@ -28,17 +28,18 @@ data class GameTouch(val x: Double, val y: Double, val down: Boolean) {
 }
 
 /**
- * A game's finger on CarPlay's picture, held as its buttons are (owner, 2026-11-24): [send] takes each change, a press,
- * a move while down (a drag) and the release, as the window's clicks go, in fractions of the picture. Called on the
- * window loop only.
+ * Sends a game's finger on CarPlay's picture as touches, held like its buttons.
+ *
+ * [send] gets each change in fractions of the picture, as the window's clicks do: press, drag while down, release.
+ * Called on the window loop only.
  */
 class BridgeTouch {
     @Volatile var send: (TouchPoint) -> Unit = {}
 
-    // The finger while down, where it last was.
+    // Where the finger last was while down.
     private var held: TouchPoint? = null
 
-    /** The game's touch in its latest fresh record; null (none given, a game quiet or gone, the switch off) lifts it. */
+    /** The touch of the latest fresh record; null (none given, game quiet or gone, switch off) lifts the finger. */
     fun update(touch: GameTouch?) {
         val held = held
         if (touch == null || !touch.down) {
@@ -54,7 +55,7 @@ class BridgeTouch {
     }
 
     companion object {
-        /** The game's contact: the window's clicks are contact 0. */
+        /** The game's contact ID; the window's clicks use 0. */
         const val ID = 1
     }
 }

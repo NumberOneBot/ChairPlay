@@ -49,7 +49,8 @@ class DrivingGaugesSwitchTest {
         assertEquals(false, driving.control.keyboard)
     }
 
-    // The GPS off: a game leaving, or the app closing, saves nothing and leaves the user's start; with none, the GPS turned on still locates the PC.
+    // With the GPS off, a game leaving or the app closing saves nothing and keeps the user's start.
+    // Without a start, turning the GPS on still locates the PC.
     @Test
     fun `a game with the GPS off saves no place and keeps the start`() {
         val start = GeoPoint(50.45, 30.52)
@@ -73,7 +74,7 @@ class DrivingGaugesSwitchTest {
         driving.saved(driving.settings.copy(external = false), setOf("bridge.telemetry"))
         driving.pass()
         driving.close()
-        // close() saves the car's own place as ever: the start itself, never the game's.
+        // close() saves the car's own place: the start itself, never the game's.
         assertTrue(saved.all { it["gps.start"] == "50.45000, 30.52000" })
         assertEquals(start, driving.drive.snapshot().position)
 

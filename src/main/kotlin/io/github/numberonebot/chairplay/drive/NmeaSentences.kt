@@ -5,37 +5,40 @@ import java.time.ZoneOffset
 import java.util.Locale
 import kotlin.math.abs
 
-/** gps.nmea: which sentences carry the car's place, an experiment in what the iPhone takes. */
+/** gps.nmea: which sentences carry the car's place; an experiment in what the iPhone accepts. */
 enum class NmeaDialect(val key: String) {
     /** DiPlay's (after LIVI): $GPGGA and $GPRMC. */
     CLASSIC("classic"),
 
-    /** A current GNSS receiver's: $GNGGA, $GNRMC with its mode, $GNGSA with the fix's precision, $GNVTG with the track. */
+    /** A current GNSS receiver's: $GNGGA, $GNRMC with mode, $GNGSA with precision, $GNVTG with track. */
     MODERN("modern"),
 }
 
 /**
- * gps.framing: how an update's sentences go into LocationInformation messages. The iPhone follows a sentence in a message
- * of its own, or in a parameter of its own; the sentences joined into one string, as DiPlay sends them, it ignores, and
- * keeps its own location (checked with Apple Maps, iOS 26, 2026-10-24).
+ * gps.framing: how an update's sentences go into LocationInformation messages.
+ *
+ * The iPhone follows a sentence in its own message or its own parameter.
+ * It ignores sentences joined into one string, as DiPlay sends them, and keeps its own location (Apple Maps, iOS 26).
  */
 enum class NmeaFraming(val key: String) {
-    /** As DiPlay sends them: all of them as one string, the message's one NMEA parameter. */
+    /** As DiPlay sends them: all in one string, the message's only NMEA parameter. */
     JOINED("joined"),
 
     /** Each sentence in a message of its own. */
     MESSAGES("messages"),
 
-    /** Each sentence a parameter of one message, the NMEA parameter repeated. */
+    /** Each sentence its own NMEA parameter in one message. */
     PARAMETERS("params"),
 }
 
-/** Where the car is and how it goes, for one fix: its [course] over the ground, null standing still. */
+/** One fix: position, speed and [course] over the ground, null when standing still. */
 data class NmeaFix(val position: GeoPoint, val metersPerSecond: Double, val course: Double?)
 
 /**
- * The car's fix as NMEA sentences, in [NmeaDialect.CLASSIC] DiPlay's NmeaLocationEncoder character for character on a
- * whole second, but with the time's hundredths, so several fixes a second each have their own.
+ * Writes the car's fix as NMEA sentences.
+ *
+ * [NmeaDialect.CLASSIC] matches DiPlay's NmeaLocationEncoder on a whole second.
+ * The time adds hundredths so several fixes a second stay distinct.
  */
 object NmeaSentences {
     fun position(fix: NmeaFix, millis: Long, dialect: NmeaDialect): String {
@@ -58,10 +61,10 @@ object NmeaSentences {
         }
     }
 
-    /** "$body*hh\r\n", the checksum the XOR of the body's characters. */
+    /** Wraps [body] as "$body*hh\r\n", where hh is the XOR of its characters. */
     fun sentence(body: String): String = "$$body*${format("%02X", body.fold(0) { sum, character -> sum xor character.code })}\r\n"
 
-    // As DiPlay writes them: degrees and minutes to four places, a minute that rounds to 60 carried into the degree.
+    // As DiPlay writes them: degrees and minutes to four places; a minute rounding to 60 carries into the degree.
     private fun coordinate(value: Double, latitude: Boolean): Pair<String, String> {
         val absolute = abs(value)
         var degrees = absolute.toInt()
@@ -79,7 +82,7 @@ object NmeaSentences {
 
     private const val KNOTS_PER_METER_PER_SECOND = 1.94384449
     private const val MINUTE_ROUNDING = 0.00005
-    /** DiPlay's from an accuracy of 2.5 m, its best. */
+    /** DiPlay's value for its best accuracy, 2.5 m. */
     private const val HDOP = "0.5"
     private const val PDOP = "0.9"
     private const val VDOP = "0.7"

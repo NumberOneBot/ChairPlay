@@ -5,7 +5,7 @@ import org.junit.Test
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
-/** The cab's screen off (flag bit 19, owner 2026-12-16): the car switched off, its screen dark (ScreenGate). */
+/** The cab's screen off (flag bit 19): the car switched off, its screen dark (ScreenGate). */
 class TelemetryScreenOffTest {
     private fun buffer(): ByteBuffer = ByteBuffer.allocate(BridgeLayout.SIZE).order(ByteOrder.LITTLE_ENDIAN)
 

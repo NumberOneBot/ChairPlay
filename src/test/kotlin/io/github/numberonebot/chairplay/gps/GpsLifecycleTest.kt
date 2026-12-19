@@ -7,12 +7,12 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** GpsCoordinator: the switch, the start without the iPhone, and its return (01 §3–§5). */
+/** GpsCoordinator: the switch, starting without the iPhone, and the iPhone's return. */
 class GpsLifecycleTest {
     private val usbOn = GpsSettings(enabled = true, method = GpsMethod.USB, usbDevice = "UDID-1")
     private val attached = ChannelState(null, device = UsbDeviceView("r", "iPhone"))
 
-    // L-04, V02: started without the iPhone, USB stays chosen and on, sending nothing, with the warning.
+    // Started without the iPhone, USB stays chosen and on, sending nothing, with the warning.
     @Test
     fun `a start without the iPhone keeps USB chosen and on, with the warning`() {
         val h = GpsHarness(usbOn)
@@ -45,7 +45,7 @@ class GpsLifecycleTest {
         assertEquals(listOf(NoticeCode.USB_UNAVAILABLE), h.output().notices.map { it.code })
     }
 
-    // L-05, V03: prepared but off, no cable is no warning.
+    // Prepared but off, a missing cable shows no warning.
     @Test
     fun `USB off without the cable shows no warning`() {
         val h = GpsHarness(usbOn.copy(enabled = false))
@@ -56,7 +56,7 @@ class GpsLifecycleTest {
         assertTrue(h.output().notices.isEmpty())
     }
 
-    // L-06, V39, L-10, V51: the iPhone back resumes the saved simulation once.
+    // The iPhone's return resumes the saved simulation once.
     @Test
     fun `the iPhone back resumes USB once`() {
         val h = GpsHarness(usbOn)
@@ -73,7 +73,7 @@ class GpsLifecycleTest {
         assertTrue(h.output().notices.none { it.code == NoticeCode.USB_UNAVAILABLE })
     }
 
-    // V40: with CarPlay in force, the iPhone back starts no USB and tries nothing on it (D12).
+    // With CarPlay in force, the iPhone's return starts no USB and tries nothing on it.
     @Test
     fun `the iPhone back with CarPlay in force starts no USB`() {
         val h = GpsHarness(GpsSettings(enabled = true))
@@ -84,7 +84,7 @@ class GpsLifecycleTest {
         assertFalse(h.calls.any { it.startsWith("usb.") })
     }
 
-    // L-03: the cable out keeps the switch and the method.
+    // Pulling the cable keeps the switch and the method.
     @Test
     fun `a lost USB simulation keeps the switch on`() {
         val h = GpsHarness(usbOn)
@@ -103,7 +103,7 @@ class GpsLifecycleTest {
         assertTrue(out.notices.any { it.code == NoticeCode.USB_UNAVAILABLE })
     }
 
-    // F-14, V56: Enable with USB never prepared opens the wizard and saves nothing; Cancel leaves it off.
+    // Enable with USB never prepared opens the wizard and saves nothing; Cancel leaves it off.
     @Test
     fun `enabling a USB never prepared opens the wizard and saves nothing`() {
         val h = GpsHarness(GpsSettings(enabled = false, method = GpsMethod.USB))
@@ -116,7 +116,7 @@ class GpsLifecycleTest {
         assertFalse(h.store.current().enabled)
     }
 
-    // V44, V16: the wizard's Ready starts nothing; its final Enable saves the iPhone and the switch and starts one writer.
+    // The wizard's Ready starts nothing; its final Enable saves the iPhone and the switch and starts one writer.
     @Test
     fun `only the wizard's final Enable starts USB`() {
         val h = GpsHarness(GpsSettings(enabled = true, method = GpsMethod.USB))
@@ -133,7 +133,7 @@ class GpsLifecycleTest {
         assertTrue(h.store.current().enabled)
     }
 
-    // F-12: Done prepares only: the iPhone is saved, the switch stays off, nothing starts.
+    // Done only prepares: the iPhone is saved, the switch stays off, nothing starts.
     @Test
     fun `the wizard's Done saves the iPhone and starts nothing`() {
         val h = GpsHarness(GpsSettings(enabled = false, method = GpsMethod.USB))
@@ -146,7 +146,7 @@ class GpsLifecycleTest {
         assertFalse(h.calls.any { it.startsWith("usb.start") })
     }
 
-    // D2, V41, V42: Enable starts from the car's place; with the car nowhere it waits, sending no 0,0.
+    // Enable starts from the car's position; without one it waits, sending no 0,0.
     @Test
     fun `USB starts from the car's place and waits while the car is nowhere`() {
         val h = GpsHarness(usbOn.copy(enabled = false))
@@ -160,7 +160,7 @@ class GpsLifecycleTest {
         assertEquals(GpsReason.NO_POSITION, h.output().reason)
         assertFalse(h.calls.any { it.startsWith("usb.start") })
 
-        // L-09: once the user places the car, USB starts from there without the switch again.
+        // Once the user places the car, USB starts from there without the switch again.
         h.car.at = GpsHarness.HOME
         h.reconcile()
         h.reconcile()
@@ -187,7 +187,7 @@ class GpsLifecycleTest {
         assertEquals(1, h.calls.count { it.startsWith("usb.start 49.84") })
     }
 
-    // L-01, L-02, D14: off stops the stream and closes the session, with no notice; the car stays.
+    // Off stops the stream and closes the session, with no notice; the car stays.
     @Test
     fun `turning USB off closes the session and leaves the car where it is`() {
         val h = GpsHarness(usbOn)
@@ -203,7 +203,7 @@ class GpsLifecycleTest {
         assertEquals(emptyList<GpsNotice>(), h.output().notices)
     }
 
-    // D4: no reconnect by the app; a session that identified without the GPS sends nothing until the user's reconnect.
+    // The app never reconnects by itself; a session that identified without the GPS sends nothing until the user does.
     @Test
     fun `a session that identified without the GPS waits for a reconnect`() {
         val h = GpsHarness(GpsSettings(enabled = true))
@@ -217,7 +217,7 @@ class GpsLifecycleTest {
         assertTrue(h.output().running)
     }
 
-    // P-06: USB on without its iPhone does not drive the car; CarPlay's method drives it as before.
+    // USB on without its iPhone does not drive the car; CarPlay's method drives it as before.
     @Test
     fun `the car drives only while its channel can send`() {
         val h = GpsHarness(usbOn)

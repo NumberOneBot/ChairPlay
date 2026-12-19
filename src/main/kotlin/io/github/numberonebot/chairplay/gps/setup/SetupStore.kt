@@ -10,8 +10,10 @@ import io.github.numberonebot.chairplay.gps.UsbSetupView
 import io.github.numberonebot.chairplay.gps.view
 
 /**
- * One Enable or Done. It and Cancel compete for [state]: Cancel (or a caller that gave up waiting) takes it from
- * FINISHING and the attempt never calls the coordinator; once COMMITTED, Cancel is refused.
+ * One Enable or Done; it races Cancel for [state].
+ *
+ * Cancel, or a caller that gave up waiting, moves it from FINISHING to OVER, so the coordinator is never called.
+ * Once COMMITTED, Cancel is refused.
  */
 internal class FinishAttempt {
     val state = java.util.concurrent.atomic.AtomicInteger(FINISHING)
@@ -24,12 +26,12 @@ internal class FinishAttempt {
     }
 }
 
-/** One wizard run.Its results belong to [device] and to this operation; guarded by the store's lock. */
+/** One wizard run, guarded by the store's lock; its results belong to [device] and this operation. */
 internal class SetupSession(val id: Long, val intent: SetupIntent) {
-    /** Set when the operation ends: late work sees it and drops its result. */
+    /** Set when the operation ends, so late work drops its result. */
     @Volatile var cancelled = false
     var finish: FinishAttempt? = null
-    /** The poll timer of this run; closed when the run ends. */
+    /** This run's poll timer; closed when the run ends. */
     var ticker: AutoCloseable? = null
     var device: UsbDevice? = null
     val steps: MutableMap<SetupStep, StepState> = SetupStep.entries.associateWith { StepState(StepStatus.UNKNOWN) }.toMutableMap()
@@ -43,7 +45,11 @@ internal class SetupSession(val id: Long, val intent: SetupIntent) {
     fun current(): SetupStep = SetupStep.entries.first { !isDone(it) }
 }
 
-/** The current wizard run and the view of it, readable from any thread. Work happens on the worker, never under the lock. */
+/**
+ * The current wizard run and its view, readable from any thread.
+ *
+ * Work happens on the worker, never under the lock.
+ */
 internal class SetupStore(private val changed: () -> Unit) {
     private val lock = Any()
     private var current: SetupSession? = null
@@ -86,7 +92,7 @@ internal class SetupStore(private val changed: () -> Unit) {
         return true
     }
 
-    /** Ends [session] (cancel or finish): its late work is dropped, the view closes. */
+    /** Ends [session] on cancel or finish: its late work is dropped and the view closes. */
     fun end(session: SetupSession): Boolean {
         synchronized(lock) {
             if (current !== session) return false

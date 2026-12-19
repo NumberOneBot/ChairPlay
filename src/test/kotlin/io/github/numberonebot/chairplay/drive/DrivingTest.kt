@@ -148,7 +148,8 @@ class DrivingTest {
     // With the GPS off the car stays put: the gamepad and drive mode do nothing, and a drive mode on ends.
     @Test
     fun `the car is driven only while the GPS is on`() {
-        val off = Driving(GpsSettings(false, start = kyiv), nanoTime = { now }).also { it.control.axes = padAxes(floatArrayOf(0f, 0f, 0f, 0f, -1f, 1f)) }
+        val off = Driving(GpsSettings(false, start = kyiv), nanoTime = { now })
+            .also { it.control.axes = padAxes(floatArrayOf(0f, 0f, 0f, 0f, -1f, 1f)) }
         assertNull(off.pass())
         assertFalse(off.toggleKeyboard())
         assertEquals(0.0, off.drive.snapshot().car.speed, 0.0)

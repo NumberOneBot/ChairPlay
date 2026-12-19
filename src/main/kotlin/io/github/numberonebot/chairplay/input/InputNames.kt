@@ -14,7 +14,7 @@ data class PadButton(val button: Int) : InputBinding
 /** A gamepad axis; [sign] 1 or -1 is one direction, 0 the whole axis (analog both ways). */
 data class PadAxis(val axis: Int, val sign: Int) : InputBinding
 
-/** A gamepad stick whole, both its axes as one input, for a game's cockpit cursor (owner, 2026-12-12): [side] LEFT or RIGHT. */
+/** A whole gamepad stick, both axes as one input, for a game's cockpit cursor; [side] is LEFT or RIGHT. */
 data class PadStick(val side: Int) : InputBinding {
     companion object {
         const val LEFT = 0
@@ -31,8 +31,9 @@ data class JoyHat(val guid: String, val hat: Int, val direction: Int) : InputBin
 data class JoyAxis(val guid: String, val axis: Int, val sign: Int, val rest: Float) : InputBinding
 
 /**
- * A mouse button but the left one, which touches (owner, 2026-12-12): [button] a GLFW_MOUSE_BUTTON_. In a ChairPlay
- * window it comes in as a key whose code is [key], past every keyboard key's, so it is held and repeated as keys are.
+ * A mouse button other than the left one, which touches; [button] is a GLFW_MOUSE_BUTTON_.
+ *
+ * In a ChairPlay window it comes in as a key whose code is [key], past every keyboard key's, so it holds and repeats as keys do.
  */
 data class MouseButton(val button: Int) : InputBinding {
     companion object {
@@ -47,7 +48,7 @@ data class MouseButton(val button: Int) : InputBinding {
 
 /** Parses and writes the names the settings file uses for [InputBinding]s. */
 object InputNames {
-    /** Windows' names for XBUTTON1 and XBUTTON2 (owner, 2026-12-12). */
+    /** Back and Forward are Windows' names for XBUTTON1 and XBUTTON2. */
     private val MOUSE_BUTTONS = listOf(
         "Right" to GLFW_MOUSE_BUTTON_RIGHT, "Middle" to GLFW_MOUSE_BUTTON_MIDDLE,
         "Back" to GLFW_MOUSE_BUTTON_4, "Forward" to GLFW_MOUSE_BUTTON_5,

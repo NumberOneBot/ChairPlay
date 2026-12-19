@@ -1,8 +1,6 @@
 package io.github.numberonebot.chairplay.drive
 
-/**
- * The [engine]'s readings and the [car]'s place, heading and steering, with the source's [limits] or the GPS car's scales.
- */
+/** Builds the gauges' view: readings from [engine], place, heading and steering from [car]. */
 internal fun gaugeView(
     settings: GpsSettings, engine: DriveSnapshot, car: DriveSnapshot, redlineRpm: Double, size: GaugeSize,
     limits: GaugeLimits,
@@ -24,10 +22,11 @@ internal fun gaugeView(
 )
 
 /**
- * The Experiments page's gauges demo: drive mode's gauges, large, in the style set, over a made-up run of the GPS car's
- * engine on its own [Drive], so the car itself stays where it is and the iPhone hears nothing: full throttle up the
- * gears for [THROTTLE_SECONDS], the brakes to a stop, a pause, and the same again until it ends. No GPS or iPhone is
- * needed; the gauges show the car's place and heading as they are.
+ * The Experiments page's gauges demo: large gauges over a made-up run, needing no GPS or iPhone.
+ *
+ * The run uses its own [Drive], so the real car stays put and the iPhone hears nothing.
+ * It loops: full throttle for [THROTTLE_SECONDS], brake to a stop, pause, and again.
+ * The place and heading are the real car's.
  */
 class GaugeDemo(private val driving: Driving, private val nanoTime: () -> Long = System::nanoTime) {
     @Volatile private var engine: Drive? = null
@@ -38,7 +37,7 @@ class GaugeDemo(private val driving: Driving, private val nanoTime: () -> Long =
 
     val playing: Boolean get() = engine != null
 
-    /** What the gauges show while it plays; null while it does not. */
+    /** The gauges' view while the demo plays, else null. */
     fun view(): GaugeView? {
         val engine = engine ?: return null
         return gaugeView(
@@ -46,7 +45,7 @@ class GaugeDemo(private val driving: Driving, private val nanoTime: () -> Long =
         )
     }
 
-    /** Plays it, [repaint] after each frame, until [stop]. */
+    /** Plays until [stop], calling [repaint] after each frame. */
     @Synchronized
     fun start(repaint: () -> Unit) {
         stop()
@@ -66,7 +65,7 @@ class GaugeDemo(private val driving: Driving, private val nanoTime: () -> Long =
         }
     }
 
-    /** Ends it; the gauges go back to drive mode's, or away. */
+    /** Ends the demo; the gauges go back to drive mode's, or hide. */
     @Synchronized
     fun stop() {
         thread?.interrupt()
@@ -87,7 +86,7 @@ class GaugeDemo(private val driving: Driving, private val nanoTime: () -> Long =
         engine = null
     }
 
-    /** One frame of the run: the pedals as its phase has them, and the engine moved on. */
+    /** Sets the pedals for the current phase and moves the engine one frame. */
     internal fun step() {
         val engine = engine ?: return
         val now = nanoTime()
@@ -112,7 +111,7 @@ class GaugeDemo(private val driving: Driving, private val nanoTime: () -> Long =
     }
 
     companion object {
-        /** How long the throttle stays down: up through the gears to well past 100 km/h. */
+        /** Long enough to climb the gears well past 100 km/h. */
         const val THROTTLE_SECONDS = 6.0
         const val PAUSE_SECONDS = 1.0
         private const val FRAME_MILLIS = 16L

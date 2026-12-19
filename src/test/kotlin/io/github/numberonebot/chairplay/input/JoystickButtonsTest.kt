@@ -9,7 +9,7 @@ class JoystickButtonsTest {
     private val button = 0x09
     private val vendor = 0xFF00
 
-    // The owner's Logitech PRO Racing Wheel: its 28 buttons, 16 vendor bits, then 64 more that flicker or stay held.
+    // A Logitech PRO Racing Wheel: its 28 buttons, 16 vendor bits, then 64 more that flicker or stay held.
     @Test
     fun `only the first block of buttons counts when more follow it`() {
         assertEquals(28, realButtons(listOf(HidButtons(button, 1, 28), HidButtons(vendor, 0, 15), HidButtons(button, 29, 92))))

@@ -15,9 +15,11 @@ import io.github.numberonebot.chairplay.gps.UsbResult
 internal enum class Stage { USB, PROBE, TOOLS, READY }
 
 /**
- * The checks of the wizard, in order. Each asks the helper for the real state of one prerequisite, writes the step
- * (only while the run is current and the phone is the one asked about) and says whether the next one may be checked.
- * A check lost to a passing disconnect never turns a finished step into a missing one (unknown is not missing).
+ * The wizard's checks, in order; each asks the helper for one prerequisite's real state.
+ *
+ * A check writes its step only while the run is current and the phone is the one asked about.
+ * It returns whether the next check may run.
+ * A check lost to a brief disconnect never turns a finished step into a missing one: unknown is not missing.
  */
 internal class SetupFlow(
     private val helper: UsbHelper,
@@ -25,7 +27,7 @@ internal class SetupFlow(
     private val executor: SetupExecutor,
     private val positionValid: () -> Boolean,
 ) {
-    /** True when every check passed and Ready was reached; false when one stopped the run (its step says why). */
+    /** True when every check passed and Ready was reached; false when one stopped the run, its step saying why. */
     fun run(s: SetupSession, from: Stage): Boolean {
         var stage = from
         while (!s.cancelled) {
@@ -57,7 +59,7 @@ internal class SetupFlow(
         return false
     }
 
-    /** A failure that says nothing about the prerequisite (timeout, helper trouble): a finished step stays finished. */
+    /** A failure that says nothing about the prerequisite, such as a timeout, leaves a finished step finished. */
     private fun soft(s: SetupSession, step: SetupStep, state: StepState, udid: String? = null): Boolean {
         if (store.read(s) { isDone(step) }) return false
         return stop(s, step, state, udid)
@@ -76,7 +78,7 @@ internal class SetupFlow(
         return when (val r = helper.devices()) {
             is UsbResult.Ok -> when {
                 r.value.isEmpty() -> noDevice(s)
-                // Several iPhones never really happen (D11): the first one.
+                // Several iPhones at once do not happen in practice, so take the first.
                 else -> adopt(s, r.value.first())
             }
             is UsbResult.Failed -> when (r.code) {
@@ -94,7 +96,7 @@ internal class SetupFlow(
         return stop(s, SetupStep.USB, StepState(StepStatus.WAITING, "no-device"))
     }
 
-    /** The one phone is [d]. A phone other than the one the results are for starts over. */
+    /** Takes [d] as the phone; a different phone than before clears the later steps' results. */
     private fun adopt(s: SetupSession, d: UsbDevice): Boolean {
         store.mutate(s) {
             if (device != null && device?.udid != d.udid) {
@@ -109,8 +111,10 @@ internal class SetupFlow(
     }
 
     /**
-     * The link to the known phone is gone. Developer Mode waits in place with "link-lost" (never "rebooting": a lost
-     * link does not say why); any other step falls back to waiting for the cable, and finished steps stay finished.
+     * Handles a lost link to the known phone; finished steps stay finished.
+     *
+     * Developer Mode waits in place with "link-lost", never "rebooting", since a lost link does not say why.
+     * Any other step falls back to waiting for the cable.
      */
     fun lost(s: SetupSession): Boolean {
         store.mutate(s) {
@@ -171,12 +175,12 @@ internal class SetupFlow(
         return when (val r = helper.toolsStatus(udid)) {
             is UsbResult.Ok -> {
                 val t = r.value
-                // Mounted alone is not ready: the service must answer (V26).
+                // A mounted image alone is not ready: the service must answer.
                 if (t.imageMounted && t.serviceReady) {
                     set(s, SetupStep.TOOLS, StepState(StepStatus.DONE), udid)
                 } else {
                     val known = if (t.packageCached) "cached" else "missing"
-                    // Mounted without an answering service: Connect again would loop, so it is an error to re-check.
+                    // Mounted but the service is silent: Connect again would loop, so show an error to re-check.
                     val state = if (t.imageMounted) StepState(StepStatus.ERROR, known, UsbErrorCode.SERVICE_UNAVAILABLE.key)
                     else StepState(StepStatus.ACTION, known)
                     stop(s, SetupStep.TOOLS, state, udid)
@@ -195,7 +199,7 @@ internal class SetupFlow(
 
     // ---- Ready ----
 
-    // Windows' place is not asked here: without a return point the iPhone comes back to its own in time.
+    // No return point is asked here: without one the iPhone goes back to its own position in time.
     private fun checkReady(s: SetupSession) {
         val valid = positionValid()
         store.mutate(s) {
@@ -205,8 +209,9 @@ internal class SetupFlow(
     }
 
     /**
-     * One cheap look at the cable while the user acts on the phone: anything but the same phone is re-checked, and so
-     * is usbmux gone silent (Apple Devices closed) or the drivers gone, which the USB step words.
+     * One cheap look at the cable while the user acts on the phone.
+     *
+     * The USB step is checked again when the phone changed, usbmux went silent (Apple Devices closed) or the drivers went.
      */
     fun watch(s: SetupSession) {
         val udid = store.read(s) { device }?.udid
@@ -222,7 +227,7 @@ internal class SetupFlow(
     }
 
     private companion object {
-        /** What [watch] sends back to the USB step: the phone gone, or the way to it (usbmux, the drivers). */
+        /** Errors that send [watch] back to the USB step: the phone gone, or the way to it (usbmux, the drivers). */
         val RECHECK_USB = setOf(UsbErrorCode.NO_DEVICE, UsbErrorCode.LINK_LOST, UsbErrorCode.USBMUX_UNAVAILABLE, UsbErrorCode.DRIVERS_MISSING)
     }
 }

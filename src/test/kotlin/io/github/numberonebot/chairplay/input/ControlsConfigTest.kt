@@ -20,7 +20,7 @@ class ControlsConfigTest {
         Files.newBufferedReader(dir.resolve(ControlsConfig.FILE)).use(::load)
     }.let { p -> p.stringPropertyNames().associateWith { p.getProperty(it) } }
 
-    // The first start writes every action commented at its default, so the file still lists them (owner, 2026-11-29).
+    // The first start writes every action commented at its default, so the file lists them all.
     @Test
     fun `a missing file is written with every action commented at its default`() {
         val dir = dirWith()
@@ -35,7 +35,7 @@ class ControlsConfigTest {
         assertEquals(ControlAction.KNOB_PREVIOUS, loaded.bindings[KeyBinding(GLFW_KEY_TAB, GLFW_MOD_SHIFT)])
     }
 
-    // The bindings moved to input.properties: an older controls.properties is not read, nor touched (owner, 2026-11-30).
+    // A controls.properties file is neither read nor touched.
     @Test
     fun `the bindings file is input properties and an old controls file is not read`() {
         val dir = dirWith()
@@ -50,8 +50,8 @@ class ControlsConfigTest {
         assertEquals("key.siri=F6\n", Files.readString(dir.resolve("controls.properties")))
     }
 
-    // The user's line always wins: an action he never changed gives up a default key he bound elsewhere, so a
-    // changed default can never stop the start (owner, 2026-11-29).
+    // The user's line always wins: an unchanged action gives up a default key bound elsewhere.
+    // So a changed default can never stop the start.
     @Test
     fun `a default gives up a key the file binds elsewhere`() {
         val loaded = ControlsConfig.load(dirWith("key.siri = Home"))
@@ -70,8 +70,8 @@ class ControlsConfigTest {
         assertEquals(mapOf("key.home" to "Home, F2"), plainOf(dir))
     }
 
-    // The controls window labels each button with its first key, as the file names it: what is bound, never the windows'
-    // own Enter and Escape (owner, 2026-12-11).
+    // The controls window labels each button with its first bound key, as the file names it.
+    // The windows' own Enter and Escape never label a button.
     @Test
     fun `each action's first key is kept for the buttons' labels`() {
         assertEquals("Backspace", ControlsConfig.DEFAULT.firstKey(ControlAction.BACK))
@@ -95,7 +95,7 @@ class ControlsConfigTest {
         assertNull("a listed action loses its other defaults", loaded.bindings[KeyBinding(GLFW_KEY_SPACE, 0)])
     }
 
-    // Num Enter is a key of its own, free by default: a game can keep Enter while Num Enter works CarPlay (owner, 2026-12-11).
+    // Num Enter is a key of its own, free by default, so a game can keep Enter while Num Enter works CarPlay.
     @Test
     fun `Num Enter is a key of its own`() {
         assertNull(ControlsConfig.DEFAULT.bindings[KeyBinding(GLFW_KEY_KP_ENTER, 0)])
@@ -104,8 +104,8 @@ class ControlsConfigTest {
         assertEquals(ControlAction.HOME, bound.bindings[KeyBinding(GLFW_KEY_KP_ENTER, 0)])
     }
 
-    // Enter and Escape are keys as any other: free by default, bound in a file to any action; ChairPlay's windows select
-    // and go back with them whatever the bindings say (KeyControls) (owner, 2026-12-11).
+    // Enter and Escape are ordinary keys: free by default, bindable to any action.
+    // ChairPlay's windows still select and go back with them whatever the bindings say (KeyControls).
     @Test
     fun `Enter and Escape are free keys`() {
         assertNull(ControlsConfig.DEFAULT.bindings[KeyBinding(GLFW_KEY_ENTER, 0)])
@@ -118,7 +118,7 @@ class ControlsConfigTest {
         assertEquals(emptyList<String>(), loaded.fixedKeys(ControlAction.BACK))
     }
 
-    // The keyboard's own media keys work whatever the file says, after the keys it names (owner, 2026-11-13).
+    // The keyboard's own media keys work whatever the file says, after the keys it names.
     @Test
     fun `the media keys always play their actions`() {
         val loaded = ControlsConfig.load(dirWith("key.media.next = F5", "key.media.previous =", "key.media.playpause = MediaPlayPause, F2"))
@@ -166,7 +166,7 @@ class ControlsConfigTest {
         }
     }
 
-    // A setting the app doesn't know, as one of an action taken out since, is ignored and named in the log (owner, 2026-12-11).
+    // A setting the app doesn't know, such as a removed action's, is ignored and named in the log.
     @Test
     fun `an unknown setting is ignored`() {
         val loaded = ControlsConfig.load(dirWith("key.flyaway = Q", "key.siri = F6"))

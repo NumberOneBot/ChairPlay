@@ -3,9 +3,9 @@ package io.github.numberonebot.chairplay.gps
 import io.github.numberonebot.chairplay.drive.GeoPoint
 import java.nio.file.Path
 
-// The USB helper as the app's Kotlin side sees it: the port A2 implements over its JSON-lines helper process, and A1
-// and A3 test against with fakes. Frozen by A0. Every call blocks for at most its own bounded time (A2 sets them,
-// about 5 s an RPC); none throws for a phone's or helper's failure: those come back as [UsbResult.Failed].
+// The USB helper as the Kotlin side sees it, implemented over a JSON-lines helper process and faked in tests.
+// Every call blocks for at most its own bounded time, about 5 s an RPC.
+// No call throws for a phone's or the helper's failure; those come back as [UsbResult.Failed].
 
 /** Stable error codes from the helper; the page words them. */
 enum class UsbErrorCode(val key: String) {
@@ -37,7 +37,7 @@ sealed interface UsbResult<out T> {
     data class Failed(val code: UsbErrorCode, val detail: String? = null) : UsbResult<Nothing>
 }
 
-/** Apple's USB components on this PC, found by package, process and usbmux, not by one service's name (F-04). */
+/** Apple's USB components on this PC, found by package, process and usbmux, not by one service's name. */
 enum class AppleComponents(val key: String) {
     READY("ready"),
     /** Installed (Apple Devices or iTunes) but usbmux does not answer yet. */
@@ -60,7 +60,7 @@ data class UsbProbe(
     val iosVersion: String?,
     /** The developer image is mounted on the phone (any format: Cryptex or personalized). */
     val imageMounted: Boolean?,
-    /** The location simulation service answers; mounted alone is not ready (V26). */
+    /** The location simulation service answers; a mounted image alone is not ready. */
     val serviceReady: Boolean?,
 )
 
@@ -75,19 +75,21 @@ fun interface Cancellation {
 interface UsbHelper : AutoCloseable {
     fun components(): AppleComponents
 
-    /** USB-attached iPhones only, never Wi-Fi ones; of several the app takes the first (D11). */
+    /** USB-attached iPhones only, never Wi-Fi ones; of several the app takes the first. */
     fun devices(): UsbResult<List<UsbDevice>>
 
     fun probe(udid: String): UsbResult<UsbProbe>
 
-    /** Shows Developer Mode in the phone's Settings; never turns it on, accepts or restarts (F-07, V20). */
+    /** Shows Developer Mode in the phone's Settings; never turns it on, accepts or restarts. */
     fun revealDeveloperMode(udid: String): UsbResult<Unit>
 
     fun toolsStatus(udid: String): UsbResult<ToolsStatus>
 
     /**
-     * Gets the phone's developer tools ready: downloads a package into the store only when none compatible is there
-     * ([progress] with bytes), personalizes and mounts it, and checks the service. Sends no position.
+     * Gets the phone's developer tools ready; sends no position.
+     *
+     * Downloads a package only when the store has no compatible one, reporting bytes to [progress].
+     * Then personalizes and mounts it, and checks the service.
      */
     fun prepareTools(udid: String, progress: (DownloadProgress) -> Unit, cancel: Cancellation): UsbResult<Unit>
 
@@ -96,8 +98,10 @@ interface UsbHelper : AutoCloseable {
 }
 
 /**
- * One long-lived simulation session: [offer] keeps only the newest point and at most one set in flight
- * (latest-wins, no burst after a stall); [close] goes before any offered point and clears nothing (D14).
+ * One long-lived simulation session.
+ *
+ * [offer] keeps only the newest point and at most one set in flight, so a stall is not followed by a burst.
+ * [close] takes priority over a pending point and leaves the simulated position on the phone.
  */
 interface UsbSession : AutoCloseable {
     val id: String
@@ -114,10 +118,10 @@ interface UsbSession : AutoCloseable {
     override fun close()
 }
 
-/** Where the developer tools live: the app's data folder (beside settings.properties), cache/developer-tools (E-01). */
+/** Where the developer tools live, under the app's data folder. */
 object DeveloperToolsStore {
     fun root(dataDirectory: Path): Path = dataDirectory.resolve("cache").resolve("developer-tools")
 
-    /** A package is published when its folder holds manifest.json, written last (A2's store layout). */
+    /** A package is complete once its folder holds this file, written last. */
     const val MANIFEST = "manifest.json"
 }

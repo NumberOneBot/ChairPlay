@@ -16,9 +16,10 @@ fun PointerEvent.toFramebuffer(window: Size, framebuffer: Size): PointerEvent =
     else copy(x = x * framebuffer.width / window.width, y = y * framebuffer.height / window.height)
 
 /**
- * Maps a pixel position in [window] to a 0..1 point of the [video] picture, which is letterboxed the way
- * VideoWindow draws it (same integer rounding). Null on the bars, or clamped to the nearest edge when [clamp].
- * The phone scales to the screen size itself, so no pixel size is applied here.
+ * Maps a pixel in [window] to a 0..1 point of the letterboxed [video] picture.
+ *
+ * The letterbox matches VideoWindow's, integer rounding included. On the bars: null, or the nearest edge when [clamp].
+ * The phone scales to its screen size itself, so no pixel size is applied here.
  */
 fun mapTouch(event: PointerEvent, window: Size, video: Size, clamp: Boolean = false): TouchPoint? {
     if (video.width == 0 || video.height == 0 || window.width == 0 || window.height == 0) return null
@@ -33,12 +34,14 @@ fun mapTouch(event: PointerEvent, window: Size, video: Size, clamp: Boolean = fa
 }
 
 /**
- * Turns the stream of mouse samples into the single touch contact: a press starting on the picture begins a
- * gesture, moves while held follow it (clamped to the picture's edge once the cursor leaves), and the release
- * lifts the contact where it last was. Hovering and presses that start on the bars produce nothing.
- * Every sample must reach it, session or not, so its idea of the button never goes stale; [reset] drops the
- * gesture when the session changes. Synchronized because samples arrive on the GL thread and resets on the
- * session's.
+ * Turns mouse samples into the single touch contact.
+ *
+ *  - A press starting on the picture begins a gesture; presses on the bars and hovering produce nothing.
+ *  - Moves while held follow it, clamped to the picture's edge once the cursor leaves.
+ *  - The release lifts the contact where it last was.
+ * Every sample must reach it, session or not, so its idea of the button never goes stale.
+ * [reset] drops the gesture when the session changes.
+ * Synchronized: samples arrive on the GL thread, resets on the session's.
  */
 class TouchTracker {
     private var last: TouchPoint? = null

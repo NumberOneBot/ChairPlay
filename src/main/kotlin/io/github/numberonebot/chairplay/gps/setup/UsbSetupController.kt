@@ -18,11 +18,12 @@ import io.github.numberonebot.chairplay.gps.UsbSetupPort
 import io.github.numberonebot.chairplay.gps.UsbSetupView
 
 /**
- * The USB setup wizard over a [UsbHelper]. Everything the helper is asked runs on [executor]'s one worker; [view] is
- * safe from any thread. It never opens a session or sends a position: the final Enable or Done goes to [onFinish],
- * where the coordinator saves and starts.
+ * The USB setup wizard over a [UsbHelper]; it never opens a session or sends a position.
  *
- * @param positionValid whether the car has a valid place now.
+ * Every helper call runs on [executor]'s one worker; [view] is safe from any thread.
+ * The final Enable or Done goes to [onFinish], where the coordinator saves and starts.
+ *
+ * @param positionValid whether the car has a valid position now.
  * @param preparedDevice UDID saved as gps.usb.device, for [readiness].
  */
 class UsbSetupController(
@@ -74,7 +75,7 @@ class UsbSetupController(
     /** Stops the worker and every timer; call at shutdown. */
     override fun close() = executor.close()
 
-    /** Cancel wins over a finish that is still re-checking and is refused once the coordinator has the hand-over. */
+    /** Cancel wins over a finish still re-checking; it is refused once the coordinator has the hand-over. */
     private fun cancel(s: SetupSession): CommandOutcome {
         val attempt = store.read(s) { finish }
         if (attempt != null && attempt.state.get() == FinishAttempt.COMMITTED) return CommandOutcome.BUSY
@@ -98,7 +99,9 @@ class UsbSetupController(
             is UsbResult.Ok -> store.mutate(s, udid) { revealed = true; steps[SetupStep.DEVELOPER_MODE] = StepState(StepStatus.WAITING, "revealed") }
             is UsbResult.Failed -> when (r.code) {
                 UsbErrorCode.NO_DEVICE, UsbErrorCode.LINK_LOST -> flow.lost(s)
-                else -> store.mutate(s, udid) { steps[SetupStep.DEVELOPER_MODE] = StepState(StepStatus.ERROR, state(SetupStep.DEVELOPER_MODE).detail, r.code.key) }
+                else -> store.mutate(s, udid) {
+                    steps[SetupStep.DEVELOPER_MODE] = StepState(StepStatus.ERROR, state(SetupStep.DEVELOPER_MODE).detail, r.code.key)
+                }
             }
         }
     }
@@ -114,7 +117,7 @@ class UsbSetupController(
 
     private fun prepare(s: SetupSession) {
         val udid = store.read(s) { device }?.udid ?: return
-        // A double click queued two runs: only the first still finds the step waiting for the button.
+        // A double click queues two runs; only the first still finds the step waiting for the button.
         val before = store.read(s) { state(SetupStep.TOOLS) }
         if (before.status != StepStatus.ACTION) return
         val connecting = before.detail == "cached"
@@ -144,8 +147,10 @@ class UsbSetupController(
     // ---- Enable and Done ----
 
     /**
-     * Re-checks everything, then hands over. A missing car place is not checked here: the coordinator records it and
-     * starts later. Cancel and a caller that gave up waiting both stop the hand-over through [FinishAttempt].
+     * Re-checks every step, then hands over to the coordinator.
+     *
+     * A missing car position is not checked here: the coordinator records it and starts later.
+     * Cancel and a caller that gave up waiting both stop the hand-over through [FinishAttempt].
      */
     private fun complete(s: SetupSession, enable: Boolean): CommandOutcome {
         val attempt = FinishAttempt()
@@ -165,14 +170,18 @@ class UsbSetupController(
             result
         }
         if (outcome != null) return outcome
-        // Gave up waiting: a task that has not handed over yet never will.
+        // We gave up waiting, so a task that has not handed over yet never will.
         attempt.state.compareAndSet(FinishAttempt.FINISHING, FinishAttempt.OVER)
         return CommandOutcome.BUSY
     }
 
     // ---- Watching the phone while the wizard is open ----
 
-    /** One poll. Never overlaps work (one worker), and never retries a failure: only waiting steps are asked again. */
+    /**
+     * One poll; it never overlaps other work, as there is one worker.
+     *
+     * It never retries a failure: only waiting steps are checked again.
+     */
     private fun tick(s: SetupSession) {
         if (s.cancelled) return
         flow.refreshPosition(s)

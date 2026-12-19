@@ -127,7 +127,7 @@ class CarModelTest {
         assertTrue("stopped after $time s", time <= 15.0)
     }
 
-    // Reverse is off for now: held at a standstill, the brake only holds the car.
+    // With reverse off (the default), the brake held at a standstill only holds the car.
     @Test
     fun `without reverse the brake held at a standstill holds the car`() {
         val car = CarModel(CarSpec())

@@ -16,7 +16,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * A game's controls through the telemetry file while bridge.telemetry is on, whatever the GPS does (owner, 2026-11-24);
+ * A game's controls through the telemetry file while bridge.telemetry is on, whatever the GPS does.
+ *
  * DrivingExternalTest covers the car a game's position drives.
  */
 class DrivingBridgeControlsTest {
@@ -129,8 +130,8 @@ class DrivingBridgeControlsTest {
         assertTrue(Control.Knob(KnobInput(home = true), false) in sent)
     }
 
-    // A game's look goes to the app once per change, paused too; a record without it, the game quiet for half a second,
-    // or the switch off gives it back (null), as the knob is let go.
+    // A game's look reaches the app once per change, paused too.
+    // A record without it, half a second of quiet, or the switch off releases it (null), like the knob.
     @Test
     fun `a game's theme is told once per change and given back`() {
         val themes = mutableListOf<Boolean?>()
@@ -149,8 +150,8 @@ class DrivingBridgeControlsTest {
         assertEquals(listOf(true, false, null, true, null, false, null), themes)
     }
 
-    // A game's input profile goes to the app once per change; a record without it or the game quiet for half a second
-    // gives it back (null), as its look (owner, 2026-12-11).
+    // A game's input profile reaches the app once per change.
+    // A record without it, or half a second of quiet, releases it (null), like the look.
     @Test
     fun `a game's input profile is told once per change and given back`() {
         val profiles = mutableListOf<String?>()
@@ -165,7 +166,7 @@ class DrivingBridgeControlsTest {
         assertEquals(listOf("ETS2", null, "ATS", null), profiles)
     }
 
-    // A profile held over the game's (its cockpit cursor's, owner 2026-12-12) goes with it, once per change of either.
+    // A profile over the game's (its cockpit cursor's) goes with it, once per change of either.
     @Test
     fun `a profile held over the game's is told with it, once per change`() {
         val told = mutableListOf<Pair<String?, String?>>()
@@ -178,7 +179,7 @@ class DrivingBridgeControlsTest {
         assertEquals(listOf("ETS2" to null, "ETS2" to "ETS2 Cursor", "ETS2" to null), told)
     }
 
-    // bridge.telemetry off while a game holds its profile gives it back, as the look (owner, 2026-12-11: it stayed held).
+    // Turning bridge.telemetry off releases the game's profile, like the look.
     @Test
     fun `turning the telemetry off gives the game's input profile back`() {
         val profiles = mutableListOf<String?>()
@@ -191,8 +192,8 @@ class DrivingBridgeControlsTest {
         assertEquals(listOf("ETS2", null), profiles)
     }
 
-    // A game's finger works paused too; a record without it, the game quiet for half a second, or the switch off lifts
-    // it, as the knob is let go.
+    // A game's finger works paused too.
+    // A record without it, half a second of quiet, or the switch off lifts it, like the knob.
     @Test
     fun `a game's touch is lifted as the knob is let go`() {
         val touches = mutableListOf<TouchPoint>()
@@ -217,9 +218,8 @@ class DrivingBridgeControlsTest {
         )
     }
 
-    // A game's car display goes to the app once per change, of its driving side or dock alone too, the GPS on or off:
-    // the app reconnects for each. A record without one (the game gone, or Bridge's own for the preview's mouse) tells
-    // null once, and the display after it is told again.
+    // A game's car display reaches the app once per change (side or dock too), GPS on or off; the app reconnects each time.
+    // A record without one (game gone, or Bridge's own preview) gives null once; the next display is told again.
     @Test
     fun `a game's car display is told once per change, and its end once`() {
         val shown = mutableListOf<CarDisplay?>()

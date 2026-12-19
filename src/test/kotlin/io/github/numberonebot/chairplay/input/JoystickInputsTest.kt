@@ -74,7 +74,7 @@ class JoystickInputsTest {
     }
 
     @Test
-    // A wheel's paddles read 0 until first moved after the app starts, half way for their rest at -1 (owner, 2026-12-01).
+    // A wheel's paddles read 0 until first moved after the app starts: half way, as they rest at -1.
     fun `an axis not moved since its device appeared is at rest`() {
         val paddle = JoyAxis(wheel, 6, 1, -1f)
         val source = Fake(listOf(raw(wheel, axes = FloatArray(8))))

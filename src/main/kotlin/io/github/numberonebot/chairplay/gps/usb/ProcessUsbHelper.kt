@@ -16,11 +16,13 @@ import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
 
 /**
- * [UsbHelper] over helper processes ([launcher]): one control helper, started on first use and again after it ends,
- * for discovery and setup; and one session helper per [openSession], ended with its session. Every method is
- * thread-safe and bounded: requests to the control helper are multiplexed by id, so [devices] (polled each second)
- * answers while a download runs, and it never waits for a helper that is still starting. A new session helper starts
- * only once the previous one has ended, so a late clear of an old session can never reach the new one.
+ * [UsbHelper] over helper processes: one control helper, and one session helper per [openSession].
+ *
+ * The control helper does discovery and setup; it starts on first use and again after it ends.
+ * Every method is thread-safe and bounded.
+ * Control requests are matched by id, so [devices], polled each second, answers while a download runs.
+ * [devices] never waits for a helper that is still starting.
+ * A new session helper starts only after the previous one ended, so an old session's late clear never reaches it.
  */
 class ProcessUsbHelper(
     private val launcher: HelperLauncher,
@@ -136,7 +138,7 @@ class ProcessUsbHelper(
             is UsbResult.Ok -> started.value.call(op, fields, millis)
         }
 
-    /** The running control helper; one is started when there is none, and [wait] says whether to wait for it. */
+    /** The running control helper, started when there is none; [wait] says whether to wait for the start. */
     private fun control(wait: Boolean): UsbResult<HelperConnection> {
         val future = synchronized(controlLock) {
             if (closed) return UsbResult.Failed(UsbErrorCode.HELPER_FAILED, "the USB helper is closed")

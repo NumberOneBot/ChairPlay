@@ -1,9 +1,11 @@
 package io.github.numberonebot.chairplay.input
 
 /**
- * The keyboard's own track keys, which GLFW has no codes for: the window hooks report them under these, above every
- * GLFW key, and input.properties names them MediaPrevious, MediaPlayPause and MediaNext. They are pinned to their
- * actions. The volume keys are not among them: they stay Windows' (owner, 2026-11-13).
+ * Codes for the keyboard's own track keys, which GLFW has none for.
+ *
+ * The window hooks report them under these codes, above every GLFW key.
+ * input.properties names them MediaPrevious, MediaPlayPause and MediaNext, and they are pinned to their actions.
+ * The volume keys are not here: they stay Windows'.
  */
 object MediaKeys {
     const val PREVIOUS = 0x1000

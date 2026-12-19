@@ -1,8 +1,8 @@
 package io.github.numberonebot.chairplay.gps
 
-// The GPS output's state as the GPS page reads it (state.gps.output): the method chosen and the switch saved, kept
-// apart from whether the phone is reachable and whether positions go. Frozen by A0 (desktop-docs/usb-gps-spec/10-a0-contracts.md);
-// a change is a contract change for the page and the setup.
+// The GPS output's state as the page reads it (state.gps.output).
+// The chosen method and the saved switch are kept apart from whether the phone is reachable and positions go.
+// The page and the USB setup both read these shapes, so a change here changes them too.
 
 /** gps.method: which channel takes the car's position to the iPhone. */
 enum class GpsMethod(val key: String) {
@@ -20,21 +20,21 @@ enum class Availability(val key: String) { READY("ready"), UNAVAILABLE("unavaila
 /** Why the selected method does not send; codes, never English, for the page to word. */
 enum class GpsReason(val key: String) {
     CARPLAY_NOT_CONNECTED("carplay-not-connected"),
-    /** The connected session identified without the GPS this method needs: the user reconnects (D4). */
+    /** The connected session identified without the GPS this method needs, so the user reconnects. */
     CARPLAY_RECONNECT_NEEDED("carplay-reconnect-needed"),
     USB_SETUP_NEEDED("usb-setup-needed"),
     USB_NOT_CONNECTED("usb-not-connected"),
-    /** Plugged in but a prerequisite went (trust, Developer Mode, the image): [UsbSetupView] says which. */
+    /** Plugged in but a prerequisite is gone (trust, Developer Mode, the image); [UsbSetupView] says which. */
     USB_NOT_READY("usb-not-ready"),
-    /** usbmux does not answer (Apple Devices closed, or no drivers): whether the cable is in cannot be known. */
+    /** usbmux does not answer (Apple Devices closed, or no drivers), so we cannot tell if the cable is in. */
     USB_DRIVER_OFF("usb-driver-off"),
     USB_HELPER_FAILED("usb-helper-failed"),
-    /** The car is nowhere yet (placed=false): the page lets the user place it. */
+    /** The car has no position yet (placed=false); the page lets the user place it. */
     NO_POSITION("no-position"),
 }
 
 enum class OperationKind(val key: String) {
-    /** APPLY: a reconnect puts the chosen method in force (D8): the old one stops, the new one starts. */
+    /** APPLY: a reconnect puts the chosen method in force; the old one stops, the new one starts. */
     APPLY("apply"), ENABLE("enable"), DISABLE("disable"), RESUME("resume"), SHUTDOWN("shutdown"),
 }
 
@@ -42,7 +42,7 @@ enum class OperationStage(val key: String) {
     QUIESCE("quiesce"), CLOSE("close"), START("start"),
 }
 
-/** The one operation running; while there is one the switch waits and the car stands (D9). */
+/** The one operation running; meanwhile the switch waits and the car stands still. */
 data class GpsOperation(
     val id: Long,
     val generation: Long,
@@ -55,11 +55,11 @@ data class GpsOperation(
 enum class NoticeTone(val key: String) { INFO("info"), WARN("warn"), BAD("bad") }
 
 enum class NoticeCode(val key: String) {
-    /** usb + enabled saved, no phone: the warning above Settings' content (UI-23); stays until it changes. */
+    /** USB and the switch saved on, but no phone: a warning above the settings, kept while that lasts. */
     USB_UNAVAILABLE("usb-unavailable"),
-    /** The file track playback's Open… chose cannot be played, args.reason saying why; stays until the next file. */
+    /** Track playback cannot play the chosen file; args.reason says why. Stays until the next file. */
     TRACK_UNREADABLE("track-unreadable"),
-    /** usb + enabled saved, usbmux silent ([GpsReason.USB_DRIVER_OFF]): the same place, with Open Apple Devices. */
+    /** USB and the switch saved on, but usbmux silent: the same warning, with Open Apple Devices. */
     USB_DRIVER_OFF("usb-driver-off"),
 }
 
@@ -77,21 +77,21 @@ data class UsbDeviceView(val ref: String, val name: String)
 data class GpsOutput(
     /** The method the user chose (gps.method). */
     val selected: GpsMethod,
-    /** The method in force: [selected] once a CarPlay reconnect applied it (D8). */
+    /** The method in force: [selected] once a CarPlay reconnect applied it. */
     val applied: GpsMethod,
     val enabledIntent: Boolean,
     val activeMethod: GpsMethod?,
     val running: Boolean,
     val availability: Availability,
     val reason: GpsReason?,
-    /** A USB iPhone was prepared before (gps.usb.device saved): the "complete setup" hint goes. */
+    /** A USB iPhone was prepared before (gps.usb.device saved), so the page hides its "complete setup" hint. */
     val usbPrepared: Boolean,
     val device: UsbDeviceView?,
     /** Commands the method's channel took this run: CarPlay updates, or helper-acknowledged USB sets. */
     val successfulSends: Long,
     /** The method's fixes a second: gps.carplay.rate for CarPlay, gps.usb.rate for USB. */
     val rateHz: Int,
-    /** Moves on with each accepted method change; a gps-method command names the one it saw. */
+    /** Grows with each accepted method change; a gps-method command names the one it saw, so stale ones fail. */
     val generation: Long,
     val operation: GpsOperation?,
     val notices: List<GpsNotice>,

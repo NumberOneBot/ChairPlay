@@ -11,12 +11,14 @@ import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
 /**
- * Publishes the main CarPlay screen for games while [enabled] (bridge.picture). The decoder's thread converts each
- * picture into one of two BGRA buffers and leaves it for the worker, taking back the one still waiting if there is one:
- * the latest picture wins, and the decoder never waits on the worker or a game. The worker alone talks to [sink]: it
- * publishes, and between pictures wakes every 0.5 s to mark a picture over 1 s old frozen while the stream lasts.
- * The first failure is logged and ends publishing until [enabled] is turned off and on. Off holds no thread, buffer or
- * texture. The safe rect ([safe], in the pixels of [screen]) is scaled to a picture of another size.
+ * Shares the main CarPlay screen with games while [enabled] (bridge.picture).
+ *
+ * The decoder's thread converts each picture into one of two BGRA buffers for the worker; the latest picture wins.
+ * So the decoder never waits on the worker or a game. Only the worker talks to [sink].
+ * Between pictures it wakes every 0.5 s to mark a picture over 1 s old as frozen.
+ * The first failure is logged and stops sharing until [enabled] is turned off and on.
+ * Off holds no thread, buffer or texture.
+ * The safe rect ([safe], in [screen]'s pixels) is scaled to the picture's size.
  */
 internal class FrameOutput(
     private val sink: FrameSink = Platforms.current.bridge.frames,
@@ -28,7 +30,7 @@ internal class FrameOutput(
     private val worker: (Runnable) -> Thread = ::daemon,
     /** A fresh converter for each time sharing turns on. */
     private val converters: () -> PictureConverter = ::BgraConverter,
-    /** The splash at a size with its text, as BGRA ([Splash]). */
+    /** Draws the named splash at a size, as BGRA ([Splash]). */
     private val splash: (Int, Int, String) -> ByteBuffer = Splash::picture,
 ) : FrameTap, Closeable {
     // Guards the hand-off between the decoder's thread and the worker; nobody holds it during a conversion or a call.
@@ -39,13 +41,13 @@ internal class FrameOutput(
     private var running = false
     private var streamStopped = false
     private var failure: String? = null
-    // Whose screen a game shows ([screen]), and whether the worker has still to write it.
+    // What a game's screen shows ([screen]), and whether the worker still has to write it.
     private var screenShown = BridgeScreen.CARPLAY
     private var screenDue = false
-    // ChairPlay's own reconnect over CarPlay's picture: the stream's end shows the splash in place of waiting.
+    // Our own reconnect or close over CarPlay's picture: the stream's end shows the splash instead of waiting.
     private var splashWanted = false
     private var splashPicture: Pair<WindowSize, ByteBuffer>? = null
-    // Till the next stream starts: the old one's late pictures are not shown over the splash.
+    // Until the next stream starts, so the old stream's late pictures don't replace the splash.
     @Volatile private var splashHold = false
 
     // Keeps a conversion off the converter and buffers while sharing turns on or off.
@@ -76,7 +78,7 @@ internal class FrameOutput(
                 if (value) start() else stop()
                 turnedOn = value && publishing
             }
-            // CarPlay sends nothing while its screen is still, so ask for a picture; with no lock of ours held.
+            // CarPlay sends nothing while its screen is still, so ask for a picture, outside our locks.
             if (turnedOn && streamActive) requestPicture()
         }
 
@@ -87,14 +89,14 @@ internal class FrameOutput(
     }
 
     override fun frame(screen: ScreenKind, frame: DecodedFrame) {
-        // The old session's pictures, which come for seconds after a reconnect cleared it, leave the splash.
+        // The old session sends pictures for seconds after a reconnect; keep them off the splash.
         if (screen != ScreenKind.MAIN || !publishing || splashHold) return
         synchronized(convertLock) {
             val converter = converter
             if (!publishing || converter == null) return
             // Two buffers suffice: the worker holds at most one, so the other is free or the one still waiting.
             val slot = lock.withLock { pending.also { pending = null } ?: free.removeLastOrNull() } ?: return
-            // An Error too (out of direct or native memory): the decoder's thread must go on to show the picture.
+            // Catch Errors too (out of direct or native memory): the decoder's thread must go on to show the picture.
             val filled = try {
                 slot.fill(frame, converter)
             } catch (e: Throwable) {
@@ -105,10 +107,7 @@ internal class FrameOutput(
         }
     }
 
-    /**
-     * Whose screen a game shows now ([BridgeScreen]): the worker writes the latest to the status, and again each time
-     * sharing turns on, as each open starts at CarPlay's.
-     */
+    /** What a game's screen shows now ([BridgeScreen]); rewritten at each start, as every open resets it to CarPlay. */
     fun screen(screen: Int) {
         lock.withLock {
             screenShown = screen
@@ -119,22 +118,23 @@ internal class FrameOutput(
     }
 
     /**
-     * ChairPlay connects again of its own (a reconnect asked for, a game's display taken; owner, 2026-12-08): while a
-     * game's car screen shows CarPlay's picture, the stream's end shows the splash until CarPlay's next picture.
+     * ChairPlay reconnects on its own: asked to, or to take a game's display.
+     * If a game's car screen shows CarPlay, the stream's end shows the splash until CarPlay's next picture.
      */
     fun reconnecting() {
         splashOver(Splash.CONNECTING)
     }
 
     /**
-     * ChairPlay closes, before the JVM exits (owner, 2026-12-12): over CarPlay's picture the stream ends here for the
-     * picture, its splash saying so kept till the process ends; else the picture closes at once (state 0 for a game).
+     * ChairPlay closes, before the JVM exits.
+     * Over CarPlay's picture the stream ends with the shutting-down splash, kept until the process ends.
+     * Otherwise sharing closes at once, leaving state 0 for a game.
      */
     fun closing() {
         if (splashOver(Splash.SHUTTING_DOWN)) active(ScreenKind.MAIN, false) else close()
     }
 
-    /** Whether the stream's end is to show the splash saying [text], drawn here by the caller: over CarPlay's only. */
+    /** Draws the [text] splash on the caller's thread for the stream's end, only over CarPlay's picture; true if it will show. */
     private fun splashOver(text: String): Boolean {
         val wanted = lock.withLock { publishing && streamActive && screenShown == BridgeScreen.CARPLAY }
         val picture = if (wanted) screen().let { it to splash(it.width, it.height, text) } else null
@@ -156,8 +156,8 @@ internal class FrameOutput(
     }
 
     /**
-     * One turn of the worker: waits up to [waitNanos] for something to do, then does it: tells a stopped stream, publishes
-     * the waiting picture, or marks an old one frozen. False once the loop is to end.
+     * One turn of the worker: waits up to [waitNanos] for work, then does it. False once the loop is to end.
+     * The work: report a stopped stream, publish the waiting picture, or mark an old one frozen.
      */
     internal fun pass(waitNanos: Long = WAKE_NANOS): Boolean {
         val job: FrameSlot?
@@ -184,7 +184,7 @@ internal class FrameOutput(
             screen?.let(sink::screen)
             if (stopped) {
                 lastPicture = null
-                // A splash showing stays through the stream's other stops, till CarPlay's picture or its 30 s.
+                // A splash already showing stays through further stops, until CarPlay's picture or 30 s pass.
                 if (showSplash) splash()?.let { return fail(it) } else if (splashAt == null) sink.state(WAITING)
             }
             if (job != null) {
@@ -195,12 +195,12 @@ internal class FrameOutput(
                 splashAt = null
             } else if (!stopped) {
                 freezeIfOld()
-                // CarPlay not back in 30 s: the car's own screen again, as without the splash.
+                // CarPlay not back in 30 s: back to waiting, so the game shows its own screen as without the splash.
                 splashAt?.takeIf { nanoTime() - it > SPLASH_NANOS }?.let { sink.state(WAITING); splashAt = null }
             }
             return true
         } catch (e: Throwable) {
-            // An Error too: an ended worker would leave the status saying a picture flows.
+            // Catch Errors too: a dead worker would leave the status saying a picture flows.
             return fail(e.toString())
         } finally {
             if (job != null) lock.withLock { free += job }
@@ -226,7 +226,7 @@ internal class FrameOutput(
         }
     }
 
-    /** Logs [reason] and lets the native side go (state 0 for a game) until sharing is turned off and on; false. */
+    /** Logs [reason] and closes the sink (state 0 for a game) until sharing is turned off and on; returns false. */
     private fun fail(reason: String): Boolean {
         log("picture sharing: $reason; the picture is no longer shared until sharing is turned off and on")
         publishing = false
@@ -287,7 +287,7 @@ internal class FrameOutput(
     }
 
     companion object {
-        /** The default worker: the loop on a daemon thread of its own. */
+        /** The default worker: runs the loop on its own daemon thread. */
         fun daemon(loop: Runnable): Thread = Thread(loop, "game-bridge").apply { isDaemon = true; start() }
 
         private const val WAITING = 1

@@ -6,8 +6,8 @@ import java.nio.ByteBuffer
 /** Where [FrameOutput] publishes: each call gives null on success, else the error's text. */
 internal interface FrameSink {
     /**
-     * Creates the status file in state 0 when it is not there yet, kept from then on for the whole run, and writes the
-     * port of ChairPlay's local API and its version (empty for a development build) into it, for a launcher to read.
+     * Creates the status file in state 0 if missing, kept for the whole run, so a launcher can find ChairPlay.
+     * Writes the local API's port and the app version (empty for a development build) into it.
      */
     fun announce(uiPort: Int, version: String): String?
 
@@ -23,16 +23,16 @@ internal interface FrameSink {
     /** Leaves state 0 and an empty texture name in the status file, which stays, and lets the textures go. */
     fun close()
 
-    /** Writes whose screen a game shows to the status: 0 CarPlay's, 1 the car's own; nothing when closed. */
+    /** Writes what a game's screen shows to the status: 0 CarPlay, 1 the car's own; nothing when closed. */
     fun screen(screen: Int)
 
     /**
-     * The look of every picture from now on, darkened to [brightness] percent with [pill] over it (GameOsd); the last
-     * picture is published again under it. From any thread: the native side keeps one lock for every frame call, and
-     * keeps the look through a close and an open. The error, or null.
+     * Sets how every picture looks from now on: darkened to [brightness] percent, with [pill] over it (GameOsd).
+     * The last picture is published again with the new look, which survives a close and an open.
+     * Safe from any thread, as the native side locks every frame call. Returns the error, or null.
      */
     fun look(brightness: Int, pill: GamePill?): String? = null
 
-    /** Writes the brightness ChairPlay holds, percent, to the status file for an app to keep; from any thread. */
+    /** Writes ChairPlay's brightness, percent, to the status file for an app to keep; safe from any thread. */
     fun brightness(percent: Int) {}
 }

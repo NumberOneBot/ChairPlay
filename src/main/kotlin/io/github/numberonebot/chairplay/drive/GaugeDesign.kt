@@ -5,53 +5,51 @@ import kotlin.math.cos
 import kotlin.math.sign
 
 /**
- * gps.gauges.style: how the dials are graduated, each dial's [Sweep], the needles' colour as 0xRRGGBB and the fill of
- * the scale up to them as 0xAARRGGBB (null: the accent, and the accent faint). German, as Audi's: both clockwise over
- * the top from the lower left, the coordinates and the wheel under the hubs. Italian: both clockwise from 6 o'clock to
- * 3, the coordinates in a corner cut from the tachometer to the lower right and the pedals and wheel on an arc across
- * the speedometer's gap, yellow needles over an orange-red fill. British, as Aston Martin's: the
- * speedometer on the left, clockwise from 5 o'clock to 1, and the tachometer on the right, anticlockwise from 7 to 11,
- * the insets on screens facing each other as Aston Martin's displays (the coordinates on 9 o'clock, the wheel and
- * pedals on 3), racing green needles, today's teal, over a fill of a lighter shade.
+ * The dial style (gps.gauges.style): each dial's [Sweep], needle colour and fill.
+ *
+ * [needle] is 0xRRGGBB and [fill] 0xAARRGGBB; null takes the accent (faint for the fill).
+ *  - German, as Audi's: both dials clockwise over the top from the lower left; coordinates and wheel under the hubs.
+ *  - Italian: both clockwise from 6 o'clock to 3; coordinates in a corner cut from the tachometer, pedals and wheel
+ *    on an arc across the speedometer's gap; yellow needles over an orange-red fill.
+ *  - British, as Aston Martin's: speedometer left, clockwise from 5 o'clock to 1; tachometer right, anticlockwise
+ *    from 7 to 11; insets on facing screens (coordinates at 9 o'clock, wheel and pedals at 3); teal needles.
  */
 enum class GaugeDesign(
     val key: String, val tachometer: Sweep, val speedometer: Sweep, val needle: Int?, val fill: Int?,
     /** The red zone's colour, 0xAARRGGBB; null for the gauges' red. */
     val redZone: Int? = null,
-    /** The size of the hubs' readings, in the face's radius. */
+    /** The hubs' readings' size, in face radii. */
     val reading: Float = 0.40f,
     /** The scales' numbers' font: italic, as Audi's, unless given. */
     val numbersFont: String = GaugeStyle.ITALIC,
-    /** Where the GPS car's own engine goes red, in rpm, while no game gives its own; null for the car's. */
+    /** The GPS car's red line in rpm when no game gives one; null keeps the car's own. */
     val redlineRpm: Double? = null,
 ) {
     GERMAN("german", Sweep.GERMAN, Sweep.GERMAN, null, null),
-    // Ferrari's Giallo Modena, its shield's yellow (an on-screen match of the paint).
-    // The numbers bold and upright; the car revving to 8500, its tachometer up to 9.
+    // Ferrari's Giallo Modena (an on-screen match of the paint); bold upright numbers; revs to 8500.
     ITALIAN("italian", Sweep(90.0, 270.0), Sweep(90.0, 270.0), 0xF9C80E, 0xB3FF7A3D.toInt(),
         numbersFont = GaugeStyle.BOLD, redlineRpm = 8500.0,
     ),
-    // Aston Martin's racing green as its cars and team wear it today, a green teal, lit to read on the dark face; the
-    // fill the same lightened towards white.
-    // The red zone, its ticks and numbers a metallic grey; the readings smaller, clear of the screens either side; the
-    // numbers bold and upright.
+    // Aston Martin's current racing green, a teal lit to read on the dark face; the fill lightened towards white.
+    // A metallic grey red zone; smaller readings that clear the screens either side; bold upright numbers.
     BRITISH("british", Sweep(120.0, -240.0), Sweep(60.0, 240.0), 0x16A27E, 0xB396D5C5.toInt(), 0xD97A8087.toInt(), 0.34f,
         numbersFont = GaugeStyle.BOLD,
     );
 
-    /** Whether the tachometer is the right-hand dial, as Aston Martin's, and the speedometer the left. */
+    /** True when the tachometer is the right-hand dial, as Aston Martin's. */
     val tachometerOnRight: Boolean get() = this == BRITISH
 }
 
 /**
- * Where a dial's scale starts, in degrees as NanoVG turns (0 at 3 o'clock, clockwise, y down), and how far it runs:
- * [degrees] below zero runs anticlockwise.
+ * A dial scale's start and length, in NanoVG degrees (0 at 3 o'clock, clockwise, y down).
+ *
+ * Negative [degrees] run anticlockwise.
  */
 data class Sweep(val startDegrees: Double, val degrees: Double) {
     /** The part of the dial the scale leaves free, in degrees. */
     val gapDegrees: Double get() = 360 - abs(degrees)
 
-    /** The middle of that gap: from the scale's end, half the gap on the way the scale runs. */
+    /** The middle of that gap, measured on from the scale's end. */
     val gapMiddleDegrees: Double get() = startDegrees + degrees + sign(degrees) * gapDegrees / 2
 
     companion object {
@@ -59,13 +57,10 @@ data class Sweep(val startDegrees: Double, val degrees: Double) {
     }
 }
 
-/** An inset's middle, in the face's radius off the dial's centre, and the size it is drawn at. */
+/** An inset's centre off the dial's centre, in face radii, and its drawing scale. */
 data class InsetPlace(val x: Float, val y: Float, val scale: Float)
 
-/**
- * The British coordinates' box on 3 o'clock, from inside the hub ([BRITISH_POSITION_FROM]) out past the well's rim
- * ([BRITISH_POSITION_TO]), which cuts it; in the face's radius.
- */
+/** The British coordinates' box at 3 o'clock, in face radii: from inside the hub out past the well's rim, which clips it. */
 const val BRITISH_POSITION_FROM = 0.35f
 const val BRITISH_POSITION_TO = 1.15f
 

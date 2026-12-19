@@ -37,7 +37,7 @@ class TelemetryInput(
 ) : Closeable {
     private val buffer = ByteBuffer.allocateDirect(BridgeLayout.SIZE)
     private var opened = false
-    // Whether a failed open was logged; again only after an open succeeds.
+    // A failed open is logged once, and again only after an open succeeds.
     private var openFailed = false
     private var counter: Int? = null
     // The latest record once a counter changed; null before.

@@ -5,10 +5,7 @@ import io.github.numberonebot.chairplay.hud.smallWellScale
 /** One well of the virtual car's gauges: its center and radius in the frame's pixels. */
 data class Well(val x: Float, val y: Float, val radius: Float)
 
-/**
- * The two wells (the tachometer's on the left, the speedometer's on the right) in a [width] x [height] frame, laid out
- * as [GaugePainter] does: large, or [small] scaled down about the lower corner, a margin above the bottom.
- */
+/** The two wells, left then right, in a [width] x [height] frame, laid out as [GaugePainter] draws them. */
 fun gaugeWells(width: Int, height: Int, small: Boolean): List<Well> {
     val w = width.toFloat()
     val h = height.toFloat()

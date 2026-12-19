@@ -18,8 +18,8 @@ internal interface PictureConverter : Closeable {
     fun convert(frame: DecodedFrame, out: ByteBuffer): ByteBuffer
 }
 
-// sws_scale reads four entries of its plane and stride arrays whatever the format: shorter arrays let it read
-// past their native memory, which crashed the process once one ended at a page's end.
+// sws_scale reads four plane and stride entries whatever the format.
+// Shorter arrays let it read past their native memory, which crashes the process when one ends at a page's end.
 internal fun swsPlanes(vararg planes: BytePointer): PointerPointer<BytePointer> =
     PointerPointer<BytePointer>(*Array(4) { planes.getOrNull(it) ?: BytePointer() })
 
@@ -36,7 +36,7 @@ internal class BgraConverter : PictureConverter {
     private var width = 0
     private var height = 0
 
-    /** How often the colour space was configured; once per size, not per frame. */
+    /** How often the colour space was set up: once per size, not per frame. */
     internal var setups = 0
         private set
 
@@ -57,7 +57,7 @@ internal class BgraConverter : PictureConverter {
             scaler = null
             error("cannot convert video to BGRA")
         }
-        // JavaCPP wraps the result anew each call: compare the native address (and size, as addresses can be reused).
+        // JavaCPP wraps the result anew each call, so compare the native address, and the size, as addresses get reused.
         if (context.address() != address || frame.width != width || frame.height != height) {
             val table = sws_getCoefficients(SWS_CS_ITU709)
             scaler = context
@@ -87,9 +87,9 @@ internal class BgraConverter : PictureConverter {
     }
 
     private companion object {
-        // Same size in and out, so only chroma is upsampled. Accurate rounding and full horizontal chroma interpolation
-        // cost some 20 times as much on the decoder's thread (4 to 5 ms a 1280x720 picture against 0.2) for no
-        // colour the tests see.
+        // Same size in and out, so only chroma is upsampled.
+        // Accurate rounding and full chroma interpolation cost about 20 times as much (4-5 ms against 0.2 at 1280x720)
+        // on the decoder's thread, for no colour difference the tests see.
         const val FLAGS = SWS_BILINEAR
     }
 }

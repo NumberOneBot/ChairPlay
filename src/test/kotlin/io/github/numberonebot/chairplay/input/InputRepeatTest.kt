@@ -21,7 +21,7 @@ class InputRepeatTest {
         assertEquals(listOf(null, null, leftAgain), keys.repeats(GLFW_KEY_LEFT, 3))
     }
 
-    // Back acts once, as CarPlay takes it on its release (owner, 2026-12-01: its repeat dropped).
+    // Back acts once, as CarPlay takes it on its release.
     @Test
     fun `a held back does not repeat`() {
         val keys = KeyControls()

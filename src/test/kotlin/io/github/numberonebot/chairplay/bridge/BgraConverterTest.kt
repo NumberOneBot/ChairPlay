@@ -23,7 +23,7 @@ class BgraConverterTest {
 
     @Test
     fun `sws_scale gets four planes and four strides`() {
-        // sws_scale reads four entries of each array whatever the format; shorter ones crashed the process.
+        // sws_scale reads four entries of each array whatever the format; shorter ones can crash the process.
         swsPlanes(BytePointer(1L)).use { planes ->
             assertEquals(4L, planes.capacity())
             for (i in 1L..3L) assertTrue(planes.get(BytePointer::class.java, i)?.isNull ?: true)

@@ -5,7 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Driving under the GPS output: a car that sends nowhere does not drive (P-06), and an operation holds it (S-09, V52). */
+/** Driving gated by the GPS output: a car with nowhere to send does not drive, and an operation holds it. */
 class DrivingGateTest {
     private var now = 0L
     private val kyiv = GeoPoint(50.4501, 30.5234)

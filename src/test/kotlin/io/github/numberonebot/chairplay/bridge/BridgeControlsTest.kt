@@ -18,7 +18,7 @@ class BridgeControlsTest {
         return sent.toList()
     }
 
-    // The first record is where the game stands, as the counter is: what it holds or counted before is no news.
+    // The first record is only a baseline: what the game held or counted before is no news.
     @Test
     fun `the first record sends nothing`() {
         assertEquals(emptyList<Control>(), update(buttons = SELECT or SIRI, knob = 57, zoom = 3, volume = -2))
@@ -32,7 +32,10 @@ class BridgeControlsTest {
         assertEquals(emptyList<Control>(), update(buttons = SELECT))
         assertEquals(listOf(Control.Knob(KnobInput(select = true, x = -127, y = -127), false)), update(buttons = SELECT or LEFT or UP))
         assertEquals(listOf(Control.Knob(KnobInput(), false)), update())
-        assertEquals(listOf(Control.Knob(KnobInput(back = true, home = true, x = 127, y = 127), false)), update(buttons = BACK or HOME or RIGHT or DOWN))
+        assertEquals(
+            listOf(Control.Knob(KnobInput(back = true, home = true, x = 127, y = 127), false)),
+            update(buttons = BACK or HOME or RIGHT or DOWN),
+        )
     }
 
     // The other buttons act once, as their bits turn on: held, they do not repeat; let go, nothing happens.
@@ -66,7 +69,7 @@ class BridgeControlsTest {
         assertEquals(emptyList<Control>(), update(buttons = CAR))
     }
 
-    // The counters' steps since the last record, however many there were between two reads: as the mouse wheel's.
+    // Counters send all steps since the last record, however many came between two reads, like a mouse wheel.
     @Test
     fun `counters step the knob, the zoom and the volume by what they moved`() {
         update(knob = 10, zoom = 5, volume = 5)
@@ -76,7 +79,7 @@ class BridgeControlsTest {
         assertEquals(listOf(Control.Knob(KnobInput(wheel = -2), true)), update(knob = 11, zoom = 4, volume = 7))
     }
 
-    // A mouse wheel's notches since the last record go to the app's wheel, which turns them by its settings (owner, 2026-12-12).
+    // A mouse wheel's notches since the last record go to the app's wheel, which turns them by its settings.
     @Test
     fun `wheel notches go to the app's wheel by what they moved`() {
         val notches = mutableListOf<Int>()

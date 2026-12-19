@@ -10,7 +10,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** The player's head a game sends, which the music follows while the record is fresh (owner, 2026-12-09). */
+/** The player's head a game sends, which the music follows while the record is fresh. */
 class DrivingGameHeadTest {
     private var now = 0L
     private val source = FakeTelemetrySource()

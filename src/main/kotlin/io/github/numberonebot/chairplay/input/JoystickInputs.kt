@@ -3,12 +3,14 @@ package io.github.numberonebot.chairplay.input
 import org.lwjgl.glfw.GLFW.*
 
 /**
- * One joystick as GLFW reports it. A [gamepad] entry is GLFW's mapped state ([buttons] by GLFW_GAMEPAD_BUTTON_*, [axes] by
- * GLFW_GAMEPAD_AXIS_*, no hats); any other entry is the device's raw buttons, hats and axes. A mapped device is listed as both.
+ * One joystick as GLFW reports it; a mapped gamepad is listed twice, mapped and raw.
+ *
+ * A [gamepad] entry is GLFW's mapped state: [buttons] by GLFW_GAMEPAD_BUTTON_*, [axes] by GLFW_GAMEPAD_AXIS_*, no hats.
+ * Any other entry holds the device's raw buttons, hats and axes.
  */
 class Joystick(val guid: String, val name: String, val gamepad: Boolean, val buttons: BooleanArray, val hats: IntArray, val axes: FloatArray)
 
-/** How far a raw axis goes from its value as its device appeared before it counts as moved: past noise. */
+/** How far a raw axis must move from its first value to count as moved, above noise. */
 private const val AXIS_MOVED = 0.05f
 
 fun interface JoystickSource {
@@ -21,18 +23,19 @@ object GlfwJoysticks : JoystickSource {
 
     /** How many of a device's raw buttons are real, by its GUID ([realButtons]); null keeps them all. Set at start. */
     var realButtons: (String) -> Int? = { null }
-    // Read once a device, as its descriptor doesn't change while it is plugged in.
+    // Read once per device: its descriptor doesn't change while it is plugged in.
     private val buttonCounts = HashMap<String, Int?>()
 
     override fun present(): List<Joystick> = (GLFW_JOYSTICK_1..GLFW_JOYSTICK_LAST).filter(::glfwJoystickPresent).flatMap { jid ->
         val guid = glfwGetJoystickGUID(jid) ?: return@flatMap emptyList()
         val name = glfwGetJoystickName(jid) ?: guid
-        // GLFW's buffers are its own memory, freed when a later call finds the device gone: copy each at once, and a null is a device gone.
-        // A button past the real ones is the device's own, never the user's: it is left out (owner, 2026-11-30).
-        // Not getOrPut: it asks again for a null, and an XInput gamepad's is always null.
+        // GLFW frees its buffers when a later call finds the device gone: copy each at once; a null means it is gone.
+        // Buttons past the real ones are the device's own, never the user's, so they are left out.
+        // Not getOrPut: it asks again for a null, and an XInput gamepad's count is always null.
         if (guid !in buttonCounts) buttonCounts[guid] = realButtons(guid)
         val real = buttonCounts[guid]
-        val buttons = glfwGetJoystickButtons(jid)?.let { b -> BooleanArray(minOf(b.remaining(), real ?: Int.MAX_VALUE)) { b.get(it).toInt() == GLFW_PRESS } }
+        val buttons = glfwGetJoystickButtons(jid)
+            ?.let { b -> BooleanArray(minOf(b.remaining(), real ?: Int.MAX_VALUE)) { b.get(it).toInt() == GLFW_PRESS } }
             ?: return@flatMap emptyList()
         val hats = glfwGetJoystickHats(jid)?.let { h -> IntArray(h.remaining()) { h.get(it).toInt() } } ?: return@flatMap emptyList()
         val axes = glfwGetJoystickAxes(jid)?.let { a -> FloatArray(a.remaining()) { a.get(it) } } ?: return@flatMap emptyList()
@@ -46,10 +49,12 @@ object GlfwJoysticks : JoystickSource {
 }
 
 /**
- * Every joystick's inputs as the bindings name them: `Pad …` from each mapped gamepad's state, `Joy <guid> …` from each
- * device's raw buttons, hats and axes. An input is down when any device holds it, so two gamepads pressing A are one press
- * until both let go. Each [pass] gives what changed since the last, a joystick that went away letting go of what it held;
- * on the main thread. An axis acts as a button only for the bindings [used] names (a raw axis's rest is part of its binding).
+ * Every joystick's inputs as the bindings name them, polled on the main thread.
+ *
+ *  - `Pad …` comes from each mapped gamepad's state; `Joy <guid> …` from each device's raw buttons, hats and axes.
+ *  - An input is down while any device holds it, so two gamepads pressing A are one press until both let go.
+ *  - Each [pass] gives what changed since the last; a joystick that went away lets go of what it held.
+ *  - An axis acts as a button only for the bindings [used] names; a raw axis's rest is part of its binding.
  */
 class JoystickInputs(private val source: JoystickSource = GlfwJoysticks, private val used: () -> Collection<InputBinding> = { emptyList() }) {
     data class Inputs(val changes: List<Pair<InputBinding, Boolean>>, val axes: Map<InputBinding, Float>)
@@ -83,7 +88,9 @@ class JoystickInputs(private val source: JoystickSource = GlfwJoysticks, private
         for (joy in present) {
             joy.buttons.forEachIndexed { i, on -> if (on) now += if (joy.gamepad) PadButton(i) else JoyButton(joy.guid, i) }
             joy.hats.forEachIndexed { h, mask ->
-                for (direction in listOf(GLFW_HAT_UP, GLFW_HAT_RIGHT, GLFW_HAT_DOWN, GLFW_HAT_LEFT)) if (mask and direction != 0) now += JoyHat(joy.guid, h, direction)
+                for (direction in listOf(GLFW_HAT_UP, GLFW_HAT_RIGHT, GLFW_HAT_DOWN, GLFW_HAT_LEFT)) {
+                    if (mask and direction != 0) now += JoyHat(joy.guid, h, direction)
+                }
             }
         }
         val axes = HashMap<InputBinding, Float>()
@@ -104,7 +111,7 @@ class JoystickInputs(private val source: JoystickSource = GlfwJoysticks, private
         axisDown.retainAll(live)
         now += axisDown
         if (capturing) {
-            // Nothing acts while a press is waited for: only what the actions held is let go, and what is held now is not a press later.
+            // Nothing acts while a press is awaited: held actions are let go, and what is held now is no press later.
             return Inputs((down - now).map { it to false }, emptyMap()).also { down = now }
         }
         // Releases first: a D-pad rolled from one side to the next in one poll never tilts the knob both ways.
@@ -113,22 +120,27 @@ class JoystickInputs(private val source: JoystickSource = GlfwJoysticks, private
         return Inputs(changes, axes)
     }
 
-    /** The axis binding's value (progress for a direction, -1..1 for the whole axis) on the device that moved it most; null when no device has it. */
+    /**
+     * The axis binding's value on the device that moved it most; null when no device has it.
+     * A direction gives its progress, a whole axis -1..1.
+     */
     private fun axisValue(present: List<Joystick>, binding: InputBinding): Float? {
         val values = present.mapNotNull { joy ->
             when {
                 binding is PadAxis && joy.gamepad -> joy.axes.getOrNull(binding.axis)?.let { axisProgress(it, padRest(binding.axis), binding.sign) }
                 binding is JoyAxis && !joy.gamepad && joy.guid == binding.guid ->
-                    joy.axes.getOrNull(binding.axis)?.let { axisProgress(if (moved(joy.guid, binding.axis, it)) it else binding.rest, binding.rest, binding.sign) }
+                    joy.axes.getOrNull(binding.axis)?.let {
+                        axisProgress(if (moved(joy.guid, binding.axis, it)) it else binding.rest, binding.rest, binding.sign)
+                    }
                 else -> null
             }
         }
         return values.maxByOrNull { kotlin.math.abs(it) }
     }
 
-    // Each raw axis's value as its device appeared, until it moves. Windows gives an axis the middle of its range until
-    // the device first sends it, and a wheel's paddles send nothing until touched (owner, 2026-12-01): unmoved, an axis
-    // is at its binding's rest, or its paddle resting at -1 would sit half way pressed from the start.
+    // Each raw axis's value when its device appeared; until it moves, the axis reads as its binding's rest.
+    // Windows reports the middle of the range until the device first sends the axis, and a wheel's paddles send nothing
+    // until touched. Without this, a paddle resting at -1 would sit half pressed from the start.
     private val firstAxes = HashMap<Pair<String, Int>, Float>()
     private val movedAxes = HashSet<Pair<String, Int>>()
 

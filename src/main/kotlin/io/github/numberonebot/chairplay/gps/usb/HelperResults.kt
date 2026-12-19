@@ -4,7 +4,7 @@ import io.github.numberonebot.chairplay.gps.DeveloperModeStatus
 import io.github.numberonebot.chairplay.gps.DownloadProgress
 import io.github.numberonebot.chairplay.gps.UsbProbe
 
-/** The helper's results as the port's types; a missing or wrong-typed field throws, read as a protocol failure. */
+/** Turns the helper's results into the port's types; a missing or wrong-typed field throws, a protocol failure. */
 internal object HelperResults {
     fun probe(udid: String, result: Map<String, Any?>) = UsbProbe(
         udid = udid,

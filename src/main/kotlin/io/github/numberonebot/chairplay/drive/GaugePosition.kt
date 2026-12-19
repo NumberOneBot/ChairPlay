@@ -10,10 +10,7 @@ import kotlin.math.roundToInt
 
 internal val POINTS = listOf("N", "NE", "E", "SE", "S", "SW", "W", "NW")
 
-/**
- * The position inset's width at [height]: the widest possible coordinate and heading, rather than the current
- * readings, so it keeps its size as they change.
- */
+/** The position inset's width, sized for the widest possible readings so it never changes size. */
 internal fun gaugePositionWidth(pen: NanoPen, height: Float): Float {
     val size = height * 0.24f
     val reserved = size * 0.6f + size * 0.4f
@@ -34,9 +31,9 @@ internal fun coordinateWidth(pen: NanoPen, size: Float): Float {
 }
 
 /**
- * A dark box set into the dial at [x], [y], [width] x [height]: filled [fill], shaded inward from its edges over
- * [feather], and edged; its [outline] (given its x, y, width and height) a rectangle rounded by [corner] unless another
- * is given.
+ * Draws a dark box set into the dial, shaded inward from its edges over [feather].
+ *
+ * [outline] traces a custom shape from x, y, width and height; by default a rectangle rounded by [corner].
  */
 internal fun insetBox(
     pen: NanoPen, x: Float, y: Float, width: Float, height: Float, fill: Int = HUB_FILL,
@@ -46,7 +43,10 @@ internal fun insetBox(
     nvgBeginPath(vg)
     if (outline != null) outline(x, y, width, height) else nvgRoundedRect(vg, x, y, width, height, corner)
     pen.fill(fill)
-    nvgBoxGradient(vg, x, y + height * 0.1f, width, height, corner, feather, pen.rgba(0, pen.inner), pen.rgba(0xCC000000.toInt(), pen.outer), pen.paint)
+    nvgBoxGradient(
+        vg, x, y + height * 0.1f, width, height, corner, feather,
+        pen.rgba(0, pen.inner), pen.rgba(0xCC000000.toInt(), pen.outer), pen.paint,
+    )
     nvgFillPaint(vg, pen.paint)
     nvgFill(vg)
     nvgStrokeWidth(vg, 1.5f)
@@ -54,10 +54,11 @@ internal fun insetBox(
 }
 
 /**
- * Position and heading inset in the tachometer, with the same arrow as the GPS page's compass, set by [height] about
- * [centerX] and on an [insetBox] [boxWidth] wide from [boxX] (the text's own width about [centerX] unless given), [pad]
- * taller above and below, filled [fill], with its [outline]. The arrow, whatever the wheel shows, goes before the heading, or,
- * [compassBeside], larger beside all three lines, in the middle of their height. Without [box], on what is there.
+ * Draws the tachometer's position and heading inset, with the GPS page's compass arrow.
+ *
+ * The text is centred on [centerX] over an [insetBox], [pad] taller above and below; no box without [box].
+ * The box is [boxWidth] wide from [boxX], or the text's widest width about [centerX].
+ * The arrow goes before the heading, or with [compassBeside], larger beside all three lines.
  */
 internal fun gaugePosition(
     pen: NanoPen, centerX: Float, y: Float, height: Float, position: GeoPoint, headingDegrees: Double,
@@ -74,7 +75,7 @@ internal fun gaugePosition(
     val gap = size * 0.25f
     val width = boxWidth ?: gaugePositionWidth(pen, height)
     if (box) insetBox(pen, boxX ?: (centerX - width / 2), y - pad, width, height + 2 * pad, fill, outline)
-    // Beside, the lines and the larger arrow share the middle: the lines' column to the left of the arrow.
+    // With the arrow beside, the lines and the arrow are centred together, the lines on the left.
     val beside = compassBeside
     val bigArrow = arrowWidth * BESIDE_ARROW
     val textX = if (beside) centerX - (gap * 2 + bigArrow) / 2 else centerX
@@ -97,19 +98,21 @@ internal fun gaugePosition(
 /** How much larger the arrow is beside the lines than before the heading. */
 internal const val BESIDE_ARROW = 1.3f
 
-/** The compass arrow's corners about its middle, in its 20 units, pointing up; and its outline's width. */
+/** The compass arrow's corners about its middle, pointing up, in its 20 units; and its outline's width. */
 private val ARROW_POINTS = listOf(0f to -7.4f, 4.5f to 7.4f, 0f to 4.7f, -4.5f to 7.4f)
 private const val ARROW_STROKE = 1.3f
 
 /**
- * How far the compass arrow, turned about its middle, reaches from it at most, whichever way it points, in its size:
- * what to set its middle in by for it to turn in place and never cross the text's edge.
+ * The arrow's farthest reach from its middle in any direction, as a share of its size.
+ *
+ * Inset its middle by this so it turns in place without crossing the text's edge.
  */
 internal fun arrowReach(): Float = (ARROW_POINTS.maxOf { (x, y) -> kotlin.math.hypot(x, y) } + ARROW_STROKE / 2) / 20
 
 /**
- * The compass arrow, [size] as the text beside it, at [x], [y], pointing [headingDegrees]; [aboutMiddle], its own
- * middle there (it lies 1.1 of its 20 units above the point it otherwise turns about).
+ * Draws the compass arrow at [x], [y], sized like the text beside it, pointing [headingDegrees].
+ *
+ * With [aboutMiddle] it turns about its own middle, 1.1 of its 20 units above its usual pivot.
  */
 internal fun compassArrow(pen: NanoPen, x: Float, y: Float, size: Float, headingDegrees: Double, aboutMiddle: Boolean = false) {
     val vg = pen.vg

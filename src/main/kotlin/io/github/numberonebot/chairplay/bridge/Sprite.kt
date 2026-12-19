@@ -11,15 +11,15 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
- * A ready picture for the game screens' overlays and splash (owner, 2026-12-12): premultiplied ARGB ints, [width] x
- * [height]. The sprites are drawn ahead, in desktop-docs/mockups (osd-pills, splash), for a picture 1280 lines high,
- * the most a game's screen shows, and kept raw ([read]): ChairPlay draws nothing, reads no PNG, and starts no AWT for
- * them.
+ * A ready picture for the game screens' overlays and splash, as premultiplied ARGB ints.
+ *
+ * Sprites are drawn ahead for a picture 1280 lines high, the most a game's screen shows, and stored raw ([read]).
+ * So ChairPlay draws nothing, reads no PNG, and starts no AWT for them.
  */
 internal class Sprite(val width: Int, val height: Int, val argb: IntArray) {
     /**
-     * This sprite for a picture [lines] high, by area averaging (each pixel the mean of its footprint); [aspect] times
-     * wider where the picture's pixels are that much taller than wide on the screen (a game's texels).
+     * This sprite scaled for a picture [lines] high, by area averaging (each pixel the mean of its footprint).
+     * It is [aspect] times wider where the picture's pixels are that much taller than wide on screen (a game's texels).
      */
     fun forLines(lines: Int, aspect: Double = 1.0): Sprite {
         val w = max(1, (width * lines * aspect / LINES).roundToInt())
@@ -28,8 +28,8 @@ internal class Sprite(val width: Int, val height: Int, val argb: IntArray) {
     }
 
     /**
-     * Laid over [dst], [dw] x [dh] premultiplied ARGB, at [x], [y], its alpha times [alpha] / 255; only [cut] columns of
-     * it, its right end closing them (a bar's level), when [cut] is less than its width.
+     * Lays this over [dst] ([dw] x [dh] premultiplied ARGB) at [x], [y], with its alpha scaled by [alpha] / 255.
+     * A [cut] below the width draws only that many columns, closed by the sprite's right end (a bar's level).
      */
     fun over(dst: IntArray, dw: Int, dh: Int, x: Int, y: Int, alpha: Int = 255, cut: Int = width) {
         val end = height / 2
@@ -51,7 +51,7 @@ internal class Sprite(val width: Int, val height: Int, val argb: IntArray) {
         min(255, ((s shr shift) and 255) * alpha / 255 + ((d shr shift) and 255) * keep / 255)
 
     private fun resized(w: Int, h: Int): Sprite {
-        // Across, then down; the four channels at once, each pass one loop (it may run cold, as ChairPlay closes).
+        // Across, then down, four channels at once, one loop per pass: it may run cold, as ChairPlay closes.
         val across = Spans(width, w)
         val down = Spans(height, h)
         val rows = FloatArray(w * height * 4)
@@ -124,8 +124,8 @@ internal class Sprite(val width: Int, val height: Int, val argb: IntArray) {
         const val LINES = 1280.0
 
         /**
-         * The sprite in resource [path]: width and height as little-endian u32, then premultiplied B, G, R, A
-         * (desktop-docs/mockups/splash/to_bgra.py); ImageIO's first PNG took most of half a second.
+         * The sprite in resource [path]: width and height as little-endian u32, then premultiplied B, G, R, A.
+         * Raw, because ImageIO takes most of half a second for its first PNG.
          */
         fun read(path: String): Sprite {
             val bytes = Sprite::class.java.getResourceAsStream(path).use { checkNotNull(it) { "$path is missing" }.readAllBytes() }
@@ -136,8 +136,8 @@ internal class Sprite(val width: Int, val height: Int, val argb: IntArray) {
         }
 
         /**
-         * The sprites in resources [paths], read on a pool thread from now (owner, 2026-12-12: not on the start's own
-         * thread); the map waits for the read if it is still under way.
+         * Starts reading the sprites in resources [paths] on a pool thread, off the start's own thread.
+         * The returned map waits for the read if it is still under way.
          */
         fun readAhead(paths: List<String>): () -> Map<String, Sprite> {
             val read = CompletableFuture.supplyAsync {

@@ -6,7 +6,7 @@ import org.junit.Test
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
-/** The head (flag bit 17, floats at 200) and the cab's box (bit 18, mm at 236, its equalizer at 248), owner 2026-12-13. */
+/** The head (flag bit 17, floats at 200) and the cab's box (bit 18, mm at 236, its equalizer at 248). */
 class HeadRecordTest {
     private val pose = HeadPose.turned(-0.1, 0.05, 0.02, 0.5, -0.25, 0.125)
     // Crossovers on twelfth-octave steps (10 Hz * 2^(72/12), * 2^(108/12)), so they come back exact.
@@ -18,7 +18,7 @@ class HeadRecordTest {
         return b
     }
 
-    // Owner 2026-12-14: the head looks by vectors; the angles ETS2 gives turn into them, at rest the cab's own axes.
+    // The head looks by vectors; ETS2's angles turn into them, and at rest they are the cab's own axes.
     @Test
     fun `angles turn into where the head looks and its top, and none into rest`() {
         val rest = HeadPose.turned(0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
@@ -84,7 +84,7 @@ class HeadRecordTest {
         assertNull(TelemetryRecord.parse(record(box = cab.copy(eq = eq.copy(lowHz = 7000.0))))!!.cab)
     }
 
-    // Owner 2026-12-13: a game's camera is the head too, behind the car or 90 m off for a cinematic view.
+    // A game's camera is the head too, behind the car or 90 m off for a cinematic view.
     @Test
     fun `a head up to 1000 m off is given, further is not`() {
         assertEquals(90.0, TelemetryRecord.parse(record().also { it.putFloat(208, 90f) })!!.head!!.z, 1e-6)

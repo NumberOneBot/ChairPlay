@@ -9,9 +9,11 @@ import io.github.numberonebot.chairplay.config.renderConfig
 enum class WheelAction { KNOB, NONE }
 
 /**
- * Key bindings and mouse-wheel flags from `input.properties` in the app folder, written with the defaults
- * and their documentation on the first start. A setting left out keeps its default; an empty one turns the
- * action off. Mistakes stop the start with the setting named, so a typo never silently loses a control.
+ * Key bindings and wheel settings from `input.properties` in the app folder.
+ *
+ * The app writes the file with defaults and their documentation on the first start.
+ * A setting left out keeps its default; an empty one turns the action off.
+ * A mistake stops the start with the setting named, so a typo never silently loses a control.
  */
 data class ControlsConfig(
     val bindings: Map<InputBinding, ControlAction>,
@@ -28,21 +30,25 @@ data class ControlsConfig(
     val globalEnabled: Boolean = false,
     /** global.joysticks: whether gamepad and wheel inputs act while another app has the focus. */
     val globalJoysticks: Boolean = false,
-    /** A held gamepad or wheel input repeats after this many ms, this many times a second; the keyboard repeats as Windows says. */
+    /**
+     * A held gamepad or wheel input repeats after [joystickRepeatDelay] ms, [joystickRepeatRate] times a second.
+     * The keyboard repeats as Windows says.
+     */
     val joystickRepeatDelay: Int = 500,
     val joystickRepeatRate: Int = 30,
     /** The file's settings the app doesn't know, ignored and named in a warning ([report]). */
     val ignored: List<String> = emptyList(),
-    /** The input profile whose bindings these are, and whether another app holds it ([load]). */
+    /** The input profile whose bindings these are; [held] when another app holds it ([load]). */
     val profile: String = InputProfiles.DEFAULT,
     val held: Boolean = false,
-    /** held.screen.lock: whether a held profile keeps to the keys that bring CarPlay back while it is off ([ScreenGate]). */
+    /** held.screen.lock: a held profile keeps only the keys that bring CarPlay back while it is not shown ([ScreenGate]). */
     val screenLock: Boolean = true,
 ) {
     /**
-     * The first key bound to [action], as the file names it ("Escape", "Ctrl+Up"), for a button's label; null for none.
-     * The keyboard's track keys name no button: F9 does, after Next track. The windows' own Enter and Escape name none
-     * either: a button shows what is bound (owner, 2026-12-11).
+     * The first key bound to [action] as the file names it ("Escape", "Ctrl+Up"), for a button's label; null for none.
+     *
+     * The fixed track keys are skipped: the button already says what they do, so a key such as F9 labels it.
+     * The windows' own Enter and Escape never label a button, as they are not bindings.
      */
     fun firstKey(action: ControlAction): String? = keyNames[action]?.firstOrNull { it.lowercase() !in UNLABELLED }
 
@@ -50,8 +56,9 @@ data class ControlsConfig(
     fun keys(action: ControlAction): List<String> = keyNames[action].orEmpty()
 
     /**
-     * These bindings over [base]'s: an input bound in both is these ones' (a cockpit cursor's profile over a game's, owner
-     * 2026-12-12). The keys shown and every other setting stay these ones'.
+     * These bindings laid over [base]'s, as a cockpit cursor's profile over a game's.
+     *
+     * An input bound in both keeps this one's action. The keys shown and every other setting stay these ones'.
      */
     fun over(base: ControlsConfig) = copy(bindings = base.bindings + bindings, driveBindings = base.driveBindings + driveBindings)
 
@@ -75,7 +82,7 @@ data class ControlsConfig(
     }
 
     companion object {
-        /** The bindings' file; an older controls.properties is not read (owner, 2026-11-30). */
+        /** The bindings' file. */
         const val FILE = "input.properties"
         internal const val REMEDY = "delete it to get the default keys back"
 
@@ -94,17 +101,26 @@ data class ControlsConfig(
         internal const val KEY_PREFIX = "key."
 
         /**
-         * A key an action always has, so the keyboard's track keys always do what they say. One the file leaves out comes
-         * first. None names its button in the controls window, as the button says what it does already: the next key
-         * does (owner, 2026-11-13). Enter and Escape are not among them: ChairPlay's windows select and go back with them
-         * whatever the bindings say ([KeyControls]), and elsewhere they are keys as any other (owner, 2026-12-11).
+         * A key an action always has, so the keyboard's track keys always do what they say.
+         *
+         * One the file leaves out comes first. It never labels a button, which already says what it does.
+         * Enter and Escape are not fixed: ChairPlay's windows handle them ([WINDOW_KEYS]); elsewhere they are ordinary keys.
          */
         private class Fixed(val binding: KeyBinding, val action: ControlAction, val name: String, val reason: String)
 
         private val FIXED = listOf(
-            Fixed(KeyBinding(MediaKeys.PREVIOUS, 0), ControlAction.MEDIA_PREVIOUS, "MediaPrevious", "the keyboard's Previous track key always goes back a track"),
-            Fixed(KeyBinding(MediaKeys.PLAY_PAUSE, 0), ControlAction.MEDIA_PLAY_PAUSE, "MediaPlayPause", "the keyboard's Play/Pause key always plays or pauses"),
-            Fixed(KeyBinding(MediaKeys.NEXT, 0), ControlAction.MEDIA_NEXT, "MediaNext", "the keyboard's Next track key always skips a track"),
+            Fixed(
+                KeyBinding(MediaKeys.PREVIOUS, 0), ControlAction.MEDIA_PREVIOUS, "MediaPrevious",
+                "the keyboard's Previous track key always goes back a track",
+            ),
+            Fixed(
+                KeyBinding(MediaKeys.PLAY_PAUSE, 0), ControlAction.MEDIA_PLAY_PAUSE, "MediaPlayPause",
+                "the keyboard's Play/Pause key always plays or pauses",
+            ),
+            Fixed(
+                KeyBinding(MediaKeys.NEXT, 0), ControlAction.MEDIA_NEXT, "MediaNext",
+                "the keyboard's Next track key always skips a track",
+            ),
         )
 
         /** The fixed keys, which name no button. */
@@ -115,16 +131,21 @@ data class ControlsConfig(
             KeyBinding(GLFW_KEY_ENTER, 0) to ControlAction.SELECT,
             KeyBinding(GLFW_KEY_ESCAPE, 0) to ControlAction.BACK,
         )
-        /** The pinned keys, with any modifiers: they act only in ChairPlay's windows, never as global shortcuts. */
+
+        /** The fixed keys, with any modifiers: they act only in ChairPlay's windows, never as global shortcuts. */
         val PINNED_KEYS: Set<Int> = FIXED.map { it.binding.key }.toSet()
 
-        // Lazy: built on first use, never while the companion starts.
+        // Lazy, so parse() never runs while the companion is still being initialised.
         val DEFAULT: ControlsConfig by lazy { parse(Properties()) }
 
         /**
-         * Reads [FILE] in [dir], writing it first when it is missing or stale (a default written plainly, an old
-         * description). The keys are a profile's: [held], the one another app holds, when it has a file, else the one
-         * chosen in [PROFILE], else Default's, [FILE]'s own; one held turns both global switches on (owner, 2026-12-11).
+         * Reads [FILE] in [dir], first rewriting it when missing or stale (a default written plainly, an old description).
+         *
+         * The keys come from the first profile that applies:
+         *  - [held], the one another app holds, when it has a file;
+         *  - the one chosen in [PROFILE];
+         *  - Default, whose keys are [FILE]'s own.
+         * A held profile turns both global switches on.
          */
         fun load(dir: Path, held: String? = HeldProfile.name): ControlsConfig {
             val settings = properties(renderConfig(dir.resolve(FILE), CONTROLS_TEMPLATE, REMEDY))
@@ -152,13 +173,13 @@ data class ControlsConfig(
         ): ControlsConfig {
             val known = ControlAction.entries.map { it.key }.toSet() +
                 setOf(REPEAT, ZOOM_REPEAT, WHEEL, INVERT, NOTCHES, GLOBAL, GLOBAL_JOYSTICKS, SCREEN_LOCK, JOY_DELAY, JOY_RATE, PROFILE)
-            // One the app doesn't know, as an action taken out since, is ignored (owner, 2026-12-11).
+            // A setting the app doesn't know, such as a removed action's, is ignored rather than refused.
             val ignored = (settings.stringPropertyNames().filter { it !in known } + elsewhere).sorted()
             val bindings = LinkedHashMap<InputBinding, ControlAction>()
             val driveBindings = LinkedHashMap<InputBinding, ControlAction>()
             val names = HashMap<Pair<Boolean, InputBinding>, String>()
             val boundNames = HashMap<ControlAction, MutableList<String>>()
-            // The file's own keys first: a default of an action newer than the file, given to another there, stays there.
+            // Written actions go first, so a key the file gives one action beats a newer action's default.
             for (action in ControlAction.entries.sortedBy { settings.getProperty(it.key) == null }) {
                 val written = settings.getProperty(action.key)
                 val value = written ?: action.defaults
@@ -173,17 +194,20 @@ data class ControlsConfig(
                     val whole = (binding as? PadAxis)?.sign == 0 || (binding as? JoyAxis)?.sign == 0 || binding is PadStick
                     if (action.analog && !axis || whole && !action.analog) throw IllegalArgumentException(
                         "$FILE: ${action.key} = $value: $name " +
-                            if (action.analog) "is not an axis; ${action.key} takes only an axis" else "is a whole axis; only an analog action takes one",
+                            if (action.analog) "is not an axis; ${action.key} takes only an axis"
+                            else "is a whole axis; only an analog action takes one",
                     )
                     FIXED.firstOrNull { it.binding == binding && it.action != action }?.let { fixed ->
                         throw IllegalArgumentException("$FILE: ${action.key} = $value: ${fixed.reason}; take $name out of ${action.key}")
                     }
-                    // The file's own lines came first: a default key one of them took stays theirs.
+                    // A default key a written action already took stays with it.
                     if (written == null && binding in into) continue
                     // The same key twice in one action: once is enough.
                     if (into[binding] == action) continue
                     into[binding]?.let { other ->
-                        throw IllegalArgumentException("$FILE: $name is bound to both ${other.key} (as ${names[action.drive to binding]}) and ${action.key}")
+                        throw IllegalArgumentException(
+                            "$FILE: $name is bound to both ${other.key} (as ${names[action.drive to binding]}) and ${action.key}",
+                        )
                     }
                     into[binding] = action
                     names[action.drive to binding] = name
@@ -225,11 +249,12 @@ data class ControlsConfig(
             )
         }
 
-        private fun flag(settings: Properties, key: String, default: Boolean = false): Boolean = when (val raw = settings.getProperty(key)?.trim()?.lowercase() ?: "$default") {
-            "true" -> true
-            "false" -> false
-            else -> throw IllegalArgumentException("$FILE: $key must be true or false, not $raw")
-        }
+        private fun flag(settings: Properties, key: String, default: Boolean = false): Boolean =
+            when (val raw = settings.getProperty(key)?.trim()?.lowercase() ?: "$default") {
+                "true" -> true
+                "false" -> false
+                else -> throw IllegalArgumentException("$FILE: $key must be true or false, not $raw")
+            }
 
         private fun positive(settings: Properties, key: String, default: Int): Int {
             val raw = settings.getProperty(key)?.trim()?.ifEmpty { null } ?: return default

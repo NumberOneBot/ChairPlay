@@ -9,7 +9,7 @@ import io.github.numberonebot.chairplay.gps.UsbHelper
 import io.github.numberonebot.chairplay.gps.UsbReadiness
 import io.github.numberonebot.chairplay.gps.UsbResult
 
-/** A quick look at the prepared phone, without a wizard: can it take positions now. Sends no position. */
+/** Checks whether the prepared phone can take positions now, without the wizard; sends no position. */
 internal class QuickReadiness(private val helper: UsbHelper) {
     fun check(preparedUdid: String?): UsbReadiness {
         if (preparedUdid == null) return NotReady(GpsReason.USB_SETUP_NEEDED, SetupStep.USB)

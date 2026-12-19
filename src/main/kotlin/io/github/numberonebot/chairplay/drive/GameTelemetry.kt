@@ -11,10 +11,10 @@ import io.github.numberonebot.chairplay.bridge.TelemetryRecord
 import io.github.numberonebot.chairplay.config.CarDisplay
 
 /**
- * A game's telemetry file while bridge.telemetry is on, whatever the GPS does (owner, 2026-11-24): looked at on the
- * status tick while no game is there ([lookForGame]), read on the window loop while one is ([pass]), and closed there
- * ([close]); the lock keeps the two apart. Each pass sends the game's controls through [controls] and its look through
- * [theme]; what it says of the car is the GPS car's to follow.
+ * Reads a game's telemetry file while bridge.telemetry is on, whatever the GPS does.
+ *
+ * The status tick looks for a game ([lookForGame]); the window loop reads it ([pass]) and closes it ([close]).
+ * The lock keeps the two threads apart. Each pass hands the game's controls, look and car to their users.
  */
 internal class GameTelemetry(private val open: () -> TelemetryInput, private val wake: () -> Unit) {
     val controls = BridgeControls()
@@ -22,26 +22,28 @@ internal class GameTelemetry(private val open: () -> TelemetryInput, private val
     val touch = BridgeTouch()
 
     /**
-     * Hears the game's car display once per change, on the window loop: the app puts it in force and reconnects; null
-     * once when a record gives none (the game gone), and the app holds it no more.
+     * Hears the game's car display once per change, on the window loop; the app applies it and reconnects.
+     *
+     * Null once when the game is gone, and the app releases it.
      */
     @Volatile var display: (CarDisplay?) -> Unit = {}
-    /** Hears the game's look once per change, on the window loop: dark or light, null as the game gives it back. */
+    /** Hears the game's dark or light look once per change, on the window loop; null when the game releases it. */
     @Volatile var theme: (Boolean?) -> Unit = {}
-    /** The player's head while a fresh record gives one, for the music's head stage on its own thread; else null. */
+    /** The player's head from a fresh record, for the music's head stage on its own thread; else null. */
     @Volatile var head: HeadScene? = null
         private set
     /**
-     * Hears the input profile the game holds, and one it holds over it (its cockpit cursor's), once per change of either,
-     * on the window loop; null as it gives them back or goes quiet.
+     * Hears the game's input profile and the one over it (its cockpit cursor's), once per change, on the window loop.
+     *
+     * Null when the game releases them or goes quiet.
      */
     @Volatile var profile: (String?, String?) -> Unit = { _, _ -> }
     private var lastProfile: Pair<String?, String?> = null to null
-    /** Hears each fresh record's brightness to take and whether an app sends at all (GameBrightness.given). */
+    /** Hears each fresh record's brightness, and whether a game sends at all (GameBrightness.given). */
     @Volatile var brightness: (GameBrightnessSet?, Boolean) -> Unit = { _, _ -> }
-    /** Hears on each pass whether the cab's screen is off, the car switched off (flag bit 19); false with no game. */
+    /** Hears each pass whether the cab screen is off because the car is (flag bit 19); false with no game. */
     @Volatile var screenOff: (Boolean) -> Unit = {}
-    // The car display and the look the game sent last; the window loop's thread only.
+    // The car display and look the game sent last. Window loop thread only.
     private var lastDisplay: CarDisplay? = null
     private var lastDark: Boolean? = null
     private val lock = Any()
@@ -49,8 +51,9 @@ internal class GameTelemetry(private val open: () -> TelemetryInput, private val
     @Volatile private var there = false
 
     /**
-     * The status tick's look for a game, four times a second while none is there: one sending or paused wakes the window
-     * loop, which reads it from its next pass until it is gone.
+     * Looks for a game; the status tick calls it four times a second while none is there.
+     *
+     * A game found wakes the window loop, which reads it from then on until it is gone.
      */
     fun lookForGame() {
         synchronized(lock) {
@@ -60,7 +63,7 @@ internal class GameTelemetry(private val open: () -> TelemetryInput, private val
         wake()
     }
 
-    /** A pass of the window loop: what the game says now, its controls sent; Absent while none is there. */
+    /** Reads what the game says now and hands out its controls; Absent while none is there. */
     fun pass(): External {
         if (!there) return External.Absent
         val said = poll()
@@ -70,9 +73,10 @@ internal class GameTelemetry(private val open: () -> TelemetryInput, private val
     }
 
     /**
-     * What the game says in [fresh] to each part it works; null, a game quiet for half a second or the file closed, lets
-     * go of all it held: the knob, the finger, the look, the input profile and the display. One way for both, so a part
-     * added later is let go on close too (owner, 2026-12-11: the profile was not).
+     * Hands [fresh] to each part the game works.
+     *
+     * Null (game quiet for half a second, or file closed) releases everything: knob, finger, look, profile and display.
+     * Both cases share this path so a part added later is released on close too.
      */
     private fun give(fresh: TelemetryRecord?) {
         controls.update(fresh?.controls)
@@ -94,13 +98,14 @@ internal class GameTelemetry(private val open: () -> TelemetryInput, private val
         }
     }
 
-    /** Whether the game's latest record gives the car's place (flag bit 8). */
+    /** True when the game's latest record gives the car's position (flag bit 8). */
     val positioned: Boolean get() = synchronized(lock) { reader?.latest?.position == true }
 
     /**
-     * When the window loop reads the game next: every frame while it sends controls, a paused one too, as its menus are
-     * where they are wanted most, or a head, which the music follows; else 20 times a second while it is there, to see it
-     * go; null with none.
+     * Seconds until the window loop reads the game again.
+     *  - every frame while it sends controls (paused too, for its menus) or a head the music follows;
+     *  - else 20 times a second, to notice it leave;
+     *  - null with no game.
      */
     fun due(): Double? = when {
         !there -> null
@@ -108,7 +113,7 @@ internal class GameTelemetry(private val open: () -> TelemetryInput, private val
         else -> DriveControl.GAMEPAD_POLL_SECONDS
     }
 
-    /** bridge.telemetry off: the file closes, and all the game held is let go ([give]). */
+    /** Closes the file when bridge.telemetry turns off, and releases all the game held. */
     fun close() {
         synchronized(lock) {
             reader?.close()

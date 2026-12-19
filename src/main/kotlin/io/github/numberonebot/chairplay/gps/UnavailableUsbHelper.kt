@@ -1,6 +1,6 @@
 package io.github.numberonebot.chairplay.gps
 
-/** The helper of an app that has none: every call fails as the helper's would, so USB is unavailable and nothing else. */
+/** Stands in for a missing helper: every call fails as the helper's would, so only USB is unavailable. */
 object UnavailableUsbHelper : UsbHelper {
     private val failed = UsbResult.Failed(UsbErrorCode.HELPER_FAILED, "no USB helper in this build")
 

@@ -5,7 +5,7 @@ import org.junit.Test
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
-/** The app's play (flag bit 16, owner 2026-12-13): a car's ignition on, for its music (BridgePause). */
+/** The app's play flag (bit 16), like a car's ignition, for its music (BridgePause). */
 class TelemetryPlayTest {
     private fun buffer(): ByteBuffer = ByteBuffer.allocate(BridgeLayout.SIZE).order(ByteOrder.LITTLE_ENDIAN)
 

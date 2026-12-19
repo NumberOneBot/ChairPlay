@@ -19,7 +19,7 @@ class GpsTrackTest {
         harness.gps.changed = { told++ }
     }
 
-    // Spec §1: the GPS page shows track playback for USB only, and losing USB pauses it.
+    // The GPS page shows track playback for USB only, and losing USB pauses it.
     @Test
     fun `a track drives only while USB is in force, on and sending`() {
         val usb = GpsHarness(usbOn)

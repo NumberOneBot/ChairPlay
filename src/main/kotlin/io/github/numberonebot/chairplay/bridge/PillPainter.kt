@@ -4,14 +4,16 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.roundToInt
 
 /**
- * The volume or brightness bar as the owner's mock draws it (desktop-docs/mockups/osd-pills, 2026-12-12), at 480 lines:
- * a pill 220 x 46, 16 px from the top, or a MacBook's notch, 220 x 40 on the top edge, its bottom corners 12 and its
- * fillets 12 into the edge each side; centred, black. In both the icon is 23 px, 16 px in, and a 9 px bar 13 px after it
- * runs to 20 px from the end, white over white at 28 %. Laid together from ready [Sprite]s (sprites.html there: each
- * shape with its Lucide icon, and the bar), sized once for each picture height; nothing is drawn here.
+ * Builds the volume or brightness pill from ready [Sprite]s; nothing is drawn here.
+ *
+ * Sizes at 480 lines, centred and black:
+ *  - pill: 220 x 46, 16 px from the top;
+ *  - notch (a MacBook's): 220 x 40 on the top edge, bottom corners 12, fillets 12 into the edge each side.
+ * In both the icon is 23 px, 16 px in. A 9 px bar starts 13 px after it and runs to 20 px from the end,
+ * white over white at 28 %. Each shape sprite carries its Lucide icon; sprites are sized once per picture height.
  */
 object PillPainter {
-    /** The sprite's icon; [bar] false: the sprite is whole, its own text and switch in place of the bar (Binaural 3D's). */
+    /** The sprite's icon; [bar] false: a whole sprite with its own text and switch instead of the bar (Binaural 3D). */
     enum class Icon(internal val key: String, internal val bar: Boolean = true) {
         VOLUME("volume"), MUTED("muted"), SUN("sun"), HEAD_ON("head-on", false), HEAD_OFF("head-off", false),
     }
@@ -21,7 +23,7 @@ object PillPainter {
 
     private const val TRACK_ALPHA = 71  // white at 28 %
 
-    // Read in the background from the start (GameOsd names this object then), once.
+    // Read once, in the background, from the start (GameOsd references this object then).
     private val sprites = Sprite.readAhead(
         (Style.entries.flatMap { s -> Icon.entries.map { "${s.key}-${it.key}" } } + "bar").map { "/osd/$it.bgra" },
     )
@@ -31,8 +33,8 @@ object PillPainter {
         sized.getOrPut(Triple(name, lines, aspect)) { sprites().getValue("/osd/$name.bgra").forLines(lines, aspect) }
 
     /**
-     * The [style]'s bar for [fraction] (0..1) of [icon]'s value over a [frameWidth] x [frameHeight] picture whose pixels
-     * are [aspect] times taller than wide on the screen.
+     * The [style]'s pill showing [fraction] (0..1) of [icon]'s value, for a [frameWidth] x [frameHeight] picture
+     * whose pixels are [aspect] times taller than wide on the screen.
      */
     fun paint(icon: Icon, fraction: Double, frameWidth: Int, frameHeight: Int, style: Style = Style.PILL, aspect: Double = 1.0): GamePill {
         val s = frameHeight / 480.0

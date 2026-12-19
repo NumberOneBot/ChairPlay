@@ -10,8 +10,8 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
 /**
- * The splash a game's car screen shows while CarPlay connects again at ChairPlay's own reconnect (owner, 2026-12-08):
- * published as a still picture in place of waiting, while CarPlay showed there; given up after 30 s.
+ * The splash a game's car screen shows while ChairPlay reconnects on its own.
+ * It is a still picture instead of waiting, only over CarPlay, given up after 30 s.
  */
 class FrameOutputSplashTest {
     private var now = 0L
@@ -44,8 +44,7 @@ class FrameOutputSplashTest {
         assertEquals(3, sink.state)
     }
 
-    // A reconnect starts and stops the stream more than once (the hook's log, 2026-12-08: the map showed 8 s in): the
-    // splash stays through each stop till CarPlay's picture.
+    // A reconnect starts and stops the stream more than once, about 8 s apart; the splash stays until CarPlay's picture.
     @Test fun `the splash stays through another stop of the stream`() {
         val sink = FakeFrameSink()
         val output = showing(sink)
@@ -62,8 +61,7 @@ class FrameOutputSplashTest {
         assertEquals(1, splashes.size)
     }
 
-    // The old session sends pictures for seconds after the reconnect cleared it (ChairPlay's log, 2026-12-08: 8 s): they
-    // do not replace the splash; the next stream's do.
+    // The old session sends pictures for up to 8 s after a reconnect: they don't replace the splash; the next stream's do.
     @Test fun `the old session's late pictures leave the splash, the next stream's replace it`() {
         val sink = FakeFrameSink()
         val output = showing(sink)
@@ -126,7 +124,7 @@ class FrameOutputSplashTest {
         assertEquals(2, sink.state)
     }
 
-    // Owner 2026-12-12: ChairPlay closing says so on the car's screen till its process ends, the hook then dropping it.
+    // ChairPlay closing says so on the car's screen until its process ends; the hook then drops it.
     @Test fun `closing over CarPlay's picture shows Shutting down, still, and keeps it`() {
         val sink = FakeFrameSink()
         val output = showing(sink)

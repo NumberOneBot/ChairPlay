@@ -10,7 +10,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.util.Properties
 
-// Saves go to the profile in force; the Input page copies, renames, and deletes profiles (owner, 2026-12-11).
+// Saves go to the profile in force; the Input page copies, renames, and deletes profiles.
 class ControlsFileProfilesTest {
     private val dir: Path = Files.createTempDirectory("chairplay-profile-file")
     private var held: String? = null
@@ -18,7 +18,8 @@ class ControlsFileProfilesTest {
 
     private fun write(name: String, text: String) = Files.writeString(dir.resolve(name), text)
     private fun plain(name: String): Map<String, String> =
-        Properties().apply { Files.newBufferedReader(dir.resolve(name)).use(::load) }.let { p -> p.stringPropertyNames().associateWith(p::getProperty) }
+        Properties().apply { Files.newBufferedReader(dir.resolve(name)).use(::load) }
+            .let { p -> p.stringPropertyNames().associateWith(p::getProperty) }
     private fun saved(result: ControlsSave) = result as? ControlsSave.Saved ?: error("refused: ${(result as ControlsSave.Refused).message}")
     private fun refused(result: ControlsSave) = result as? ControlsSave.Refused ?: error("saved")
 
@@ -91,7 +92,7 @@ class ControlsFileProfilesTest {
         assertTrue(InputProfiles.isDefault(plain("input.properties")["input.profile"] ?: "Default"))
     }
 
-    // A cursor's profile held over a game's (owner, 2026-12-12): a save puts both in force again, and neither moves.
+    // With a cursor's profile held over a game's, a save puts both in force again, and neither moves.
     @Test
     fun `a save while a profile is held over another keeps the one under in force, and neither can be renamed or deleted`() {
         write("input.ETS2.properties", "key.siri=Pad Y\n")

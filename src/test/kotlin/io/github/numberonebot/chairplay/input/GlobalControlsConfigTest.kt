@@ -27,7 +27,7 @@ class GlobalControlsConfigTest {
         assertTrue(file.save(mapOf("global.joysticks" to "yes")) is ControlsSave.Refused)
     }
 
-    // Owner 2026-12-16: on by default.
+    // On by default.
     @Test fun `the held profile's screen lock starts on and saves off and on`() {
         val file = ControlsFile(Files.createTempDirectory("held-screen-lock"))
         assertTrue(file.read().screenLock)

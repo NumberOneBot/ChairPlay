@@ -10,12 +10,13 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.*
 
 /**
- * The spoofed GPS's car for the app: placed at gps.start facing gps.heading, driven by [control] from the window loop,
- * sent to the phone by the [location] each connection makes from it (its [drive], [placed], [settings] and [nanoTime]),
- * and shown on the GPS page by [state], which the status tick watches ([showPage]).
- * Its place goes back into gps.start and gps.heading ([savePlace]) as it stops and as the app closes, so the settings
- * always say where the car is and the next start begins there. A GPS on with no start starts where the platform locates the
- * PC ([locate], run by [lookup]), as the app opens and as the GPS is turned on.
+ * The simulated GPS car: driven by keys, a gamepad, a track or a game, and sent to the iPhone.
+ *
+ * It starts at gps.start facing gps.heading. [control] drives it from the window loop.
+ * Each connection's [location] sends it to the iPhone, and [state] shows it on the GPS page.
+ * The car saves its place back to gps.start and gps.heading when it stops and when the app closes.
+ * So the next start begins where the car is.
+ * With the GPS on and no start, the car starts where Windows locates the PC ([locate]).
  */
 class Driving(
     settings: GpsSettings,
@@ -27,15 +28,15 @@ class Driving(
     /** A fresh reader of a game's telemetry, made each time bridge.telemetry comes into force. */
     private val telemetry: () -> TelemetryInput = { TelemetryInput(log = log) },
 ) {
-    /** Wakes the window loop, which may wait for an event, to put a switch saved on another thread in force. */
+    /** Wakes the window loop so a switch saved on another thread takes effect. */
     @Volatile var wake: () -> Unit = {}
 
-    /** Saves the car's place as gps.start and gps.heading, as the GPS page saves them; the app sets it ([saveTo]). */
+    /** Saves the car's place as gps.start and gps.heading, the same way the GPS page does. */
     @Volatile var savePlace: (Map<String, String>) -> Unit = {}
 
     private val looking = AtomicBoolean()
 
-    /** Saves the car's place with [save] from now on, and starts a GPS on with no start where the platform locates the PC. */
+    /** Sets how the car's place is saved, then locates the PC if the car has no start. */
     fun saveTo(save: (Map<String, String>) -> Unit) {
         savePlace = save
         findStart()
@@ -44,7 +45,7 @@ class Driving(
     @Volatile var settings: GpsSettings = settings
         private set
 
-    /** Whether the car is anywhere yet: without a start it sends no position. */
+    /** False until the car has a place; until then it sends no position. */
     @Volatile var placed: Boolean
         private set
 
@@ -56,24 +57,25 @@ class Driving(
     }
 
     val control = DriveControl(drive, controls, onStopped = ::remember, nanoTime = nanoTime)
-    /** The car's track playback ([DrivingTrack]); the app says through its [DrivingTrack.live] when a track may drive. */
     internal val tracks = DrivingTrack(drive, nanoTime, { placed = true }, ::remember)
-    /** The recording loaded on the GPS page; [load] puts in another, stopped at its start, from any thread. */
+    /** The recording loaded on the GPS page. */
     val track: TrackPlayer? get() = tracks.player
+    /** Loads a recording stopped at its start; safe from any thread. */
     fun load(recording: TrackRecording) = tracks.load(recording).also { wake() }
 
-    /** The location the last connection made from the car, which puts itself here for the GPS page. */
+    /** The last connection's location, shown on the GPS page. */
     @Volatile var location: LocationLink? = null
 
-    // A game's telemetry while bridge.telemetry is on, its controls sent whatever the GPS does.
+    // The game's controls are sent whatever the GPS does.
     internal val game = GameTelemetry(telemetry) { wake() }
-    // Whether the last pass had a game driving or halting the car; the window loop's thread only.
+    // True when the last pass had a game driving or halting the car. Window loop thread only.
     private var following = false
     private val dials = DrivingGauges(drive, tracks) { this.settings }
 
     /**
-     * A pass of the window loop: a game's telemetry read with bridge.telemetry on (closed off), its controls sent, then
-     * the car's own pass ([carPass]); the sooner of the two says when the next is due.
+     * One pass of the window loop: reads the game's telemetry, then moves the car.
+     *
+     * Returns seconds until the next pass is due, the sooner of the game's and the car's.
      */
     fun pass(): Double? {
         val settings = settings
@@ -82,17 +84,18 @@ class Driving(
     }
 
     /**
-     * [DriveControl.pass] while the GPS is on, after a track playing or paused ([tracks], drive mode's switch still taking
-     * its gauges) and a game's place with bridge.telemetry on ([external]). Off, the car stays put: a game's is handed back,
-     * one driven or moving as the GPS went off stops, drive mode ends, one more pass hides the gauges.
+     * Moves the car by the first source that drives it: a track, then a game, then the keys and gamepad.
+     *
+     * With the GPS off, the car stays put: a game hands it back, a moving car stops, and drive mode ends.
+     * One more pass then hides the gauges.
      */
     private fun carPass(settings: GpsSettings, said: External): Double? {
         val on = settings.enabled && live()
         if (on && held()) return hold()
         tracks.driver(on)?.let { control.takeKeyboardRequest(); return tracks.pass(it) }
         if (on && settings.external) return external(said)
-        // The GPS off, a game still drives the car for the gauges: nothing is sent, saved or kept (the outputs go only with
-        // gps.enabled), and the car goes back where it was when the game leaves.
+        // With the GPS off, a game still drives the car for the gauges. Nothing is sent or saved,
+        // and the car goes back where it was when the game leaves.
         if (settings.external) follow(said, own = false)?.let { return it }
         guest.giveBack()
         handBack()
@@ -103,14 +106,13 @@ class Driving(
         return DriveControl.FRAME_SECONDS
     }
 
-    /** Whether the GPS output can send the car now: a switch on with nowhere to send drives as off does (P-06). */
+    /** True when the GPS output has somewhere to send the car; otherwise the car drives as if the GPS were off. */
     @Volatile var live: () -> Boolean = { true }
 
-    /** Whether a GPS operation holds the app's input (S-09): the car stands, let go, drive mode kept. */
+    /** True while a GPS operation runs: the car stops and ignores input; drive mode stays on. */
     @Volatile var held: () -> Boolean = { false }
 
-    // A pass while held: no input reaches the car, a track pauses, and a game's place waits too; the time held drives
-    // nothing after.
+    // While held, input is dropped, a track pauses and a game's position waits. Held time is not caught up later.
     private fun hold(): Double {
         tracks.hold()
         control.scripted = CarInput()
@@ -120,12 +122,14 @@ class Driving(
     }
 
     /**
-     * A pass with the GPS and bridge.telemetry on, after the game's [said]: a game sending its place puts the car where it
-     * says, one paused or quiet stops it there, one sending the gauges alone (bit 14) holds it, and with none (or one
-     * sending neither, flag bit 8) the gamepad and keys drive, the place the game left saved first.
+     * A pass with the GPS and bridge.telemetry on. What the game sends decides who drives:
+     *  - its position: the car goes there;
+     *  - paused or quiet: the car stops where it is;
+     *  - gauges only (flag bit 14): the car holds still;
+     *  - nothing, or neither (flag bit 8): the keys and gamepad drive, from the place the game left.
      */
     private fun external(said: External): Double? {
-        // The GPS page's drive mode switch shows or hides the gauges while the game drives, too.
+        // The drive mode switch still shows or hides the gauges while the game drives.
         control.takeKeyboardRequest()
         guest.end()
         follow(said, own = true)?.let { return it }
@@ -133,8 +137,8 @@ class Driving(
         return control.pass().also { dials.ownControls() }
     }
 
-    // The game's place put on the car (its gauges alone on the dials), or the car stopped where the game halted it; null
-    // when the game gives neither.
+    // Puts the game's position or gauges on the car, or stops it where the game halted.
+    // Returns null when the game sends neither.
     private fun follow(said: External, own: Boolean): Double? {
         if (!own && (said is External.Drives && said.record.position || said == External.Halted && game.positioned)) guest.begin()
         when (said) {
@@ -142,7 +146,7 @@ class Driving(
                 val record = said.record
                 drive.follow(
                     GeoPoint(record.latitude, record.longitude), record.headingDegrees, record.speed, record.rpm, record.gear,
-                    // The game's wheel angle as a share of the gauges' lock, which turns their wheel as far.
+                    // The game's wheel angle as a share of the gauges' lock, so their wheel turns as far.
                     CarInput(record.throttle ?: 0.0, record.brake ?: 0.0, (record.steerDegrees ?: 0.0) / STEER_LOCK_DEGREES),
                 )
                 dials.game = GaugeLimits(redlineRpm = record.redline, topSpeed = record.topSpeed)
@@ -160,15 +164,15 @@ class Driving(
         return null
     }
 
-    /** The status tick's look for a game, four times a second while bridge.telemetry is on and none is there. */
+    /** Looks for a game; the status tick calls it four times a second. */
     fun lookForGame() {
         if (settings.external) game.lookForGame()
     }
 
     private val guest = DrivingGuest(drive)
 
-    // A car the game had stops where it is, parked and facing as it did, and keeps its place: the model never steps
-    // on from a game's state.
+    // When the game lets go, the car stops where the game left it and keeps that place.
+    // The model never steps on from a game's speed.
     private fun handBack() {
         if (!following) return
         following = false
@@ -176,12 +180,13 @@ class Driving(
         remember(drive.snapshot())
     }
 
-    /** Turns drive mode on or off and says which; it stays off while the GPS is off. */
+    /** Toggles drive mode and returns the new state; it stays off while the GPS is off. */
     fun toggleKeyboard(): Boolean = if (settings.enabled || control.keyboard) control.toggleKeyboard() else false
 
     /**
-     * Drive mode [on] or off as the GPS page's switch asks, from its thread; the next pass of the window loop puts it in
-     * force. False while the GPS is off, which keeps drive mode off.
+     * Sets drive mode from the GPS page's switch; the next window loop pass applies it.
+     *
+     * Returns false while the GPS is off, which keeps drive mode off.
      */
     fun driveMode(on: Boolean): Boolean {
         if (!settings.enabled) return false
@@ -190,24 +195,30 @@ class Driving(
     }
 
     /**
-     * The gps.* settings saved as [now], [keys] among them: a place puts the car there facing the heading, a heading
-     * alone turns it where it is, and a power, mass or handling remakes it. The place the car saved itself is where it
-     * is: it drives on.
+     * Applies saved gps.* settings; [keys] are the ones that changed.
+     *  - a new place puts the car there, facing the heading;
+     *  - a heading alone turns the car where it is;
+     *  - power, mass or handling rebuild the car.
+     * A place the car saved itself is where it already is, so it drives on.
      */
     fun saved(now: GpsSettings, keys: Set<String>) {
         val was = settings
         settings = now
-        // On, the status tick looks for a game; off, the window loop closes the telemetry on its next pass.
+        // Turned off, the window loop closes the telemetry on its next pass.
         if (was.external && !now.external) wake()
         val here = drive.snapshot()
-        val own = now.start?.let { abs(it.latitude - here.position.latitude) < SAME && abs(it.longitude - here.position.longitude) < SAME }
+        val own = now.start?.let {
+            abs(it.latitude - here.position.latitude) < SAME && abs(it.longitude - here.position.longitude) < SAME
+        }
         if ("gps.start" in keys && own != true) {
             now.start?.let { start ->
                 drive.place(start, now.headingDegrees)
                 placed = true
                 log("GPS car placed at ${start.latitude}, ${start.longitude}, heading ${now.headingDegrees}°")
             }
-        } else if (keys.any { it == "gps.heading" || it == "gps.start" } && headingText(here.car.headingDegrees) != headingText(now.headingDegrees)) {
+        } else if (keys.any { it == "gps.heading" || it == "gps.start" } &&
+            headingText(here.car.headingDegrees) != headingText(now.headingDegrees)
+        ) {
             drive.turn(now.headingDegrees)
             log("GPS car turned to ${now.headingDegrees}°")
         }
@@ -219,8 +230,9 @@ class Driving(
     }
 
     /**
-     * For a GPS on with the car nowhere, asks the platform where the PC is, one ask at a time, and puts the car there facing
-     * as it does, saving the place as its start. A start set meanwhile wins; no answer leaves the car nowhere.
+     * With the GPS on and the car nowhere, places it where Windows locates the PC and saves that as its start.
+     *
+     * One lookup runs at a time. A start set meanwhile wins; no answer leaves the car unplaced.
      */
     private fun findStart() {
         if (!settings.enabled || settings.start != null || placed || !looking.compareAndSet(false, true)) return
@@ -246,10 +258,10 @@ class Driving(
     /** What the GPS page shows: the car's place and motion, the controls driving it, and what the iPhone asked for. */
     fun state(): Map<String, Any?> = drivingState(this)
 
-    // What the GPS page was last told it shows; the status tick's thread only.
+    // The GPS page's last state. Status tick thread only.
     private var shown: Map<String, Any?>? = null
 
-    /** The status tick, four times a second: tells [changed] when what the GPS page shows ([state]) changed since. */
+    /** Calls [changed] when the GPS page's [state] changed; the status tick calls it four times a second. */
     fun showPage(changed: () -> Unit) {
         val now = state()
         if (now == shown) return
@@ -257,10 +269,10 @@ class Driving(
         changed()
     }
 
-    /** What the gauges show while gps.gauges.show is on, whatever the GPS and drive mode do; null when they are gone. */
+    /** What the gauges show while gps.gauges.show is on, null when hidden. */
     fun gauges(): GaugeView? = dials.view()
 
-    /** Saves where the car is for the next start; the app calls it as it closes. */
+    /** Saves where the car is for the next start; the app calls it on close. */
     fun close() = remember(drive.snapshot())
 
     private fun remember(snapshot: DriveSnapshot) {
@@ -273,12 +285,9 @@ class Driving(
     private fun headingText(degrees: Double) = (degrees.roundToInt() % 360 + 360).rem(360).toString()
 
     private companion object {
-        /**
-         * What remakes the car: its own settings, the units, whose speedometer's end it runs to, and the gauges' style,
-         * how far it revs.
-         */
+        /** Settings that rebuild the car: units set its top speed, the gauge style its redline. */
         val CAR_KEYS = setOf("gps.car.power.hp", "gps.car.mass.kg", "gps.car.handling", "gps.units", "gps.gauges.style")
-        /** Degrees apart within the five decimals the place is saved with. */
+        /** Matches the five decimals the place is saved with. */
         const val SAME = 1e-5
     }
 }

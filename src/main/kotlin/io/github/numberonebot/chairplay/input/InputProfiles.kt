@@ -5,9 +5,10 @@ import java.nio.file.Path
 import kotlin.io.path.name
 
 /**
- * The input profiles in the app folder: sets of bindings, each in input.<name>.properties; Default's are in
- * input.properties itself (owner, 2026-12-11). A name is what the file is called, so only letters, digits, spaces,
- * hyphens and underscores, up to [MAX], can make one.
+ * The input profiles in the app folder: named sets of bindings, each in input.<name>.properties.
+ *
+ * Default's bindings are in input.properties itself.
+ * A name is part of a file name, so only letters, digits, spaces, hyphens and underscores, up to [MAX], can make one.
  */
 class InputProfiles(private val dir: Path) {
     fun file(name: String): Path = if (isDefault(name)) dir.resolve(ControlsConfig.FILE) else dir.resolve("input.$name.properties")
@@ -52,7 +53,7 @@ class InputProfiles(private val dir: Path) {
 
     companion object {
         const val DEFAULT = "Default"
-        // Latin only and 15 at most, so a name fits the telemetry's 16-byte profile fields with its zero (owner, 2026-12-13).
+        // Latin only and 15 at most, so a name and its zero fit the telemetry's 16-byte profile fields.
         const val MAX = 15
         private val NAME = Regex("[A-Za-z0-9 _-]{1,$MAX}")
         private val FILE = Regex("input\\.(.+)\\.properties")
@@ -73,8 +74,9 @@ object HeldProfile {
         private set
 
     /**
-     * The bindings in force from [dir]: [name]'s, and over [under]'s when it is held over one (a cockpit cursor's over a
-     * game's, owner 2026-12-12), its own inputs first. A file that can't be read throws.
+     * The bindings in force from [dir]: [name]'s, laid over [under]'s when it is held over one.
+     *
+     * A cockpit cursor's profile goes over a game's this way, its own inputs winning. A file that can't be read throws.
      */
     fun config(dir: Path, name: String? = this.name, under: String? = this.under): ControlsConfig {
         val base = ControlsConfig.load(dir, under ?: name)
@@ -82,9 +84,10 @@ object HeldProfile {
     }
 
     /**
-     * Holds [held], or lets go with null, and puts the bindings it brings in force through [set], read from [dir]; files
-     * that can't be read leave the bindings as they are, said in the [log]. A profile held [over] it adds its bindings
-     * ([config]) and is the one the Input page shows.
+     * Holds [held], or lets go with null, and puts its bindings from [dir] in force through [set].
+     *
+     * A profile held [over] it adds its bindings ([config]) and is the one the Input page shows.
+     * A file that can't be read leaves the bindings as they are and goes to the [log].
      */
     fun hold(held: String?, over: String?, dir: Path, set: (ControlsConfig) -> Unit, log: (String) -> Unit) {
         val top = over?.takeIf { held != null }

@@ -21,20 +21,19 @@ import kotlin.math.PI
 import kotlin.math.roundToInt
 
 /**
- * The GPS car's tachometer and speedometer over the AltScreen, as Audi's Virtual Cockpit lays them out: the engine on
- * the left, the speed on the right (British, the other way round), each a round [GaugeDial]. Each sits in a well
- * finished as the controls window's knob: a smooth rim round a knurled ring round a dark face lit from above, graduated
- * as gps.gauges.style has it ([GaugeDesign]). The gap each scale leaves shows its inset: the tachometer's the car's
- * coordinates, the speedometer's a small wheel and both pedals as bars ([positionInset], [controlsInset]). Nothing is
- * drawn while [view] is null.
+ * Draws the GPS car's tachometer and speedometer over the AltScreen, laid out like Audi's Virtual Cockpit.
+ *
+ * The tachometer is on the left and the speedometer on the right (British style swaps them).
+ * Each [GaugeDial] sits in a well finished like the controls window's knob: rim, knurled ring, dark face.
+ * Each scale's gap holds an inset ([positionInset], [controlsInset]). Nothing is drawn while [view] is null.
  */
 class GaugePainter(
     private val view: () -> GaugeView?,
     private val log: (String) -> Unit = {},
-    /** The needles' and their sweep's 0xRRGGBB: the palette's blue, whatever accent the settings take (owner, 2026-12-01). */
+    /** The needles' and sweep's 0xRRGGBB: the palette's blue, whatever accent the settings choose. */
     accent: Int = 0x52C4FF,
     private val motion: GaugeMotion = GaugeMotion(),
-    /** How small the small wells are in a window of the given width and height, in the large ones' size. */
+    /** The small wells' scale for a window's width and height, relative to the large ones. */
     private val smallScale: (Float, Float) -> Float = { _, _ -> 0.65f },
 ) : WindowOverlay {
     private val accent = accent and 0xFFFFFF
@@ -44,10 +43,10 @@ class GaugePainter(
     // NanoVG reads the font files from these buffers for as long as the context lives.
     private val fontData = mutableListOf<ByteBuffer>()
 
-    // Nothing before the gauges first show: an app that never drives the car makes no context and loads no fonts.
+    // Lazy: an app that never drives the car makes no context and loads no fonts.
     override fun open() = Unit
 
-    /** Makes the NanoVG context on the first gauges; one that cannot be made leaves them undrawn, said once. */
+    /** Makes the NanoVG context when the gauges first show; on failure logs once and draws nothing. */
     private fun create(): NanoPen? {
         pen?.let { return it }
         if (failed) return null
@@ -89,7 +88,7 @@ class GaugePainter(
         val dial = dial ?: return
         val w = width.toFloat()
         val h = height.toFloat()
-        // Laid out large; small, each well is scaled down about its lower corner.
+        // Laid out large; small wells are scaled down about their lower corners.
         val r = GaugeLayout.radius(w, h)
         val face = r * FACE
         val cy = h / 2
@@ -101,8 +100,7 @@ class GaugePainter(
         val needle = now.design.needle ?: accent
         val fill = now.design.fill ?: (0x59000000 or needle)
         val numbers = now.design.numbersFont
-        // Each dial with its inset: the tachometer's single digits half as large again as the speedometer's three; a
-        // scale past 9 has two-digit numbers, which take the speedometer's size to fit.
+        // Single-digit tachometer numbers are 1.5 times the speedometer's; past 9 they take its size to fit.
         val tachLabels = if (now.tachometer.max > 9) LABEL_SIZE else LABEL_SIZE * 1.5f
         val engine = { x: Float ->
             dial.draw(
@@ -144,10 +142,7 @@ class GaugePainter(
         nvgRestore(vg)
     }
 
-    /**
-     * Draws [draw] as [frame] has it, scaled about [cx], [cy]: coming, it shrinks from large onto its place as it shows;
-     * leaving, the same backwards, growing as it fades.
-     */
+    /** Draws [draw] fading in while shrinking onto its place about [cx], [cy]; leaving runs it backwards. */
     private inline fun moving(vg: Long, frame: GaugeMotion.Frame, cx: Float, cy: Float, draw: () -> Unit) {
         val there = (if (frame.coming) frame.progress else 1 - frame.progress).toFloat()
         val eased = GaugeMotion.eased(there)
@@ -161,23 +156,27 @@ class GaugePainter(
         nvgRestore(vg)
     }
 
-    /**
-     * The well: the shadow it casts; a smooth rounded rim as Audi's, lit from above; inside it a knurled ring lit from
-     * the top left; and a dark face lit from above.
-     */
+    /** Draws a well: its shadow, a rounded rim lit from above, a knurled ring lit from the top left, and a dark face. */
     private fun well(pen: NanoPen, cx: Float, cy: Float, r: Float, face: Float) {
         val vg = pen.vg
         val knurl = (r + face) / 2
         nvgBeginPath(vg)
         nvgCircle(vg, cx, cy + r * 0.03f, r * 1.06f)
-        nvgRadialGradient(vg, cx, cy + r * 0.03f, r * 0.94f, r * 1.06f, pen.rgba(0xB3000000.toInt(), pen.inner), pen.rgba(0, pen.outer), pen.paint)
+        nvgRadialGradient(
+            vg, cx, cy + r * 0.03f, r * 0.94f, r * 1.06f,
+            pen.rgba(0xB3000000.toInt(), pen.inner), pen.rgba(0, pen.outer), pen.paint,
+        )
         nvgFillPaint(vg, pen.paint)
         nvgFill(vg)
 
         // The rim, rounded as a tube: dark at both edges, lightest along its crest.
         val crest = (r + knurl) / 2
-        ring(pen, cx, cy, knurl, crest) { nvgRadialGradient(vg, cx, cy, knurl, crest, pen.rgba(RIM_EDGE, pen.inner), pen.rgba(RIM_CREST, pen.outer), pen.paint) }
-        ring(pen, cx, cy, crest, r) { nvgRadialGradient(vg, cx, cy, crest, r, pen.rgba(RIM_CREST, pen.inner), pen.rgba(RIM_EDGE, pen.outer), pen.paint) }
+        ring(pen, cx, cy, knurl, crest) {
+            nvgRadialGradient(vg, cx, cy, knurl, crest, pen.rgba(RIM_EDGE, pen.inner), pen.rgba(RIM_CREST, pen.outer), pen.paint)
+        }
+        ring(pen, cx, cy, crest, r) {
+            nvgRadialGradient(vg, cx, cy, crest, r, pen.rgba(RIM_CREST, pen.inner), pen.rgba(RIM_EDGE, pen.outer), pen.paint)
+        }
         // Lit from above: brighter over the top, in shadow under the bottom.
         ring(pen, cx, cy, knurl, r) {
             nvgLinearGradient(vg, cx, cy - r, cx, cy + r, pen.rgba(0x40FFFFFF, pen.inner), pen.rgba(0x99000000.toInt(), pen.outer), pen.paint)
@@ -186,14 +185,15 @@ class GaugePainter(
         nvgBeginPath(vg)
         nvgCircle(vg, cx, cy, knurl)
         pen.fill(PANEL)
-        // Fine ridges round the inner ring, as the knob's.
+        // Fine ridges round the inner ring, like the knob's.
         nvgBeginPath(vg)
         for (i in 0 until RIDGES) pen.ray(cx, cy, i * 2 * PI / RIDGES, face, knurl)
         nvgStrokeWidth(vg, (2 * PI * knurl / RIDGES).toFloat() * 0.35f)
         pen.stroke(EDGE)
         ring(pen, cx, cy, face, knurl) {
             nvgLinearGradient(
-                vg, cx - r * 0.6f, cy - r * 0.8f, cx + r * 0.6f, cy + r * 0.8f, pen.rgba(0x1FFFFFFF, pen.inner), pen.rgba(0x66000000, pen.outer), pen.paint,
+                vg, cx - r * 0.6f, cy - r * 0.8f, cx + r * 0.6f, cy + r * 0.8f,
+                pen.rgba(0x1FFFFFFF, pen.inner), pen.rgba(0x66000000, pen.outer), pen.paint,
             )
         }
         nvgStrokeWidth(vg, 1.5f)
@@ -205,14 +205,16 @@ class GaugePainter(
 
         nvgBeginPath(vg)
         nvgCircle(vg, cx, cy, face)
-        nvgRadialGradient(vg, cx, cy - face * 0.44f, 0f, face * 1.25f, pen.rgba(FACE_LIGHT, pen.inner), pen.rgba(PANEL, pen.outer), pen.paint)
+        nvgRadialGradient(
+            vg, cx, cy - face * 0.44f, 0f, face * 1.25f, pen.rgba(FACE_LIGHT, pen.inner), pen.rgba(PANEL, pen.outer), pen.paint,
+        )
         nvgFillPaint(vg, pen.paint)
         nvgFill(vg)
         nvgStrokeWidth(vg, 1.5f)
         pen.stroke(BLACK)
     }
 
-    /** The ring between [inner] and [outer], filled with the paint [gradient] sets in the pen. */
+    /** Fills the ring between [inner] and [outer] with the paint [gradient] sets in the pen. */
     private inline fun ring(pen: NanoPen, cx: Float, cy: Float, inner: Float, outer: Float, gradient: () -> Unit) {
         val vg = pen.vg
         nvgBeginPath(vg)
@@ -225,10 +227,10 @@ class GaugePainter(
     }
 
     private companion object {
-        /** The speedometer's numbers, in the face's radius. */
+        /** The speedometer's number size, in face radii. */
         const val LABEL_SIZE = 0.13f
         const val RIDGES = 180
-        /** How large the wells are as they start coming and as they are gone. */
+        /** The wells' scale at the start of coming in and the end of leaving. */
         const val COME_SCALE = 1.6f
         /** The rim's edges and its crest: dark steel lit to a soft grey. */
         const val RIM_EDGE = 0xFF141416.toInt()

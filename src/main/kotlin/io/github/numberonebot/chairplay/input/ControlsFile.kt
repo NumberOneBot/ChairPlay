@@ -7,7 +7,7 @@ import java.nio.file.Path
 
 /** What a save of the Keyboard page's changes came to. */
 sealed interface ControlsSave {
-    /** Written: the bindings now in force, and every setting written, the actions keys were taken from among them. */
+    /** Written: the bindings now in force, and every setting written, including actions that lost a key to the change. */
     class Saved(val config: ControlsConfig, val changes: Map<String, String>) : ControlsSave
 
     /** Not written: the start would refuse the file for [message], about the change to [key]. */
@@ -15,11 +15,13 @@ sealed interface ControlsSave {
 }
 
 /**
- * input.properties as the Keyboard page changes it, written whole from [CONTROLS_TEMPLATE]: a changed action is a plain
- * line, one back at its defaults a comment again. A key that another action has moves at once: that action loses it in
- * the same write. Every change is checked with the start's own parser first, so its reasons read as the file's do.
- * The actions' keys go to the profile in force, [held] or the one chosen, in its own file ([PROFILE_TEMPLATE]) unless it
- * is Default; the page copies, renames, and deletes profiles here too (owner, 2026-12-11).
+ * Writes the Keyboard page's changes to input.properties and the profile files.
+ *
+ *  - The file is written whole from [CONTROLS_TEMPLATE]: a changed action is a plain line, one back at its defaults a comment.
+ *  - A key another action has moves at once: that action loses it in the same write.
+ *  - Each change is checked with the start's own parser first, so its reasons read as the file's do.
+ *  - Keys go to the profile in force, [held] or the one chosen, in its own file ([PROFILE_TEMPLATE]) unless it is Default.
+ * The page also copies, renames and deletes profiles here.
  */
 class ControlsFile(
     private val dir: Path,
@@ -48,12 +50,13 @@ class ControlsFile(
         // A profile's file holds its keys; Default's are input.properties' own.
         val own = !InputProfiles.isDefault(current.profile)
         val general = runCatching { readPlain(path, ControlsConfig.REMEDY) }.getOrElse { return refused(changes, it) }
-        val keys = if (!own) general else runCatching { readPlain(profiles.file(current.profile), ControlsConfig.REMEDY) }.getOrElse { return refused(changes, it) }
+        val keys = if (!own) general
+        else runCatching { readPlain(profiles.file(current.profile), ControlsConfig.REMEDY) }.getOrElse { return refused(changes, it) }
         for ((key, value) in changes) {
             val action = ControlAction.entries.firstOrNull { it.key == key } ?: continue
             val taken = names(value).mapNotNull(InputNames::parse).toSet()
             for (other in ControlAction.entries) {
-                // An action the user never wrote stays unwritten: it gives the key up by the user's line winning.
+                // An action the user never wrote stays unwritten: the written line already wins the key.
                 if (other == action || other.drive != action.drive || other.key in changes || (other.key !in keys && other.key !in all)) continue
                 val old = all[other.key]?.let(::names) ?: current.keys(other)
                 val kept = old.filter { InputNames.parse(it) !in taken }
@@ -88,7 +91,7 @@ class ControlsFile(
         locked(source)?.let { return it }
         profiles.problem(to, except = source)?.let { return ControlsSave.Refused(ControlsConfig.PROFILE, it) }
         val name = to.trim()
-        // Through a name of its own, as Windows takes a change of case alone for the same file.
+        // Through a temporary name, as Windows treats a change of case alone as the same file.
         val passing = dir.resolve("input.$name.renaming")
         Files.move(profiles.file(source), passing)
         Files.move(passing, profiles.file(name))
@@ -109,7 +112,8 @@ class ControlsFile(
 
     private fun locked(profile: String): ControlsSave.Refused? = when {
         InputProfiles.isDefault(profile) -> ControlsSave.Refused(ControlsConfig.PROFILE, "Default is the profile in input.properties")
-        listOf(held(), under()).any { it.equals(profile, ignoreCase = true) } -> ControlsSave.Refused(ControlsConfig.PROFILE, "Another app uses this profile")
+        listOf(held(), under()).any { it.equals(profile, ignoreCase = true) } ->
+            ControlsSave.Refused(ControlsConfig.PROFILE, "Another app uses this profile")
         else -> null
     }
 

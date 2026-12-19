@@ -83,7 +83,7 @@ class JoystickCaptureTest {
         assertEquals("Joy $wheel Axis 3+ rest -1", future.getNow("none"))
     }
 
-    // A Logitech G29's pedals rest at +1 and go to -1 pressed (SDL forum, 2022).
+    // A Logitech G29's pedals rest at +1 and go to -1 when pressed.
     @Test
     fun `a pedal resting at plus one is named with that rest`() {
         val source = Fake()
@@ -120,7 +120,10 @@ class JoystickCaptureTest {
         val trigger = inputs.capture()
         source.present = listOf(pad(padGuid), raw(padGuid))
         inputs.pass()
-        source.present = listOf(pad(padGuid, axes = floatArrayOf(0f, 0f, 0f, 0f, -1f, 1f)), raw(padGuid, axes = floatArrayOf(0f, 0f, 0f, 0f, -1f, 1f)))
+        source.present = listOf(
+            pad(padGuid, axes = floatArrayOf(0f, 0f, 0f, 0f, -1f, 1f)),
+            raw(padGuid, axes = floatArrayOf(0f, 0f, 0f, 0f, -1f, 1f)),
+        )
         inputs.pass()
         assertEquals("Pad RT", trigger.getNow("none"))
     }

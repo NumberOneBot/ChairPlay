@@ -67,7 +67,7 @@ class ProcessUsbSessionTest {
         named.forEach { assertEquals(listOf(session.id, open["generation"]), listOf(it["session"], it["generation"])) }
     }
 
-    // D14: the close drops the point that waited, and nothing but the close follows the sets.
+    // The close drops the waiting point, and nothing but the close follows the sets.
     @Test
     fun `close drops the point that waited and sends no clear`() {
         holdSets()

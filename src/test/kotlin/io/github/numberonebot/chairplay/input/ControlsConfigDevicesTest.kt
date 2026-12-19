@@ -31,7 +31,7 @@ class ControlsConfigDevicesTest {
         assertEquals(ControlAction.DRIVE, ControlsConfig.DEFAULT.bindings[KeyBinding(GLFW_KEY_F5, 0)])
     }
 
-    // Drive mode on F5, the controls window on F2 (owner, 2026-12-19)
+    // Drive mode on F5, the controls window on F2.
     @Test
     fun `the controls window shows or hides on F2`() {
         assertEquals(ControlAction.CONTROLS, ControlsConfig.DEFAULT.bindings[KeyBinding(GLFW_KEY_F2, 0)])
@@ -46,8 +46,8 @@ class ControlsConfigDevicesTest {
         assertTrue(sign0?.message.orEmpty(), "key.throttle" in sign0?.message.orEmpty())
     }
 
-    // A game's cockpit cursor (owner, 2026-12-12): its inputs come from a game's profile, none by default; Move takes a
-    // whole stick, both its axes in one input.
+    // A game's cockpit cursor takes its inputs from a game's profile, none by default.
+    // Move takes a whole stick, both its axes in one input.
     @Test
     fun `the cockpit cursor's actions load from a game's profile`() {
         val loaded = ControlsConfig.load(
@@ -65,7 +65,7 @@ class ControlsConfigDevicesTest {
         }
     }
 
-    // A game's actions are a profile's, not Default's: input.properties leaves them out (owner, 2026-12-12).
+    // A game's actions belong to a profile, not Default: input.properties leaves them out.
     @Test
     fun `a game's actions are written in a profile's file, not in input_properties`() {
         val keys = { template: io.github.numberonebot.chairplay.config.ConfigTemplate -> template.blocks.flatMap { it.entries.map { (key) -> key } } }

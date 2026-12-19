@@ -20,7 +20,7 @@ class InputNamesTest {
             assertEquals(name, InputNames.name(binding))
         }
         assertEquals(JoyAxis(guid, 2, 1, -1f), InputNames.parse("joy $guid axis 2+ REST -1"))
-        // The mouse's buttons but the left one, which touches (owner, 2026-12-12).
+        // Every mouse button but the left one, which touches.
         for (name in listOf("Mouse Right", "Mouse Middle", "Mouse Back", "Mouse Forward")) {
             assertEquals(name, InputNames.name(InputNames.parse(name) ?: error("no binding for $name")))
         }

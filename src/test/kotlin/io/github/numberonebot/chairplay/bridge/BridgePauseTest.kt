@@ -5,7 +5,7 @@ import io.github.numberonebot.chairplay.phone.MediaKey
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** A game's pause (telemetry flag bit 2) as a car switched off: the iPhone's music pauses and plays again (owner, 2026-11-24). */
+/** A game's pause (telemetry flag bit 2) as a car switched off: the iPhone's music pauses and plays again. */
 class BridgePauseTest {
     private var playing = true
     private val sent = mutableListOf<Control>()
@@ -26,8 +26,8 @@ class BridgePauseTest {
         assertEquals(listOf(pauseKey, playKey), sent)
     }
 
-    // Owner 2026-12-17: a track or station not started yet when the menu opened started there; the pause goes whatever
-    // the iPhone said, and the game going on plays only music that played.
+    // A track still starting as the menu opens must not start there: the pause goes whatever the iPhone says.
+    // Resuming plays only music that played.
     @Test
     fun `the pause goes even with nothing playing, and going on plays nothing`() {
         playing = false
@@ -43,7 +43,7 @@ class BridgePauseTest {
         assertEquals(listOf(pauseKey), sent)
     }
 
-    // Owner 2026-12-13: an app's play (flag bit 16) turning on, as a car's ignition, plays the music.
+    // An app's play flag (bit 16) turning on, like a car's ignition, plays the music.
     @Test
     fun `play turning on plays the music once per turn`() {
         pause.update(false, play = false)
