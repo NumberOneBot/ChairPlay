@@ -1,8 +1,4 @@
-/* The GPS page's USB part: the locked window and the USB setup */
-
-.shell .page-inner > .locked {
-  min-width: 0;
-}
+/* The GPS page's USB part: the USB setup */
 
 /* The USB setup's header is the group header of the page, with the way back in it */
 .shell .grp.back {
