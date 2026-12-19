@@ -245,21 +245,6 @@ export function EyeIcon() {
   )
 }
 
-/** A pencil, on a button that opens something done for a change. */
-export function PencilIcon() {
-  return (
-    <svg viewBox="0 0 16 16" aria-hidden="true">
-      <path
-        d="M10.6 2.6l2.8 2.8-7.9 7.9-3.5.7.7-3.5z M9.2 4l2.8 2.8"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.3"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
-}
-
 /** An "i" in a circle before a hint that heads off a common mistake. */
 export function InfoIcon() {
   return (
@@ -280,16 +265,6 @@ export function BrowserIcon() {
         <ellipse cx="8" cy="8" rx="2.8" ry="6.6" />
         <path d="M1.4 8h13.2" />
       </g>
-    </svg>
-  )
-}
-
-/** A small padlock after a key that cannot be moved or removed. */
-export function LockIcon() {
-  return (
-    <svg viewBox="0 0 10 10" aria-hidden="true">
-      <rect x="1.5" y="4.5" width="7" height="5" rx="1" fill="currentColor" />
-      <path d="M3 4.5V3a2 2 0 0 1 4 0v1.5" fill="none" stroke="currentColor" strokeWidth="1.2" />
     </svg>
   )
 }

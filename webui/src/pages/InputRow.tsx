@@ -1,8 +1,9 @@
 import type { ActionKeys } from '../api'
 import { keyLabel } from '../ControlsScreen'
 import { Row } from '../shell/controls'
-import { LockIcon, ReconnectIcon } from '../shell/icons'
+import { ReconnectIcon } from '../shell/icons'
 import { MouseIcon, PadIcon, WheelIcon } from '../shell/inputIcons'
+import { LockIcon } from '../shell/lucideIcons'
 import { inputLook } from './inputNames'
 import { ANALOG_ACTIONS, FIXED_REASON, type Wait } from './useInputWait'
 
