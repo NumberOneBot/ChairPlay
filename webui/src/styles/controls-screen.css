@@ -91,9 +91,15 @@
   color: var(--red);
 }
 
-/* Siri listening: only the icon lights (owner, 2026-12-19) */
+/* Siri listening: the icon lights, and a ring in its blue and its line (1.6 px) runs inside the key's edge, 1.5 px in,
+   following its corners (owner, 2026-12-19) */
 .controls-screen .key[data-listening] svg {
   color: var(--blue);
+}
+
+.controls-screen .key[data-listening] {
+  outline: 1.6px solid var(--blue);
+  outline-offset: -3.1px;
 }
 
 /* A button's key, in its top corner while Alt is held */
