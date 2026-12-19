@@ -17,7 +17,4 @@ internal object CarBack {
 
     /** Whether a Back went to the iPhone within the window. */
     fun justPressed(now: Long = System.nanoTime()): Boolean = pressedAt?.let { now - it < WINDOW_NANOS } ?: false
-
-    /** For the log: milliseconds since the last Back, null with none yet. */
-    fun sinceMillis(now: Long = System.nanoTime()): Long? = pressedAt?.let { (now - it) / 1_000_000 }
 }

@@ -21,8 +21,7 @@ internal fun carPlaySessions(carButton: () -> Unit, carButtonShown: () -> Boolea
     override fun onSessionEnded(session: AirPlaySession) = log("AirPlay session ended")
 
     override fun onHostUiRequested(session: AirPlaySession) {
-        // How long after a Back the iPhone asks, to check the window against (owner, 2026-12-13).
-        log("CarPlay asked for ChairPlay's screen, ${CarBack.sinceMillis()?.let { "$it ms after the last Back" } ?: "no Back yet"}")
+        log("CarPlay asked for ChairPlay's screen")
         when {
             !carButtonShown() -> log("car.button is off, so it stays")
             !backLeaves() && CarBack.justPressed() -> log("right after Back, and car.button.back is off, so it stays")
