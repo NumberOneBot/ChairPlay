@@ -11,11 +11,6 @@
   --f-fill: #1c1c1c;
   --f-fill-hover: #242424;
   --f-card: #202020;
-  background: var(--bg);
-}
-
-:where(:root[data-skin='fluent']) .controls-screen button {
-  font-family: var(--ui);
 }
 
 /* ---------- Keys ---------- */
@@ -27,7 +22,7 @@
   box-shadow: none;
 }
 
-:where(:root[data-skin='fluent']) .controls-screen .key:is(:hover, .key-held):not(:disabled):not(.down):not([aria-pressed='true']):not(.tilt):not(.wing):not(.select) {
+:where(:root[data-skin='fluent']) .controls-screen .key-rows .key:is(:hover, .key-held):not(:disabled):not(.down):not([aria-pressed='true']) {
   border-color: var(--f-stroke);
   border-bottom-color: var(--f-stroke-bottom);
   background: var(--f-fill-hover);
@@ -56,10 +51,6 @@
   background:
     linear-gradient(45deg, transparent calc(50% - 0.5px), var(--f-stroke) 50%, transparent calc(50% + 0.5px)),
     linear-gradient(-45deg, transparent calc(50% - 0.5px), var(--f-stroke) 50%, transparent calc(50% + 0.5px));
-}
-
-:where(:root[data-skin='fluent']) .controls-screen .knob .kb {
-  background: var(--bg);
 }
 
 :where(:root[data-skin='fluent']) .controls-screen .key.tilt:is(:hover, .key-held) {
@@ -91,12 +82,6 @@
 }
 
 /* ---------- Wings ---------- */
-:where(:root[data-skin='fluent']) .controls-screen .key.wing,
-:where(:root[data-skin='fluent']) .controls-screen .key.wing:is(:hover, .key-held) {
-  border: 0;
-  background: transparent;
-}
-
 :where(:root[data-skin='fluent']) .controls-screen .key.wing::before {
   background: var(--f-fill);
 }

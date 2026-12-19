@@ -1,7 +1,7 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { ControlsScreen } from './ControlsScreen'
-import { appState } from './testing'
+import { absent, appState, control } from './testing'
 import { FakeBackend } from './fakeBackend'
 
 afterEach(cleanup)
@@ -14,11 +14,11 @@ describe('ControlsScreen', () => {
     const backend = new FakeBackend()
     render(<ControlsScreen state={appState(live)} backend={backend} />)
 
-    const back = screen.getByRole('button', { name: 'Back' })
+    const back = control('control-back', 'button')
     fireEvent.pointerDown(back)
     fireEvent.pointerUp(back)
-    fireEvent.pointerDown(screen.getByRole('button', { name: 'Next track' }))
-    fireEvent.pointerCancel(screen.getByRole('button', { name: 'Next track' }))
+    fireEvent.pointerDown(control('control-media.next', 'button'))
+    fireEvent.pointerCancel(control('control-media.next', 'button'))
 
     expect(backend.controls).toEqual(['back down', 'back up', 'media.next down', 'media.next up'])
   })
@@ -28,7 +28,7 @@ describe('ControlsScreen', () => {
     const backend = new FakeBackend()
     render(<ControlsScreen state={appState(live)} backend={backend} />)
 
-    const knob = screen.getByRole('group', { name: 'Knob' })
+    const knob = control('knob', 'group')
     fireEvent.wheel(knob, { deltaY: 100 })
     fireEvent.wheel(knob, { deltaY: -100 })
 
@@ -39,9 +39,9 @@ describe('ControlsScreen', () => {
     const backend = new FakeBackend()
     render(<ControlsScreen state={appState({ canShowCarPlay: false })} backend={backend} />)
 
-    const zoom = screen.getByRole('button', { name: 'Zoom in' }) as HTMLButtonElement
+    const zoom = control('control-altscreen.zoom.in', 'button') as HTMLButtonElement
     expect(zoom.disabled).toBe(true)
-    expect((screen.getByRole('button', { name: 'Zoom out' }) as HTMLButtonElement).disabled).toBe(true)
+    expect((control('control-altscreen.zoom.out', 'button') as HTMLButtonElement).disabled).toBe(true)
     fireEvent.pointerDown(zoom)
 
     expect(backend.controls).toEqual([])
@@ -52,7 +52,7 @@ describe('ControlsScreen', () => {
     const windows = { altscreen: { available: true, visible: false }, controls: { available: true, visible: true } }
     render(<ControlsScreen state={appState({ ...live, windows })} backend={new FakeBackend()} />)
 
-    expect((screen.getByRole('button', { name: 'Zoom in' }) as HTMLButtonElement).disabled).toBe(true)
+    expect((control('control-altscreen.zoom.in', 'button') as HTMLButtonElement).disabled).toBe(true)
   })
 
   // Only a map zooms: Map and Map + card; the HUD and the turn card leave the zoom disabled.
@@ -70,7 +70,7 @@ describe('ControlsScreen', () => {
           backend={new FakeBackend()}
         />,
       )
-      expect((screen.getByRole('button', { name: 'Zoom in' }) as HTMLButtonElement).disabled).toBe(!zooms)
+      expect((control('control-altscreen.zoom.in', 'button') as HTMLButtonElement).disabled).toBe(!zooms)
       unmount()
     }
   })
@@ -79,7 +79,7 @@ describe('ControlsScreen', () => {
   it('shows each button its key while Alt is held', () => {
     const state = appState(live)
     const { rerender } = render(<ControlsScreen state={state} backend={new FakeBackend()} />)
-    expect(screen.queryByText('Esc')).toBeNull()
+    expect(absent('control-back-key')).toBe(true)
 
     rerender(
       <ControlsScreen
@@ -88,7 +88,7 @@ describe('ControlsScreen', () => {
       />,
     )
 
-    expect(screen.getByText('Esc')).toBeTruthy()
+    expect(absent('control-back-key')).toBe(false)
   })
 
   // A click on a button gives the page the keyboard; every key of the app still works, as pressed on the window.
@@ -126,22 +126,22 @@ describe('ControlsScreen', () => {
   it('shows each button its key always when the settings say so', () => {
     render(<ControlsScreen state={appState({ ...live, controlsKeys: true })} backend={new FakeBackend()} />)
 
-    expect(screen.getByText('Esc')).toBeTruthy()
+    expect(absent('control-back-key')).toBe(false)
   })
 
   it('shows the keys while Alt is held over the page itself', () => {
     render(<ControlsScreen state={appState(live)} backend={new FakeBackend()} />)
 
     fireEvent.keyDown(window, { key: 'Alt' })
-    expect(screen.getByText('Esc')).toBeTruthy()
+    expect(absent('control-back-key')).toBe(false)
     fireEvent.keyUp(window, { key: 'Alt' })
-    expect(screen.queryByText('Esc')).toBeNull()
+    expect(absent('control-back-key')).toBe(true)
   })
 
   it('shows the mute button pressed while ChairPlay is muted', () => {
     const state = appState(live)
     const { rerender } = render(<ControlsScreen state={state} backend={new FakeBackend()} />)
-    expect(screen.getByRole('button', { name: 'Mute' }).getAttribute('aria-pressed')).toBe('false')
+    expect(control('control-volume.mute', 'button').getAttribute('aria-pressed')).toBe('false')
 
     rerender(
       <ControlsScreen
@@ -150,6 +150,6 @@ describe('ControlsScreen', () => {
       />,
     )
 
-    expect(screen.getByRole('button', { name: 'Mute' }).getAttribute('aria-pressed')).toBe('true')
+    expect(control('control-volume.mute', 'button').getAttribute('aria-pressed')).toBe('true')
   })
 })

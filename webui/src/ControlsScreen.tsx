@@ -52,6 +52,33 @@ export function keyLabel(name: string): string {
     .join('+')
 }
 
+/** Each button's tooltip, what a press does, as the Input page says it (keyGroups.ts); its key follows it. */
+const TIPS: Record<string, string> = {
+  'altscreen.zoom.out': 'Zoom the AltScreen map out',
+  'altscreen.zoom.in': 'Zoom the AltScreen map in',
+  'knob.previous': 'Turn the knob a step back',
+  'knob.next': 'Turn the knob a step forward',
+  'knob.up': 'Tilt the knob up',
+  'knob.down': 'Tilt the knob down',
+  'knob.left': 'Tilt the knob left',
+  'knob.right': 'Tilt the knob right',
+  select: 'Press the knob',
+  maps: "Open CarPlay's navigation app",
+  'media.screen': "Open CarPlay's Now Playing",
+  phone: "Open CarPlay's Phone app",
+  back: 'Go back',
+  home: "Go to CarPlay's home screen",
+  siri: 'Ask Siri',
+  'media.previous': 'Play the previous track',
+  'media.playpause': 'Play or pause',
+  'media.next': 'Play the next track',
+  'volume.down': 'Turn the volume down',
+  'volume.mute': 'Mute or unmute',
+  'volume.up': 'Turn the volume up',
+  'call.answer': 'Answer the call',
+  'call.end': 'End the call',
+}
+
 interface Shared {
   backend: Backend
   keys: Record<string, string | null>
@@ -81,6 +108,7 @@ function Key(
   const held = useRef(false)
   const [down, setDown] = useState(false)
   const key = props.keys[props.action]
+  const tip = TIPS[props.action] ?? props.label
   const release = () => {
     if (!held.current) return
     held.current = false
@@ -98,8 +126,8 @@ function Key(
         props.disabled && props.disabledTitle
           ? props.disabledTitle
           : key
-            ? `${props.label} (${keyLabel(key)})`
-            : props.label
+            ? `${tip} (${keyLabel(key)})`
+            : tip
       }
       disabled={props.disabled}
       onPointerDown={(event) => {
@@ -116,7 +144,11 @@ function Key(
       {props.icon}
       {props.text && <span>{props.text}</span>}
       {/* Over the button in its top-right corner: nothing on it moves as the keys show */}
-      {props.showKeys && key && <small className="kb">{keyLabel(key)}</small>}
+      {props.showKeys && key && (
+        <small className="kb" data-testid={`control-${props.action}-key`}>
+          {keyLabel(key)}
+        </small>
+      )}
     </button>
   )
 }
@@ -143,6 +175,7 @@ function Knob(props: Shared & { onTurn: (forward: boolean) => void; zoom: boolea
       className="knob"
       role="group"
       aria-label="Knob"
+      data-testid="knob"
       onWheel={(event) => {
         if (event.deltaY !== 0) props.onTurn(event.deltaY > 0)
       }}
@@ -162,8 +195,8 @@ function Knob(props: Shared & { onTurn: (forward: boolean) => void; zoom: boolea
 }
 
 /**
- * The controls window (207x416): the knob with its zoom and turns on top, the CarPlay, media, volume and call keys
- * under it. A button press reaches the app at once; the window keeps the keyboard, so the keys work as in the main
+ * The controls window (sized in AppWindows.kt): the knob with its zoom and turns on top, the CarPlay, media, volume
+ * and call keys under it. A button press reaches the app at once; the window keeps the keyboard, so the keys work as in the main
  * window, and Alt held there or here shows each button its key.
  */
 export function ControlsScreen({ state, backend }: { state: AppState; backend: Backend }) {

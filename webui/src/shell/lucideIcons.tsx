@@ -1,10 +1,22 @@
 // Icons taken as they are from Lucide (https://lucide.dev, ISC, notices/Lucide-ISC.txt).
 import type { ReactNode } from 'react'
 
-/** Lucide's icons as the app draws them: a stroke in the text's color. */
-function Lucide({ children }: { children: ReactNode }) {
+/**
+ * Lucide's icons as the app draws them: a stroke in the text's color, [line] wide on their 24-pixel grid; [zoom] draws
+ * one that much larger about its middle, its line kept.
+ */
+export function Lucide({ children, zoom = 1, line = 2 }: { children: ReactNode; zoom?: number; line?: number }) {
+  const side = 24 / zoom
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      viewBox={`${12 - side / 2} ${12 - side / 2} ${side} ${side}`}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={line / zoom}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       {children}
     </svg>
   )
