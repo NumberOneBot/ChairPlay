@@ -3,8 +3,10 @@ package io.github.numberonebot.chairplay
 import io.github.numberonebot.chairplay.data.Call
 import io.github.numberonebot.chairplay.data.CallDirection
 import io.github.numberonebot.chairplay.data.CallStatus
+import io.github.numberonebot.chairplay.config.WindowBehavior
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.util.Properties
 
 class PhoneAlertTest {
     private val flashes = mutableListOf<Boolean>()
@@ -13,11 +15,13 @@ class PhoneAlertTest {
     private var frontOnNotification = false
     private var flashOnNotification = false
     private val timers = mutableListOf<() -> Unit>()
-    private val alert = PhoneAlert(
-        flash = { flashes += it }, bringForward = { forwards++ }, frontOnCall = { front },
-        frontOnNotification = { frontOnNotification }, flashOnNotification = { flashOnNotification },
-        afterNoticeFlash = { timers += it },
-    )
+    private val alert = PhoneAlert(flash = { flashes += it }, bringForward = { forwards++ }, behavior = ::behavior, afterNoticeFlash = { timers += it })
+
+    private fun behavior() = WindowBehavior(Properties().apply {
+        setProperty("window.front.on.call", front.toString())
+        setProperty("window.front.on.notification", frontOnNotification.toString())
+        setProperty("window.flash.on.notification", flashOnNotification.toString())
+    })
 
     // Notification flashes are off by default; bringing the window forward has its own switch.
     @Test fun `an iPhone notification flashes nothing by default and its switch brings the window forward`() {
