@@ -18,11 +18,6 @@
   background-color: var(--f-fill-hover);
 }
 
-:where(:root[data-skin='fluent']) .shell .btn.on {
-  background-color: var(--f-chosen);
-  color: var(--text);
-}
-
 :where(:root[data-skin='fluent']) .shell .btn.primary,
 :where(:root[data-skin='fluent']) .shell .btn.main {
   border-color: var(--f-accent);

@@ -144,7 +144,7 @@ function WindowButton(props: { state: AppState; backend: Backend; name: WindowNa
   return (
     <button
       type="button"
-      className={`btn ${shown ? 'on' : ''}`}
+      className="btn"
       aria-label={props.label}
       data-testid={`tb-${props.name}`}
       aria-pressed={shown}

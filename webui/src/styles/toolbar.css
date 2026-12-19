@@ -112,11 +112,6 @@
   height: 15px;
 }
 
-.shell .btn.on {
-  background-color: color-mix(in srgb, var(--accent) 20%, transparent);
-  color: var(--accent-text);
-}
-
 .shell .btn.primary {
   border-color: var(--accent-fill);
   background-color: var(--accent-fill);
