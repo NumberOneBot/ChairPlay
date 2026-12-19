@@ -3,6 +3,7 @@ package io.github.numberonebot.chairplay.drive
 import io.github.numberonebot.chairplay.input.ControlAction
 import io.github.numberonebot.chairplay.input.ControlsConfig
 import io.github.numberonebot.chairplay.input.InputBinding
+import io.github.numberonebot.chairplay.input.InputNames
 import io.github.numberonebot.chairplay.input.JoyAxis
 import io.github.numberonebot.chairplay.input.KeyBinding
 import io.github.numberonebot.chairplay.input.PadAxis
@@ -152,7 +153,7 @@ class DriveControl(
     fun key(key: Int, action: Int, mods: Int = 0): Boolean = when (action) {
         // A repeat is drive mode's only if it took the press: an arrow held as the knob before drive mode keeps repeating there.
         GLFW_REPEAT -> keyboard && held.containsKey(key)
-        else -> take(key, KeyBinding(key, mods and ControlsConfig.MOD_MASK), action != GLFW_RELEASE)
+        else -> take(key, KeyBinding(key, mods and InputNames.MOD_MASK), action != GLFW_RELEASE)
     }
 
     /** Takes a joystick input in drive mode when a drive action holds it; false leaves it to its other action. */

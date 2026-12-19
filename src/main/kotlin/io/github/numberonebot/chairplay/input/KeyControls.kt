@@ -97,7 +97,7 @@ class KeyControls(private val window: Boolean = false, private val source: () ->
     fun key(key: Int, action: Int, mods: Int): Control? =
         handle(key, action) {
             MouseButton.of(key)?.let { return@handle config.bindings[it] }
-            val binding = KeyBinding(key, mods and ControlsConfig.MOD_MASK)
+            val binding = KeyBinding(key, mods and InputNames.MOD_MASK)
             (if (window) ControlsConfig.WINDOW_KEYS[binding] else null) ?: config.bindings[binding]
         }
 

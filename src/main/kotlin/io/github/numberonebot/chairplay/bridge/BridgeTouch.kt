@@ -1,9 +1,31 @@
 package io.github.numberonebot.chairplay.bridge
 
 import io.github.numberonebot.chairplay.phone.TouchPoint
+import java.nio.ByteBuffer
 
 /** A game's touch (telemetry flag bit 13): [x] and [y] in 0..1 of CarPlay's picture from its top-left, [down] while on it. */
-data class GameTouch(val x: Double, val y: Double, val down: Boolean)
+data class GameTouch(val x: Double, val y: Double, val down: Boolean) {
+    companion object {
+        private const val TOUCH_X = 144
+        private const val TOUCH_Y = 148
+        private const val TOUCH_DOWN = 152
+        /** The record's size from which the touch is given. */
+        private const val SIZE_WITH_TOUCH = 156
+
+        /** On the picture (x and y finite, in 0..1) and in a record of [SIZE_WITH_TOUCH] bytes or more; else none. */
+        internal fun read(b: ByteBuffer, size: Int): GameTouch? {
+            if (size < SIZE_WITH_TOUCH) return null
+            val touch = GameTouch(b.getFloat(TOUCH_X).toDouble(), b.getFloat(TOUCH_Y).toDouble(), b.getInt(TOUCH_DOWN) != 0)
+            return touch.takeIf { it.x in 0.0..1.0 && it.y in 0.0..1.0 }  // NaN is in no range
+        }
+
+        internal fun write(t: GameTouch, b: ByteBuffer) {
+            b.putFloat(TOUCH_X, t.x.toFloat())
+            b.putFloat(TOUCH_Y, t.y.toFloat())
+            b.putInt(TOUCH_DOWN, if (t.down) 1 else 0)
+        }
+    }
+}
 
 /**
  * A game's finger on CarPlay's picture, held as its buttons are (owner, 2026-11-24): [send] takes each change, a press,
