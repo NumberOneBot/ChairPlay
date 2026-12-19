@@ -12,6 +12,8 @@ internal interface PcmLine : Closeable {
     fun write(data: ByteArray, length: Int)
     /** Frames the device has played so far, as AudioTrack's playback head; null when unknown. */
     fun playedFrames(): Long? = null
+    /** Drops what the device has not played, plays [length] bytes of [tail] in its place, and waits for them to end. */
+    fun finish(tail: ByteArray, length: Int) {}
 }
 
 internal fun interface PcmLineFactory {
@@ -25,6 +27,14 @@ private class JavaSoundLine(private val line: SourceDataLine) : PcmLine {
     }
 
     override fun playedFrames(): Long = line.longFramePosition
+
+    override fun finish(tail: ByteArray, length: Int) {
+        line.stop()
+        line.flush()
+        line.write(tail, 0, length)
+        line.start()
+        line.drain()
+    }
 
     override fun close() {
         line.stop()

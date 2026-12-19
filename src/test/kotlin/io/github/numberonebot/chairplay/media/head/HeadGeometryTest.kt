@@ -3,6 +3,7 @@ package io.github.numberonebot.chairplay.media.head
 import io.github.numberonebot.chairplay.bridge.CabBox
 import io.github.numberonebot.chairplay.bridge.CabinEq
 import io.github.numberonebot.chairplay.bridge.HeadPose
+import io.github.numberonebot.chairplay.bridge.turned
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

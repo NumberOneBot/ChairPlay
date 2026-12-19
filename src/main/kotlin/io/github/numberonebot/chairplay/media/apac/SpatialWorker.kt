@@ -1,6 +1,9 @@
 package io.github.numberonebot.chairplay.media.apac
 
 import io.github.numberonebot.chairplay.bridge.HeadScene
+import io.github.numberonebot.chairplay.media.NO_FADE
+import io.github.numberonebot.chairplay.media.VolumeRamp
+import io.github.numberonebot.chairplay.media.fadeGain
 import io.github.numberonebot.chairplay.media.head.HeadStage
 import java.io.Closeable
 import java.io.IOException
@@ -56,7 +59,7 @@ internal class SpatialWorker(
     @Volatile private var devicePending = 0L
     @Volatile var cleanupComplete = false
         private set
-    @Volatile private var fadeAt = Long.MAX_VALUE
+    @Volatile private var fadeAt = NO_FADE
     @Volatile private var fadeDuration = 0L
     val leadMillis get() = (queue.size * 1024L + devicePending) * 1000 / 48000
     private val thread = Thread(::run, "audio-media-spatial").apply { isDaemon = true; start() }
@@ -101,7 +104,7 @@ internal class SpatialWorker(
         var lastDecoded: Long? = null
         var lastCodec: SpatialCodec? = null
         var lastGain: Float? = null
-        val volumeRamp = io.github.numberonebot.chairplay.media.VolumeRamp(volume)
+        val volumeRamp = VolumeRamp(volume)
         var rendered = 0L
         var nextReport = 480_000L
         val audible = ArrayDeque<Audible>()
@@ -175,8 +178,7 @@ internal class SpatialWorker(
                 val fromGain = lastGain ?: metadataGain
                 lastGain = metadataGain
                 val (fromVolume, toVolume) = volumeRamp.next()
-                fun gain(at: Long) = duck(at) * if (at <= fadeAt) 1f else
-                    (1.0 - (at - fadeAt).toDouble() / maxOf(1L, fadeDuration)).coerceIn(0.0, 1.0).toFloat()
+                fun gain(at: Long) = duck(at) * fadeGain(fadeAt, at, fadeDuration)
                 spatialGain(pcm, output.channels, fromGain * fromVolume * gain(now), metadataGain * toVolume * gain(end))
                 if (output.channels == 2) stage.apply(pcm)
                 if (risen < SPATIAL_FADE_FRAMES) risen = spatialFadeIn(pcm, output.channels, risen)

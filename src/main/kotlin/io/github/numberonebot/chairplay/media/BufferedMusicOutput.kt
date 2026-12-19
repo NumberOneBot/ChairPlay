@@ -32,6 +32,8 @@ internal class BufferedMusicOutput(
     private val lineLock = Any()
     private var line: PcmLine? = null
     private val thread = Thread(::run, "audio-media-buffered").apply { isDaemon = true }
+    // The line's headroom and the fade's 20 ms; the worker's alone
+    private val sent = SentPcm(format.channels * 2, format.sampleRate * (AudioRenderer.LINE_HEADROOM_MS + 20) / 1000)
     @Volatile private var fadeStartNs = NO_FADE
     @Volatile private var fadeNs = 0L
 
@@ -83,6 +85,7 @@ internal class BufferedMusicOutput(
                     if (!started) { opened.start(); started = true }
                 }
                 opened.write(pcm, pcm.size)
+                sent.add(pcm)
             }
         } catch (_: InterruptedException) {
             // Pause, flush, or teardown: discard the old output; upstream retains unplayed frames.
@@ -90,7 +93,13 @@ internal class BufferedMusicOutput(
             if (active) log("audio media: buffered output stopped after ${error.javaClass.simpleName}: ${error.message}")
         } finally {
             active = false
-            closeLine()
+            Thread.interrupted()
+            val opened = synchronized(lineLock) { line.also { line = null } }
+            runCatching {
+                // What the device has not played yet ends in a 20 ms fall to silence instead of mid-wave (a click)
+                opened?.playedFrames()?.let { sent.fadeOut(it, format.sampleRate / 50) }?.let { opened.finish(it, it.size) }
+            }
+            runCatching { opened?.close() }
             queue.clear()
             runCatching { decoder?.close() }
             changed()
@@ -104,11 +113,20 @@ internal class BufferedMusicOutput(
 
     override fun close() {
         active = false
-        // Java Sound write may ignore interruption. Stop and flush it before joining the worker.
-        closeLine()
         thread.interrupt()
-        if (Thread.currentThread() !== thread) thread.join(AudioRenderer.JOIN_MILLIS)
+        if (Thread.currentThread() !== thread) {
+            // The worker fades out and closes the line. Java Sound write may ignore interruption: a write stuck on
+            // the device is cut by closing the line, as before the fade.
+            thread.join(FADE_WAIT_MILLIS)
+            closeLine()
+            thread.join(AudioRenderer.JOIN_MILLIS)
+        }
         queue.clear()
         changed()
+    }
+
+    private companion object {
+        // The fade's 20 ms, the device's latency after it, and a block's write still waiting for room
+        const val FADE_WAIT_MILLIS = 200L
     }
 }

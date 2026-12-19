@@ -92,6 +92,26 @@ class BufferedMusicOutputTest : AudioRendererFixture() {
         assertTrue(line.closed)
     }
 
+    // As WASAPI's output does: a pause, a seek or a new track no longer cuts the queued music mid-wave.
+    @Test fun `stopping plays the next 20 ms the line has not played, falling to silence`() {
+        val clock = AtomicLong(1)
+        val line = RecordingLine()
+        AudioRenderer(lineFactory = { _, _, _ -> line }, clock = clock::get).use { renderer ->
+            renderer.start(id, format)
+            clock.addAndGet(400_000_000)
+            repeat(4) { renderer.push(id, header() + constantTenMs(2), it * 480) }
+            awaitTrue("buffered PCM") { line.size() == 4 * constantTenMs(2).size }
+            line.played = 480
+            renderer.stop(id)
+            val tail = samples(line.finished!!)
+            assertEquals(960 * 2, tail.size)
+            assertEquals(0x1000, tail.first())
+            assertTrue(tail.zipWithNext().all { (a, b) -> b <= a })
+            assertTrue(tail.last() < 0x1000 / 100)
+            assertTrue(line.closed)
+        }
+    }
+
     @Test fun `stopping buffered playback closes a blocked line before returning`() {
         val writing = CountDownLatch(1)
         val released = CountDownLatch(1)
