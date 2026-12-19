@@ -234,11 +234,11 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     }, STATUS_PAGE_MILLIS, STATUS_PAGE_MILLIS, TimeUnit.MILLISECONDS)
     // CarPlay: the iPhone's sound and screens, its route, song, call and battery messages, its GPS, and the connection.
     val sessions = SessionListener(active, ui, window, title, theme, ::sessionChanged)
-    val carPlay = CarPlayProtocol(dir, config, audio, game.screen, appControls.textInput, driving, appGps.carplay.gate) { sessions.carButton(); game.screen.carButton() }
+    val carPlay = CarPlayProtocol(dir, config, audio, game.screen::voice, appControls.textInput, driving, appGps.carplay.gate) { sessions.carButton(); game.screen.carButton() }
     // The iPhone's now playing, while a session runs: the controls window's page shows pause or play by it. An incoming
     // call flashes the CarPlay window's taskbar button, and brings the window forward with window.front.on.call.
     appControls.playing = { active.get() != null && carPlay.bus.snapshot().nowPlaying?.playing == true }
-    appControls.siriListening = { active.get() != null && carPlay.siri.listening }
+    appControls.voiceListening = { active.get() != null && carPlay.voiceListening }
     watchPhoneData(carPlay, appControls.playing, { controlsChanged.get()() }, window, { appControls.inFront(window) }, { action -> listOf(true, false).forEach { appControls.page.control(action, it) } }, title::battery, { config.now().iphoneAddress }) { config.now().windowBehavior }
     altView.paint(carPlay.bus, driving)
     val connection = carPlay.connection

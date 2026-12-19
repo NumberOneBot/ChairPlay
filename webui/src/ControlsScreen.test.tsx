@@ -160,7 +160,7 @@ describe('ControlsScreen', () => {
     expect(control('control-siri', 'button').hasAttribute('data-listening')).toBe(false)
 
     rerender(
-      <ControlsScreen state={{ ...state, controls: { ...state.controls!, siriListening: true } }} backend={new FakeBackend()} />,
+      <ControlsScreen state={{ ...state, controls: { ...state.controls!, voiceListening: true } }} backend={new FakeBackend()} />,
     )
 
     expect(control('control-siri', 'button').hasAttribute('data-listening')).toBe(true)

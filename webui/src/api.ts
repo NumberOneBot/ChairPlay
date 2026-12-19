@@ -77,7 +77,7 @@ export interface ControlsState {
   /** The iPhone plays (its now playing says so): the play/pause button shows pause. */
   playing: boolean
   /** Siri listens (the iPhone's modesChanged says so): the Siri key's icon lights. */
-  siriListening?: boolean
+  voiceListening?: boolean
 }
 
 /** A window's client area, the picture it shows, and the smallest it gets, in screen pixels, for Actual size. */

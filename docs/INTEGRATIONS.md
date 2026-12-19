@@ -642,7 +642,7 @@ ChairPlay's settings page works the app through a small HTTP API, and another ap
 
 | Request | Answer |
 |---|---|
-| `GET state` | The app's state as the settings page shows it. Among others: `phase` (`setup`, `idle`, `starting`, `calling`, `joining`, `active`, `retrying`), `screen` (`start`, `settings`, `carplay`), `error`, `windows` (`altscreen` and `controls`, each with `available` and `visible`), `gameDisplay`, `controls` (the volume, the AltScreen's content, `playing`, and `siriListening`: Siri listens), `reconnectPending`, and `restartPending` |
+| `GET state` | The app's state as the settings page shows it. Among others: `phase` (`setup`, `idle`, `starting`, `calling`, `joining`, `active`, `retrying`), `screen` (`start`, `settings`, `carplay`), `error`, `windows` (`altscreen` and `controls`, each with `available` and `visible`), `gameDisplay`, `controls` (the volume, the AltScreen's content, `playing`, and `voiceListening`: the voice assistant listens), `reconnectPending`, and `restartPending` |
 | `GET events` | Server-sent events: the same state as `data:` at once and again on every change, with a `: keep-alive` comment now and then |
 | `GET settings` | `values`, the settings a page can change, by their keys in `settings.properties` (the Wi-Fi passphrase left out), and `applies`, when each takes effect: `now`, `reconnect`, or `restart` |
 | `GET controls` | The key bindings of `input.properties`; 404 when there are none |

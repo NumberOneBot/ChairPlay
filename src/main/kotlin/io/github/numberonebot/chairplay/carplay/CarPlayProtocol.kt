@@ -1,7 +1,6 @@
 package io.github.numberonebot.chairplay.carplay
 
 import io.github.numberonebot.chairplay.AppAudio
-import io.github.numberonebot.chairplay.bridge.BridgeScreen
 import io.github.numberonebot.chairplay.config.DesktopConfig
 import io.github.numberonebot.chairplay.config.SETTINGS_TEMPLATE
 import io.github.numberonebot.chairplay.config.booleanSetting
@@ -25,8 +24,8 @@ internal class CarPlayProtocol(
     dir: Path,
     config: DesktopConfig,
     audio: AppAudio,
-    /** Whose screen a game's car display shows: CarPlay's while Siri or a call lasts. */
-    screen: BridgeScreen,
+    /** Tells a game's car display to show CarPlay (true) while Siri or a call lasts. */
+    voice: (Boolean) -> Unit,
     textInput: CarPlayTextInput,
     driving: Driving,
     /** What the GPS sends through: the GPS output's coordinator opens it while CarPlay's method sends. */
@@ -34,7 +33,7 @@ internal class CarPlayProtocol(
     carButton: () -> Unit,
 ) : Closeable {
     private val sink = CarPlayMediaSink(audio.screens, audio.renderer, ::log, audio.microphone, config.echoCancellation,
-        audio.duckSetting, audio.bufferedStatus, voice = screen::voice)
+        audio.duckSetting, audio.bufferedStatus, voice = voice)
     private val data = CarPlayDataFeed(if (config.logCarPlayData) CarPlayDataLog(dir.resolve("logs"), log = ::log) else null)
     // car.button as the connection running told the iPhone, not as the file has it since: declared before bootstrap.
     @Volatile
@@ -54,8 +53,13 @@ internal class CarPlayProtocol(
         get() = sink.onDucked
         set(value) { sink.onDucked = value }
 
-    /** Whether Siri listens, and what hears each change, on a session's thread. */
-    val siri get() = bootstrap.siri
+    /** Whether the phone's voice assistant listens now. */
+    val voiceListening: Boolean get() = bootstrap.siri.listening
+
+    /** Hears the voice assistant start (true) and stop (false) listening, on a session's thread. */
+    var onVoiceListening: (Boolean) -> Unit
+        get() = bootstrap.siri.onChanged
+        set(value) { bootstrap.siri.onChanged = value }
 
     /** The iPhone's data for the HUD, the AltScreen and the controls window, while a session runs. */
     val bus: PhoneDataBus get() = data.bus

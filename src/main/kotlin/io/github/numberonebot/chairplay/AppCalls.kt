@@ -113,8 +113,8 @@ internal fun watchPhoneData(
         runCatching { battery(if (behavior().titleBattery) batteryNotice(carPlay.bus.snapshot().power) else null) }
     }, 1, 1, TimeUnit.SECONDS)
     carPlay.onDucked = alert::ducked
-    // The Siri key lights while Siri listens (owner, 2026-12-19).
-    carPlay.siri.onChanged = { controlsChanged() }
+    // The Siri key lights while the voice assistant listens.
+    carPlay.onVoiceListening = { controlsChanged() }
     if (Feature.IPHONE_NOTIFICATIONS in Platforms.current.features) runCatching {
         Platforms.current.iphoneNotifications({ behavior().iphoneNotifications }, { if (it.popup) alert.noticed() }, IphoneLink.app::reported)
     }.onFailure { log("iPhone notifications not started: $it") }

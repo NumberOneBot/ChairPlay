@@ -25,7 +25,7 @@ class ScreenGate(private val bindings: AtomicReference<ControlsConfig>) {
     @Synchronized fun screen(off: Boolean, car: Boolean): Boolean {
         val now = when {
             off -> emptySet()
-            car -> CARPLAY_KEYS
+            car -> PHONE_KEYS
             else -> null
         }
         if (now == kept) return false
@@ -38,6 +38,6 @@ class ScreenGate(private val bindings: AtomicReference<ControlsConfig>) {
     private fun apply() = bindings.set(kept?.takeIf { limited }?.let(full::only) ?: full)
 
     private companion object {
-        val CARPLAY_KEYS = setOf(ControlAction.CAR_SCREEN, ControlAction.SIRI)
+        val PHONE_KEYS = setOf(ControlAction.CAR_SCREEN, ControlAction.SIRI)
     }
 }

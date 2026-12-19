@@ -261,7 +261,7 @@ export function ControlsScreen({ state, backend }: { state: AppState; backend: B
             label="Siri"
             icon={icons.siri}
             text="Siri"
-            listening={controls?.siriListening}
+            listening={controls?.voiceListening}
           />
         </div>
         <div className="key-row three">
