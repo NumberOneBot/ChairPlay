@@ -12,6 +12,7 @@ import io.github.numberonebot.chairplay.media.ScreenDecoders
 import io.github.numberonebot.chairplay.media.StartFade
 import io.github.numberonebot.chairplay.media.VideoWindow
 import io.github.numberonebot.chairplay.media.Volume
+import io.github.numberonebot.chairplay.media.head.HeadRenderer
 import io.github.numberonebot.chairplay.phone.ScreenKind
 import java.nio.file.Path
 import java.util.concurrent.atomic.AtomicReference
@@ -76,6 +77,7 @@ internal class AppAudio(
         renderer = AudioRenderer(::log, output, volume::gain, musicStart::get, changed, altVolume::get)
         // A game's head as the music's head stage takes it: none while Binaural 3D is off.
         renderer.head = { head()?.takeIf { headOnNow.get() } }
+        if (config.head) HeadRenderer.warm()
         renderer.configureSpatial {
             io.github.numberonebot.chairplay.media.apac.SpatialRuntime.requirePlan(dir, config.audioOutput)
         }
@@ -107,6 +109,7 @@ internal class AppAudio(
         if ("audio.head" in saved) runCatching { config.now() }.onSuccess {
             // The pill shows the switch from the key or from Bridge's page, on the game screens.
             if (headOnNow.getAndSet(it.head) != it.head) game.head(it.head)
+            if (it.head) HeadRenderer.warm()
             log("Binaural 3D ${if (it.head) "on" else "off"}")
         }
     }

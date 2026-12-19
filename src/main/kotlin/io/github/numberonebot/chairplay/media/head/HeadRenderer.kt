@@ -2,6 +2,7 @@ package io.github.numberonebot.chairplay.media.head
 
 import io.github.numberonebot.chairplay.bridge.HeadPose
 import io.github.numberonebot.chairplay.bridge.HeadScene
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.abs
 import kotlin.math.asin
 import kotlin.math.cos
@@ -53,19 +54,7 @@ internal class HeadRenderer(private val sampleRate: Int, private val table: Hrtf
         private fun turn(degrees: Double) = (degrees + 540.0) % 360.0 - 180.0
     }
 
-    /** The left ear's diffuse field, dB a bin: its HRTF's power over all directions, weighted by their solid angle. */
-    private val diffuseField: DoubleArray by lazy {
-        DoubleArray(BINS) { k ->
-            var power = 0.0
-            var weight = 0.0
-            for (el in -40..90 step 5) for (az in 0 until 360 step 5) {
-                val w = cos(Math.toRadians(el.toDouble()))
-                power += w * 10.0.pow(table.leftLevel(az.toDouble(), el.toDouble(), hz(k)) / 10)
-                weight += w
-            }
-            10 * log10(power / weight) + DIFFUSE_TRIM_DB
-        }
-    }
+    private val diffuseField: DoubleArray by lazy { diffuseField(table, sampleRate) }
 
     /** Changes the first [length] bytes of [pcm] (interleaved, [channels] of them) for [scene]; null: no head. */
     fun process(pcm: ByteArray, length: Int, channels: Int, scene: HeadScene?) {
@@ -181,7 +170,7 @@ internal class HeadRenderer(private val sampleRate: Int, private val table: Hrtf
         return MinimumPhase.design(db, TAPS).also { h -> for (k in h.indices) h[k] *= gain.toFloat() }
     }
 
-    private fun hz(bin: Int) = bin * sampleRate / (2.0 * (BINS - 1))
+    private fun hz(bin: Int) = hz(bin, sampleRate)
 
     private fun write(pcm: ByteArray, at: Int, value: Float) {
         val s = SoftLimit.of(value).roundToInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
@@ -190,6 +179,42 @@ internal class HeadRenderer(private val sampleRate: Int, private val table: Hrtf
     }
 
     companion object {
+        // A diffuse field costs about 25 ms, more than a 21 ms block: made once per rate, not on each new music stream
+        private val fields = ConcurrentHashMap<Pair<HrtfTable, Int>, DoubleArray>()
+
+        /** The left ear's diffuse field, dB a bin: its HRTF's power over all directions, weighted by solid angle. */
+        internal fun diffuseField(table: HrtfTable, sampleRate: Int): DoubleArray = fields.computeIfAbsent(table to sampleRate) {
+            DoubleArray(BINS) { k ->
+                var power = 0.0
+                var weight = 0.0
+                for (el in -40..90 step 5) for (az in 0 until 360 step 5) {
+                    val w = cos(Math.toRadians(el.toDouble()))
+                    power += w * 10.0.pow(table.leftLevel(az.toDouble(), el.toDouble(), hz(k, sampleRate)) / 10)
+                    weight += w
+                }
+                10 * log10(power / weight) + DIFFUSE_TRIM_DB
+            }
+        }
+
+        /**
+         * Gets Binaural 3D ready off the audio thread as it turns on, so no stream waits: the music's usual rates' fields,
+         * and a few idle filter designs so the JVM has compiled that code before the first real one (about 20 ms cold).
+         */
+        fun warm(): Thread = Thread({
+            MUSIC_RATES.forEach { diffuseField(HrtfTable.KEMAR, it) }
+            val idle = ByteArray(4 * 1024)
+            for (turn in 0 until WARM_DESIGNS) {
+                val head = HeadPose.REST.copy(forward = HeadPose.Axis(sin(turn.toDouble()), 0.0, -cos(turn.toDouble())))
+                HeadRenderer(MUSIC_RATES.last()).process(idle, idle.size, 2, HeadScene(head, null))
+            }
+        }, "binaural-warm").apply { isDaemon = true; start() }
+
+        private const val WARM_DESIGNS = 24
+
+        private val MUSIC_RATES = intArrayOf(44_100, 48_000)
+
+        private fun hz(bin: Int, sampleRate: Int) = bin * sampleRate / (2.0 * (BINS - 1))
+
         /** Each filter's length: 1.3 ms at 48 kHz, enough for the HRTF's changes above a few hundred hertz. */
         const val TAPS = 64
         /** The design grid: 256 points round the circle. */
