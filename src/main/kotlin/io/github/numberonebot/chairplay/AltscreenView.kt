@@ -120,16 +120,14 @@ internal class AltscreenView(
         val url = altscreenUrl(drawn ?: content, cards)
         val area = areaFor.get()(drawn ?: content)
         if (session != null && seen && area != currentArea.get()) {
-            val moved = AltscreenAreaMove(
+            val move = AltscreenAreaMove(
                 count = areaCount::get,
                 send = { command ->
                     altscreenCommand(session, command).also { log("altscreen view area $area of ${areaCount.get()} for ${content.key} sent=$it") }
                 },
-                showView = {
-                    areaTimer.schedule({ runCatching { touchSender.execute { show(session) } } }, AREA_MOVE_SETTLE_MILLIS, TimeUnit.MILLISECONDS)
-                },
-            )(area)
-            if (moved) {
+                showView = { showAfterMove(session) },
+            )
+            if (move(area)) {
                 currentArea.set(area)
                 drawing = null
                 // From the HUD, go black at once and wait for the view the move asks for later.
@@ -146,9 +144,20 @@ internal class AltscreenView(
             if (!seen) window.clearPicture()
             if (session != null) log("altscreen ${content.key}, cards ${cards.key}: $url ${if (seen) "showUI" else "stopUI"} sent=$sent")
             window.setTitle(altscreenTitle(alt.size, content, cards) + if (sent == false) " · Not sent" else "")
-            (seen && drawing == url).also { drawing = url.takeIf { seen } }
+            val alreadyDrawn = seen && drawing == url
+            drawing = if (seen) url else null
+            alreadyDrawn
         }
         changed()
+    }
+
+    /** Shows the view again on the touch thread once the area move has settled ([AREA_MOVE_SETTLE_MILLIS]). */
+    private fun showAfterMove(session: PhoneLink) {
+        val showAgain = Runnable {
+            // The touch thread refuses work once it has shut down.
+            runCatching { touchSender.execute { show(session) } }
+        }
+        areaTimer.schedule(showAgain, AREA_MOVE_SETTLE_MILLIS, TimeUnit.MILLISECONDS)
     }
 
     /**
