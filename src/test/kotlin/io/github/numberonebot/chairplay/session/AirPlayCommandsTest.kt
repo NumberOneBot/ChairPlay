@@ -19,7 +19,7 @@ class AirPlayCommandsTest {
     }
 
     @Test
-    fun `blobs, long texts and nested values are only described`() {
+    fun `blobs and long texts are only described, small nested values shown`() {
         val line = describeCommand("requestUI", linkedMapOf(
             "data" to ByteArray(300),
             "url" to "maps:",
@@ -30,8 +30,32 @@ class AirPlayCommandsTest {
         ))
 
         assertEquals(
-            "airplay command requestUI: data=<300 bytes>, info=<2 entries>, items=<3 items>, none=null, " +
+            "airplay command requestUI: data=<300 bytes>, info={a=1, b=2}, items=[1, 2, 3], none=null, " +
                 "note=<200 chars>, url=\"maps:\"",
+            line,
+        )
+    }
+
+    // modesChanged's appStates say whether Siri speaks or listens (speechMode): the log shows them (owner, 2026-12-19).
+    @Test
+    fun `modesChanged's app states show what they hold`() {
+        val line = describeCommand("modesChanged", mapOf(
+            "appStates" to listOf(mapOf("appStateID" to 1, "speechMode" to 2), mapOf("appStateID" to 2, "state" to true)),
+        ))
+
+        assertEquals("airplay command modesChanged: appStates=[{appStateID=1, speechMode=2}, {appStateID=2, state=true}]", line)
+    }
+
+    @Test
+    fun `large or deep nested values are only described, secrets in them hidden`() {
+        val line = describeCommand("x", linkedMapOf(
+            "many" to (1..20).toList(),
+            "deep" to mapOf("a" to mapOf("b" to mapOf("c" to mapOf("d" to 1)))),
+            "inner" to mapOf("authToken" to "abc", "ok" to 1),
+        ))
+
+        assertEquals(
+            "airplay command x: deep={a={b={c=<1 entries>}}}, inner={authToken=<hidden>, ok=1}, many=<20 items>",
             line,
         )
     }
