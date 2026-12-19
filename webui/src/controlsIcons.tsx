@@ -49,9 +49,12 @@ export const icons = {
       <circle cx="6" cy="19" r="3" />
     </Icon>
   ),
+  // The Phone app: Lucide's book-user, an address book, so it is not Answer's handset below (owner, 2026-12-19)
   phone: (
     <Icon>
-      <path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" />
+      <path d="M15 13a3 3 0 1 0-6 0" />
+      <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
+      <circle cx="12" cy="8" r="2" />
     </Icon>
   ),
   up: (
