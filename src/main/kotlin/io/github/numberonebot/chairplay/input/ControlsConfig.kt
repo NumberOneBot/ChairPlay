@@ -237,8 +237,5 @@ data class ControlsConfig(
             require(value != null && value > 0) { "$FILE: $key must be a positive whole number, not $raw" }
             return value
         }
-
-        /** [InputNames.parseBinding], kept here for AppControls. */
-        internal fun parseBinding(text: String): KeyBinding? = InputNames.parseBinding(text)
     }
 }

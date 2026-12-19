@@ -1,3 +1,5 @@
+// Over 300 lines: settings.properties' catalog, every setting with its description and default in the file's order,
+// kept whole as one list (owner, 2026-12-19: settings are not split by meaning).
 package io.github.numberonebot.chairplay.config
 
 import io.github.numberonebot.chairplay.config.DesktopConfig.Companion.DEFAULT_ACCENT

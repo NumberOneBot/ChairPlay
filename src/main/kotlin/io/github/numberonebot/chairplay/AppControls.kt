@@ -7,6 +7,7 @@ import io.github.numberonebot.chairplay.input.ControlAction
 import io.github.numberonebot.chairplay.input.ControlPad
 import io.github.numberonebot.chairplay.input.ControlsConfig
 import io.github.numberonebot.chairplay.input.HeldProfile
+import io.github.numberonebot.chairplay.input.InputNames
 import io.github.numberonebot.chairplay.input.KeyControls
 import io.github.numberonebot.chairplay.input.KnobOwners
 import io.github.numberonebot.chairplay.input.PageKeys
@@ -248,7 +249,7 @@ internal class AppControls(
     val page = object : UiControls {
         override fun keyboardFocus(client: String, focused: Boolean) = global.focus(client, focused)
         override fun key(name: String, phase: String, everything: Boolean): Boolean {
-            if (ControlsConfig.parseBinding(name)?.let { global.owns(it.key) } == true) return true
+            if (InputNames.parseBinding(name)?.let { global.owns(it.key) } == true) return true
             val control = pageKeys.key(name, phase, everything) ?: return false
             send(control)
             return true
