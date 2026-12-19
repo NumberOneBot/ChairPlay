@@ -33,6 +33,8 @@
   /* The accent as text, links and icons, and as a solid fill: the accent itself over the dark tints (tints.css) */
   --accent-ink: var(--accent);
   --accent-fill: var(--accent);
+  /* The CarPlay button's and the scales' blue (colorIcons.tsx), its light end */
+  --blue: #35c6ff;
   --green: #30d158;
   --orange: #ff9f0a;
   --red: #ff453a;

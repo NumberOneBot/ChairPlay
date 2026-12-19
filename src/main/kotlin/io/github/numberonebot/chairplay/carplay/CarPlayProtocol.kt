@@ -54,6 +54,9 @@ internal class CarPlayProtocol(
         get() = sink.onDucked
         set(value) { sink.onDucked = value }
 
+    /** Whether Siri listens, and what hears each change, on a session's thread. */
+    val siri get() = bootstrap.siri
+
     /** The iPhone's data for the HUD, the AltScreen and the controls window, while a session runs. */
     val bus: PhoneDataBus get() = data.bus
 

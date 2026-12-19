@@ -118,6 +118,8 @@ internal class AppControls(
 
     /** Whether the iPhone plays, for the play/pause button's glyph; set once the CarPlay data exists. */
     var playing: () -> Boolean = { false }
+    /** Whether Siri listens, for the Siri key's light; set once the CarPlay data exists. */
+    var siriListening: () -> Boolean = { false }
 
     /**
      * A pass of the controls window's loop, which takes the keyboard back from its page once the mouse is up: its window
@@ -282,6 +284,7 @@ internal class AppControls(
             "altHeld" to altHeld.get(),
             "held" to holders.flatMap { it.holding }.map { it.key.removePrefix("key.") }.distinct(),
             "playing" to playing(),
+            "siriListening" to siriListening(),
             "globalKeyboard" to global.state(),
             "profile" to bindings.get().profile,
             "profileHeld" to bindings.get().held,

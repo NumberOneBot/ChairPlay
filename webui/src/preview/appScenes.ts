@@ -76,6 +76,7 @@ export const appScenes: Record<string, Scene> = {
   'page-application': page('Application'),
   'page-about': page('About'),
   'controls-window': { output: outputs.carplayOn, controls: true, state: { controls: { ...controls, playing: true, held: ['knob.right'] } } },
+  'controls-siri': { output: outputs.carplayOn, controls: true, state: { controls: { ...controls, siriListening: true } } },
   'controls-keys': { output: outputs.carplayOn, controls: true, state: { controls: { ...controls, altHeld: true } } },
   'controls-off': {
     output: outputs.carplayOn, controls: true,

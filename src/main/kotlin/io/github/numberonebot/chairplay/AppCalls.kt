@@ -77,7 +77,7 @@ private const val NOTICE_FLASH_SECONDS = 3L
 
 /**
  * What the app does with the iPhone's messages besides its screens: the controls window's page follows [playing]
- * (pause or play), and an incoming call, a duck, or a notification flashes the CarPlay [window]'s taskbar button and,
+ * (pause or play) and Siri listening, and an incoming call, a duck, or a notification flashes the CarPlay [window]'s taskbar button and,
  * with its switch in [behavior] on, brings the window forward ([PhoneAlert]). The iPhone's notifications come over
  * Bluetooth LE, with a session or without one, shown as Windows' own while window.iphone.notifications is on; its
  * messages, over the plain pairing of the iPhone at [iphoneAddress] (or the one paired), the same way. The session's track shows in Windows' media panel, its buttons [press]ing the controls window's ("media.next").
@@ -113,6 +113,8 @@ internal fun watchPhoneData(
         runCatching { battery(if (behavior().titleBattery) batteryNotice(carPlay.bus.snapshot().power) else null) }
     }, 1, 1, TimeUnit.SECONDS)
     carPlay.onDucked = alert::ducked
+    // The Siri key lights while Siri listens (owner, 2026-12-19).
+    carPlay.siri.onChanged = { controlsChanged() }
     if (Feature.IPHONE_NOTIFICATIONS in Platforms.current.features) runCatching {
         Platforms.current.iphoneNotifications({ behavior().iphoneNotifications }, { if (it.popup) alert.noticed() }, IphoneLink.app::reported)
     }.onFailure { log("iPhone notifications not started: $it") }

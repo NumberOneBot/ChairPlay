@@ -152,4 +152,17 @@ describe('ControlsScreen', () => {
 
     expect(control('control-volume.mute', 'button').getAttribute('aria-pressed')).toBe('true')
   })
+
+  // The Siri key lights while Siri listens (owner, 2026-12-19).
+  it('marks the Siri key while Siri listens', () => {
+    const state = appState(live)
+    const { rerender } = render(<ControlsScreen state={state} backend={new FakeBackend()} />)
+    expect(control('control-siri', 'button').hasAttribute('data-listening')).toBe(false)
+
+    rerender(
+      <ControlsScreen state={{ ...state, controls: { ...state.controls!, siriListening: true } }} backend={new FakeBackend()} />,
+    )
+
+    expect(control('control-siri', 'button').hasAttribute('data-listening')).toBe(true)
+  })
 })

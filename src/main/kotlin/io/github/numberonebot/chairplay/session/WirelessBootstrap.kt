@@ -73,6 +73,8 @@ class WirelessBootstrap internal constructor(
     private val lock = Any()
     // The music ducks under navigation prompts when the sink can.
     private val ducks = AudioDuckCommands(sink as? AudioDuckSink, ::log)
+    /** Whether Siri listens, from the sessions' modesChanged. */
+    internal val siri = SiriListening()
     private val links = CarPlayLinks({ (sink as? CarPlayMediaSink)?.keyframe(it) }) { onLink(it) }
     @Volatile private var current: BringUpStack? = null
     private var closed = false
@@ -163,7 +165,7 @@ class WirelessBootstrap internal constructor(
             val radio = parts.radioAddress()
             val sessionConfig = CarPlayConfig.airPlayNow(config, now).copy(btMac = radio)
             if (!stack.closed) onConnection(now)
-            val sessions = BringUpSessions(stack, listener, ducks, links, { current === stack }, { restart(stack) }, ::log)
+            val sessions = BringUpSessions(stack, listener, ducks, siri, links, { current === stack }, { restart(stack) }, ::log)
             network.validateReady()
             val airPlay = stack.own(AirPlayListener(
                 listOf(host) + info.hostAddresses.filter { it != host },

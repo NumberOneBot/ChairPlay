@@ -103,6 +103,8 @@ function Key(
     /** The tooltip while disabled: what enables it. */
     disabledTitle?: string
     pressed?: boolean
+    /** Siri listens: the Siri key's icon lights. */
+    listening?: boolean
   },
 ) {
   const held = useRef(false)
@@ -122,6 +124,7 @@ function Key(
       aria-label={props.label}
       data-testid={`control-${props.action}`}
       aria-pressed={props.pressed}
+      data-listening={props.listening || undefined}
       title={
         props.disabled && props.disabledTitle
           ? props.disabledTitle
@@ -252,7 +255,14 @@ export function ControlsScreen({ state, backend }: { state: AppState; backend: B
         <div className="key-row three">
           <Key {...shared} action="back" label="Back" icon={icons.back} text="Back" />
           <Key {...shared} action="home" label="Home" icon={icons.home} text="Home" />
-          <Key {...shared} action="siri" label="Siri" icon={icons.siri} text="Siri" />
+          <Key
+            {...shared}
+            action="siri"
+            label="Siri"
+            icon={icons.siri}
+            text="Siri"
+            listening={controls?.siriListening}
+          />
         </div>
         <div className="key-row three">
           <Key {...shared} action="media.previous" label="Previous track" icon={icons.previous} />

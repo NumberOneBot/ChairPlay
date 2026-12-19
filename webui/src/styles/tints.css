@@ -127,6 +127,8 @@
   --accent-text: color-mix(in srgb, var(--accent), black 30%);
   --accent-ink: color-mix(in srgb, var(--accent), black 30%);
   --accent-fill: color-mix(in srgb, var(--accent), black 6%);
+  /* The CarPlay button's blue, its deep end */
+  --blue: #1667e3;
   --green: #1f9d45;
   --orange: #d97a00;
   --red: #e5332a;

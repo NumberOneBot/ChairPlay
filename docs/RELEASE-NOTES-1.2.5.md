@@ -5,6 +5,7 @@ This update adds a car's NAV, MEDIA, and PHONE keys, keeps another app's input p
 ## What's changed
 
 - **Maps, Media, and Phone keys.** A new first row in the controls window opens CarPlay's navigation app, Now Playing, and the Phone app, as a car's NAV, MEDIA, and PHONE keys do. They can be bound to keys, a gamepad, or a wheel on the Input page.
+- **Siri key lights while Siri listens.** The Siri key in the controls window lights blue while Siri listens.
 - **Another app's profile follows the car's screen.** While another app holds an input profile, all its bindings work while CarPlay shows on the car's screen, during a call or Siri too. While the car's own screen shows, only **Car screen** and **Siri** act, and none while the car is switched off or the app's window is not in front. While the keys are limited, a lock shows after the profile's name on the Input page and in the window's title. **Limit another app's profile** on the Input page, on by default, turns this off.
 - **Car button for both themes.** The car button's icon on the CarPlay home screen is now a light armchair on dark, which reads in CarPlay's light and dark themes alike. Each update puts it over `carplay-icon.png`, so an image of your own needs another name, set in `car.icon`.
 - **Windows minimize on their own.** With **Minimize to the system tray** on, each window goes to the tray alone as it is minimized: minimizing CarPlay's window no longer takes the AltScreen and the controls there with it.

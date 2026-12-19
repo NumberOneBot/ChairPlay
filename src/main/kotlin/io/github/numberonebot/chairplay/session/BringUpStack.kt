@@ -93,6 +93,7 @@ internal class BringUpSessions(
     private val stack: BringUpStack,
     private val listener: AirPlaySessionListener,
     private val ducks: AudioDuckCommands,
+    private val siri: SiriListening,
     private val links: CarPlayLinks,
     private val isCurrent: () -> Boolean,
     private val ended: () -> Unit,
@@ -110,6 +111,7 @@ internal class BringUpSessions(
     override fun onSessionEnded(session: AirPlaySession) {
         // Any session that ducked, a retired stack's too, must not leave the music ducked.
         ducks.onSessionEnded(session)
+        siri.onSessionEnded(session)
         if (!isCurrent()) return
         listener.onSessionEnded(session)
         links.ended(session)
@@ -124,6 +126,7 @@ internal class BringUpSessions(
     override fun onCommand(session: AirPlaySession, type: String, params: Map<String, Any?>) {
         log(describeCommand(type, params))
         ducks.onCommand(session, type, params)
+        siri.onCommand(session, type, params)
         if (session in stack.active && isBluetoothHandoffCommand(type) &&
             stack.handoffRequested.compareAndSet(false, true)
         ) {
