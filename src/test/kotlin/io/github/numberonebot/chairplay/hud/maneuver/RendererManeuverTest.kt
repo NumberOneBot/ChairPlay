@@ -117,7 +117,10 @@ class RendererManeuverTest {
 
     @Test
     fun `following the road shows the approach with its side streets`() {
-        assertEquals(expect(RendererIcon.APPROACH, 0, roads = listOf(-180)), rendererManeuver(maneuver(ManeuverType.FOLLOW_ROAD, roads = listOf(-90))))
+        assertEquals(
+            expect(RendererIcon.APPROACH, 0, roads = listOf(-180)),
+            rendererManeuver(maneuver(ManeuverType.FOLLOW_ROAD, roads = listOf(-90))),
+        )
         assertEquals(expect(RendererIcon.APPROACH, 0), rendererManeuver(maneuver(ManeuverType.ENTER_FERRY)))
     }
 

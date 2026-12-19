@@ -8,8 +8,10 @@ internal object Platforms {
     val current: Platform by lazy { select(System.getProperty("os.name").orEmpty()) }
 
     /**
-     * Why the app cannot start on the platform [choose] gives, or null if it can: the system is unknown, or the platform
-     * is a stub. Uses the platform once (its system name), so a stub refuses here and not in the middle of the start.
+     * Why the app cannot start on the platform [choose] gives, or null if it can.
+     *
+     * It refuses an unknown system or a stub platform. It uses the platform once (its system name),
+     * so a stub refuses here rather than in the middle of the start.
      */
     fun refusal(choose: () -> Platform = { current }): String? = try {
         choose().shell.systemName()

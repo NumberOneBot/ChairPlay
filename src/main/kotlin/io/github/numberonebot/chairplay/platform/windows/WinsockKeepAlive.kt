@@ -10,11 +10,12 @@ import java.net.Socket
 import java.net.SocketImpl
 
 /**
- * Windows' default keep-alive waits two hours before its first probe, and JDK 17 offers
- * TCP_KEEPIDLE/KEEPINTERVAL/KEEPCOUNT on Linux and macOS only (supportedOptions() on Windows lists
- * SO_KEEPALIVE alone). Winsock has had the same three options since Windows 10 1709, and TCP_MAXRT
- * stands in for Linux's TCP_USER_TIMEOUT, so they are set on the socket's handle directly. Reaching
- * the handle takes reflection into java.net and java.io, which the launchers open.
+ * Sets TCP keep-alive timing on the socket's handle directly, as the JDK cannot on Windows.
+ *
+ * Windows' default keep-alive waits two hours before its first probe.
+ * JDK 17 offers TCP_KEEPIDLE/KEEPINTERVAL/KEEPCOUNT on Linux and macOS only; on Windows it lists SO_KEEPALIVE alone.
+ * Winsock has the same three options since Windows 10 1709, and TCP_MAXRT stands in for Linux's TCP_USER_TIMEOUT.
+ * Reaching the handle takes reflection into java.net and java.io, which the launchers open.
  */
 internal class WinsockKeepAlive : KeepAliveTuning {
     private interface Winsock : Library {

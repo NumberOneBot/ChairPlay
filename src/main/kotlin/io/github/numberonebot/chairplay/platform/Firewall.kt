@@ -3,11 +3,12 @@ package io.github.numberonebot.chairplay.platform
 import io.github.numberonebot.chairplay.log.AppLog
 import io.github.numberonebot.chairplay.ui.FirewallStatus
 
-/** The system firewall as the start and the Get started page see it: what it does to the iPhone, and how a rule is added. */
+/** The system firewall: whether it keeps the iPhone out, and how to add a rule. */
 internal interface Firewall {
     /**
-     * Says in [log] what keeps the iPhone out, if anything, and returns the same status [status] does. [port] is the
-     * control port; [uiPort], ui.network's port, is one more a rule must open.
+     * Logs what keeps the iPhone out, if anything, and returns the same status as [status].
+     *
+     * [port] is the control port; [uiPort], ui.network's port, is one more a rule must open.
      */
     fun check(port: Int, uiPort: Int?, log: AppLog): FirewallStatus
 

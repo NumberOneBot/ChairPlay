@@ -8,8 +8,9 @@ import com.sun.jna.Pointer
 internal const val RELEASE = 2
 
 /**
- * Calls the method in [slot] of the COM interface this points to, with the interface first, as COM does; its HRESULT.
- * For interfaces with no automation (IDispatch) to call them by name.
+ * Calls the method in vtable [slot] of the COM interface this points to; returns its HRESULT.
+ *
+ * For interfaces without IDispatch, which cannot be called by name.
  */
 internal fun Pointer.comCall(slot: Int, vararg arguments: Any?): Int =
     Function.getFunction(getPointer(0).getPointer(slot.toLong() * Native.POINTER_SIZE)).invokeInt(arrayOf(this, *arguments))

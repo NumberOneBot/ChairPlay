@@ -14,8 +14,8 @@ class ArrowProgressTest {
         assertEquals(ArrowProgress.OFF, arrowProgress(0, 300, turn))
     }
 
-    // City: prepare at 1500 m, so the bar runs over the last 225 m, or the step when it is shorter; the arrow fills in
-    // sixteenths over the whole bar, and is all blue at the maneuver, with no blink.
+    // In town the HUD prepares at 1500 m, so the bar runs over the last 225 m, or the step when shorter.
+    // The arrow fills in sixteenths over the whole bar and is all blue at the maneuver, with no blink.
     @Test
     fun `the arrow fills over the whole bar and is all blue at the maneuver`() {
         assertEquals(ArrowProgress(14, ArrowProgress.FILL), arrowProgress(200, 300, turn))

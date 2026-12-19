@@ -11,7 +11,7 @@ class TrayMenuTest {
     private val picked = mutableListOf<String>()
     private fun item(label: String, on: Boolean = true) = MenuItem(label, available = { on }) { picked += label }
 
-    // TrackPopupMenu returns 0 when nothing was chosen, so ids start at 1; a separator lies between groups.
+    // TrackPopupMenu returns 0 when nothing is chosen, so ids start at 1; a separator lies between groups.
     @Test
     fun `groups become lines with a separator between them, ids from 1`() {
         val menu = TrayMenu(listOf(listOf(item("Settings"), item("AltScreen", on = false)), listOf(item("Exit"))))
@@ -38,7 +38,7 @@ class TrayMenuTest {
         assertEquals(listOf("Controls"), picked)
     }
 
-    // A double click is two clicks to Windows; the second does nothing more, as one click shows or hides the windows.
+    // A double click is two clicks to Windows; the second is ignored, as one click shows or hides the windows.
     @Test
     fun `a click counts, and a double click's second does not`() {
         val clicks = TrayClicks()

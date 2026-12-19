@@ -6,10 +6,11 @@ import io.github.numberonebot.chairplay.platform.Firewall
 import io.github.numberonebot.chairplay.ui.FirewallStatus
 
 /**
- * Windows Firewall for [program], the exe the rules name. [check] says what keeps the iPhone out, if anything, in the
- * log: as warnings, which a release's log level keeps, with the commands that add the rule. A block rule wins over any
- * allow rule, so one left by Windows' first-run prompt is reported even when ours exists. The start screen shows the
- * same. [read] reads the rules for a program and the extra port the rule must open.
+ * Windows Firewall for [program], the exe the rules name.
+ *
+ * [check] logs what keeps the iPhone out as warnings, which a release's log level keeps, with the commands to fix it.
+ * A block rule wins over any allow rule, so one from Windows' first-run prompt is reported even when ours exists.
+ * The start screen shows the same. [read] reads the rules for a program and the extra port the rule must open.
  */
 internal class WindowsFirewall(
     private val program: String = ProcessHandle.current().info().command().orElse("java.exe"),

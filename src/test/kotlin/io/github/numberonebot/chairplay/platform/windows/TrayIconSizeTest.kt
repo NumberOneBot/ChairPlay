@@ -7,8 +7,8 @@ import org.junit.Assume.assumeTrue
 import org.junit.Test
 
 class TrayIconSizeTest {
-    // The tray icon is made at the start, before GLFW makes the process aware of the display scale: a thread that is
-    // not aware is told 96 dpi, and the 16-pixel icon it took was blurred up at 200 % (2026-11-30).
+    // The tray icon is made before GLFW makes the process aware of the display scale.
+    // An unaware thread is told 96 dpi, which would give the 16-pixel icon, blurred at 200 %.
     @Test
     fun `the tray icon has the display scale's size on a thread that is not aware of it`() {
         assumeTrue(Platform.isWindows())

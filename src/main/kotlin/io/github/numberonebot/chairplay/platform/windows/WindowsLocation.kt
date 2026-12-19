@@ -5,9 +5,10 @@ import io.github.numberonebot.chairplay.platform.LocationResult
 import io.github.numberonebot.chairplay.platform.LocationSource
 
 /**
- * Where Windows locates this PC, through its Location API (the one .NET's GeoCoordinateWatcher uses), for putting the
- * GPS car there. It answers within [WAIT_SECONDS], with a place, a refusal (location off, or desktop apps not let use
- * it), or no fix.
+ * Where Windows locates this PC, used to put the GPS car there.
+ *
+ * It uses the Location API, as .NET's GeoCoordinateWatcher does. It answers within [WAIT_SECONDS] with a place,
+ * a refusal (location off, or not allowed for desktop apps), or no fix.
  */
 internal object WindowsLocation : LocationSource {
     private const val WAIT_SECONDS = 10L
@@ -19,7 +20,7 @@ internal object WindowsLocation : LocationSource {
             result(status, place)
         } ?: LocationResult.Unknown
 
-    /** What the report's [status] and its latitude and longitude, if one came, say; a place off the globe is none. */
+    /** The result a report's [status] and [place] give; a place off the globe counts as none. */
     internal fun result(status: Int, place: Pair<Double, Double>?): LocationResult = when {
         status == LocationApi.REPORT_ACCESS_DENIED -> LocationResult.Denied
         status != LocationApi.REPORT_RUNNING || place == null -> LocationResult.Unknown

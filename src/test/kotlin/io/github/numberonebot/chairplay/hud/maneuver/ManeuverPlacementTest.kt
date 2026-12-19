@@ -6,8 +6,8 @@ import org.junit.Test
 class ManeuverPlacementTest {
     @Test
     fun `the shown part fills the box and the texture has the frame's shape at the box's scale`() {
-        // The shown part: the crop (59, 27, 210 x 153) with room at the sides for the roads to fade out, and the
-        // frame's top, where the arrival flag stands.
+        // The shown part is the crop (59, 27, 210 x 153), widened for the roads to fade out at the sides.
+        // It reaches up to the frame's top, where the arrival flag stands.
         assertEquals(ManeuverPlacement(328, 181, 63f, 50f, 328f, 181f), maneuverPlacement(100f, 50f, 254f, 180f))
         val doubled = maneuverPlacement(0f, 0f, 508f, 360f)
         assertEquals(656, doubled.textureWidth)
@@ -17,8 +17,9 @@ class ManeuverPlacementTest {
         assertEquals(254f / 180f, ManeuverPlacement.ASPECT, 0.0001f)
     }
 
-    // The HUD fades the frame's bottom into its black where the roads leave it; under the lane row the renderer has
-    // already ended them, and the fade would dim the arrows. It goes and comes back with the row's 250 ms fade.
+    // The HUD fades the frame's bottom where the roads leave it.
+    // Under the lane row the renderer ends the roads itself, and the fade would only dim the arrows.
+    // So the fade goes and comes back with the row's 250 ms fade.
     @Test
     fun `the bottom fade gives way to the lane row`() {
         val full = ManeuverPlacement.BOTTOM_FADE

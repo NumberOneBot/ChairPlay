@@ -10,8 +10,10 @@ import com.sun.jna.ptr.PointerByReference
 import io.github.numberonebot.chairplay.media.DefaultAudioDevices
 
 /**
- * Windows' default devices from its device enumerator (mmdeviceapi.h), the console role that Java Sound's "Primary
- * Sound Driver" follows. Read when the settings are asked for, so a default changed in Windows shows on the next look.
+ * Windows' default devices from its device enumerator (mmdeviceapi.h).
+ *
+ * It reads the console role, which Java Sound's "Primary Sound Driver" follows.
+ * It is read on each settings request, so a default changed in Windows shows on the next look.
  */
 internal object WindowsDefaultAudio {
     private val CLSID_ENUMERATOR = Guid.CLSID("{BCDE0395-E52F-467C-8E3D-C4579291692E}")

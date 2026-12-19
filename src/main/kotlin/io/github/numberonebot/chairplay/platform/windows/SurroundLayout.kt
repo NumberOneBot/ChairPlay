@@ -6,9 +6,11 @@ private const val BACKS = 0x30
 private const val SIDES = 0x600
 
 /**
- * Where each of 5.1's channels (L R C LFE Ls Rs) goes in a frame of an output with speaker [mask]: null when the mask
- * has no 5.1, that is the front four and a pair of sides or of backs. The surrounds take the sides when there are
- * both, as Windows and Dolby lay 5.1 into 7.1; the output's other channels stay silent.
+ * Where each 5.1 channel (L R C LFE Ls Rs) goes in a frame of an output with speaker [mask].
+ *
+ * Null when the mask has no 5.1: the front four and a pair of sides or of backs.
+ * With both pairs, the surrounds take the sides, as Windows and Dolby lay 5.1 into 7.1.
+ * The output's other channels stay silent.
  */
 internal fun surroundSlots(mask: Int): IntArray? {
     if (mask and FRONT != FRONT) return null

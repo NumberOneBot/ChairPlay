@@ -9,14 +9,16 @@ import com.sun.jna.platform.win32.WinDef.WPARAM
 import com.sun.jna.platform.win32.WinUser
 
 /**
- * Tells the close button and Alt+F4 from a close asked from outside the app: Windows turns the first into
- * WM_SYSCOMMAND SC_CLOSE before WM_CLOSE, while taskkill without /F posts WM_CLOSE alone, to one of the app's windows.
- * A window that only hides on its close button ends the app on the second. [watch] follows a window's messages;
- * [userClosed], in the WM_CLOSE that follows, says which it was. Both run on the thread that pumps its messages.
+ * Tells the close button and Alt+F4 from a close asked from outside the app.
+ *
+ * Windows sends WM_SYSCOMMAND SC_CLOSE before WM_CLOSE for the first; taskkill without /F posts WM_CLOSE alone.
+ * A window that only hides on its close button ends the app on an outside close.
+ * [watch] follows a window's messages; [userClosed], in the following WM_CLOSE, says which it was.
+ * Both run on the thread that pumps the window's messages.
  */
 internal class CloseSource {
     private var asked = false
-    // The window procedure the hook hands every message on to, and the hook, kept from the garbage collector.
+    // The next window procedure, and the hook itself, kept from the garbage collector.
     private var next: Pointer? = null
     private var hook: WinUser.WindowProc? = null
 

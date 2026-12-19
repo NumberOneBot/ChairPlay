@@ -34,7 +34,7 @@ class HudMotionTest {
     fun `a change after a long still spell starts from that moment, not from the last frame`() {
         val presence = Presence(inMillis = 600, outMillis = 600)
         presence.update(false, ms(0))
-        // The window drew nothing for a minute; the part appears now and must still rise, not jump.
+        // After a minute without frames, a part that appears must still rise, not jump.
         val first = presence.update(true, ms(60_000))
         assertEquals(0f, first, 0f)
         val later = presence.update(true, ms(60_300))

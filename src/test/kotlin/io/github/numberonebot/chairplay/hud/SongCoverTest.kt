@@ -10,8 +10,8 @@ class SongCoverTest {
     private val first = Artwork(131, byteArrayOf(1))
     private val again = Artwork(132, byteArrayOf(2))
 
-    // As playback starts the iPhone names a new cover for the song on screen, and sends it a moment later: the cover
-    // on screen stays meanwhile instead of blinking to the empty one.
+    // As playback starts, the iPhone names a new cover for the song on screen and sends it a moment later.
+    // Meanwhile the old cover stays rather than blinking to the empty one.
     @Test
     fun `the same song keeps its cover until the new one is in`() {
         assertSame(first, cover.pick("Careless Whisper", 131, first))

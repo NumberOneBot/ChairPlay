@@ -9,23 +9,25 @@ import com.sun.jna.platform.win32.WinUser
 import io.github.numberonebot.chairplay.platform.MenuItem
 
 /**
- * [items] at the end of a window's system menu (its title bar icon's, Alt+Space): Windows sends a chosen one as
- * WM_SYSCOMMAND with its id ([systemCommand]), and each is greyed or not as the menu opens ([enabled]). [install]
- * follows the window's messages ahead of its own procedure (GLFW's), which still gets every other one.
+ * Adds [items] at the end of a window's system menu (its title bar icon's, Alt+Space).
+ *
+ * Windows sends a chosen item as WM_SYSCOMMAND with its id ([systemCommand]).
+ * Each item is greyed or not as the menu opens ([enabled]).
+ * [install] sees the window's messages before its own procedure (GLFW's), which still gets all others.
  */
 internal class SystemMenu(private val items: List<MenuItem>) {
-    // The window procedure the hook hands messages on to, and the hook ([installed] keeps this menu).
+    // The next window procedure; [installed] keeps this menu, and with it the hook.
     private var next: Pointer? = null
     private var hook: WinUser.WindowProc? = null
 
-    /** A WM_SYSCOMMAND came with [command]: true when it was one of [items], which it picked. */
+    /** Handles a WM_SYSCOMMAND's [command]; true when it picked one of [items]. */
     fun systemCommand(command: Int): Boolean {
         val index = (0 until items.size).firstOrNull { id(it) == command and 0xFFF0 } ?: return false
         items[index].picked()
         return true
     }
 
-    /** Each item's id, and whether it can be chosen now. */
+    /** Each item's id, and whether it can be chosen. */
     fun enabled(): List<Pair<Int, Boolean>> = items.indices.map { id(it) to items[it].available() }
 
     fun install(hwnd: Long) {
@@ -38,8 +40,10 @@ internal class SystemMenu(private val items: List<MenuItem>) {
         val proc = WinUser.WindowProc { handle, message, wParam, lParam ->
             if (message == WM_SYSCOMMAND && systemCommand(wParam.toLong().toInt())) return@WindowProc LRESULT(0)
             if (message == WM_INITMENUPOPUP) {
-                // Each opening shows the keys bound now: the Input page may have changed them.
-                items.forEachIndexed { i, item -> api.ModifyMenu(menu, id(i), MF_BYCOMMAND or MF_STRING, Pointer.createConstant(id(i).toLong()), item.text()) }
+                // Refresh the bound keys on each opening: the Input page may have changed them.
+                items.forEachIndexed { i, item ->
+                    api.ModifyMenu(menu, id(i), MF_BYCOMMAND or MF_STRING, Pointer.createConstant(id(i).toLong()), item.text())
+                }
                 for ((id, on) in enabled()) api.EnableMenuItem(menu, id, MF_BYCOMMAND or if (on) MF_ENABLED else MF_GRAYED)
             }
             User32.INSTANCE.CallWindowProc(next, handle, message, wParam, lParam) ?: LRESULT(0)
@@ -50,11 +54,11 @@ internal class SystemMenu(private val items: List<MenuItem>) {
     }
 
     companion object {
-        // The installed menus, and with them their hooks, kept from the garbage collector: JNA frees a collected
-        // callback's code, and the window's next message would then crash the app (as ClientDrag keeps its own).
+        // The installed menus and their hooks, kept from the garbage collector, as in ClientDrag.
+        // JNA frees a collected callback's code, and the window's next message would then crash the app.
         private val installed = mutableListOf<SystemMenu>()
 
-        /** The [index]th item's id: a multiple of 16, as the low four bits are Windows' own, far below SC_SIZE (0xF000). */
+        /** The [index]th item's id: a multiple of 16, as Windows owns the low four bits; far below SC_SIZE (0xF000). */
         fun id(index: Int) = 0x0010 * (index + 1)
 
         private const val WM_SYSCOMMAND = 0x0112

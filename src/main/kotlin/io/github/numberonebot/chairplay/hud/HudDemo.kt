@@ -14,17 +14,19 @@ import io.github.numberonebot.chairplay.data.RouteGuidanceState
 import kotlin.math.roundToLong
 
 /**
- * A made-up route for watching the HUD's maneuvers without an iPhone: CHAIRPLAY_HUD_DEMO=1 in the environment shows
- * it in the AltScreen's HUD in place of the iPhone's guidance, beside the iPhone's song while a session plays one
- * ([Running.over]), CHAIRPLAY_HUD_DEMO=media with a made-up song beside it. Each maneuver
- * is approached from [START_METERS] in [STEP_MILLIS], slowing down toward it, so the arrow fills and blinks before
- * the next one slides in; after the last the flag waves at the destination, guidance ends, and after a pause the
- * route starts over ([lapMillis]). It has no lanes: the lane row is the lanes demo's alone. CHAIRPLAY_HUD_DEMO=cycle
- * plays the HUD's own animations instead,
- * over and over in [CYCLE_MILLIS]: the song alone, guidance coming beside it, the song alone again and nothing.
- * CHAIRPLAY_HUD_DEMO=lanes holds one maneuver far ahead, its arrow quiet, and switches the lanes under it every
- * [LANE_STEP_MILLIS]: the recommended lane moves, the row grows past the frame's cells, goes and comes back.
- * With CHAIRPLAY_HUD_DEMO_SHOTS=1 the first lap saves screenshots too.
+ * A made-up route for checking the AltScreen's HUD without an iPhone.
+ *
+ * Set CHAIRPLAY_HUD_DEMO to:
+ *  - 1: maneuvers one after another, beside the iPhone's song if a session plays one ([Running.over]);
+ *  - media: the same with a made-up song;
+ *  - cycle: the HUD's own animations in a [CYCLE_MILLIS] loop: the song, guidance joining it, the song, nothing;
+ *  - lanes: one far maneuver with a quiet arrow, its lanes switching every [LANE_STEP_MILLIS].
+ * CHAIRPLAY_HUD_DEMO_SHOTS=1 also saves screenshots on the first lap.
+ *
+ * Each maneuver starts [START_METERS] away and is reached in [STEP_MILLIS], slowing near the end.
+ * After the last one the flag waves, guidance ends, and after a pause the route restarts ([lapMillis]).
+ * The route has no lanes; only the lanes demo shows them.
+ * The lanes demo moves the recommended lane, grows the row past the frame's cells, hides it and brings it back.
  */
 class HudDemo(
     val withMedia: Boolean,
@@ -51,9 +53,11 @@ class HudDemo(
     }
 
     /**
-     * The bus as it would be [elapsedMillis] into the demo played over [live], the iPhone's: the demo's guidance and
-     * lanes take the place of the iPhone's, and the rest stays the iPhone's, so the maneuver shares the HUD with the
-     * song as guidance does on a drive, and a call covers both. A demo [withMedia] shows its own song instead.
+     * The bus [elapsedMillis] into the demo, played over the iPhone's [live] bus.
+     *
+     * The demo's guidance and lanes replace the iPhone's, and the rest stays the iPhone's.
+     * So the maneuver shares the HUD with the song as on a drive, and a call covers both.
+     * A demo [withMedia] shows its own song instead.
      */
     fun snapshot(elapsedMillis: Long, live: PhoneDataSnapshot): PhoneDataSnapshot {
         val demo = snapshot(elapsedMillis)
@@ -65,7 +69,7 @@ class HudDemo(
         )
     }
 
-    /** One lap: every maneuver, the flag held at the destination, and a spell without guidance before the next. */
+    /** One lap: every maneuver, the flag at the destination, and a pause without guidance. */
     val lapMillis: Long get() = STEP_MILLIS * ROUTE.size + ARRIVED_MILLIS + GAP_MILLIS
 
     private fun route(elapsedMillis: Long): PhoneDataSnapshot {
@@ -81,8 +85,8 @@ class HudDemo(
         val into = if (inLap >= driving) STEP_MILLIS else inLap % STEP_MILLIS
         val step = lap * ROUTE.size + inRoute
         val (road, maneuver) = ROUTE[inRoute]
-        // A car slowing down toward the turn: the distance falls with the square of the time left, so the arrow's
-        // blink over the last metres lasts a couple of seconds, as it does in town.
+        // A car slowing toward the turn: the distance falls with the square of the time left.
+        // So the arrow takes a couple of seconds over the last metres, as in town.
         val left = (STEP_MILLIS - into).toDouble() / STEP_MILLIS
         val meters = (START_METERS * left * left).roundToLong()
         val route = RouteGuidance(
@@ -124,10 +128,10 @@ class HudDemo(
     val laneShots: List<Pair<String, Long>> get() =
         LANE_SWITCHES.indices.map { "lanes-${it + 1}" to it * LANE_STEP_MILLIS + LANE_STEP_MILLIS * 2 / 3 }
 
-    /** When, within each step of the first lap, a screenshot shows the transition, the filling arrow and the blink. */
+    /** Screenshot times within each step of the first lap. */
     val shots: List<Pair<String, Long>> = listOf("moving" to 500L, "filling" to 4_500L, "blinking" to 6_600L)
 
-    /** When, in the first cycle, a screenshot catches each of the HUD's animations half way and the still between. */
+    /** Screenshot times in the first cycle: each animation half way, and the still moments between. */
     val cycleShots: List<Pair<String, Long>> = listOf(
         "cycle-1-alone" to 2_000L, "cycle-2-song-moving-aside" to 4_250L, "cycle-3-guidance-rising" to 4_750L,
         "cycle-4-beside" to 6_000L, "cycle-5-guidance-dissolving" to 10_250L, "cycle-6-song-coming-back" to 10_750L,
@@ -135,9 +139,9 @@ class HudDemo(
     )
 
     /**
-     * Starts the demo's clock on a daemon thread, which calls [repaint] every [FRAME_MILLIS] and, with [takeShots],
-     * [screenshot] with a name at each of the [shots] of the first lap. Returns it [Running]: its bus snapshot of the
-     * moment, and its stop.
+     * Starts the demo's clock on a daemon thread that calls [repaint] every [FRAME_MILLIS].
+     *
+     * With [takeShots] it also calls [screenshot] at each of the first lap's [shots].
      */
     fun start(repaint: () -> Unit, screenshot: (String) -> Unit): Running {
         val started = System.nanoTime()
@@ -161,14 +165,11 @@ class HudDemo(
         return Running({ live -> snapshot(elapsed(), live) }) { stopped.set(true) }
     }
 
-    /**
-     * A demo playing: the bus as it is now in it, alone ([snapshot]) or played over the iPhone's ([over]), and [stop],
-     * after which it draws no more.
-     */
+    /** A running demo: its current bus, alone ([snapshot]) or over the iPhone's ([over]); [stop] ends the drawing. */
     class Running(private val at: (PhoneDataSnapshot) -> PhoneDataSnapshot, private val onStop: () -> Unit) {
         val snapshot: () -> PhoneDataSnapshot = { at(PhoneDataSnapshot()) }
 
-        /** The demo now over [live], the iPhone's bus: see [HudDemo.snapshot]. */
+        /** The demo's current bus over the iPhone's [live] bus; see [HudDemo.snapshot]. */
         fun over(live: PhoneDataSnapshot): PhoneDataSnapshot = at(live)
 
         fun stop() = onStop()
@@ -177,7 +178,7 @@ class HudDemo(
     companion object {
         const val STEP_MILLIS = 7_000L
         const val START_METERS = 400L
-        /** After the last maneuver: the flag at the destination, then no guidance, before the route starts over. */
+        /** How long the flag waves at the destination after the last maneuver. */
         const val ARRIVED_MILLIS = 3_000L
         const val GAP_MILLIS = 3_000L
         /** How often the demo's distance is drawn again. */
@@ -207,10 +208,7 @@ class HudDemo(
                 drivingSide = DrivingSide.RIGHT, distanceBetweenMeters = 300,
             )
 
-        /**
-         * A lane at [position], left to right, leading every way of [angles]; a recommended one takes the first, the
-         * way the iPhone highlights.
-         */
+        /** A lane at [position], left to right; a recommended one takes the first of [angles], as the iPhone highlights. */
         private fun lane(position: Int, recommended: Boolean, vararg angles: Int) = Lane(
             position = position,
             statusCode = (if (recommended) LaneStatus.PREFERRED else LaneStatus.NOT_GOOD).code,

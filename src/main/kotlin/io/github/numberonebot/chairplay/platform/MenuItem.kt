@@ -1,8 +1,9 @@
 package io.github.numberonebot.chairplay.platform
 
 /**
- * An item of a window's or the tray icon's menu: greyed while [available] says no, [picked] when chosen; [key], the
- * key bound to it now, if any, shown after its label in brackets (owner, 2026-12-12).
+ * An item of a window's or the tray icon's menu, greyed while not [available].
+ *
+ * [key] is the key currently bound to it, if any, shown after its label in brackets.
  */
 data class MenuItem(
     val label: String,

@@ -2,7 +2,7 @@ package io.github.numberonebot.chairplay.hud
 
 import io.github.numberonebot.chairplay.drive.GaugeLayout
 
-// The HUD in drive mode: the route and the song keep to the room between the GPS car's wells.
+// In drive mode the route and the song fit between the GPS car's wells.
 
 /** A rectangle of the HUD. */
 data class HudRect(val left: Float, val top: Float, val right: Float, val bottom: Float) {
@@ -13,8 +13,9 @@ data class HudRect(val left: Float, val top: Float, val right: Float, val bottom
 }
 
 /**
- * How small the small wells are, in the large ones' size: as small as leaves the room between them the song's own
- * width, so the song shows between them as it does without them; no smaller than a third.
+ * The small wells' size as a share of the large ones', at least a third.
+ *
+ * They shrink until the room between them is the song's own width, so the song shows as it does without them.
  */
 fun smallWellScale(width: Float, height: Float): Float {
     val song = mediaBlockWidth(mediaBox(width, height), height)
@@ -23,8 +24,9 @@ fun smallWellScale(width: Float, height: Float): Float {
 }
 
 /**
- * The room between the wells: their free span less a gap at each side as wide as the wells keep from the window's
- * edges, within the HUD's margins top and bottom.
+ * The room between the wells, within the HUD's top and bottom margins.
+ *
+ * Each side keeps a gap as wide as the wells keep from the window's edges.
  */
 fun driveStage(width: Float, height: Float, smallness: Float = 0f): HudRect {
     val (from, to) = GaugeLayout.between(width, height, smallness, smallWellScale(width, height))
@@ -33,9 +35,11 @@ fun driveStage(width: Float, height: Float, smallness: Float = 0f): HudRect {
 }
 
 /**
- * The route's slot and the song's in the [driveStage]: the song over the route, two of the wells' margins apart and
- * as tall as each other when both are there, the whole of it alone; [route] and [media] are how far the other has made
- * room for each (HudMotionFrame.mediaPlace and routePlace), so the song moves up as the route comes.
+ * The route's and the song's slots in the [driveStage].
+ *
+ * With both shown, the song sits over the route, equally tall, two well margins apart; alone, either takes it all.
+ * [route] and [media] say how far the other has made room (HudMotionFrame.mediaPlace and routePlace).
+ * So the song moves up as the route comes.
  */
 fun driveSlots(width: Float, height: Float, route: Float, media: Float, smallness: Float = 0f): Pair<HudRect, HudRect> {
     val stage = driveStage(width, height, smallness)
@@ -46,5 +50,5 @@ fun driveSlots(width: Float, height: Float, route: Float, media: Float, smallnes
         HudRect(stage.left, stage.top, stage.right, stage.bottom - share * route)
 }
 
-/** The scale that fits a block of [width] x [height] into [slot], keeping its shape; never above 1. */
+/** The scale that fits a [width] x [height] block into [slot], keeping its shape; never above 1. */
 fun fitScale(width: Float, height: Float, slot: HudRect): Float = minOf(slot.width / width, slot.height / height, 1f)

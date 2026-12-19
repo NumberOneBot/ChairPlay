@@ -7,11 +7,12 @@ import com.sun.jna.platform.win32.Kernel32Util
 internal data class FirewallSnapshot(val rules: List<FirewallRule>, val enabledProfiles: Int, val connectedProfiles: Int)
 
 /**
- * Windows Firewall through its own API (HNetCfg.FwPolicy2), which any user may read, and the connected networks'
- * categories from the Network List Manager, as Settings shows them: no PowerShell, no WMI. FwPolicy2's own
- * CurrentProfileTypes also counts a virtual adapter's unidentified network as public, which would ask for a rule on a
- * PC whose Wi-Fi network has the firewall off. The rules are walked once, a few hundred on a usual PC; a rule's path is
- * expanded, so one written with %ProgramFiles% counts.
+ * Windows Firewall through its own API (HNetCfg.FwPolicy2), which any user may read; no PowerShell, no WMI.
+ *
+ * The connected networks' categories come from the Network List Manager, as Settings shows them.
+ * FwPolicy2's CurrentProfileTypes counts a virtual adapter's unidentified network as public.
+ * That would ask for a rule on a PC whose Wi-Fi network has the firewall off.
+ * The rules, a few hundred on a usual PC, are walked once. Paths are expanded, so %ProgramFiles% counts.
  */
 internal object WindowsFirewallApi {
     private const val NET_FW_RULE_DIR_IN = 1

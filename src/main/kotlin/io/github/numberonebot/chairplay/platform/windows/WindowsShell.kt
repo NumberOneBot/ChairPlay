@@ -16,8 +16,9 @@ import java.nio.file.Path
 /** The Windows desktop's facts, from the registry, and the app folder beside the exe. */
 internal class WindowsShell : DesktopShell {
     /**
-     * "Windows 11 24H2 (build 26300)", from the registry: its ProductName says Windows 10 on Windows 11 too, so the name
-     * comes from the build number (22000 and later are Windows 11).
+     * "Windows 11 24H2 (build 26300)", from the registry.
+     *
+     * ProductName says Windows 10 on Windows 11 too, so the name comes from the build: 22000 and later are Windows 11.
      */
     override fun systemName(): String {
         val key = "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion"
@@ -42,7 +43,7 @@ internal class WindowsShell : DesktopShell {
     override fun usbGpsHelper(): Path? =
         DesktopConfig.appDirectory().resolve("helper").resolve("usbgps.exe").takeIf { java.nio.file.Files.isRegularFile(it) }
 
-    /** Windows' own message box, as no window of the app is open to show the failure in (or none to go on with). */
+    /** Windows' own message box, for when no app window can show the failure. */
     override fun showError(text: String) {
         Native.load("user32", MessageBoxes::class.java).MessageBoxW(null, WString(text), WString("ChairPlay"), MB_ICONERROR or MB_SETFOREGROUND)
     }
@@ -56,8 +57,9 @@ internal class WindowsShell : DesktopShell {
     }
 
     /**
-     * A web address through url.dll, which hands it to the browser whole: explorer.exe opened Documents for one with a
-     * query (the links' tags, 2026-11-21). Anything else through explorer.exe: a Settings address opens its page.
+     * A web address goes through url.dll, which hands it to the browser whole; anything else goes to explorer.exe.
+     *
+     * explorer.exe opens Documents for a web address with a query. It opens a Settings address on its page.
      */
     override fun openCommand(target: String): List<String> =
         if (target.startsWith("https://") || target.startsWith("http://")) listOf("rundll32.exe", "url.dll,FileProtocolHandler", target)

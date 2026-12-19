@@ -13,9 +13,10 @@ import java.nio.file.Path
 import java.util.concurrent.Executors
 
 /**
- * The CarPlay window in Windows' media panel (System Media Transport Controls), through the desktop UI DLL
- * (media_panel.cc): the track over the volume flyout, in quick settings and on the lock screen, its previous,
- * play/pause, and next buttons pressing the controls window's. The cover goes through a file, which Windows reads.
+ * The CarPlay window in Windows' media panel (System Media Transport Controls), through the desktop UI DLL.
+ *
+ * The track shows over the volume flyout, in quick settings and on the lock screen (media_panel.cc).
+ * Its previous, play/pause and next buttons press the controls window's. The cover goes through a file Windows reads.
  */
 internal class WindowsMediaPanel private constructor(private val handle: Pointer, private val pressed: Pressed) {
     private interface Pressed : Callback {
@@ -31,7 +32,11 @@ internal class WindowsMediaPanel private constructor(private val handle: Pointer
     private val cover: Path = Files.createTempDirectory("chairplay-cover").resolve("cover.jpg")
     private var coverOf: Any? = null
 
-    /** Shows [track], or takes the window out of the panel; on a thread of its own, as Windows reads the cover file. */
+    /**
+     * Shows [track], or with null takes the window out of the panel.
+     *
+     * Runs on a thread of its own, as Windows reads the cover file.
+     */
     fun show(track: PanelTrack?) = worker.execute {
         val result = if (track == null) api.cpw_media_clear(handle) else {
             val image = track.cover?.let { art ->
@@ -61,7 +66,8 @@ internal class WindowsMediaPanel private constructor(private val handle: Pointer
                 }
             }
             val opened = PointerByReference()
-            val result = runCatching { api.cpw_media_open(Pointer(hwnd), callback, opened) }.getOrElse { return null.also { _ -> log("media panel: $it") } }
+            val result = runCatching { api.cpw_media_open(Pointer(hwnd), callback, opened) }
+                .getOrElse { return null.also { _ -> log("media panel: $it") } }
             if (result < 0) return null.also { log("media panel not opened: HRESULT 0x${result.toUInt().toString(16)}") }
             log("media panel: the CarPlay window shows its track there")
             return WindowsMediaPanel(opened.value, callback)

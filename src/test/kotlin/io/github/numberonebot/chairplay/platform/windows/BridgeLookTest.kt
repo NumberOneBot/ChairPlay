@@ -12,8 +12,8 @@ import org.junit.Test
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
-// The look ChairPlay gives the game screens' picture (owner, 2026-12-12): darkened to a brightness, a pill over it, and
-// the picture published again as the look changes, as the iPhone sends nothing while its screen is still.
+// The look ChairPlay gives the game screens' picture: darkened to a brightness, with a pill over it.
+// A look change publishes the picture again, as the iPhone sends nothing while its screen is still.
 class BridgeLookTest {
     private val lib get() = BridgeNative.lib
 

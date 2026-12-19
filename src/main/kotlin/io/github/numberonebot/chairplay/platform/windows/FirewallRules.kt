@@ -4,17 +4,20 @@ import java.io.File
 import java.util.concurrent.TimeUnit
 
 /**
- * The name of the rules [firewallHint] adds. Windows names the rules it creates from its own first-run
- * prompt after the program, "ChairPlay" for the packaged exe; answering Cancel there creates a block
- * rule, and allowing only private networks does nothing on a public one. A check by that name would find
- * Windows' rule and stay silent exactly when the iPhone cannot connect.
+ * The name of the rules [firewallHint] adds, distinct from the program's name.
+ *
+ * Windows' first-run prompt names its rules after the program ("ChairPlay" for the packaged exe).
+ * Cancel there creates a block rule, and allowing only private networks does nothing on a public one.
+ * A check by the program's name would find Windows' rule and stay silent exactly when the iPhone cannot connect.
  */
 internal const val FIREWALL_RULE = "ChairPlay CarPlay inbound"
 
 /**
- * Whether our allow rule exists, the enabled inbound block rules for the program with their profiles, and whether the
- * firewall is off for the networks the PC is on, which lets the iPhone in without any rule. [uiPortMissing]: ours
- * exists and lets the iPhone in, but does not open ui.network's port, so [allowRule] is false for that alone.
+ * What the firewall does to the iPhone.
+ *
+ * [blocking] lists the program's enabled inbound block rules with their profiles.
+ * [off] means the firewall is off for the PC's networks, which lets the iPhone in without any rule.
+ * [uiPortMissing] means our rule lets the iPhone in but not ui.network's port; [allowRule] is then false.
  */
 internal data class FirewallState(
     val allowRule: Boolean,
@@ -36,9 +39,11 @@ internal const val TCP = 6
 internal const val ANY_PROTOCOL = 256
 
 /**
- * One rule as the API reports it: [name] is what Windows shows, [program] the path it filters on, if any, with its
- * variables expanded; [storedProgram] is that path as written in the rule, which netsh matches. [localPorts] is as
- * Windows writes it: `*`, or numbers and ranges such as `7000-7010,49152-65535`.
+ * One rule as the API reports it; [name] is what Windows shows.
+ *
+ * [program] is the path it filters on, if any, with variables expanded.
+ * [storedProgram] is that path as written in the rule, which netsh matches.
+ * [localPorts] is `*`, or numbers and ranges such as `7000-7010,49152-65535`.
  */
 internal data class FirewallRule(
     val name: String,
@@ -53,12 +58,15 @@ internal data class FirewallRule(
 )
 
 /**
- * Windows Firewall drops unsolicited inbound connections, so the iPhone would see the receiver but
- * never reach it. The control port is the listener's, and AirPlayPortSelector falls back to the ten
- * ports above it when 7000 is taken; the event, data and media streams bind ephemeral ports, which
- * Windows takes from its dynamic range 49152-65535. JmDNS answers the iPhone's mDNS queries on UDP 5353. With
- * [uiPort] (ui.network on), a fourth line opens the settings' port; a free port taken for a run instead of it lands in
- * 49152-65535, open already.
+ * The netsh commands that let the iPhone through Windows Firewall, one per line.
+ *
+ * The firewall drops unsolicited inbound connections, so the iPhone would see the receiver but never reach it.
+ * The rules open these ports:
+ *  - the control [port] and the ten above it, where AirPlayPortSelector falls back when 7000 is taken;
+ *  - 49152-65535, Windows' dynamic range, where the event, data and media streams bind;
+ *  - UDP 5353, where JmDNS answers the iPhone's mDNS queries;
+ *  - with [uiPort] (ui.network on), the settings' port.
+ * A free port taken instead of [uiPort] lands in 49152-65535, which is open already.
  */
 internal fun firewallHint(port: Int, programPath: String, uiPort: Int? = null): String {
     val rule = "netsh advfirewall firewall add rule name=\"$FIREWALL_RULE\" dir=in action=allow program=\"$programPath\""
@@ -68,7 +76,7 @@ internal fun firewallHint(port: Int, programPath: String, uiPort: Int? = null): 
         (uiPort?.let { "\n$rule protocol=TCP localport=$it" } ?: "")
 }
 
-/** [localPorts] (as [FirewallRule] has them) let in [port]: `*`, the number, or a range holding it. */
+/** Whether [localPorts], as [FirewallRule] has them, let in [port]: `*`, the number, or a range holding it. */
 internal fun portsCover(localPorts: String, port: Int): Boolean = localPorts.split(',').map(String::trim).any { part ->
     val range = part.split('-').map { it.toIntOrNull() }
     part == "*" || when (range.size) {
@@ -79,18 +87,20 @@ internal fun portsCover(localPorts: String, port: Int): Boolean = localPorts.spl
 }
 
 /**
- * Reads the rules only; changing them needs an administrator ([addFirewallRules] asks for the consent). Returns null
- * when they could not be read. Windows Firewall's own API answers in numbers on every display language, where netsh's
- * listing is translated.
+ * Reads the rules, or null when they cannot be read; changing them needs consent ([addFirewallRules]).
+ *
+ * Windows Firewall's own API answers in numbers in every display language; netsh's listing is translated.
  */
 internal fun readFirewall(program: String, uiPort: Int? = null): FirewallState? =
     WindowsFirewallApi.read()?.let { firewallState(it.rules, program, it.enabledProfiles, it.connectedProfiles, uiPort) }
 
 /**
- * What [rules] mean for [program]: a profile in [enabledProfiles] has the firewall on, and [connectedProfiles] are those
- * of the networks the PC is on (none: every profile applies). Our rule counts only for this exe: one for a folder moved
- * or installed elsewhere lets nothing in here. Paths compare in any case, as Windows does. With [uiPort] (ui.network
- * on), ours counts only once one of ours also opens that TCP port: a rule added before the switch does not.
+ * What [rules] mean for [program].
+ *
+ * [enabledProfiles] have the firewall on; [connectedProfiles] are the PC's networks' (none: every profile applies).
+ * Our rule counts only for this exe; one for a moved folder or another install lets nothing in here.
+ * Paths compare ignoring case, as Windows does.
+ * With [uiPort] (ui.network on), our rule counts only if one of ours also opens that TCP port.
  */
 internal fun firewallState(
     rules: List<FirewallRule>,
@@ -116,8 +126,9 @@ private fun profileNames(profiles: Int): String =
         .filter { (bit, _) -> profiles and bit != 0 }.joinToString(", ") { it.second }
 
 /**
- * Our rules for an exe that is gone (a folder moved, or an install elsewhere removed), as netsh commands deleting them,
- * one per exe. A rule for an exe that [exists], another copy's, stays.
+ * The netsh commands that delete our rules for an exe that is gone, one per exe.
+ *
+ * Such an exe was moved or uninstalled. A rule for an exe that [exists], another copy's, stays.
  */
 internal fun staleRuleCommands(rules: List<FirewallRule>, exists: (String) -> Boolean): List<String> =
     rules.filter { it.name == FIREWALL_RULE && it.program != null && it.storedProgram != null && !exists(it.program) }
@@ -125,16 +136,17 @@ internal fun staleRuleCommands(rules: List<FirewallRule>, exists: (String) -> Bo
         .map { "netsh advfirewall firewall delete rule name=\"$FIREWALL_RULE\" program=\"${it.storedProgram}\"" }
 
 /**
- * Runs [commands] (one per line, as [firewallHint] writes them) in one netsh started with the administrator's consent,
- * so Windows asks once, then deletes our rules for an exe that is gone ([staleRuleCommands]). They come last: netsh
- * stops at the first command that fails, and the rule for this exe matters more. True when the consent was given and
- * every command succeeded; false when it was refused, a command failed, or nothing came back within five minutes, as
- * a prompt left open would. The script is held locked while netsh runs ([withLockedFile]): what the administrator
- * consented to is what runs.
+ * Runs [commands] ([firewallHint]'s lines) in one elevated netsh, so Windows asks for consent once.
+ *
+ * It then deletes our rules for exes that are gone ([staleRuleCommands]). Those come last, as netsh stops at the
+ * first failed command and this exe's rule matters more.
+ * True when every command succeeded. False when consent is refused, a command fails, or five minutes pass,
+ * as with a prompt left open.
+ * The script stays locked while netsh runs ([withLockedFile]), so what the administrator consented to is what runs.
  */
 internal fun addFirewallRules(commands: String): Boolean = try {
     val stale = WindowsFirewallApi.read()?.rules.orEmpty().let { rules -> staleRuleCommands(rules) { File(it).isFile } }
-    // netsh reads its script as UTF-8, with no byte-order mark: a path with any user name survives.
+    // netsh reads its script as UTF-8 without a byte-order mark, so a path with any user name survives.
     withLockedFile(netshScript((listOf(commands) + stale).joinToString("\n"))) { script ->
         val netsh = System.getenv("SystemRoot").orEmpty().ifEmpty { "C:\\Windows" } + "\\System32\\netsh.exe"
         runElevated(netsh, "-f \"$script\"", TimeUnit.MINUTES.toMillis(5)) == 0

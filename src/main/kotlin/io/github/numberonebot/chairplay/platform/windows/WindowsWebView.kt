@@ -12,10 +12,11 @@ import java.io.File
 import java.nio.file.Path
 
 /**
- * WebView2, Edge's web view that comes with Windows 11 and updated Windows 10, through chairplay_webview.dll
- * (src/native/webview). The DLL is looked up on java.library.path and next to the exe, with WebView2Loader.dll
- * beside it loaded first so the DLL finds it. [userData] is the folder WebView2 keeps its profile in; [debug]
- * allows the developer tools (F12) and the context menu.
+ * WebView2, Edge's web view in Windows 11 and updated Windows 10, through chairplay_webview.dll (src/native/webview).
+ *
+ * The DLL is looked up on java.library.path and next to the exe.
+ * WebView2Loader.dll beside it loads first, so the DLL finds it.
+ * [userData] is WebView2's profile folder; [debug] allows the developer tools (F12) and the context menu.
  */
 internal class WindowsWebView(private val userData: Path, private val debug: Boolean) : WebViewBackend {
     @Suppress("FunctionName")
@@ -50,7 +51,7 @@ internal class WindowsWebView(private val userData: Path, private val debug: Boo
     override fun create(parent: Long): Long {
         userData.toFile().mkdirs()
         val error = ByteArray(512)
-        // Until the page paints, the ground the window shows under it: its title bar's light one, else black (WindowCommands).
+        // What the window shows until the page paints: its title bar's light ground, else black (WindowCommands).
         val ground = TitleBar.ground(parent) ?: 0x000000
         val view = api.cpw_create(Pointer(parent), WString(userData.toString()), if (debug) 1 else 0, ground, error, error.size)
             ?: throw WebViewUnavailable(Native.toString(error, "UTF-8").ifEmpty { "WebView2 could not start" })
@@ -77,7 +78,7 @@ internal class WindowsWebView(private val userData: Path, private val debug: Boo
 
     override fun parentInFront(parent: Long): Boolean = focus.GetForegroundWindow()?.let { Pointer.nativeValue(it) } == parent
 
-    // The high bit: the button is down now.
+    // The high bit: the button is down.
     override fun mouseHeld(): Boolean =
         listOf(VK_LBUTTON, VK_RBUTTON, VK_MBUTTON).any { focus.GetAsyncKeyState(it).toInt() and 0x8000 != 0 }
 

@@ -13,10 +13,13 @@ import java.nio.file.Files
 import java.nio.file.Path
 
 /**
- * A Windows toast from the desktop UI DLL: bottom right, no focus taken, gone by itself; Do not disturb and game mode
- * hold it as any other. The app's ID is registered under HKCU, which an unpackaged app needs for a toast, so a
- * deploy without the installer's shortcut shows it too. Its buttons and body open web pages by protocol activation,
- * which works whether ChairPlay still runs or not; the app does not hear of them (owner, 2026-11-21: the simplest).
+ * A Windows toast from the desktop UI DLL: bottom right, takes no focus, goes by itself.
+ *
+ * Do not disturb and game mode hold it like any other.
+ * The app's ID is registered under HKCU, which an unpackaged app needs for a toast,
+ * so a deploy without the installer's shortcut shows it too.
+ * Its buttons and body open web pages by protocol activation, which works whether ChairPlay runs or not.
+ * The app is not told about those clicks.
  */
 internal object WindowsToast {
     private const val APP_ID = "NumberOneBot.ChairPlay"
@@ -27,7 +30,7 @@ internal object WindowsToast {
         fun cpw_toast_remove(appId: WString, tag: WString, group: WString): Int
     }
 
-    // The calls' notices share a group, each by its call's tag; the iPhone's notifications another, by their ANCS UID.
+    // Call notices share a group, tagged by call; iPhone notifications have another, tagged by ANCS UID.
     private const val CALLS = "calls"
     private const val IPHONE = "iphone"
 
@@ -41,8 +44,10 @@ internal object WindowsToast {
         .filter(Files::isRegularFile).map { WString(it.toString()) }.orElse(null)
 
     /**
-     * The process takes the toasts' app ID, before any window opens, so Windows' media panel names it ChairPlay with
-     * its icon (not "Unknown app") and the taskbar groups its windows under the installer's shortcuts, which carry it.
+     * Gives the process the toasts' app ID; call it before any window opens.
+     *
+     * Then Windows' media panel names it ChairPlay with its icon, not "Unknown app".
+     * The taskbar also groups its windows under the installer's shortcuts, which carry the same ID.
      */
     fun claimAppId() {
         val key = "Software\\Classes\\AppUserModelId\\$APP_ID"
@@ -56,8 +61,10 @@ internal object WindowsToast {
         checked(api.cpw_toast(WString(APP_ID), WString("ChairPlay"), icon(), WString(toastXml(toast))))
 
     /**
-     * chairplay: links open ChairPlay.exe with the link, which hands it on to the running copy: the call buttons'. Once a
-     * run, under HKCU, which the uninstaller removes; a run through java.exe (a development run) has no exe to name.
+     * Registers chairplay: links, used by the call buttons, under HKCU once per run; the uninstaller removes them.
+     *
+     * A link opens ChairPlay.exe, which hands it to the running copy.
+     * A development run through java.exe has no exe to name.
      */
     private val links: Unit by lazy {
         val exe = ProcessHandle.current().info().command().orElse("")
@@ -101,9 +108,11 @@ internal fun iphoneXml(notice: IphoneNotice): String {
 }
 
 /**
- * A call's notice in Windows' toast schema: its title and lines. The ringing call's pop-up carries Answer and Decline,
- * opening chairplay: links, as a call scenario that stays on screen until one is chosen or the call goes on, silent:
- * the iPhone rings already.
+ * A call's notice in Windows' toast schema: its title and lines.
+ *
+ * A ringing call's pop-up has Answer and Decline buttons that open chairplay: links.
+ * It uses the call scenario, so it stays on screen until a button is chosen or the call moves on.
+ * It is silent, as the iPhone already rings.
  */
 internal fun callXml(notice: CallNotice): String {
     fun esc(text: String) = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")

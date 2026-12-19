@@ -96,7 +96,7 @@ class FirewallTest {
         assertFalse(state(rule(FIREWALL_RULE, allow = false)).allowRule)
     }
 
-    // Our rule lets in the exe it names: one left for a folder moved or installed elsewhere lets this one nowhere.
+    // Our rule lets in only the exe it names; one for a moved folder or another install does not let this one in.
     @Test
     fun `our rule for another exe does not count`() {
         assertFalse(state(rule(FIREWALL_RULE, allow = true, app = "D:\\Old place\\ChairPlay.exe")).allowRule)
@@ -104,7 +104,7 @@ class FirewallTest {
         assertTrue(state(rule(FIREWALL_RULE, allow = true, app = program.lowercase())).allowRule)
     }
 
-    // Adding the rule clears ours for an exe that is gone, once per exe; another copy's rule, whose exe is there, stays.
+    // Adding the rule deletes ours for an exe that is gone, once per exe; another copy's rule, whose exe exists, stays.
     @Test
     fun `adding the rule deletes ours for an exe that no longer exists`() {
         val gone = "D:\\Old place\\ChairPlay.exe"
@@ -133,7 +133,7 @@ class FirewallTest {
         )
     }
 
-    // Windows stores the path as it was typed: any case, or with an environment variable expanded before the call.
+    // Windows stores the path as typed: in any case, or with an environment variable expanded before the call.
     @Test
     fun `a block rule counts for this program only, in any case, enabled and inbound`() {
         assertEquals(1, state(rule("ChairPlay", allow = false, app = program.uppercase())).blocking.size)

@@ -40,7 +40,7 @@ class RendererLanesTest {
         )
     }
 
-    // LaneGuidanceSnapshot.copy: an unknown stays an explicit unknown and the event is no longer complete.
+    // As in LaneGuidanceSnapshot.copy, an unknown stays an explicit unknown and marks the event incomplete.
     @Test
     fun `missing values become unknowns and leave the event incomplete`() {
         val noPosition = rendererLanes(LaneGuidance(1, listOf(lane(position = null))))

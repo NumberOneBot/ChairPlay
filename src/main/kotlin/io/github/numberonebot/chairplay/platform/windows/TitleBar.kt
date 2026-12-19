@@ -16,16 +16,16 @@ import com.sun.jna.ptr.IntByReference
 import io.github.numberonebot.chairplay.platform.TitleBarLook
 
 /**
- * Paints a window's title bar through the Desktop Window Manager (dwmapi.h): black, or in a light [TitleBarLook] on its
- * ground with black text, one that follows Windows' apps taking their mode again as Windows announces a change
- * (WM_SETTINGCHANGE). Windows 11 takes the caption and text colours; Windows 10 from 20H1 knows only dark mode, near
- * black, and the default light bar. An attribute the system does not know fails on its own and leaves the default bar.
- * A [dialog] window, one of a fixed size, keeps only its close button, as a dialog's title bar does.
+ * Colors a window's title bar through DWM (dwmapi.h): black, or a light [TitleBarLook] with black text.
  *
- * The frame's ground takes the bar's colour too: the part of the window's own surface under its borders and title bar,
- * which DWM covers with the frame it draws. It stayed white where the window was first shown (black where it grew
- * since), and for a frame or two as an edge drag reached or left the smallest size, DWM showed it: white strips along
- * the right and bottom edges, as wide as the border, in front of the frame drawn for the size before.
+ * A look that follows Windows' app mode updates on WM_SETTINGCHANGE.
+ * Windows 11 takes any caption and text color; Windows 10 (20H1+) only dark mode or the default light bar.
+ * An attribute the system does not know fails silently and leaves the default bar.
+ * A fixed-size [dialog] window keeps only its close button.
+ *
+ * We also paint the window surface under the frame in the bar's color.
+ * Otherwise it stays white where the window first showed, and DWM flashes white strips along the right and bottom
+ * edges while resizing at the minimum size.
  */
 internal object TitleBar {
     private interface Dwm : Library {
@@ -54,8 +54,8 @@ internal object TitleBar {
     // The frame grounds' window procedures, kept from the garbage collector.
     private val grounds = mutableListOf<WinUser.WindowProc>()
 
-    // Each window's look, and the light ground its bar shows now (none: black); used on the GL thread alone, which
-    // runs the hooks and pumps the windows' messages.
+    // Each window's look and its bar's current light ground (none: black).
+    // Used only on the GL thread, which runs the hooks and pumps the windows' messages.
     private val looks = mutableMapOf<Long, TitleBarLook>()
     private val lightGrounds = mutableMapOf<Long, Int>()
 
@@ -74,8 +74,7 @@ internal object TitleBar {
         colour(hwnd)
     }
 
-    // The bar light on its look's ground while the look is light (one that follows Windows' apps, while they are), and
-    // drawn again: Windows 10 shows a change of dark mode only as the frame is.
+    // Applies the look and redraws the frame: Windows 10 shows a dark mode change only when the frame is redrawn.
     private fun colour(hwnd: Long) {
         val look = looks[hwnd] ?: TitleBarLook.DARK
         val light = look.ground?.takeIf { !look.followsSystem || WindowsShell().appsDark() == false }
@@ -88,8 +87,8 @@ internal object TitleBar {
         User32.INSTANCE.RedrawWindow(HWND(window), null, null, WinDef.DWORD((RDW_INVALIDATE or RDW_FRAME).toLong()))
     }
 
-    // The bar's colour over the frame's part of the window's surface after each WM_NCPAINT, from the first, as the
-    // window shows; a look that follows Windows' apps takes their mode again as Windows announces a change.
+    // Fills the frame's part of the window surface after every WM_NCPAINT, from the first one on.
+    // A look that follows Windows' app mode is applied again on WM_SETTINGCHANGE.
     private fun groundFrame(window: HWND) {
         var next: Pointer? = null
         val proc = WinUser.WindowProc { handle, message, wParam, lParam ->
@@ -130,7 +129,7 @@ internal object TitleBar {
     // COLORREF is 0x00BBGGRR; a look's ground is 0xRRGGBB.
     private fun colorRef(rgb: Int) = (rgb and 0xFF shl 16) or (rgb and 0xFF00) or (rgb shr 16 and 0xFF)
 
-    // Without the minimize and maximize boxes in its style, and the frame drawn again to show it.
+    // Removes the minimize and maximize boxes and redraws the frame to show it.
     private fun dropSizeButtons(window: HWND) {
         val user32 = User32.INSTANCE
         val style = user32.GetWindowLong(window, WinUser.GWL_STYLE)

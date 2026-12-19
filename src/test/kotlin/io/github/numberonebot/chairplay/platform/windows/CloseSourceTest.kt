@@ -7,8 +7,7 @@ import org.junit.Test
 class CloseSourceTest {
     private val source = CloseSource()
 
-    // The close button and Alt+F4 come as WM_SYSCOMMAND SC_CLOSE, which Windows then turns into WM_CLOSE: the person
-    // closing the window, which only hides.
+    // The close button and Alt+F4 come as WM_SYSCOMMAND SC_CLOSE, then WM_CLOSE: the user closes the window, which only hides.
     @Test
     fun `a close after SC_CLOSE is the person's`() {
         source.systemCommand(CloseSource.SC_CLOSE)

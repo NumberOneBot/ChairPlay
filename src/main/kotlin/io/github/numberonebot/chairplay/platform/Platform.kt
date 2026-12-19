@@ -8,17 +8,19 @@ import io.github.numberonebot.chairplay.update.UpdateToast
 import java.nio.file.Path
 
 /**
- * What the app asks of the operating system, one contract per concern. [Platforms.current] is the one the app runs on;
- * each adapter is made the first time it is asked for, so a system's libraries load only when they are used.
+ * What the app asks of the operating system, one contract per concern.
+ *
+ * [Platforms.current] is the one the app runs on. Each adapter is made on first use, so a system's libraries
+ * load only when needed.
  */
 internal interface Platform {
     /** The system's name the settings page picks its texts by: "windows", "macos". */
     val id: String
 
-    /** What this system can do of what not every system can; the settings page hides the others. */
+    /** Optional features this system has; the settings page hides the others. */
     val features: Set<Feature>
 
-    /** The desktop's own facts: the system's name, its theme, and the app's data folder; its message box and pages. */
+    /** The desktop: system name, theme, data folder, message box and system pages. */
     val shell: DesktopShell
 
     /** The claim that keeps a second copy from running on this PC. */
@@ -45,15 +47,16 @@ internal interface Platform {
     /** The GPU video decoding FFmpeg can use here; null decodes in software only. */
     val video: HardwareVideo?
 
-    /** What the system adds to the app's windows: their title bar, their close and drag, their taskbar button. */
+    /** What the system adds to the app's windows: title bar, close and drag, taskbar button. */
     val windowHooks: WindowHooks
 
     /** The picture and the telemetry shared with games; the system's library loads when it is first used. */
     val bridge: GameBridge
 
     /**
-     * The app's icon in the system tray, [tooltip] on hover, until closed: a click calls [clicked], and the menu shows
-     * [menu]'s groups, asked each time it opens. Throws when the system has no tray.
+     * Shows the app's icon in the system tray until closed; throws when the system has no tray.
+     *
+     * A click calls [clicked]. The menu asks [menu] for its groups each time it opens.
      */
     fun trayIcon(tooltip: String, clicked: () -> Unit, menu: () -> List<List<MenuItem>>): AutoCloseable
 
@@ -70,21 +73,24 @@ internal interface Platform {
     fun updateToast(toast: UpdateToast)
 
     /**
-     * Shows the system's Open dialog for one file kind ([patterns] like `*.gpx`), in [folder] until the user has
-     * opened a file elsewhere; null when the user cancelled.
+     * Shows the system's Open dialog for one file kind ([patterns] like `*.gpx`); null when the user cancels.
+     *
+     * It starts in [folder] until the user has opened a file elsewhere.
      */
     fun openFile(title: String, filterName: String, patterns: List<String>, folder: Path): Path?
 
-    /** Shows an incoming call's [notice] in the system's notifications, replacing the one before for that call; none here. */
+    /** Shows a call's [notice] in the system's notifications, replacing that call's last one; does nothing by default. */
     fun callNotice(notice: io.github.numberonebot.chairplay.CallNotice) {}
 
     /** Shows a message of the iPhone's as a [notice] in the system's notifications; none here. */
     fun iphoneNotice(notice: io.github.numberonebot.chairplay.notifications.IphoneNotice) {}
 
     /**
-     * Starts the paired iPhone's notifications over Bluetooth LE into the system's notifications while [shown], each one
-     * shown told to [noticed], for as long as the app runs; the channel's [status] ("receiving", "out-of-reach",
-     * "unpaired") as it changes. Null where the system has none.
+     * Forwards the paired iPhone's notifications over Bluetooth LE to the system's, for as long as the app runs.
+     *
+     * Only while [shown]; each one shown goes to [noticed].
+     * [status] gets the channel's state as it changes: "receiving", "out-of-reach" or "unpaired".
+     * Null where the system has no such channel.
      */
     fun iphoneNotifications(
         shown: () -> Boolean,
@@ -93,9 +99,10 @@ internal interface Platform {
     ): AutoCloseable? = null
 
     /**
-     * Ties the window with the system's handle [window] to the system's media panel: what it returns shows a track
-     * there, null takes it out; the panel's buttons come to [pressed] as control actions ("media.playpause"). Null where
-     * the system has no such panel.
+     * Ties [window] (the system's handle) to the system's media panel; null where there is no such panel.
+     *
+     * The returned function shows a track there, or with null takes the window out.
+     * The panel's buttons reach [pressed] as control actions ("media.playpause").
      */
     fun mediaPanel(window: Long, pressed: (String) -> Unit): ((io.github.numberonebot.chairplay.PanelTrack?) -> Unit)? = null
 
@@ -105,7 +112,7 @@ internal interface Platform {
     /** Removes the iPhone's pairings, classic and LE, on this PC. */
     fun unpairIphone() {}
 
-    /** How many of the buttons of the joystick a GLFW [guid] names are real, by its descriptor; null for all of them. */
+    /** How many of a joystick's buttons are real, by its HID descriptor; null when all are. */
     fun joystickButtons(guid: String): Int? = null
 }
 

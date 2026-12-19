@@ -6,9 +6,11 @@ import io.github.numberonebot.chairplay.platform.NativeLibraries
 import java.nio.ByteBuffer
 
 /**
- * chairplay_maneuver.dll (native/maneuver): the MHI2Q project's maneuver renderer, run frame by frame inside the
- * HUD window's OpenGL 3.3 core context and drawing into a texture of its own. Every call except [glslToCore] needs
- * that context current on the calling thread. The library is looked for on java.library.path, like speex_echo.dll.
+ * chairplay_maneuver.dll (native/maneuver): the MHI2Q project's maneuver renderer.
+ *
+ * It runs frame by frame in the HUD window's OpenGL 3.3 core context and draws into a texture of its own.
+ * Every call except [glslToCore] needs that context current on the calling thread.
+ * The library is loaded from java.library.path, like speex_echo.dll.
  */
 internal object ManeuverNative {
     /** Null once the library has loaded, else why it could not. */
@@ -39,7 +41,7 @@ internal object ManeuverNative {
     const val CROP_WIDTH = 210
     const val CROP_HEIGHT = 153
 
-    /** Creates the renderer drawing into a [width] x [height] texture and returns that texture, or 0 ([lastError]). */
+    /** Creates the renderer with a [width] x [height] texture; returns the texture, or 0 ([lastError]). */
     @JvmStatic external fun init(width: Int, height: Int): Int
 
     @JvmStatic external fun lastError(): String
@@ -47,19 +49,20 @@ internal object ManeuverNative {
     @JvmStatic external fun resize(width: Int, height: Int)
 
     /**
-     * Replaces the destination flag's pictures: [frames] frames of [frameWidth] x [frameHeight] RGBA in a direct
-     * buffer, side by side in one row, top row first. False before [init] or for a buffer too small.
+     * Replaces the destination flag's pictures; false before [init] or for a buffer too small.
+     *
+     * [pixels] is a direct buffer of RGBA frames side by side in one row, top row first.
      */
     @JvmStatic external fun flagAtlas(pixels: ByteBuffer, frameWidth: Int, frameHeight: Int, frames: Int): Boolean
 
     /** The MHI2Q project's destination flag (its flag_atlas.rgba): [FLAG_FRAMES] frames of [FLAG_FRAME] square. */
     const val FLAG_ATLAS = "/hud/destination-flag.rgba"
-    /** ChairPlay's own chequered flag of the same shape, drawn before the project's was taken; kept to compare. */
+    /** ChairPlay's own chequered flag of the same shape, for comparison. */
     const val FLAG_ATLAS_CHAIRPLAY = "/hud/destination-flag-chairplay.rgba"
     const val FLAG_FRAME = 128
     const val FLAG_FRAMES = 14
 
-    /** Gives the renderer the destination flag [atlas] from the app's resources; false when it is missing or refused. */
+    /** Loads the destination flag [atlas] from the app's resources; false when it is missing or refused. */
     fun loadFlagAtlas(atlas: String = FLAG_ATLAS): Boolean {
         val bytes = ManeuverNative::class.java.getResourceAsStream(atlas)?.use { it.readBytes() } ?: return false
         val pixels = ByteBuffer.allocateDirect(bytes.size).put(bytes).flip()
@@ -77,7 +80,7 @@ internal object ManeuverNative {
 
     @JvmStatic external fun shutdown()
 
-    /** What the renderer wrote to stderr since the last call (the DLL keeps up to 16 KiB), cleared; null when nothing. */
+    /** Takes what the renderer wrote to stderr since the last call, up to 16 KiB; null when nothing. */
     @JvmStatic external fun drainLog(): String?
 
     /** For tests: has the DLL write [text] to stderr, as the renderer does. */
@@ -87,7 +90,7 @@ internal object ManeuverNative {
     @JvmStatic external fun glslToCore(source: String, fragment: Boolean): String?
 }
 
-/** Logs what the renderer wrote to stderr since the last call, each non-blank line as a warning tagged [native]. */
+/** Logs the renderer's stderr since the last call, one warning per non-blank line. */
 internal fun drainManeuverLog(log: AppLog) {
     ManeuverNative.drainLog()?.lineSequence()?.filter { it.isNotBlank() }?.forEach { log.log(LogLevel.WARNING, "[native] $it") }
 }

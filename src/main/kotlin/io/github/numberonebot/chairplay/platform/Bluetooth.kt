@@ -8,7 +8,7 @@ import java.util.UUID
 /** A device paired with the PC; [connected] while a Bluetooth link to it is up. */
 data class PairedDevice(val name: String, val address: String, val classOfDevice: Int, val connected: Boolean = false)
 
-/** An open RFCOMM channel: the bytes the device sends and the way to send it bytes; closing it ends the channel. */
+/** An open RFCOMM channel to a device; closing it ends the channel. */
 internal interface RfcommLink : Closeable {
     val input: InputStream
     val output: OutputStream
@@ -31,8 +31,9 @@ internal interface Bluetooth {
     fun connectRfcomm(address: String, service: UUID): RfcommLink
 
     /**
-     * Opens a service of the PC's own on an RFCOMM channel and shows devices the service [records] made for that
-     * channel, each a whole record in SDP's bytes, for as long as the app runs. Only where the system has it.
+     * Offers a service of this PC on an RFCOMM channel, for as long as the app runs.
+     *
+     * Devices see the SDP [records] made for the channel it gets. Only where the system supports it.
      */
     fun listenRfcomm(records: (channel: Int) -> List<ByteArray>): RfcommServer =
         throw UnsupportedOperationException("No RFCOMM services on this system")

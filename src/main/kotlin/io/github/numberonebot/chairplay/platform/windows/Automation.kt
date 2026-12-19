@@ -11,8 +11,10 @@ import com.sun.jna.platform.win32.Variant
 import com.sun.jna.ptr.PointerByReference
 
 /**
- * A COM automation object, read by its property and method names: one made from a ProgID or CLSID, or one another
- * object handed out. Only on a thread with COM set up ([onComThread]). [release] gives up a reference this code owns.
+ * A COM automation object, used by property and method names.
+ *
+ * It is made from a ProgID or CLSID, or handed out by another object. Use it only on a thread with COM set up
+ * ([onComThread]). [release] gives up a reference this code owns.
  */
 internal class Automation : COMLateBindingObject {
     constructor(progId: String) : super(progId, false)

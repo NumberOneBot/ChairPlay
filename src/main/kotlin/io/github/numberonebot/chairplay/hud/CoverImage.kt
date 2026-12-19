@@ -9,9 +9,11 @@ import javax.imageio.ImageIO
 class CoverPixels(val width: Int, val height: Int, val rgba: ByteBuffer)
 
 /**
- * Decodes the cover the iPhone sent, in the JVM, rather than handing its bytes to NanoVG's native decoder: only
- * JPEG and PNG, at most [MAX_BYTES] long and [MAX_SIDE] pixels a side, the size read from the header before the
- * picture is. Anything else, or a picture that fails to decode, is null, and the HUD shows no cover.
+ * Decodes the iPhone's cover in the JVM rather than in NanoVG's native decoder.
+ *
+ * Takes only JPEG and PNG, at most [MAX_BYTES] long and [MAX_SIDE] pixels a side.
+ * The size is read from the header before the picture is decoded.
+ * Anything else, or a picture that fails to decode, gives null, and the HUD shows no cover.
  */
 fun coverPixels(bytes: ByteArray): CoverPixels? {
     if (bytes.size > MAX_BYTES || !(bytes.startsWith(JPEG) || bytes.startsWith(PNG))) return null

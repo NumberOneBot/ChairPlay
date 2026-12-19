@@ -27,7 +27,7 @@ class WindowsRawKeyboardTest {
                 assertTrue(started.await(5, TimeUnit.SECONDS))
                 assertNull(failure.get(), failure.get())
                 assertNotNull(WindowsRawApi.keyboardTarget())
-                // The mouse's side buttons too, for bindings such as the ETS2 profile's (owner, 2026-12-12).
+                // The mouse's side buttons too, for bindings such as the ETS2 profile's.
                 assertNotNull(WindowsRawApi.mouseTarget())
             } finally { source.close() }
             assertNull(WindowsRawApi.keyboardTarget())

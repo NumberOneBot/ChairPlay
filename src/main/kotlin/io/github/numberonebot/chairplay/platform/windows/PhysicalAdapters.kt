@@ -5,7 +5,7 @@ import java.net.InetAddress
 import java.net.NetworkInterface
 import java.net.SocketException
 
-/** One interface as GetIfEntry2 reports it: its index and GUID, its name in Settings, and what Windows says it is. */
+/** One network interface as GetIfEntry2 reports it; [alias] is its name in Settings. */
 internal data class InterfaceRow(
     val index: Int,
     val guid: String,
@@ -17,9 +17,11 @@ internal data class InterfaceRow(
 )
 
 /**
- * The adapters Windows counts as physical (Get-NetAdapter -Physical: a connector present, as a Wi-Fi card or a network
- * port has and Hyper-V's or WSL's vEthernet has not), up, and not one of the filter layers stacked on an adapter; by
- * GUID, lowercase and without braces. Windows owns the physical/virtual distinction: never guess from adapter names.
+ * The adapters that are up and that Windows counts as physical, as Get-NetAdapter -Physical does.
+ *
+ * Physical means a connector is present: a Wi-Fi card or network port has one, Hyper-V's or WSL's vEthernet has not.
+ * Filter layers stacked on an adapter are left out. Rows are keyed by GUID, lowercase and without braces.
+ * Windows owns the physical/virtual distinction: never guess from adapter names.
  */
 internal fun physicalAdapters(rows: List<InterfaceRow>): List<InterfaceRow> =
     rows.filter { it.up && it.connectorPresent && !it.filter }

@@ -12,9 +12,11 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
 /**
- * The paired iPhone's notifications over Bluetooth LE (ANCS), through the desktop UI DLL (ancs.cc): the channel opened
- * as ChairPlay starts and tried again every 30 s while no iPhone is paired over LE or it is out of reach. Its packets
- * and [notices]' requests take turns on one thread; an answer not come in 5 s is given up ([IphoneNotices.stalled]).
+ * The paired iPhone's notifications over Bluetooth LE (ANCS), through the desktop UI DLL (ancs.cc).
+ *
+ * The channel opens as ChairPlay starts. While no iPhone is paired over LE or in reach, it retries every 30 s.
+ * Its packets and [notices]' requests take turns on one thread.
+ * An answer that does not come within 5 s is given up ([IphoneNotices.stalled]).
  */
 internal class WindowsAncs(
     private val status: (String) -> Unit,
@@ -40,7 +42,7 @@ internal class WindowsAncs(
     private var answers = 0L
     private val listener = notices(::write)
 
-    // Kept here: JNA lets a callback go once nothing holds it, and the DLL calls it for as long as the channel is open.
+    // Held here: JNA frees an unreferenced callback, and the DLL calls it while the channel is open.
     private val callback = object : Data {
         override fun invoke(channel: Int, data: Pointer, length: Int) {
             val bytes = data.getByteArray(0, length)

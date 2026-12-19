@@ -15,8 +15,9 @@ import java.nio.ByteBuffer
 /** The maneuver renderer: the shaders, each maneuver's arrow, transitions, lanes, and the demo route through the feed. */
 class ManeuverRenderTest : ManeuverRenderFixture() {
     /**
-     * The bright, near-white route pixels: how many in the whole frame, and their mean x (0 left, 1 right) in its
-     * upper 60 %, above the entry road.
+     * The bright, near-white route pixels: their mean x in the frame's upper 60 %, and their count in the whole frame.
+     *
+     * The mean x runs from 0 (left) to 1 (right) and leaves out the entry road below.
      */
     private fun routeCentre(pixels: ByteBuffer): Pair<Double, Int> {
         var sum = 0.0
@@ -44,7 +45,9 @@ class ManeuverRenderTest : ManeuverRenderFixture() {
         val vertex = ManeuverNative.glslToCore("attribute vec3 a_pos;\nvarying vec2 v_uv;\nvoid main(){}", false)!!
         assertTrue(vertex, vertex.startsWith("#version 330 core\n"))
         assertTrue(vertex, vertex.contains("in vec3 a_pos;\nout vec2 v_uv;"))
-        val fragment = ManeuverNative.glslToCore("varying vec2 v_uv;\nuniform sampler2D u_tex;\nvoid main(){gl_FragColor=texture2D(u_tex,v_uv);}", true)!!
+        val fragment = ManeuverNative.glslToCore(
+            "varying vec2 v_uv;\nuniform sampler2D u_tex;\nvoid main(){gl_FragColor=texture2D(u_tex,v_uv);}", true,
+        )!!
         assertTrue(fragment, fragment.contains("out vec4 cr_FragColor;"))
         assertTrue(fragment, fragment.contains("in vec2 v_uv;"))
         assertTrue(fragment, fragment.contains("cr_FragColor=texture(u_tex,v_uv);"))

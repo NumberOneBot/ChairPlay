@@ -29,8 +29,8 @@ class WindowsWindowHooksTest {
     // collector took it before the window is destroyed, WM_DESTROY would go through a freed stub and end the JVM.
     private val kept = mutableListOf<Any>()
 
-    // The close button and Alt+F4 come as WM_SYSCOMMAND SC_CLOSE, which Windows then turns into WM_CLOSE; taskkill
-    // without /F posts WM_CLOSE alone. The window only hides on the first and ends the app on the second.
+    // The close button and Alt+F4 come as WM_SYSCOMMAND SC_CLOSE, then WM_CLOSE; taskkill without /F posts WM_CLOSE alone.
+    // The window only hides on the first and ends the app on the second.
     @Test
     fun `the close watch tells the close button from taskkill`() = withWindow { window ->
         val watch = hooks.watchClose(window).also { kept += it }
@@ -59,8 +59,8 @@ class WindowsWindowHooksTest {
         assertEquals(ClientDrag.HTCAPTION, send(window, WM_NCHITTEST, 0, point))
     }
 
-    // The keyboard's track keys are the app's while its window has the focus: Windows gets none of them, so another
-    // player does not skip too; the volume keys stay Windows' (owner, 2026-11-13).
+    // The keyboard's track keys are the app's while its window has the focus.
+    // Windows gets none of them, so another player does not skip too; the volume keys stay Windows'.
     @Test
     fun `the track keys go to the app and not on to Windows, the volume keys do`() = withWindow { window ->
         val glfw = mutableListOf<Int>()

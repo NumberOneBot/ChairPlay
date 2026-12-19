@@ -14,9 +14,11 @@ import com.sun.jna.ptr.PointerByReference
 import java.lang.ref.Reference
 
 /**
- * Windows' Location API (locationapi.h) called through its interfaces' tables, as it has no automation object on
- * Windows 11. It is asked for latitude-and-longitude reports, with a listener registered so the location service runs,
- * and the latest report is read until one comes. Only on a thread with COM set up for free threading, as the class is.
+ * Windows' Location API (locationapi.h), called through vtables: it has no automation object on Windows 11.
+ *
+ * It asks for latitude-and-longitude reports and polls the latest until one comes.
+ * A registered listener keeps the location service running.
+ * Use it only on a thread with COM set up for free threading, as the class is.
  */
 internal object LocationApi {
     const val REPORT_NOT_SUPPORTED = 0
@@ -91,8 +93,9 @@ internal object LocationApi {
     }
 
     /**
-     * An ILocationEvents that ignores what it hears: registering one is what makes Windows run the location service
-     * for this caller. It lives in native memory with its own table, and is never counted: [poll] holds it throughout.
+     * An ILocationEvents that ignores its events; registering one makes Windows run the location service for us.
+     *
+     * It lives in native memory with its own vtable, without reference counting: [poll] holds it throughout.
      */
     private class Listener {
         private fun interface QueryInterface : Callback { fun invoke(self: Pointer, iid: Pointer, out: Pointer): Int }

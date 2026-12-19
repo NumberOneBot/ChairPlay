@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-// The song and the route each keep one layout, round the HUD's middle; every animation only moves and scales them.
+// The song and the route each keep one layout round the HUD's middle; animations only move and scale them.
 class HudPlacementTest {
     private val w = 1280f
     private val h = 480f
@@ -27,8 +27,8 @@ class HudPlacementTest {
         assertTrue(beside.x + songWidth * beside.scale / 2 <= w - pad + 0.01f)
     }
 
-    // The route lays out as beside the song, in its column; alone it moves to the middle and grows, its picture as tall as
-    // the HUD's maneuver.
+    // The route lays out for its column beside the song.
+    // Alone it moves to the middle and grows until its picture is as tall as the HUD's maneuver.
     @Test
     fun `the route only moves and scales from its column to the middle`() {
         val column = routeBox(w, h, 1f)
@@ -39,8 +39,8 @@ class HudPlacementTest {
         assertTrue(routeWidth * alone.scale <= w * (1 - 2 * HUD_SIDE))
     }
 
-    // Between the small wells the song moves up and shrinks as the route comes, both at once, by how far it has made
-    // room. (Between the large ones the room's width bounds it, so it only moves.)
+    // Between the small wells the song moves up and shrinks at once as the route comes.
+    // Between the large wells the room's width bounds it, so it only moves.
     @Test
     fun `between the wells the song moves and scales at once as the route comes`() {
         val alone = songPlacement(w, h, place = 0f, driving = 1f, smallness = 1f)

@@ -16,9 +16,10 @@ import java.io.OutputStream
 import java.util.UUID
 
 /**
- * Windows Bluetooth through BluetoothApis and Winsock, each loaded at its first call. Structure layouts are written by
- * offset: the radio and device structures follow natural x64 alignment, while SOCKADDR_BTH is packed
- * (ws2bth.h wraps it in pshpack1.h), which a JNA Structure would pad.
+ * Windows Bluetooth through BluetoothApis and Winsock, each loaded at its first call.
+ *
+ * Structure layouts are written by offset. The radio and device structures follow natural x64 alignment.
+ * SOCKADDR_BTH is packed (ws2bth.h wraps it in pshpack1.h), which a JNA Structure would pad.
  */
 internal object WindowsBluetooth : Bluetooth {
     private interface BluetoothApis : Library {
@@ -144,9 +145,10 @@ internal object WindowsBluetooth : Bluetooth {
     }
 
     /**
-     * Windows gives a free channel (BT_PORT_ANY) and shows each record as it is given, whole (BTH_SET_SERVICE): the
-     * iPhone knows a service only by a record written so, not by the one WinRT's RfcommServiceProvider makes (owner's
-     * iPhone, 2026-12-06). The records last until the app ends.
+     * Windows picks a free channel (BT_PORT_ANY) and publishes each record whole, as given (BTH_SET_SERVICE).
+     *
+     * The iPhone finds a service only by such a record, not by the one WinRT's RfcommServiceProvider makes.
+     * The records last until the app ends.
      */
     override fun listenRfcomm(records: (channel: Int) -> List<ByteArray>): RfcommServer {
         val socket = winsock.socket(AF_BTH, SOCK_STREAM, BTHPROTO_RFCOMM)

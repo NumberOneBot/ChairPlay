@@ -8,9 +8,10 @@ import kotlin.math.roundToInt
 // The HUD's song: its cover and lines, drawn by HudPainter.
 
 /**
- * The song: the cover, and at its right the title, artist and album on lines of their own, a progress bar and the
- * app, all centred, as the iPhone's Now Playing sets them; centred in the [box] ([mediaBox]) with its cover's size,
- * [presence] of the way out of the dark. Always in this one layout: the caller moves and scales it.
+ * Draws the song centred in [box] ([mediaBox]) at [presence], as the iPhone's Now Playing sets it out.
+ *
+ * Right of the cover go the title, artist and album on lines of their own, a progress bar, and the app.
+ * The layout never changes; the caller moves and scales it.
  */
 internal fun HudPainter.media(media: HudMedia, now: HudView, box: HudBox, h: Float, presence: Float) {
     val gap = MEDIA_GAP * h
@@ -23,8 +24,9 @@ internal fun HudPainter.media(media: HudMedia, now: HudView, box: HudBox, h: Flo
 }
 
 /**
- * How wide the song's block is in [box] of an [h] high HUD: its lines take a column [MEDIA_TEXT] covers wide beside the
- * cover, unless the box is narrower. It is as tall as its cover.
+ * The song block's width in [box]; the block is as tall as its cover.
+ *
+ * Its lines take a column [MEDIA_TEXT] covers wide beside the cover, unless the box is narrower.
  */
 internal fun mediaBlockWidth(box: HudBox, h: Float): Float = min(box.right - box.left, box.cover * (1 + MEDIA_TEXT) + MEDIA_GAP * h)
 

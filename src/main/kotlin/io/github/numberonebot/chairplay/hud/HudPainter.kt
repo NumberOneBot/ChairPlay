@@ -15,9 +15,10 @@ import org.lwjgl.nanovg.NanoVGGL3.nvgDelete
 import java.nio.ByteBuffer
 
 /**
- * What the HUD needs at a moment: whether a session runs, its data, the cover the iPhone sent last, and whether the GPS
- * car's wells are in ([drive]: 0 gone, 1 in place, linear in time, as GaugeMotion.there gives it) and how small
- * ([driveSmallness], as GaugeMotion.smallness gives it), which keep the route and the song between them.
+ * What the HUD draws at a moment: the session's data, the last cover, and the GPS car's wells.
+ *
+ * [drive] is how far the wells are in, linear in time (GaugeMotion.there); [driveSmallness] is GaugeMotion.smallness.
+ * The route and the song fit between the wells.
  */
 class HudView(
     val connected: Boolean,
@@ -28,23 +29,24 @@ class HudView(
 )
 
 /**
- * Draws the HUD with NanoVG on black, centred, as desktop-docs/hud-spec.md lays it out:
- * the song, the route or both in the middle, and a call on top; no clock, signal or battery, which the CarPlay
- * screen shows. Sizes
- * follow the window's height. Text is in Inter; distances and calls use wide Roboto Flex SemiBold; the waiting message
- * uses Reddit Sans Bold, with Inter Bold for missing glyphs ([HUD_FONTS]). The fonts ship with the app, so the HUD looks the
- * same on every system. Symbols the fonts lack (play, pause) are drawn as vectors.
+ * Draws the HUD with NanoVG on black: song and route in the middle, a call on top.
  *
- * The maneuver is the MHI2Q project's animated renderer ([ManeuverView]) where its library runs, else a simple
- * vector arrow. Every part rises from the dark and fades back into it ([HudMotion]); the song moves between the
- * middle and its column as guidance comes and goes. The animations ask for frames through [repaint], which draws the
- * window again from any thread.
+ * There is no clock, signal or battery: the CarPlay screen shows those. Sizes follow the window's height.
+ * Fonts ([HUD_FONTS]) ship with the app, so the HUD looks the same on every system:
+ *  - text in Inter;
+ *  - distances and calls in wide Roboto Flex SemiBold;
+ *  - the waiting message in Reddit Sans Bold, with Inter Bold for missing glyphs.
+ * Symbols the fonts lack (play, pause) are drawn as vectors.
+ *
+ * The maneuver is the MHI2Q project's animated renderer ([ManeuverView]) where its library runs, else a vector arrow.
+ * Every part rises from the dark and fades back ([HudMotion]). The song moves to its column as guidance comes.
+ * Animations ask for frames through [repaint], which redraws the window from any thread.
  */
 class HudPainter(
     private val view: () -> HudView,
     private val log: (String) -> Unit = {},
     repaint: (() -> Unit)? = null,
-    /** The route's 0xRRGGBB: the palette's blue, whatever accent the settings take (owner, 2026-12-01). */
+    /** The route's 0xRRGGBB: always the palette's blue, whatever accent the settings choose. */
     accent: Int = 0x52C4FF,
 ) : WindowOverlay {
     internal val accentColor = 0xFF000000.toInt() or accent
@@ -55,7 +57,7 @@ class HudPainter(
     private val fontData = mutableListOf<ByteBuffer>()
     internal var cover = -1
     internal var coverId: Int? = null
-    // The song keeps its cover while the iPhone sends it a new one, as it does when playback starts.
+    // The song keeps its cover while the iPhone sends a new one, as when playback starts.
     internal val songCover = SongCover()
     internal var emptyCoverNote = -1
     private val color = NVGColor.create()
@@ -63,7 +65,7 @@ class HudPainter(
     private val frames = repaint?.let { RepaintTimer(it) }
     internal val maneuverView = ManeuverView(frames, log)
     private val motion = HudMotion()
-    // What each part showed last, kept while it fades into the dark after its data is gone.
+    // What each part showed last, kept while it fades out after its data is gone.
     private var shownMedia: HudMedia? = null
     private var shownManeuver: HudManeuver? = null
     private var shownArrival: HudArrival? = null
@@ -114,7 +116,7 @@ class HudPainter(
             shownArrival = null
         }
         if (connected && state.call != null) shownCall = state.call else if (shown.call == 0f) shownCall = null
-        // Also while the maneuver is hidden (a call) or fading out, so it never animates from a stale one.
+        // Also while hidden (a call) or fading out, so it never animates from a stale maneuver.
         maneuverView.update(shownManeuver)
         nvgBeginFrame(vg, width.toFloat(), height.toFloat(), 1f)
         val h = height.toFloat()
@@ -122,9 +124,9 @@ class HudPainter(
         // No clock, signal or battery: the CarPlay screen always shows them.
         // In the app's display face, as the main window's waiting screen says where the connection stands.
         emerging(shown.waiting, w / 2, h / 2) { centred(HUD_WAITING, w / 2, h / 2, 0.07f * h, GREY, STATUS) }
-        // The song and the route each keep one layout round the middle and are only moved and scaled: beside each other,
-        // and in drive mode into their slots between the wells, the song over the route, by the wells' own motion and
-        // curve, so the blocks move as the wells do; the window draws on while they move.
+        // The song and the route keep one layout round the middle and are only moved and scaled.
+        // In drive mode they follow the wells' own motion and curve into their slots, so the blocks move with the wells.
+        // The window keeps drawing while they move.
         val driving = GaugeMotion.eased(now.drive)
         val smallness = GaugeMotion.sized(now.driveSmallness)
         shownManeuver?.let { maneuver ->
@@ -161,8 +163,9 @@ class HudPainter(
     }
 
     /**
-     * Draws [content] [presence] of the way out of the dark: see-through, and a little smaller around ([cx], [cy]),
-     * until it is fully there; nothing while it is gone.
+     * Draws [content] at [presence], see-through and a little smaller around ([cx], [cy]) until fully there.
+     *
+     * Draws nothing at presence 0.
      */
     internal inline fun emerging(presence: Float, cx: Float, cy: Float, content: () -> Unit) {
         if (presence <= 0f) return
@@ -187,7 +190,7 @@ class HudPainter(
             nvgBeginPath(vg)
             nvgRoundedRect(vg, left, y, right - left, height, height * 0.2f)
             fill(CALL_GROUND)
-            // The call in the wide accent face; a long name shrinks a little before it is cut.
+            // A long caller name shrinks a little before it is cut.
             val width = right - left - 0.1f * h
             val size = fitSize(call, width, 0.09f * h, 0.075f * h, WIDE)
             centred(fit(call, width, size, WIDE), w / 2, y + height / 2, size, GREEN, WIDE)
@@ -208,9 +211,10 @@ class HudPainter(
     }
 
     /**
-     * How wide [text] is at [size] in [font], as drawn at scale 1. NanoVG measures at the size the current transform
-     * draws it, in whole pixels, so under a scale (the HUD's blocks fitting between the GPS car's wells, or rising from
-     * the dark) a width measured in the transform wobbles from frame to frame, and a line fitted by it jumps.
+     * How wide [text] is at [size] in [font], measured at scale 1.
+     *
+     * NanoVG measures in whole pixels at the current transform's size.
+     * Under an animated scale that width wobbles between frames, and a line fitted by it jumps.
      */
     private fun bounds(text: String, size: Float, font: String): Float {
         nvgSave(vg)
@@ -244,7 +248,7 @@ class HudPainter(
         if (!fonts) return text
         fun measure(s: String) = bounds(s, size, font)
         if (measure(text) <= width) return text
-        // The longest start that fits with the ellipsis, found by halving: a few measures, not one per character.
+        // Binary search for the longest start that fits with the ellipsis: a few measures, not one per character.
         var low = 0
         var high = text.length
         while (low < high) {

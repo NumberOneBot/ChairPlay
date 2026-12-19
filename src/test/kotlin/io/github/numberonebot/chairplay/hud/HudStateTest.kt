@@ -70,8 +70,8 @@ class HudStateTest {
 
     private val song = NowPlaying(title = "Gasoline", artist = "Twin Fin", playing = true)
 
-    // Without guidance the HUD shows the song alone; with it, the route and the song side by side. The iPhone does
-    // not say which app is on the CarPlay screen: visibleInApp stayed true while the music app was in front.
+    // Without guidance the HUD shows the song alone; with it, the route and the song side by side.
+    // The HUD ignores visibleInApp: it stays true while the music app is in front.
     @Test
     fun `with guidance the route and the song show side by side`() {
         val hud = hudState(PhoneDataSnapshot(route = route.copy(visibleInApp = true), nowPlaying = song), zone)

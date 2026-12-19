@@ -12,9 +12,10 @@ private const val SEE_MASK_NOCLOSEPROCESS = 0x40
 private const val SEE_MASK_NOASYNC = 0x100
 
 /**
- * Starts [program] with [parameters] as the administrator, which makes Windows ask for the consent, with no window,
- * and waits for it to end. Its exit code; null when the consent was refused, it could not start, or [timeoutMillis]
- * passed. The shell is asked on an apartment thread of its own, as ShellExecuteEx wants COM set up.
+ * Runs [program] as the administrator, with no window, and returns its exit code; Windows asks for consent.
+ *
+ * Null when consent is refused, it cannot start, or [timeoutMillis] passes.
+ * ShellExecuteEx needs COM, so it runs on an apartment thread of its own.
  */
 internal fun runElevated(program: String, parameters: String, timeoutMillis: Long): Int? =
     onComThread("elevated", timeoutMillis + 5_000, Ole32.COINIT_APARTMENTTHREADED) {

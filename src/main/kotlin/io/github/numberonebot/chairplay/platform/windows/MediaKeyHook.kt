@@ -12,16 +12,17 @@ import org.lwjgl.glfw.GLFW.GLFW_RELEASE
 import org.lwjgl.glfw.GLFW.GLFW_REPEAT
 
 /**
- * Takes the keyboard's track keys out of a window's messages, ahead of its own procedure (GLFW's), which has no codes
- * for them and hands them on to DefWindowProc: that turns them into WM_APPCOMMAND, which Windows passes to the player
- * it has in front, so that player would skip as well. Taken here, they go to the app alone. The volume keys go through
- * as before and stay Windows' (owner, 2026-11-13). Runs on the thread that pumps the window's messages.
+ * Takes the keyboard's track keys out of a window's messages, so they reach the app alone.
+ *
+ * The window's own procedure (GLFW's) has no codes for them and hands them to DefWindowProc.
+ * That turns them into WM_APPCOMMAND, which Windows passes to the player in front, so that player would skip too.
+ * The volume keys pass through and stay Windows'. Runs on the thread that pumps the window's messages.
  */
 internal object MediaKeyHook {
     // The hooks, kept from the garbage collector.
     private val hooks = mutableListOf<WinUser.WindowProc>()
 
-    /** The app's code and GLFW action for a key message, or null for a message that is no track key. */
+    /** The app's code and GLFW action for a key message, or null when it is not a track key. */
     fun trackKey(message: Int, virtualKey: Int, lParam: Long): Pair<Int, Int>? {
         val code = CODES[virtualKey] ?: return null
         val action = when (message) {
