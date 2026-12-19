@@ -3,7 +3,6 @@ package io.github.numberonebot.chairplay.ui
 import io.github.numberonebot.chairplay.platform.LocationResult
 import io.github.numberonebot.chairplay.config.SettingsFile
 import io.github.numberonebot.chairplay.config.SetupStore
-import io.github.numberonebot.chairplay.config.WindowSize
 import io.github.numberonebot.chairplay.input.ControlsConfig
 import io.github.numberonebot.chairplay.input.ControlsFile
 import io.github.numberonebot.chairplay.media.TrayWindows
@@ -24,7 +23,7 @@ class UiController(
     /** ui.autoconnect as the app started: the first Wi-Fi network saved then starts the connection. */
     private val autoconnect: Boolean = true,
     /** The windows the settings screen's triggers show and hide, by name; one left out is not there. */
-    private val windows: Map<String, UiWindow> = emptyMap(),
+    windows: Map<String, UiWindow> = emptyMap(),
     /** The controls window's buttons; null when there is no such window. */
     private val controls: UiControls? = null,
     /** Starts a program with its arguments, for [open]. */
@@ -32,7 +31,7 @@ class UiController(
     /** The sound devices the Audio page offers, as Java Sound names them. */
     private val audioDevices: () -> AudioDeviceNames = ::currentAudioDevices,
     /** The main window, whose size the CarPlay page compares with the picture's; null in tests without one. */
-    private val mainWindow: UiMainWindow? = null,
+    mainWindow: UiMainWindow? = null,
     /** input.properties, which the Keyboard page changes; null where there is none to change. */
     private val bindings: ControlsFile? = null,
     /** Puts bindings the Keyboard page saved in force: the next key press reads them. */
@@ -48,7 +47,7 @@ class UiController(
     /** The system's name and version, for the details of a report. */
     private val systemVersion: () -> String = Platforms.current.shell::systemName,
     /** The AltScreen's window, for the AltScreen page's Actual size; null without an AltScreen. */
-    private val altscreenWindow: UiMainWindow? = null,
+    altscreenWindow: UiMainWindow? = null,
     /** The AltScreen's window drawing a safe area, for the AltScreen page's Show frame; null without an AltScreen. */
     private val altscreenFrame: UiSafeAreaFrame? = null,
     /** Hears each save that changed settings, with the changed ones, for those that apply at once. */
@@ -65,6 +64,7 @@ class UiController(
     private val platform: UiPlatform = Platforms.current.forPage(),
 ) : UiApi {
     private val places = UiPlaces(setup, launch, log, about, systemVersion)
+    private val pageWindows = UiPageWindows(setup, windows, mainWindow, altscreenWindow)
     private val settingsApi = UiSettings(
         settings, model, setup, log, audioDevices, bindings, onBindings, onSaved,
         connects = { autoconnect && setupDone }, connect = ::connectNow, changed = ::changed, gpsApplied = gpsApplied, devices = devices,
@@ -106,26 +106,9 @@ class UiController(
     /** Tells the page that a window was shown or hidden (by its trigger, its own close button, or minimizing), or resized. */
     fun windowsChanged() = changed()
 
-    /** The picture is the one the window shows now: a changed display.width comes with the next connection. */
-    override fun actualSize(window: String): Boolean {
-        val target = when (window) {
-            "main" -> mainWindow
-            "altscreen" -> altscreenWindow
-            else -> null
-        }?.takeIf { it.available } ?: return false
-        val picture = target.pictureOr(display)
-        target.resizeTo(picture.width, picture.height)
-        return true
-    }
+    override fun actualSize(window: String): Boolean = pageWindows.actualSize(window)
 
-    // The picture a window shows before its stream says otherwise: the display the app started with.
-    private val display = WindowSize(setup.displayWidth, setup.displayHeight)
-
-    override fun window(name: String, visible: Boolean): Boolean {
-        val window = windows[name]?.takeIf { it.available } ?: return false
-        window.setShown(visible)
-        return true
-    }
+    override fun window(name: String, visible: Boolean): Boolean = pageWindows.window(name, visible)
 
     /** Tells the page that what the controls window shows changed: the volume, the AltScreen's content, Alt held. */
     fun controlsChanged() = changed()
@@ -230,12 +213,7 @@ class UiController(
             "bufferedAudio" to bufferedAudio(),
             "embedded" to embedded, "gameDisplay" to setup.game.gameDisplay()?.state(setup.game.gameDisplayHeld()),
             "wifi" to wifiState(values),
-            "windows" to WINDOWS.associateWith { name ->
-                val window = windows[name]?.takeIf { it.available }
-                mapOf("available" to (window != null), "visible" to (window?.visible ?: false))
-            },
-            "mainWindow" to mainWindow?.sizes(display),
-            "altscreenWindow" to altscreenWindow?.takeIf { it.available }?.sizes(display),
+            *pageWindows.state(),
             "altscreenWells" to altscreenWellsState(values),
             "controls" to controls?.state(),
             "controlsKeys" to (values["ui.controls.keys"]?.trim() == "true"),
@@ -286,8 +264,6 @@ class UiController(
 
     private companion object {
         val TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss")
-        /** The windows the page has triggers for, each in the state whether it is there or not. */
-        val WINDOWS = listOf("altscreen", "controls")
         /** The HUD demos the Experiments page plays: the made-up route, and the lanes switching under one maneuver. */
         val DEMOS = listOf("maneuvers", "lanes", "gauges")
     }
