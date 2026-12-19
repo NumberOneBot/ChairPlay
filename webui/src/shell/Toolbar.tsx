@@ -28,14 +28,9 @@ export function Toolbar({ state, backend, guide }: { state: AppState; backend: B
   const reconnect = titles(state.reconnectPending)
   const idle = state.phase === 'setup' || state.phase === 'idle'
   const reconnectKey = state.controls?.keys.reconnect
-  // Under Get started the status says where the steps stand, and Connect waits for the last of them.
-  const status: Status =
-    guide && idle
-      ? guide.allDone
-        ? { title: 'Not connected', detail: 'Every step is done.', tone: 'idle' }
-        : { title: 'Not set up', detail: 'Finish the steps below.', tone: 'warn' }
-      : describe(state)
-  const connectWaits = networkWaits(state) ?? (guide ? guide.connectWaits : state.phase === 'setup' ? 'Enter the iPhone Wi-Fi network first' : null)
+  const keyHint = reconnectKey ? ` (${keyLabel(reconnectKey)})` : ''
+  const status = statusOf(state, guide, idle)
+  const connectWaits = connectBlockedBy(state, guide)
   return (
     <header className="tb">
       <button
@@ -44,7 +39,7 @@ export function Toolbar({ state, backend, guide }: { state: AppState; backend: B
         aria-label="CarPlay"
         data-testid="tb-carplay"
         disabled={!session}
-        title={!session ? 'Connect the iPhone first' : state.embedded ? 'Show CarPlay (Esc)' : "Show CarPlay in ChairPlay's window"}
+        title={carPlayButtonTip(session, state.embedded)}
         onClick={() => backend.show('carplay')}
       >
         {color ? <CarPlayColorIcon /> : <CarPlayIcon />}
@@ -88,9 +83,9 @@ export function Toolbar({ state, backend, guide }: { state: AppState; backend: B
             data-testid="tb-reconnect"
             data-pending={reconnect.length > 0 || undefined}
             title={
-              reconnect.length > 0
-                ? `Reconnect to apply: ${reconnect.join(', ')}${reconnectKey ? ` (${keyLabel(reconnectKey)})` : ''}`
-                : `Reconnect: end the session and connect again${reconnectKey ? ` (${keyLabel(reconnectKey)})` : ''}`
+              (reconnect.length > 0
+                ? `Reconnect to apply: ${reconnect.join(', ')}`
+                : 'Reconnect: end the session and connect again') + keyHint
             }
             onClick={() => backend.reconnect()}
           >
@@ -112,6 +107,29 @@ export function Toolbar({ state, backend, guide }: { state: AppState; backend: B
   )
 }
 
+/** The CarPlay button's tooltip; Esc shows CarPlay only from inside the app's window ([embedded]). */
+function carPlayButtonTip(session: boolean, embedded: boolean): string {
+  if (!session) return 'Connect the iPhone first'
+  if (embedded) return 'Show CarPlay (Esc)'
+  return "Show CarPlay in ChairPlay's window"
+}
+
+/** Under Get started ([guide]), while not connecting, the status says where the steps stand; else the connection's. */
+function statusOf(state: AppState, guide: Steps | null | undefined, idle: boolean): Status {
+  if (!guide || !idle) return describe(state)
+  if (guide.allDone) return { title: 'Not connected', detail: 'Every step is done.', tone: 'idle' }
+  return { title: 'Not set up', detail: 'Finish the steps below.', tone: 'warn' }
+}
+
+/** Why Connect is off, or null when it can start; under Get started it waits for the last step. */
+function connectBlockedBy(state: AppState, guide: Steps | null | undefined): string | null {
+  const network = networkWaits(state)
+  if (network !== null) return network
+  if (guide) return guide.connectWaits
+  if (state.phase === 'setup') return 'Enter the iPhone Wi-Fi network first'
+  return null
+}
+
 /**
  * Shows or hides one of the app's other windows; lit while the window shows.
  *
@@ -122,11 +140,7 @@ function WindowButton(props: { state: AppState; backend: Backend; name: WindowNa
   const { available, visible } = props.state.windows[props.name]
   const session = props.state.canShowCarPlay
   const shown = session && available && visible
-  const title = !session
-    ? 'Connect the iPhone first'
-    : !available
-      ? `Turn on the ${props.label} on its page first`
-      : `Show or hide the ${props.name === 'controls' ? 'controls' : props.label} window`
+  const title = windowButtonTip(props.name, props.label, session, available)
   return (
     <button
       type="button"
@@ -142,4 +156,11 @@ function WindowButton(props: { state: AppState; backend: Backend; name: WindowNa
       <span className="label">{props.label}</span>
     </button>
   )
+}
+
+/** A window button's tooltip: what turns it on while it is off, else what it does. */
+function windowButtonTip(name: WindowName, label: string, session: boolean, available: boolean): string {
+  if (!session) return 'Connect the iPhone first'
+  if (!available) return `Turn on the ${label} on its page first`
+  return `Show or hide the ${name === 'controls' ? 'controls' : label} window`
 }

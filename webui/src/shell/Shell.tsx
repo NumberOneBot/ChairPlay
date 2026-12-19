@@ -55,6 +55,28 @@ export function Shell({ state, backend }: { state: AppState; backend: Backend })
   const guiding = guide === 'shown' || (guide === 'auto' && !state.setupDone)
   const steps = guiding ? setupSteps(state, joinFailureSeen) : null
   const showGuide = () => setGuide('shown')
+  // About opens before the settings are read; every other page waits for them.
+  const pageFor = (open: Section) => {
+    const props = { state, backend, settings }
+    if (open === 'about') return <AboutPage {...props} onShowGuide={showGuide} />
+    if (!settings.data) return null
+    switch (open) {
+      case 'connection':
+        return <ConnectionPage {...props} onShowGuide={showGuide} />
+      case 'carplay':
+        return <CarPlayPage {...props} />
+      case 'altscreen':
+        return <AltScreenPage {...props} />
+      case 'keyboard':
+        return <KeyboardPage {...props} bindings={bindings} />
+      case 'audio':
+        return <AudioPage {...props} />
+      case 'gps':
+        return <GpsPage {...props} />
+      case 'application':
+        return <ApplicationPage {...props} />
+    }
+  }
 
   // Forget this iPhone undoes the setup, so Get started comes back even if it was skipped.
   useEffect(() => {
@@ -123,31 +145,7 @@ export function Shell({ state, backend }: { state: AppState; backend: Backend })
               {settings.loadError && (
                 <Message tone="bad" head="Couldn't read the settings." text={settings.loadError} />
               )}
-              {settings.data && section === 'connection' && (
-                <ConnectionPage
-                  state={state}
-                  backend={backend}
-                  settings={settings}
-                  onShowGuide={showGuide}
-                />
-              )}
-              {settings.data && section === 'carplay' && <CarPlayPage state={state} backend={backend} settings={settings} />}
-              {settings.data && section === 'altscreen' && (
-                <AltScreenPage state={state} backend={backend} settings={settings} />
-              )}
-              {settings.data && section === 'keyboard' && (
-                <KeyboardPage state={state} backend={backend} settings={settings} bindings={bindings} />
-              )}
-              {settings.data && section === 'audio' && (
-                <AudioPage state={state} backend={backend} settings={settings} />
-              )}
-              {settings.data && section === 'gps' && <GpsPage state={state} backend={backend} settings={settings} />}
-              {settings.data && section === 'application' && (
-                <ApplicationPage state={state} backend={backend} settings={settings} />
-              )}
-              {section === 'about' && (
-                <AboutPage state={state} backend={backend} settings={settings} onShowGuide={showGuide} />
-              )}
+              {pageFor(section)}
             </div>
           </div>
         </div>
