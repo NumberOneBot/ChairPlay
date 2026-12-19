@@ -58,6 +58,19 @@ Learned the hard way (2026-11-11, the USB GPS helper): the owner's VS Code froze
 - Avoid `sed` on lines with backslashes or Windows paths; use the Edit tool.
 - Kotlin initialises properties top to bottom. A property (or companion `val`) that calls code using a property declared further down gets null: declare in order, or make it `by lazy`.
 
+## Comments in code
+
+Comments are for someone reading the code for the first time. They describe the code as it is now.
+
+- No record of who decided what or when: no "(owner, 2026-12-19)" tags, no "the owner asked", no dates. The commit message keeps that.
+- No history: not the tries, measurements, reverts and fixes that led to the code. A measured number may keep its one-line reason ("about 25 ms, more than a 21 ms block").
+- No references to documents outside the repository (spec IDs, desktop-docs sections): write the rule itself. Research notes stay in desktop-docs.
+- The first line says what it is and why, in plain words, in 15 words or fewer; details after a blank line.
+- One idea per sentence, about 25 words at most; three or more cases become a list.
+- Say why, not what: never restate parameters, routes or values the code already shows.
+- Plain word order, active voice; "we" is fine.
+- A comment sits right above what it explains, one per thing. Delete stale, orphaned and duplicate comments.
+
 ## Interface texts
 
 Every text the app shows (web UI, controls window, window titles, messages) follows the Microsoft Writing Style Guide:
