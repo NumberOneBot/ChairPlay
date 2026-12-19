@@ -152,10 +152,10 @@ export const icons = {
       <path d="M4.76 13.582A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 .244.473" />
     </Icon>
   ),
+  // Lucide's plus as one path: two crossed at their middle in Fluent's see-through disabled colour (36 %) lit it twice
   zoomIn: (
     <Icon>
-      <path d="M5 12h14" />
-      <path d="M12 5v14" />
+      <path d="M5 12h14M12 5v14" />
     </Icon>
   ),
   zoomOut: (
