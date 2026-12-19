@@ -1,7 +1,6 @@
 package io.github.numberonebot.chairplay.bridge
 
 import io.github.numberonebot.chairplay.config.CarDisplay
-import io.github.numberonebot.chairplay.phone.Dock
 import java.nio.ByteBuffer
 
 /** The telemetry file's record ([BridgeLayout.TELEMETRY_FILE]), as a game's source writes it. */
@@ -79,25 +78,6 @@ data class TelemetryRecord(
         private const val KNOB_STEPS = 116
         private const val ZOOM_STEPS = 120
         private const val VOLUME_STEPS = 124
-        private const val DISPLAY_WIDTH = 128
-        private const val DISPLAY_HEIGHT = 132
-        private const val DISPLAY_WIDTH_MM = 136
-        private const val DISPLAY_OPTIONS = 140
-        private const val DISPLAY_HEIGHT_MM = 254
-        /** The record's size from which [DISPLAY_OPTIONS] is given. */
-        private const val SIZE_WITH_OPTIONS = 144
-        private const val OPTION_RIGHT_HAND_DRIVE = 1
-        /** Bits 1-2 of the options: the dock, by its place here; 3 is none. */
-        private const val DOCK_SHIFT = 1
-        private const val DOCK_MASK = 3
-        /** Bit 3 of the options: the car's CarPlay has rounded corners; without it the record says nothing of them. */
-        private const val OPTION_ROUNDED = 8
-        private val DOCKS = listOf(Dock.AUTO, Dock.DRIVER, Dock.BOTTOM)
-        private const val TOUCH_X = 144
-        private const val TOUCH_Y = 148
-        private const val TOUCH_DOWN = 152
-        /** The record's size from which the touch is given. */
-        private const val SIZE_WITH_TOUCH = 156
         private const val PROFILE = 156
         /** A profile name's field: 15 Latin characters and the zero (InputProfiles.MAX, owner 2026-12-13). */
         private const val PROFILE_MAX = 16
@@ -113,7 +93,6 @@ data class TelemetryRecord(
         private const val BRIGHTNESS_SEQ = 196
         /** The record's size from which the brightness to take is given. */
         private const val SIZE_WITH_BRIGHTNESS = 200
-        private const val SIZE_WITH_HEIGHT_MM = 256  // the record's size from which DISPLAY_HEIGHT_MM is given
         private const val FLAG_RPM = 1
         private const val FLAG_GEAR = 2
         private const val FLAG_PAUSED = 4
@@ -184,9 +163,9 @@ data class TelemetryRecord(
                 controls = if (flags and FLAG_CONTROLS == 0) null else
                     GameControls(b.getInt(BUTTONS), b.getInt(KNOB_STEPS), b.getInt(ZOOM_STEPS), b.getInt(VOLUME_STEPS),
                         if (size >= SIZE_WITH_WHEEL) b.getInt(WHEEL_NOTCHES) else 0),
-                display = if (flags and FLAG_DISPLAY == 0) null else display(b, size),
+                display = if (flags and FLAG_DISPLAY == 0) null else TelemetryDisplay.read(b, size),
                 dark = if (flags and FLAG_THEME == 0) null else flags and FLAG_DARK != 0,
-                touch = if (flags and FLAG_TOUCH == 0) null else touch(b, size),
+                touch = if (flags and FLAG_TOUCH == 0) null else GameTouch.read(b, size),
                 gauges = gauges,
                 profile = BridgeLayout.readText(b, PROFILE, PROFILE_MAX)
                     .takeIf { flags and FLAG_PROFILE != 0 && size >= SIZE_WITH_PROFILE && it.isNotEmpty() },
@@ -197,32 +176,6 @@ data class TelemetryRecord(
                 head = if (flags and FLAG_HEAD == 0) null else HeadPose.read(b, size),
                 cab = if (flags and FLAG_CAB == 0) null else CabBox.read(b, size),
                 screenOff = flags and FLAG_SCREEN_OFF != 0,
-            )
-        }
-
-        /** On the picture (x and y finite, in 0..1) and in a record of [SIZE_WITH_TOUCH] bytes or more; else none. */
-        private fun touch(b: ByteBuffer, size: Int): GameTouch? {
-            if (size < SIZE_WITH_TOUCH) return null
-            val touch = GameTouch(b.getFloat(TOUCH_X).toDouble(), b.getFloat(TOUCH_Y).toDouble(), b.getInt(TOUCH_DOWN) != 0)
-            return touch.takeIf { it.x in 0.0..1.0 && it.y in 0.0..1.0 }  // NaN is in no range
-        }
-
-        /**
-         * As display.width and display.height take them: even pixels above 0; millimetres above 0; a known dock. A
-         * record shorter than [SIZE_WITH_OPTIONS] (an older writer) leaves the driving side and the dock to the settings,
-         * one shorter than [SIZE_WITH_HEIGHT_MM] the height in millimetres to the pixels.
-         */
-        private fun display(b: ByteBuffer, size: Int): CarDisplay? {
-            val heightMm = if (size >= SIZE_WITH_HEIGHT_MM) b.getShort(DISPLAY_HEIGHT_MM).toInt() and 0xFFFF else 0
-            val shape = CarDisplay(b.getInt(DISPLAY_WIDTH), b.getInt(DISPLAY_HEIGHT), b.getInt(DISPLAY_WIDTH_MM), heightMmGiven = heightMm)
-            if (shape.width <= 0 || shape.width % 2 != 0 || shape.height <= 0 || shape.height % 2 != 0 || shape.widthMm <= 0) return null
-            if (size < SIZE_WITH_OPTIONS) return shape
-            val options = b.getInt(DISPLAY_OPTIONS)
-            val dock = DOCKS.getOrNull((options shr DOCK_SHIFT) and DOCK_MASK) ?: return null
-            return shape.copy(
-                rightHandDrive = options and OPTION_RIGHT_HAND_DRIVE != 0,
-                dock = dock,
-                roundedCorners = (options and OPTION_ROUNDED != 0).takeIf { it },
             )
         }
 
@@ -280,20 +233,8 @@ data class TelemetryRecord(
                 b.putInt(VOLUME_STEPS, it.volumeSteps)
                 b.putInt(WHEEL_NOTCHES, it.wheelNotches)
             }
-            record.display?.let {
-                b.putInt(DISPLAY_WIDTH, it.width)
-                b.putInt(DISPLAY_HEIGHT, it.height)
-                b.putInt(DISPLAY_WIDTH_MM, it.widthMm)
-                b.putShort(DISPLAY_HEIGHT_MM, it.heightMmGiven.toShort())
-                val side = if (it.rightHandDrive == true) OPTION_RIGHT_HAND_DRIVE else 0
-                val rounded = if (it.roundedCorners == true) OPTION_ROUNDED else 0
-                b.putInt(DISPLAY_OPTIONS, side or rounded or (DOCKS.indexOf(it.dock ?: Dock.AUTO) shl DOCK_SHIFT))
-            }
-            record.touch?.let {
-                b.putFloat(TOUCH_X, it.x.toFloat())
-                b.putFloat(TOUCH_Y, it.y.toFloat())
-                b.putInt(TOUCH_DOWN, if (it.down) 1 else 0)
-            }
+            record.display?.let { TelemetryDisplay.write(it, b) }
+            record.touch?.let { GameTouch.write(it, b) }
         }
     }
 }
