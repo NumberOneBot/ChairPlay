@@ -70,9 +70,12 @@ class AudioRendererFadeTest : AudioRendererFixture() {
         repeat(4) { renderer.push(id, header(sample = (4 + it) * 480) + constantTenMs(1), (4 + it) * 480) }
         awaitTrue("the packets half way through the fade") { line.size() == 8 * 480 * 2 }
 
-        // Half way through 100 ms, 0x1000 plays at half.
+        // Half way through 100 ms, 0x1000 plays at half and keeps falling through the 40 ms block, to a tenth, instead
+        // of holding the block at half and stepping at its edge.
         val faded = samples(synchronized(line) { line.written.toByteArray() }).drop(4 * 480)
-        assertTrue(faded.toString(), faded.all { it in 0x07f0..0x0810 })
+        assertTrue(faded.first() in 0x07f0..0x0810)
+        assertTrue(faded.zipWithNext().all { (a, b) -> b <= a })
+        assertTrue(faded.last().toString(), faded.last() in 0x0190..0x01b0)
         renderer.close()
     }
 

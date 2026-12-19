@@ -2,10 +2,8 @@ package io.github.numberonebot.chairplay.bridge
 
 import java.nio.ByteBuffer
 import kotlin.math.abs
-import kotlin.math.cos
 import kotlin.math.log2
 import kotlin.math.pow
-import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
@@ -27,19 +25,6 @@ data class HeadPose(val x: Double, val y: Double, val z: Double, val forward: Ax
         internal const val SIZE_WITH_HEAD = 236
         /** Further from its default place than this is no camera round the car (owner, 2026-12-13: a game's camera is the head too). */
         private const val REACH = 1000.0
-
-        /**
-         * The head at a place turned [heading] to the left, then [pitch] up, then [roll] counterclockwise as seen from
-         * behind, radians: the angles a game such as ETS2 gives, made the record's vectors.
-         */
-        fun turned(x: Double, y: Double, z: Double, heading: Double, pitch: Double, roll: Double): HeadPose {
-            // forward = Ry(h) Rx(p) Rz(r) (0, 0, -1), up = Ry(h) Rx(p) Rz(r) (0, 1, 0).
-            val f = Axis(-sin(heading) * cos(pitch), sin(pitch), -cos(heading) * cos(pitch))
-            val u0 = Axis(-sin(roll), cos(roll), 0.0)
-            val u1 = Axis(u0.x, u0.y * cos(pitch) - u0.z * sin(pitch), u0.y * sin(pitch) + u0.z * cos(pitch))
-            val u = Axis(u1.x * cos(heading) + u1.z * sin(heading), u1.y, -u1.x * sin(heading) + u1.z * cos(heading))
-            return HeadPose(x, y, z, f, u)
-        }
 
         /** Finite, within [REACH] of the default place, with both directions, in a record of [SIZE_WITH_HEAD] bytes or more; else none. */
         internal fun read(b: ByteBuffer, size: Int): HeadPose? {

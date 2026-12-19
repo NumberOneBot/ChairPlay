@@ -1,6 +1,7 @@
 package io.github.numberonebot.chairplay.media.head
 
 import io.github.numberonebot.chairplay.bridge.HeadPose
+import io.github.numberonebot.chairplay.bridge.turned
 import io.github.numberonebot.chairplay.bridge.HeadScene
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertTrue

@@ -15,6 +15,9 @@ abstract class AudioRendererFixture {
         @Synchronized fun size() = written.size()
         @Volatile var played: Long? = null
         override fun playedFrames() = played
+        /** What [finish] played in place of the queue. */
+        @Volatile var finished: ByteArray? = null
+        override fun finish(tail: ByteArray, length: Int) { finished = tail.copyOf(length) }
         override fun close() { closed = true }
     }
 

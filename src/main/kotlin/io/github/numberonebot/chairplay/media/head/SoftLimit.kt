@@ -6,7 +6,8 @@ import kotlin.math.tanh
 
 /**
  * The head stage's output rounded at its peaks rather than cut at full scale (owner, 2026-12-13): the music at its own
- * loudness with its bass a little warmer reaches past 16 bits on a loud track. Below [KNEE] a sample is as it is; above,
+ * loudness, an ear's gain at some frequencies above the diffuse field's (HeadRenderer's MOST_DB, less its
+ * DIFFUSE_TRIM_DB), reaches past 16 bits on a loud track. Below [KNEE] a sample is as it is; above,
  * it bends smoothly towards full scale and never reaches it. Per sample: no delay, nothing held.
  */
 internal object SoftLimit {
