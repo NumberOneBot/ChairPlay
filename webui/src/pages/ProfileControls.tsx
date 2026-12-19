@@ -33,7 +33,7 @@ export function ProfileControls({ data, save, error, notice, keysLocked }: {
   const bound = Object.entries(data.actions).filter(([, action]) => action.keys.join() !== action.fixed.join())
   const locked = held ? 'Another app uses this profile' : null
   const key = (testId: string, icon: ReactNode, label: string, title: string, disabled: boolean, onClick: () => void) => (
-    <button type="button" className="key" data-testid={testId} title={title} aria-label={title} disabled={disabled} onClick={onClick}>
+    <button type="button" className="key" data-testid={testId} title={title} disabled={disabled} onClick={onClick}>
       {icon}
       {label}
     </button>

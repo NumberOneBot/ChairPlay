@@ -33,8 +33,6 @@ const LOOK_KEYS = [
   'display.safe.draw.outside',
   'display.corners',
   'display.touch',
-  'car.button',
-  'car.button.back',
 ]
 
 /** The picture CarPlay draws: its size and frame rate, how large it is, its look, and the safe area. */

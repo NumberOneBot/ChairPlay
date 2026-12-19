@@ -103,15 +103,13 @@ export const SCENES: Record<string, Scene> = {
   'input-held': {
     ...wheelInput,
     profile: { profiles: ['Default', 'Desk', 'Wheel'], profile: 'Wheel', held: true },
-    // The app turns Global controllers on while another app holds a profile (GlobalShortcuts.tsx reads its state).
-    state: { controls: { ...appState().controls!, globalJoysticks: true } },
   },
   // The held profile kept to fewer keys: a lock after its name (owner, 2026-12-17).
   'input-locked': {
     output: outputs.carplayOff,
     section: 'Input',
     profile: { profiles: ['Default', 'Desk', 'Wheel'], profile: 'Wheel', held: true },
-    state: { controls: { ...appState().controls!, globalJoysticks: true, profileHeld: true, profileLocked: true } },
+    state: { controls: { ...appState().controls!, profileHeld: true, profileLocked: true } },
   },
   // A cockpit cursor's profile: its notice under the profile's buttons (owner, 2026-12-12).
   'input-cursor': { output: outputs.carplayOff, section: 'Input', inputs: { 'key.cursor': ['Pad RB'] } },
@@ -147,6 +145,8 @@ function Preview() {
     for (const [key, keys] of Object.entries(scene.inputs ?? {})) fake.bindings!.actions[key].keys = keys
     if (scene.devices) fake.bindings!.devices = scene.devices
     if (scene.profile) Object.assign(fake.bindings!, scene.profile)
+    // As ControlsConfig: another app's profile turns both global switches on.
+    if (scene.profile?.held) Object.assign(fake.bindings!.settings, { 'global.enabled': 'true', 'global.joysticks': 'true' })
     if (scene.values) fake.data = { ...fake.data, values: { ...fake.data.values, ...scene.values } }
     return fake
   }, [scene])

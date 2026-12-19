@@ -8,7 +8,7 @@ import type { Settings } from '../shell/useSettings'
 import type { KeyBindings } from '../shell/useKeyBindings'
 import { useInputWait } from './useInputWait'
 import { TextInputSettings } from './TextInputSettings'
-import { GlobalJoysticks, GlobalShortcuts, HeldScreenLock } from './GlobalShortcuts'
+import { SettingSwitch } from './SettingSwitch'
 import { CURSOR_GROUP, keyGroups } from './keyGroups'
 import { WhenSupported } from '../i18n/platform'
 
@@ -90,10 +90,21 @@ export function KeyboardPage({
       {/* As Audio's Music group: the one setting here that waits (keyboard.text.input), named */}
       <Group title="General" note="Type in CarPlay applies at the next connection" />
       <WhenSupported feature="globalKeyboard">
-        <GlobalShortcuts data={data} state={state} save={save} error={errors['global.enabled']} />
+        <SettingSwitch data={data} save={save} setting="global.enabled" testId="global-shortcuts"
+          checked={data.settings['global.enabled'] === 'true'} label="Global keyboard shortcuts"
+          hint="Use these shortcuts while another app has focus, except the media keys; that app also receives the keys"
+          problem={errors['global.enabled'] || state.controls?.globalKeyboard?.error} />
       </WhenSupported>
-      <GlobalJoysticks data={data} state={state} save={save} error={errors['global.joysticks']} />
-      <HeldScreenLock data={data} save={save} error={errors['held.screen.lock']} />
+      {/* The gamepad and wheel are read by the app itself, so they need no system's global keyboard. */}
+      <SettingSwitch data={data} save={save} setting="global.joysticks" testId="global-joysticks"
+        checked={data.settings['global.joysticks'] === 'true'} label="Global controllers"
+        hint="Use the gamepad and wheel inputs while another app has focus; that app also receives them"
+        problem={errors['global.joysticks']} />
+      {/* Another app's profile keeps to the keys that bring CarPlay back while the car's screen lacks it (owner, 2026-12-16). */}
+      <SettingSwitch data={data} save={save} setting="held.screen.lock" testId="held-screen-lock"
+        checked={data.settings['held.screen.lock'] !== 'false'} label="Limit another app's profile"
+        hint="While the car's screen shows its own picture, only the car screen and Siri keys act; with the car switched off or the app's window not in front, none"
+        problem={errors['held.screen.lock']} />
       <TextInputSettings state={state} settings={settings} />
       <Row title="Hold Alt to see them for a moment">
         <Switch

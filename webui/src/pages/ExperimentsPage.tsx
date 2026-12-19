@@ -65,6 +65,7 @@ export function ExperimentsPage({
       <Row label="Log level" title="How much the app's log in the logs folder tells; Trace adds every packet">
         <Segmented
           label="Log level"
+          testId="log-level"
           value={settings.value('log.level') || 'info'}
           options={LEVELS}
           onChange={(level) => settings.save({ 'log.level': level })}
@@ -76,6 +77,7 @@ export function ExperimentsPage({
       >
         <Switch
           label="Write the iPhone's messages to a file"
+          testId="carplay-data-log"
           checked={settings.value('log.carplay.data') === 'true'}
           onChange={(checked) => settings.save({ 'log.carplay.data': String(checked) })}
         />
@@ -86,25 +88,27 @@ export function ExperimentsPage({
           <button
             type="button"
             className="btn small"
+            data-testid="folder-logs"
             title="Open the logs folder in File Explorer"
             onClick={() => backend.open('logs')}
           >
             <LogsIcon />
             Logs
           </button>
-          {sizes.logs ? <span className="folder-size">{byteSize(sizes.logs)}</span> : null}
+          {sizes.logs ? <span className="folder-size" data-testid="folder-logs-size">{byteSize(sizes.logs)}</span> : null}
         </span>
         <span className="folder">
           <button
             type="button"
             className="btn small"
+            data-testid="folder-screenshots"
             title={`Open the screenshots folder in File Explorer${screenshotKey ? ` (${keyLabel(screenshotKey)} saves to it)` : ''}`}
             onClick={() => backend.open('screenshots')}
           >
             <ScreenshotsIcon />
             Screenshots
           </button>
-          {sizes.screenshots ? <span className="folder-size">{byteSize(sizes.screenshots)}</span> : null}
+          {sizes.screenshots ? <span className="folder-size" data-testid="folder-screenshots-size">{byteSize(sizes.screenshots)}</span> : null}
         </span>
         {/* Only once a package of developer tools is downloaded: the app reports a size then. */}
         {sizes.developerTools !== undefined && (
@@ -112,13 +116,16 @@ export function ExperimentsPage({
             <button
               type="button"
               className="btn small"
+              data-testid="folder-developer-tools"
               title="Open the developer tools folder in File Explorer"
               onClick={() => backend.open('developer-tools')}
             >
               <PhoneIcon />
               Developer tools
             </button>
-            {sizes.developerTools ? <span className="folder-size">{byteSize(sizes.developerTools)}</span> : null}
+            {sizes.developerTools ? (
+              <span className="folder-size" data-testid="folder-developer-tools-size">{byteSize(sizes.developerTools)}</span>
+            ) : null}
           </span>
         )}
       </Row>

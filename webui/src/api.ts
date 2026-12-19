@@ -69,8 +69,6 @@ export interface ControlsState {
   /** The actions a key, gamepad or wheel holds now: their buttons show their hover look. */
   held?: string[]
   globalKeyboard?: { enabled: boolean; error: string | null }
-  /** global.joysticks in force: on while another app holds an input profile, which the Input page follows. */
-  globalJoysticks?: boolean
   /** The input profile in force, and whether another app holds it: the Input page reads its bindings again as they change. */
   profile?: string
   profileHeld?: boolean

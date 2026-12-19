@@ -1,20 +1,26 @@
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { AppState } from '../api'
 import { Shell } from '../shell/Shell'
-import { appState, control } from '../testing'
+import { absent, appState, control } from '../testing'
 import { FakeBackend } from '../fakeBackend'
 
 afterEach(cleanup)
 
 const live = { phase: 'active', canShowCarPlay: true } as const
 
+/** The shell on the Application page, once the settings are in. */
 async function experiments(state: AppState = appState(live), backend = new FakeBackend()) {
   render(<Shell state={state} backend={backend} />)
-  await screen.findByRole('textbox', { name: 'Network' })
+  await waitFor(() => control('tab-application', 'tab'))
   fireEvent.click(control('tab-application', 'tab'))
+  // A page shows once the settings are in.
+  await waitFor(() => control('log-level-info', 'radio'))
   return backend
 }
+
+/** The size a folder button shows under it. */
+const size = (folder: string) => screen.getByTestId(`folder-${folder}-size`).textContent
 
 /** A backend whose settings have the AltScreen on, which the demos play on. */
 function altscreenOn() {
@@ -62,7 +68,7 @@ describe('Experiments page', () => {
   it('turns the CarPlay data log on', async () => {
     const backend = await experiments()
 
-    fireEvent.click(screen.getByRole('switch', { name: "Write the iPhone's messages to a file" }))
+    fireEvent.click(control('carplay-data-log', 'switch'))
 
     await waitFor(() => expect(backend.saved).toEqual([{ 'log.carplay.data': 'true' }]))
   })
@@ -70,10 +76,9 @@ describe('Experiments page', () => {
   // How much the app's log in the logs folder tells, at once; Trace adds DiPlay's packet-by-packet lines.
   it('sets the log level', async () => {
     const backend = await experiments()
-    const level = screen.getByRole('radiogroup', { name: 'Log level' })
 
-    expect(within(level).getByRole('radio', { name: 'Info' }).getAttribute('aria-checked')).toBe('true')
-    fireEvent.click(within(level).getByRole('radio', { name: 'Trace' }))
+    expect(control('log-level-info', 'radio').getAttribute('aria-checked')).toBe('true')
+    fireEvent.click(control('log-level-trace', 'radio'))
 
     await waitFor(() => expect(backend.saved).toEqual([{ 'log.level': 'trace' }]))
   })
@@ -81,8 +86,8 @@ describe('Experiments page', () => {
   it('opens the logs and screenshots folders', async () => {
     const backend = await experiments()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Logs' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Screenshots' }))
+    fireEvent.click(control('folder-logs', 'button'))
+    fireEvent.click(control('folder-screenshots', 'button'))
 
     expect(backend.opened).toEqual(['logs', 'screenshots'])
   })
@@ -92,14 +97,14 @@ describe('Experiments page', () => {
     const without = new FakeBackend()
     await experiments(appState(live), without)
     await waitFor(() => expect(without.folderSizeReads).toBe(1))
-    expect(screen.queryByRole('button', { name: 'Developer tools' })).toBeNull()
+    expect(absent('folder-developer-tools')).toBe(true)
     cleanup()
 
     const backend = new FakeBackend()
     backend.sizes = { logs: 1536, developerTools: 16_680_000 }
     await experiments(appState(live), backend)
-    expect(await screen.findByText('15.9 MB')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: 'Developer tools' }))
+    await waitFor(() => expect(size('developer-tools')).toBe('15.9 MB'))
+    fireEvent.click(control('folder-developer-tools', 'button'))
 
     expect(backend.opened).toEqual(['developer-tools'])
   })
@@ -110,8 +115,8 @@ describe('Experiments page', () => {
     backend.sizes = { logs: 1536, screenshots: 0 }
     await experiments(appState(live), backend)
 
-    expect(await screen.findByText('1.50 KB')).toBeTruthy()
-    expect(screen.queryByText('0 bytes')).toBeNull()
+    await waitFor(() => expect(size('logs')).toBe('1.50 KB'))
+    expect(absent('folder-screenshots-size')).toBe(true)
   })
 
   // Adding the folders up walks every file in them: once as the page opens, not again while it stays open.
@@ -124,7 +129,7 @@ describe('Experiments page', () => {
       await act(() => vi.advanceTimersByTimeAsync(30_000))
       expect(backend.folderSizeReads).toBe(1)
 
-      fireEvent.click(screen.getByRole('tab', { name: 'Connection' }))
+      fireEvent.click(control('tab-connection', 'tab'))
       fireEvent.click(control('tab-application', 'tab'))
       await waitFor(() => expect(backend.folderSizeReads).toBe(2))
     } finally {
