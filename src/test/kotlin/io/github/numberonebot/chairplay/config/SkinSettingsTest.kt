@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** ui.skin, ui.theme and ui.accent: the look the Application page chooses (owner, 2026-12-01). */
+/** ui.skin, ui.theme and ui.accent: the look the Application page chooses. */
 class SkinSettingsTest {
     private fun accepted(key: String, value: String) = EditableSettings.validate(mapOf(key to value), emptyMap()).isEmpty()
 
@@ -22,8 +22,7 @@ class SkinSettingsTest {
         assertEquals(Applies.NOW, EditableSettings.applies("ui.theme"))
     }
 
-    // The accent colours the settings and the controls window only, which recolour at once; the HUD keeps its blue
-    // (owner, 2026-12-01).
+    // The accent colours only the settings and the controls window, which recolour at once; the HUD keeps its blue.
     @Test
     fun `the accent is a colour written #rrggbb and applies at once`() {
         for (accent in listOf("#ff9f0a", "#52C4FF")) assertTrue(accent, accepted("ui.accent", accent))
@@ -38,7 +37,7 @@ class SkinSettingsTest {
         assertEquals("#52c4ff", accentOf(null))
     }
 
-    // Fluent is the default since 1.2.3 (owner, 2026-12-05).
+    // Fluent is the default skin.
     @Test
     fun `a skin or theme typed by hand falls back to fluent and system`() {
         assertEquals("classic", skinOf(" Classic "))

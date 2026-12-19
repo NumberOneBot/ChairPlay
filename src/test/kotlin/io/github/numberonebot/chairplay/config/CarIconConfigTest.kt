@@ -33,7 +33,7 @@ class CarIconConfigTest {
         assertEquals(192, image.height)
     }
 
-    // The icon comes with the app (owner, 2026-12-16): the app writes none, and a folder without it is a mistake named.
+    // The icon ships with the app: the app writes none, and a folder without it gets an error naming it.
     @Test
     fun `the app writes no icon of its own`() {
         val dir = Files.createTempDirectory("chairplay-config")
@@ -50,7 +50,7 @@ class CarIconConfigTest {
         ImageIO.write(java.awt.image.BufferedImage(width, height, java.awt.image.BufferedImage.TYPE_INT_ARGB), "png", path.toFile())
     }
 
-    // Upstream sends the icon at 192 pixels at most: a large one in /info stopped the iPhone connecting (#567).
+    // Upstream sends the icon at 192 px at most: a larger one in /info keeps the iPhone from connecting.
     @Test
     fun `a replaced icon and label are sent, scaled down to 192 pixels`() {
         val dir = Files.createTempDirectory("chairplay-config")
@@ -76,7 +76,7 @@ class CarIconConfigTest {
 
         assertTrue(airPlay.icons.isEmpty())
         assertEquals("ChairPlay", airPlay.oemLabel)
-        // Left out of /info, the iPhone drew an empty tile where the button was (2026-11-29): it is told so.
+        // Left out of /info, the iPhone draws an empty tile where the button was, so it is told explicitly.
         val info = AirPlayInfoPlist.build(airPlay)
         assertEquals(false, info["oemIconVisible"])
         assertFalse(info.containsKey("oemIcons"))

@@ -6,8 +6,8 @@ import io.github.numberonebot.chairplay.config.configWith
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-// The game screens' brightness (owner, 2026-12-12): each value taken goes to the status file once and is drawn once,
-// a step with its pill, not first without it and again with it.
+// Each brightness value goes to the status file once and is drawn once, with its pill,
+// not first without it and again with it.
 class GameScreensTest {
     private val sink = FakeFrameSink()
     private val game = GameScreens(configWith(), sink) { _, _ -> }

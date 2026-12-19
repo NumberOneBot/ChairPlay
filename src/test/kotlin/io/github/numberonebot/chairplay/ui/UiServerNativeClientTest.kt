@@ -6,8 +6,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * A launcher such as ChairPlay Bridge: a native client, no browser, that takes the port from the bridge's status file
- * and sends plain HTTP naming 127.0.0.1 and that port, with JSON bodies.
+ * A launcher such as ChairPlay Bridge: a native client with no browser.
+ * It takes the port from the bridge's status file and sends plain HTTP to 127.0.0.1 on that port, with JSON bodies.
  */
 class UiServerNativeClientTest {
     private val api = FakeUiApi()

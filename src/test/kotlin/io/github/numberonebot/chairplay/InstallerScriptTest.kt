@@ -7,9 +7,10 @@ import org.junit.Test
 import java.io.File
 
 /**
- * The installer's directives that decide what it may touch: a per-user install without admin rights into the
- * folder ChairPlay reads its data from, never closing a running ChairPlay, recognizing an earlier install, and
- * clearing only program files and deleting user data only on request.
+ * The installer's directives that limit what it may touch:
+ *  - a per-user install without admin rights, into the folder ChairPlay reads its data from;
+ *  - never closing a running ChairPlay, and recognizing an earlier install;
+ *  - clearing only program files, and deleting user data only on request.
  */
 class InstallerScriptTest {
     private val sections: Map<String, List<String>> = parse(File("packaging/installer/ChairPlay.iss").readLines())
@@ -63,8 +64,8 @@ class InstallerScriptTest {
         assertTrue(Regex("""SuppressibleMsgBox\(DeleteDataQuestion,[^;]*MB_DEFBUTTON2[^;]*IDNO\)""").containsMatchIn(script))
     }
 
-    // What it deletes is the list the build keeps on deploy, passed in by Gradle, not a second list in the script:
-    // what the app makes again by itself (AppCache) on every uninstall, the rest (AppData) only on Yes.
+    // It deletes the build's list, passed in by Gradle, not a second list in the script.
+    // What the app makes again by itself (AppCache) goes on every uninstall; the rest (AppData) only on Yes.
     @Test
     fun `deletes on request only the data the build names`() {
         val script = File("packaging/installer/ChairPlay.iss").readText()
@@ -94,7 +95,7 @@ class InstallerScriptTest {
         }
     }
 
-    // deploy keeps, the installer refuses in an image and deletes on request exactly appDataFiles: every data name.
+    // appDataFiles must name all user data: deploy keeps exactly these, and the installer refuses and deletes only them.
     @Test
     fun `the build's data list covers all the user's data`() {
         val gradle = File("gradle/package.gradle.kts").readText()

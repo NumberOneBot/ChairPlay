@@ -34,11 +34,12 @@ internal fun networkSetupFields(snapshot: SetupSnapshot?, selected: String): Arr
 )
 
 /**
- * The setup as it is now, read once at the start ([start]), then when Get started or the Connection page asks ([check]):
- * as it opens, and as the window has the focus back, so the steps tick as the user comes back from pairing an iPhone,
- * joining a network, adding a firewall rule, or putting the MFi files in place. Nothing is read on its own. The firewall's rules take about a second
- * to walk, so they are read only while they are wrong (not while the firewall is off), and not while the start's own
- * read is under way. A reader that fails reads as nothing found.
+ * The setup as it is now: read once at start ([start]), then whenever a page asks ([check]).
+ *
+ * Get started and the Connection page ask as they open and as the window gets the focus back. So the steps tick
+ * as the user returns from pairing an iPhone, joining a network, adding a firewall rule, or placing the MFi files.
+ * Nothing is read on its own. The firewall's rules take about a second to walk, so they are read only while wrong
+ * (not while the firewall is off), and not during the start's own read. A reader that fails reads as nothing found.
  */
 class SetupChecks(
     private val pairedIphone: () -> String?,
@@ -77,9 +78,9 @@ class SetupChecks(
     }
 
     /**
-     * The start's read, on its own thread: what a check reads at once, so the settings never take "not read yet" for
-     * "not found" as they first open (owner, 2026-12-11), then the firewall's slow walk ([readFirewall]). [changed]
-     * hears each change.
+     * The start's read, on its own thread: the quick checks first, then the firewall's slow walk ([readFirewall]).
+     *
+     * The quick part first, so the settings never show "not found" for "not read yet". [changed] hears each change.
      */
     fun start(readFirewall: () -> FirewallStatus, changed: () -> Unit) {
         if (check()) changed()

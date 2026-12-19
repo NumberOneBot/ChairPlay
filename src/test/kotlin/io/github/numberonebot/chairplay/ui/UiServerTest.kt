@@ -50,8 +50,8 @@ class UiServerTest {
     // The state carries the server's own fields too (UiServerPortTest); these tests look at the app's.
     private fun versionAndPhase(json: String): Map<*, *> = (Json.parse(json) as Map<*, *>).filterKeys { it == "version" || it == "phase" }
 
-    // A page with the keyboard hands the app's keys on: the key by name, pressed, repeated or released, and whether
-    // every key of the app works over it (the controls window) or only those the settings leave (F11, F12 and such).
+    // A page with the keyboard hands the app's keys on: the key by name, pressed, repeated or released.
+    // It also says whether every key works over it (the controls window) or only those the settings leave (F11, F12).
     @Test
     fun `a page hands its keys on`() {
         assertEquals(200, post("/api/key", """{"name":"F11","phase":"press","everything":false}""").statusCode())
@@ -70,7 +70,7 @@ class UiServerTest {
         assertEquals(listOf("keyboard focus page true", "keyboard focus page false"), api.calls)
     }
 
-    // Owner 2026-12-19: ChairPlay Bridge keeps the tray for ChairPlay while it renews this lease.
+    // ChairPlay Bridge keeps the tray for ChairPlay while it renews this lease.
     @Test fun `tray host leases are validated and forwarded`() {
         assertEquals(200, post("/api/tray-host", """{"client":"ChairPlay Bridge","held":true}""").statusCode())
         assertEquals(400, post("/api/tray-host", """{"client":"","held":true}""").statusCode())
@@ -167,7 +167,10 @@ class UiServerTest {
         var fails = false
         val opener = UiServer(api, { null }, openBrowser = { if (fails) error("no browser") else opened += it }).also { it.start() }
         try {
-            val open = { rawRequest(opener.port, "POST", "/api/open-in-browser", "127.0.0.1:${opener.port}", mapOf("Content-Type" to "application/json"), "{}").first }
+            val open = {
+                rawRequest(opener.port, "POST", "/api/open-in-browser", "127.0.0.1:${opener.port}", mapOf("Content-Type" to "application/json"), "{}")
+                    .first
+            }
             assertEquals(200, open())
             assertEquals(listOf("http://localhost:${opener.port}"), opened)
             fails = true

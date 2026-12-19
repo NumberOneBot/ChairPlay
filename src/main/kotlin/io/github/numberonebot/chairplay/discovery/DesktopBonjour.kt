@@ -19,8 +19,10 @@ import javax.jmdns.ServiceInfo
 import javax.jmdns.ServiceListener
 
 /**
- * Whether a resolved control service may be probed from the registry bound to [local]: any host on the
- * LAN can publish one, so only a unicast address of the same family qualifies, loopback only on loopback.
+ * Whether a resolved control service may be probed from the registry bound to [local].
+ *
+ * Any host on the LAN can publish one, so only a unicast address of the same family qualifies;
+ * loopback only on loopback.
  */
 internal fun isProbeTarget(address: InetAddress, local: InetAddress): Boolean =
     (address is Inet4Address) == (local is Inet4Address) &&
@@ -46,10 +48,11 @@ internal fun readStatusLine(input: InputStream): String {
 private const val MAX_STATUS_LINE_BYTES = 512
 
 /**
- * Publishes the receiver's `_airplay._tcp` service, one interface-bound JmDNS per address as in
- * upstream's interface-mDNS mode (CarPlayBonjour.start): a JmDNS instance joins only its own
- * address family's multicast group. Each instance also browses for the iPhone's
- * `_carplay-ctrl._tcp` service and asks it to connect, as upstream's interfaceListener and probe do.
+ * Publishes the receiver's `_airplay._tcp` service, with one interface-bound JmDNS per address.
+ *
+ * This is upstream's interface-mDNS mode (CarPlayBonjour.start): a JmDNS instance joins only its own address
+ * family's multicast group. Each instance also browses for the iPhone's `_carplay-ctrl._tcp` service and asks it
+ * to connect, as upstream's interfaceListener and probe do.
  */
 class DesktopBonjour(
     private val config: AirPlayConfig,
@@ -141,9 +144,9 @@ class DesktopBonjour(
     override fun close() {
         closed = true
         worker.shutdownNow()
-        // close() unregisters the services itself: it sends their goodbye at once, then repeats it for about 2 s. Each
-        // address's instance closes on its own thread, in the background: ChairPlay waits for the first goodbye alone and
-        // the repeats go on while the process lives (owner, 2026-12-10: unregister then close, in turn, took 8 s to quit).
+        // close() unregisters the services itself: it sends their goodbye at once, then repeats it for about 2 s.
+        // Each address's instance closes on its own background thread. We wait for the first goodbye alone, and the
+        // repeats go on while the process lives: closing the instances in turn takes about 8 s.
         instances.map { dns ->
             Thread({
                 runCatching { dns.removeServiceListener("${CarPlayTxt.CARPLAY_CONTROL_SERVICE_TYPE}.local.", controlListener) }

@@ -70,7 +70,10 @@ class DesktopConfigTest {
         val config = DesktopConfig(dir)
 
         val text = Files.readString(dir.resolve("settings.properties"))
-        assertEquals(mapOf("wifi.ssid" to "Home", "wifi.passphrase" to "secret123", "display.width" to "1920"), readPlain(dir.resolve("settings.properties"), "x"))
+        assertEquals(
+            mapOf("wifi.ssid" to "Home", "wifi.passphrase" to "secret123", "display.width" to "1920"),
+            readPlain(dir.resolve("settings.properties"), "x"),
+        )
         for (key in DesktopConfig.SETTING_KEYS) assertTrue("$key missing", Regex("(?m)^#?${Regex.escape(key)}=").containsMatchIn(text))
         assertEquals(1, Regex("(?m)^display\\.width=").findAll(text).count())
         assertEquals(1920, config.airPlay.main.widthPixels)
@@ -87,7 +90,7 @@ class DesktopConfigTest {
         assertEquals("default", config.audioInput)
     }
 
-    // As before the start screen: the app connects at start and CarPlay covers the screen once the iPhone is there.
+    // The app connects at start, and CarPlay covers the screen once the iPhone is there.
     @Test
     fun `the app connects and shows CarPlay on its own unless told not to`() {
         assertTrue(configWith().autoconnect)
@@ -97,7 +100,7 @@ class DesktopConfigTest {
         assertFalse(config.autoshow)
     }
 
-    // The start screen asks for the Wi-Fi, so a missing network no longer stops the start; each bring-up reads it anew.
+    // The start screen asks for the Wi-Fi, so a missing network does not stop the start; each bring-up reads it anew.
     @Test
     fun `a missing Wi-Fi network leaves the start to the start screen`() {
         val dir = shippedApp(Files.createTempDirectory("chairplay-config"))
@@ -112,8 +115,8 @@ class DesktopConfigTest {
         assertEquals("secret123", config.now().wifi?.passphrase)
     }
 
-    // What the iPhone learns of its screens it asks at each connection, so a changed one applies at the next; the name
-    // stays as the app started with it, as the radio keeps it.
+    // The iPhone asks for its screens at each connection, so a changed one applies at the next.
+    // The name stays as the app started with it, as the radio keeps it.
     @Test
     fun `the next connection takes the screens from the file as it is now`() {
         val dir = shippedApp(Files.createTempDirectory("chairplay-config"))
@@ -247,9 +250,8 @@ class DesktopConfigTest {
         assertEquals(Path.of(System.getProperty("user.dir")).toAbsolutePath(), DesktopConfig.appDirectory(null))
     }
 
-    // Without Opus among the microphone formats the wireless iPhone opened no audio stream at all and
-    // played music on its own speaker (iPhone 15, iOS 18.6); upstream: "PCM-only wireless negotiation is
-    // not a universal fallback".
+    // Without Opus among the microphone formats, a wireless iPhone opens no audio stream
+    // and plays music on its own speaker (iPhone 15, iOS 18.6).
     @Test
     fun `offers opus for the microphone`() {
         val dir = shippedApp(Files.createTempDirectory("chairplay-config"))

@@ -110,9 +110,10 @@ data class RouteGuidance(
     /** The navigation app. */
     val sourceName: String? = null,
     /**
-     * The maneuver to show, by upstream's BydHudRouteState rules: the first current one, kept through the
-     * iPhone's brief empty lists, gone after 3 s of an empty list, 30 s without a route update, or at the
-     * end of the route. The rules depend on time: [PhoneDataBus.snapshot] brings them up to date.
+     * The maneuver to show, by upstream's BydHudRouteState rules: the first current one.
+     *
+     * It is kept through the iPhone's brief empty lists. It goes after 3 s of an empty list, 30 s without a route
+     * update, or at the end of the route. The rules depend on time: [PhoneDataBus.snapshot] brings them up to date.
      */
     val nextManeuver: Maneuver? = null,
     /** The current maneuvers whose details have arrived, in the iPhone's order. */
@@ -137,9 +138,10 @@ data class Lane(
 }
 
 /**
- * One lane guidance event from LaneGuidanceInfoUpdate (0x5204), the lanes of one place on the route. Its layout is not
- * in upstream and has not been seen from an iPhone (the identification does not declare the message): it is the one
- * the MHI2Q project's parser reads (hook/routeguidance/rgd_tlv.c), and the data log keeps the raw bytes too.
+ * One lane guidance event from LaneGuidanceInfoUpdate (0x5204): the lanes of one place on the route.
+ *
+ * Its layout is not in upstream, and no iPhone has sent it yet: the identification does not declare the message.
+ * It follows the MHI2Q project's parser (hook/routeguidance/rgd_tlv.c); the data log keeps the raw bytes too.
  */
 data class LaneGuidance(val index: Int? = null, val lanes: List<Lane> = emptyList(), val description: String? = null)
 

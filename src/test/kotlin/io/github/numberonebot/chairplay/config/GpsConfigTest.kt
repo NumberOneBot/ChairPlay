@@ -28,7 +28,7 @@ class GpsConfigTest {
         assertNull(off.start)
         assertEquals(0.0, off.headingDegrees, 0.0)
         assertEquals(CarSpec(), off.car)
-        // The experiments: the rate the iPhone asks for, 4 (owner, 2026-11-25: not USB's 10), and DiPlay's sentences.
+        // The experiments: the rate the iPhone asks for, 4 (not USB's 10), and DiPlay's sentences.
         assertEquals(4, off.rate)
         assertEquals(NmeaDialect.CLASSIC, off.nmea)
         // Any whole number of fixes a second from 1 to 20.
@@ -70,15 +70,15 @@ class GpsConfigTest {
         assertTrue(configWith("bridge.telemetry=true").gps.external)
     }
 
-    // A settings file from before USB GPS sends by CarPlay, its switch as it was (V01); USB keeps its own rate.
+    // A settings file from before USB GPS sends by CarPlay, its switch as it was; USB keeps its own rate.
     @Test
     fun `the GPS goes by CarPlay unless USB is chosen, and USB has its own rate`() {
         val old = configWith("gps.enabled=true", "gps.rate=10").gps
         assertEquals(GpsMethod.CARPLAY, old.method)
         assertTrue(old.enabled)
-        // gps.rate is gps.carplay.rate since 1.1.3, the old key left unread (owner, 2026-11-25): the default, 4.
+        // The old key gps.rate is not read, so the rate is the default, 4.
         assertEquals(4, old.rate)
-        // USB's own rate, 10 a second by default (owner, 2026-11-22), CarPlay's staying 4.
+        // USB's own rate is 10 a second by default, while CarPlay's stays 4.
         assertEquals(10, old.usbRate)
         assertNull(old.usbDevice)
         val usb = configWith("gps.method=usb", "gps.usb.rate=5", "gps.usb.device=00008110-000A").gps

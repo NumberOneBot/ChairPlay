@@ -56,7 +56,7 @@ class AppTrayTest {
         assertEquals(true, controls.shownRequest.get())
     }
 
-    // Back by the same way its key and its trigger show it, so the window counts as shown again (owner's finding 2).
+    // It comes back the way its key and trigger show it, so the window counts as shown again.
     @Test
     fun `a window back from the tray is shown as its trigger shows it`() {
         tray.enabled(true)

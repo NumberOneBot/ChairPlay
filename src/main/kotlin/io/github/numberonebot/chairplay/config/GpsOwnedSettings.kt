@@ -3,8 +3,8 @@ package io.github.numberonebot.chairplay.config
 import io.github.numberonebot.chairplay.gps.GpsMethod
 
 /**
- * The gps.* settings the GPS output's coordinator alone writes, through its own commands: a page's settings save is
- * refused them, so the method, the switch and the prepared iPhone never change past its lifecycle (A0 §3).
+ * The gps.* settings only the GPS output's coordinator writes, through its own commands.
+ * A page's settings save is refused them, so the method, switch, and prepared iPhone never bypass its lifecycle.
  */
 internal object GpsOwnedSettings {
     val keys = setOf("gps.method", "gps.enabled", "gps.usb.device")

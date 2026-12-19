@@ -7,9 +7,10 @@ import java.net.InetAddress
 import java.util.concurrent.CopyOnWriteArrayList
 
 /**
- * ui.network: a phone opens the settings at this PC's LAN address. The servers here listen on loopback only (the bind
- * address is injected), so no test opens a port to the network or brings up Windows Firewall's prompt; the request
- * names the LAN address as its Host, as a phone's browser does.
+ * ui.network: a phone opens the settings at this PC's LAN address.
+ *
+ * The servers here listen on loopback only (the bind address is injected), so no test opens a port to the network
+ * or brings up Windows Firewall's prompt. The request names the LAN address as its Host, as a phone's browser does.
  */
 class UiServerNetworkTest {
     private val loopback = InetAddress.getLoopbackAddress()
@@ -40,8 +41,8 @@ class UiServerNetworkTest {
         assertEquals(listOf("http://192.168.1.20:${server.port}"), state["urls"])
     }
 
-    // Walking the adapters is slow on a PC with many; the addresses are read once, as the app starts with the network
-    // on (the switch itself applies at a restart), never per request or per state.
+    // Walking the adapters is slow on a PC with many, so the addresses are read once, as the app starts with the network on.
+    // The switch itself applies at a restart.
     @Test
     fun `the PC's addresses are read once, not per request`() {
         var reads = 0
@@ -58,7 +59,9 @@ class UiServerNetworkTest {
     fun `Open in browser opens a listed address, and refuses any other`() {
         val server = server(network = true)
         val open = { body: String ->
-            rawRequest(server.port, "POST", "/api/open-in-browser", "127.0.0.1:${server.port}", mapOf("Content-Type" to "application/json"), body).first
+            rawRequest(
+                server.port, "POST", "/api/open-in-browser", "127.0.0.1:${server.port}", mapOf("Content-Type" to "application/json"), body,
+            ).first
         }
 
         assertEquals(200, open("""{"url":"http://192.168.1.20:${server.port}"}"""))

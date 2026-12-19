@@ -10,8 +10,7 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.util.concurrent.CopyOnWriteArrayList
 
-// A request the app fails leaves its path and the failure's stack in the log (issue #19: the settings page said the
-// app was not answering, and the log did not say why).
+// A request the app fails leaves its path and the failure's stack in the log, so the log says why the page lost the app.
 class UiServerFailureTest {
     private val api = FakeUiApi()
     private val logged = CopyOnWriteArrayList<String>()
@@ -22,7 +21,10 @@ class UiServerFailureTest {
     fun close() = server.close()
 
     private fun getState(): Int? = runCatching {
-        client.send(HttpRequest.newBuilder(URI("http://127.0.0.1:${server.port}/api/state")).build(), HttpResponse.BodyHandlers.ofString()).statusCode()
+        client.send(
+            HttpRequest.newBuilder(URI("http://127.0.0.1:${server.port}/api/state")).build(),
+            HttpResponse.BodyHandlers.ofString(),
+        ).statusCode()
     }.getOrNull()
 
     // HttpClient sends a GET whose connection closed unanswered once more, so the log may hold it twice.

@@ -6,8 +6,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * UiController: which saved settings wait for the next connection or the next start, as the pages and the toolbar mark
- * them, and which no longer do once set back to the value in force.
+ * UiController: which saved settings wait for the next connection or start, as the pages and the toolbar mark them.
+ * A setting set back to the value in force no longer waits.
  */
 class UiPendingMarksTest : UiControllerFixture() {
     /** A connection made now: its bring-up reads the settings file, and its session runs with what it read. */

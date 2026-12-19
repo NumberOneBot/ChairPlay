@@ -7,9 +7,12 @@ import io.github.numberonebot.chairplay.gps.SetupIntent
 import io.github.numberonebot.chairplay.gps.SetupStep
 
 /**
- * The GPS output's posts (A0 §3): gps-method {method, generation}, gps-enabled {enabled} and usb-setup {action,
- * intent?, operationId?, step?}, answered {outcome}: 200 for accepted, no-change and setup-opened, 409 for busy and stale
- * (and without a coordinator), 400 for a post that does not parse. Null for any other route.
+ * Answers the GPS output's posts (gps-method, gps-enabled, usb-setup); null for any other route.
+ *
+ * The answer is {outcome} with its status:
+ *  - 200: accepted, no-change, setup-opened;
+ *  - 409: busy, stale, or no coordinator;
+ *  - 400: a body that does not parse.
  */
 internal fun gpsPost(api: UiApi, route: String, body: Map<*, *>): Pair<Int, Map<String, Any?>>? {
     if (route !in ROUTES) return null

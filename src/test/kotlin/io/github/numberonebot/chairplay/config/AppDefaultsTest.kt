@@ -14,7 +14,7 @@ class AppDefaultsTest {
 
         val written = writeAppDefaults(dir)
 
-        // The car icon comes with the app's image (owner, 2026-12-16), so it is not among them.
+        // The car icon comes with the app's image, so it is not among them.
         assertEquals(listOf("settings.properties", "input.properties"), written)
         val settings = Files.readString(dir.resolve("settings.properties"))
         for (key in DesktopConfig.SETTING_KEYS) assertTrue("$key missing", Regex("(?m)^#${Regex.escape(key)}=").containsMatchIn(settings))

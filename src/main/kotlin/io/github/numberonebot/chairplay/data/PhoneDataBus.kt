@@ -3,10 +3,12 @@ package io.github.numberonebot.chairplay.data
 import java.util.concurrent.CopyOnWriteArrayList
 
 /**
- * What the phone tells the car besides the picture, as typed events and a snapshot: route guidance, lanes, now
- * playing and its artwork, calls, the phone's network and its battery. A protocol's decoder sets each value as a
- * whole (carplay.Iap2DataDecoder for CarPlay), from any thread; a value equal to the one held raises nothing.
- * Listeners hear each change on the thread that made it, after the snapshot holds it.
+ * What the phone tells the car besides the picture, as typed events and a snapshot.
+ *
+ * It holds route guidance, lanes, now playing and its artwork, calls, the phone's network and its battery.
+ * A protocol's decoder (carplay.Iap2DataDecoder for CarPlay) sets each value whole, from any thread.
+ * A value equal to the one held raises nothing. Listeners hear each change on the thread that made it,
+ * after the snapshot holds it.
  */
 class PhoneDataBus {
     private val lock = Any()

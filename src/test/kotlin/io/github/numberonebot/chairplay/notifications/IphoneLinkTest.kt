@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * IphoneLink: what the pages show of the iPhone's Bluetooth LE side (owner, 2026-12-05): Pair's progress, Forget's
+ * IphoneLink: what the pages show of the iPhone's Bluetooth LE side: Pair's progress, Forget's
  * "pair it again", and the notifications' channel.
  */
 class IphoneLinkTest {
@@ -53,8 +53,8 @@ class IphoneLinkTest {
         assertEquals(1, changes)
     }
 
-    // Where the notifications are off (owner, 2026-12-06) the pages get none of it: Forget's "pair again" would keep
-    // the pairing step open, as only Pair, hidden there, clears it. Forget still removes the pairing on this PC.
+    // Where the notifications are off the pages get none of it: Forget's "pair again" would keep the pairing step open,
+    // as only Pair, hidden there, clears it. Forget still removes the pairing on this PC.
     @Test fun `off, the pages get nothing of it, and Forget still unpairs`() {
         val off = IphoneLink(pair = { 0 }, unpair = { unpairs++ }, run = { later += it }, shown = { false })
         off.forgotten()

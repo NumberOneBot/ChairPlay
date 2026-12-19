@@ -9,8 +9,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * A game's car display on the Display page (owner, 2026-12-08): shown in place of the settings, held while the game
- * gives it; once the game is gone, a display value saved on the page drops it for the file's.
+ * A game's car display on the Display page: shown in place of the settings, held while the game sends it.
+ * Once the game quits, a display value saved on the page drops it for the file's.
  */
 class UiGameDisplayTest : UiControllerFixture() {
     private class Game(var display: CarDisplay?, var held: Boolean) : GameDisplays {

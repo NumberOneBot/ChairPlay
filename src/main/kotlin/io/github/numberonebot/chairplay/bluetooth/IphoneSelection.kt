@@ -6,8 +6,10 @@ import io.github.numberonebot.chairplay.platform.PairedDevice
 private const val MAJOR_CLASS_PHONE = 0x02
 
 /**
- * The name of the phone [selectIphone] would choose, for the screens: null when none is paired, or the configured one
- * is not; with several phones and no address, the first, as one is paired though the bring-up would ask which.
+ * The name of the phone [selectIphone] would choose, for the screens.
+ *
+ * Null when none is paired, or the configured one is not. With several phones and no address it names the first:
+ * one is paired, though the bring-up would ask which.
  */
 fun pairedIphoneName(paired: List<PairedDevice>, configuredAddress: String?): String? = pairedIphone(paired, configuredAddress)?.name
 

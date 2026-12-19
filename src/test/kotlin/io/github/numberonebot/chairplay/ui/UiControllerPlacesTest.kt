@@ -42,7 +42,7 @@ class UiControllerPlacesTest : UiControllerFixture() {
         assertEquals(listOf("bluetooth"), state["systemPages"])
     }
 
-    // A card's button that opens a system page shows only where the system has that page (owner, 2026-11-24).
+    // A card's button that opens a system page shows only where the system has that page.
     @Test
     fun `the page is told the system pages the system opens`() {
         val shell = FakeShell().apply { pages = setOf(SystemPage.BLUETOOTH, SystemPage.LOCATION) }
@@ -99,7 +99,7 @@ class UiControllerPlacesTest : UiControllerFixture() {
         assertEquals(listOf("notepad.exe", dir.resolve("THIRD_PARTY_NOTICES").toString()), launched.single())
     }
 
-    // Our own pages say where in the app they were opened, and which build; others' pages get nothing (owner, 2026-11-21).
+    // Our own pages say where in the app they were opened, and which build; others' pages get nothing.
     @Test
     fun `the project's own links are tagged with where they were opened and the build`() {
         val ui = controller(about = BuildInfo(null, null, "1.2.0"))

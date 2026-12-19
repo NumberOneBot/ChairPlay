@@ -9,9 +9,10 @@ import java.nio.file.Files
 import java.nio.file.Path
 
 /**
- * A file of the app's own that cannot be read stops the start with that file named: the message box said only
- * "Malformed \uxxxx encoding" or a NullPointerException's text, which named no file. window.properties, the app's own
- * record of where the windows were, is passed over instead.
+ * An unreadable file of the app's own stops the start with that file named.
+ *
+ * Java's own errors ("Malformed \uxxxx encoding", a NullPointerException) name no file.
+ * window.properties, the app's record of where the windows were, is skipped instead.
  */
 class DamagedFilesTest {
     private val dir: Path = Files.createTempDirectory("chairplay-damaged")

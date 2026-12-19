@@ -3,7 +3,10 @@ package io.github.numberonebot.chairplay
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** ModeTitle: drive mode in the AltScreen's title while its window shows, else the main window's; global controllers in the main window's. */
+/**
+ * ModeTitle: drive mode goes in the AltScreen's title while it shows, else in the main window's.
+ * Global controllers always goes in the main window's.
+ */
 class ModeTitleTest {
     private val main = mutableListOf<String?>()
     private val alt = mutableListOf<String?>()
@@ -23,7 +26,7 @@ class ModeTitleTest {
         assertEquals(listOf(null), alt)
     }
 
-    // Global controllers is the main window's business, never the AltScreen's (owner, 2026-11-30).
+    // Global controllers belongs to the main window's title, never the AltScreen's.
     @Test
     fun `global controllers stay in the main title with the AltScreen shown`() {
         title.pass(drive = false, controllers = true, altscreenShown = true)
@@ -59,7 +62,7 @@ class ModeTitleTest {
         assertEquals(listOf(null, "D"), alt)
     }
 
-    // Owner 2026-12-12: the main title names the input profile in force, but Default.
+    // The main title names the input profile in force, except Default.
     @Test
     fun `the main title names an input profile other than Default`() {
         title.pass(drive = false, controllers = false, altscreenShown = false, profile = "Default")
@@ -68,7 +71,7 @@ class ModeTitleTest {
         assertEquals(true, main[1]!!.contains("ETS2 Cursor"))
     }
 
-    // Owner 2026-12-17: the profile kept to fewer keys is marked in the title, as on the Input page, and unmarked after.
+    // A profile limited to fewer keys is marked in the title, as on the Input page, and unmarked after.
     @Test
     fun `the main title changes while the profile is locked and comes back after`() {
         title.pass(drive = false, controllers = false, altscreenShown = false, profile = "ETS2")
@@ -79,7 +82,7 @@ class ModeTitleTest {
         assertEquals(main[0], main[2])
     }
 
-    // Owner 2026-12-12: a profile's own bindings say enough; global controllers shows on Default only.
+    // A profile's own bindings say enough, so global controllers shows on Default only.
     @Test
     fun `global controllers stays out of the title on a profile other than Default`() {
         title.pass(drive = false, controllers = true, altscreenShown = false, profile = "ETS2")

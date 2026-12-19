@@ -5,9 +5,10 @@ import io.github.numberonebot.chairplay.gps.GpsCommands
 import io.github.numberonebot.chairplay.notifications.IphoneLink
 
 /**
- * The controller's API, with the GPS car's calls, which only the app's windows and car can answer, and the setup
- * [checks] as a page asks for them. A named class, not an anonymous object in [ChairPlayUi]: a changed [UiApi] then
- * recompiles it, and its test lists every call it forwards.
+ * The controller's API plus the calls only the app can answer: the GPS car's and the setup [checks].
+ *
+ * A named class, not an anonymous object in [ChairPlayUi], so a changed [UiApi] recompiles it
+ * and its test lists every call it forwards.
  */
 internal class AppUiApi(
     private val controller: UiController,
@@ -35,7 +36,7 @@ internal class AppUiApi(
         return state + ("setup" to setup) + ("supportDue" to (support?.due() == true))
     }
 
-    // ChairPlay's records go, then the pairing on this PC, once the session has ended (owner, 2026-12-05).
+    // ChairPlay's records go first, then the pairing on this PC, once the session has ended.
     override fun forget(): Boolean = controller.forget().also { if (it) iphone.forgotten() }
 
     override fun pairIphone(): Boolean = iphone.pair()

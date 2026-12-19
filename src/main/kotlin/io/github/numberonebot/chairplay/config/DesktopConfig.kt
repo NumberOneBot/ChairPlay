@@ -30,14 +30,16 @@ fun mainWindowTitle(stream: WindowSize, status: String? = null): String =
     "ChairPlay · ${stream.width}×${stream.height}" + (status?.let { " · $it" } ?: "")
 
 /**
- * The receiver's settings and keys in [dir] (the exe's folder, see [appDirectory]): `settings.properties`
- * written by the user, `identity.properties` generated on first use, and one file per iPhone
- * pairing in `pairings/`, the desktop counterpart of upstream's AirPlayPersistence.
+ * The receiver's settings and keys in [dir], the exe's folder ([appDirectory]); the desktop AirPlayPersistence.
+ *
+ *  - `settings.properties`: written by the user;
+ *  - `identity.properties`: generated on first use;
+ *  - `pairings/`: one file per iPhone pairing.
  */
 class DesktopConfig private constructor(val dir: Path, startedWith: DesktopConfig?) : GameDisplays {
     constructor(dir: Path) : this(dir, null)
 
-    // As the app starts the file gains what it lacks; read again later ([now]), it is taken as it is.
+    // At start the file is rewritten to gain what it lacks; a later reading ([now]) takes it as it is.
     private val settings = if (startedWith == null) loadSettings() else readSettings()
 
     /** Every setting as this reading of the file has it, by key: what a connection made with it runs with. */
@@ -48,9 +50,9 @@ class DesktopConfig private constructor(val dir: Path, startedWith: DesktopConfi
     val iphoneAddress: String? = settings.getProperty("iphone.address")?.trim()?.ifEmpty { null }
 
     /**
-     * iphone.join.seconds: how long an iPhone that paired before has to join the Wi-Fi after the Bluetooth start
-     * before the app starts over. It joins within a second or two; one that lost the Wi-Fi meanwhile gets the network
-     * again this soon instead of after the five minutes a new iPhone has to accept CarPlay.
+     * iphone.join.seconds: how long a paired iPhone has to join the Wi-Fi after the Bluetooth start, before we start over.
+     * It joins within a second or two. One that lost the Wi-Fi gets it again this soon, not after a new iPhone's
+     * five minutes to accept CarPlay.
      */
     val iphoneJoinSeconds: Int = settings.positiveSetting("iphone.join.seconds") ?: 30
 
@@ -84,7 +86,7 @@ class DesktopConfig private constructor(val dir: Path, startedWith: DesktopConfi
         name
     }
 
-    // A game's car display (takeGameDisplay), over display.* until the app restarts: never in the file or in [values].
+    // A game's car display (takeGameDisplay) overrides display.* until the app restarts; never in the file or [values].
     private val gameDisplay: AtomicReference<CarDisplay?> = startedWith?.gameDisplay ?: AtomicReference()
     // Whether the game still gives it: the Display page holds its fields only then.
     private val gameHeld: AtomicBoolean = startedWith?.gameHeld ?: AtomicBoolean()
@@ -114,23 +116,24 @@ class DesktopConfig private constructor(val dir: Path, startedWith: DesktopConfi
     val echoCancellation: Boolean = settings.booleanSetting("audio.echo.cancellation", false)
 
     /**
-     * audio.start.silence.ms and audio.start.fade.ms: CarPlay's music starts silent for so long, then rises to full over so
-     * long, since the iPhone's first second or two of audio come in bursts and the line runs dry in them. The sound fades
-     * out over the same time as CarPlay disconnects or reconnects and as the app closes.
+     * audio.start.silence.ms and audio.start.fade.ms: the music starts silent, then fades in over the second time.
+     *
+     * The iPhone's first second or two of audio comes in bursts, and the output runs dry between them.
+     * The sound fades out over the same time on disconnect, reconnect, and close.
      */
     val musicStartSilenceMillis: Long = settings.nonNegativeOr("audio.start.silence.ms", 2000).toLong()
     val musicStartFadeMillis: Long = settings.nonNegativeOr("audio.start.fade.ms", 800).toLong()
 
     /**
-     * audio.duck.db and audio.duck.iphone: the music under a navigation prompt plays at the iPhone's level when one
-     * comes, as a car's head unit takes Apple's, unless turned off; else at this level in decibels, from -30 to 0
+     * audio.duck.db and audio.duck.iphone: the music's level under a navigation prompt.
+     * By default it takes the iPhone's level, as a car's head unit does. Otherwise it uses audio.duck.db, -30 to 0 dB
      * (Apple's own -14 by default).
      */
     val duckSetting: DuckSetting = DuckSetting(
         decibelGain(settings.wholeSetting("audio.duck.db", MediaDucking.DEFAULT_DECIBELS, DUCK_DECIBELS).toDouble()),
         settings.booleanSetting("audio.duck.iphone", true),
     )
-    /** audio.head: Binaural 3D, the music in the cab around a game's head while it sends one (owner, 2026-12-13). */
+    /** audio.head: Binaural 3D, the music placed in the cab around a game's head while the game sends one. */
     val head: Boolean = settings.booleanSetting("audio.head", true)
 
     /**
@@ -139,13 +142,16 @@ class DesktopConfig private constructor(val dir: Path, startedWith: DesktopConfi
      */
     val altVolume: Float = (settings.wholeSetting("audio.alt.volume", Volume.MAX, 0..Volume.MAX).toFloat() / Volume.MAX).let { it * it }
 
+    /** altscreen.width and altscreen.height, on or off: the AltScreen's window waits at this size while it is off. */
+    val altscreenSize = WindowSize(
+        settings.evenSetting("altscreen.width", DEFAULT_ALTSCREEN_WIDTH),
+        settings.evenSetting("altscreen.height", DEFAULT_ALTSCREEN_HEIGHT),
+    )
+
     /**
      * altscreen.*: DiPlay's cluster display, with even margins as for its virtual cluster rather than its car
      * cluster's crop; null when off. The iPhone learns of it only when it connects.
      */
-    /** altscreen.width and altscreen.height, on or off: the AltScreen's window waits at this size while it is off. */
-    val altscreenSize = WindowSize(settings.evenSetting("altscreen.width", DEFAULT_ALTSCREEN_WIDTH), settings.evenSetting("altscreen.height", DEFAULT_ALTSCREEN_HEIGHT))
-
     val altscreen: Altscreen? = if (!settings.booleanSetting("altscreen.enabled", false)) null else {
         val content = settings.choiceSetting("altscreen.content", AltscreenContent.MAP_CARD, AltscreenContent.entries.associateBy { it.key })
         val size = altscreenSize
@@ -169,8 +175,8 @@ class DesktopConfig private constructor(val dir: Path, startedWith: DesktopConfi
     fun altscreenChoice(content: AltscreenContent): AreaChoice = viewParts?.choiceOf(content) ?: AreaChoice.Preset(AreaPreset.FULL)
 
     /**
-     * The view area [content] shows in when set to [choice], among the ones this connection declared: a part set since,
-     * while CarPlay runs, is one of them.
+     * The view area [content] shows in when set to [choice], among those this connection declared.
+     * Every part is declared, so one set while CarPlay runs is among them.
      */
     fun altscreenAreaIndex(content: AltscreenContent, choice: AreaChoice): Int = viewParts?.indexOf(content, choice) ?: 0
 
@@ -195,7 +201,7 @@ class DesktopConfig private constructor(val dir: Path, startedWith: DesktopConfi
     /** log.level: how much the app's log, in the console and logs\chairplay-<time>.log, tells. */
     val logLevel: LogLevel = settings.choiceSetting("log.level", LogLevel.INFO, LogLevel.entries.associateBy { it.key })
 
-    /** system follows the system's dark mode, as windows, its old name, does; phone sends nothing and leaves it to the iPhone. */
+    /** display.theme: system follows Windows' dark mode ("windows" is its old name); phone leaves it to the iPhone. */
     val theme: Theme = settings.choiceSetting("display.theme", Theme.SYSTEM, Theme.entries.associateBy { it.name.lowercase() })
 
     /** ui.port: where the settings' page is served. */
@@ -213,7 +219,7 @@ class DesktopConfig private constructor(val dir: Path, startedWith: DesktopConfi
     /** Whether a connection offers spatial music; only a connection's settings ([now]) ask, as the check is slow. */
     val spatialAudio: Boolean = startedWith != null && io.github.numberonebot.chairplay.media.apac.spatialConfigured(dir, settings)
 
-    /** car.label and car.icon: the button on the CarPlay home screen, where a car shows its maker's, for the settings screen. */
+    /** car.label and car.icon: the CarPlay home screen button that opens the settings, where a car shows its maker's. */
     val carLabel: String = settings.getProperty("car.label")?.trim()?.ifEmpty { null } ?: DEFAULT_CAR_LABEL
     internal val homeIcon = carIcon(dir, settings.getProperty("car.icon"))
 
@@ -226,8 +232,8 @@ class DesktopConfig private constructor(val dir: Path, startedWith: DesktopConfi
     fun now(): DesktopConfig = DesktopConfig(dir, this)
 
     /**
-     * This reading, or the file read again when a game's display was taken or dropped since: a connection read as it
-     * started gives the iPhone the screen the game asked for meanwhile.
+     * This reading, or a new one if a game's display was taken or dropped since.
+     * So a connection gives the iPhone the screen the game asked for after the connection started.
      */
     fun current(): DesktopConfig = if (gameDisplay.get() == readGame) this else now()
 
@@ -236,7 +242,7 @@ class DesktopConfig private constructor(val dir: Path, startedWith: DesktopConfi
 
     override fun gameDisplayHeld(): Boolean = gameHeld.get()
 
-    /** Puts a game's car [display] in force for the next connections; false when the file and it have it in force now. */
+    /** Applies a game's car [display] to the next connections; false when it is already in force. */
     fun takeGameDisplay(display: CarDisplay): Boolean {
         gameHeld.set(true)
         if (now().display.shows(display)) return false
@@ -244,7 +250,7 @@ class DesktopConfig private constructor(val dir: Path, startedWith: DesktopConfi
         return true
     }
 
-    /** The game gives its display no more: it stays in force, no longer held. */
+    /** The game stopped giving its display: it stays in force, but the Display page's fields unlock. */
     fun leaveGameDisplay() = gameHeld.set(false)
 
     override fun dropGameDisplay() {
@@ -278,8 +284,8 @@ class DesktopConfig private constructor(val dir: Path, startedWith: DesktopConfi
         internal const val DEFAULT_ALTSCREEN_HEIGHT = 540
 
         /**
-         * The folder of the packaged exe, whose path jpackage's launcher puts in `jpackage.app-path`: the
-         * program and its data live together there. Run any other way (installDist, an IDE), the working directory.
+         * The packaged exe's folder (`jpackage.app-path`, set by jpackage's launcher), where program and data live.
+         * Run any other way (installDist, an IDE), the working directory.
          */
         fun appDirectory(appPath: String? = System.getProperty("jpackage.app-path")): Path =
             appPath?.let { Path.of(it).toAbsolutePath().parent } ?: Path.of(System.getProperty("user.dir")).toAbsolutePath()

@@ -13,10 +13,11 @@ internal class SettingBlock(val comment: String, vararg entries: Pair<String, St
 }
 
 /**
- * A config file as the app writes it (owner, 2026-11-29): the file holds only what the user changed, as plain lines;
- * every other setting is its default as a commented line under its description, so the file still lists every
- * setting and a changed default reaches everyone who never set it. A value equal to its default is written commented,
- * whatever its spaces; a key the template does not know is kept, at the end.
+ * A config file as the app writes it: plain lines only for what the user changed.
+ *
+ * Every other setting is a commented default under its description. So the file lists every setting, and a new
+ * default reaches everyone who never set it. A value equal to its default, whatever its spaces, is written commented.
+ * A key the template does not know is kept at the end.
  */
 internal class ConfigTemplate(val header: String, val blocks: List<SettingBlock>) {
     /** Every setting's default, in the file's order. */
@@ -61,8 +62,10 @@ internal fun writeConfigText(file: Path, text: String) {
 }
 
 /**
- * Moves [temporary] over [file] in one step. Defender or the search indexer may hold [file] for a moment without letting it be
- * replaced: the move is tried again for about half a second, never replaced by a copy a reader could see half written.
+ * Moves [temporary] over [file] in one step.
+ *
+ * Defender or the search indexer may hold [file] for a moment, so the move is retried for about half a second.
+ * It never falls back to a copy, which a reader could see half written.
  */
 internal fun replaceAtomically(temporary: Path, file: Path) {
     repeat(9) {
@@ -76,10 +79,10 @@ internal fun replaceAtomically(temporary: Path, file: Path) {
     Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
 }
 
-/** Writes [template]'s text for [file]'s plain lines when the file is missing or says something else; returns that text. */
+/** Writes [template]'s text for [file]'s plain lines when the file is missing or differs; returns that text. */
 internal fun renderConfig(file: Path, template: ConfigTemplate, remedy: String): String {
     val text = template.render(readPlain(file, remedy))
-    // readText, as loadProperties reads: bytes that are not UTF-8 are U+FFFD, not an error (DamagedFile).
+    // readText, like loadProperties, turns bytes that are not UTF-8 into U+FFFD rather than failing (DamagedFile).
     if (!file.exists() || file.readText() != text) writeConfigText(file, text)
     return text
 }

@@ -8,8 +8,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * A game's car display (telemetry bit 10) over display.* for the next connections, until the app restarts, never
- * written to the file (owner, 2026-11-24).
+ * A game's car display (telemetry bit 10) overrides display.* for the next connections.
+ * It lasts until the app restarts and is never written to the file.
  */
 class GameDisplayTest {
     // Its millimetres give the width; the height follows the picture's aspect, whatever the file says of either.
@@ -36,8 +36,8 @@ class GameDisplayTest {
         assertEquals(800, config.now().display.width)
     }
 
-    // The driving side and the dock (a record of 144 bytes) over display.right.hand.drive and display.dock, a change of
-    // either alone a change of display.
+    // The driving side and the dock (a record of 144 bytes) override display.right.hand.drive and display.dock.
+    // A change of either alone counts as a change of display.
     @Test
     fun `a game's driving side and dock are in force at the next connections`() {
         val config = configWith("display.width=800", "display.height=480", "display.physical.width.mm=180")
@@ -52,8 +52,8 @@ class GameDisplayTest {
         assertEquals(AirPlayInfoPlist.DOCK_EDGE_DRIVER_SIDE, config.airPlayNow().main.viewAreas!!.single().dockEdge)
     }
 
-    // Rounded corners from the game over display.corners, a change of them a change of display; a game that says nothing
-    // of them leaves the file's (owner, 2026-12-09).
+    // Rounded corners from the game override display.corners, and a change of them is a change of display.
+    // A game that says nothing of them leaves the file's.
     @Test
     fun `a game's rounded corners are in force, and the file's corners when the game says nothing of them`() {
         val config = configWith("display.width=800", "display.height=480", "display.physical.width.mm=180", "display.corners=square")
@@ -67,8 +67,8 @@ class GameDisplayTest {
         assertEquals(null, rounded.airPlayNow().main.mainDisplayCornerMasks)
     }
 
-    // Held while the game gives it; the game gone, still in force but no longer held, until dropped (the Display page saved
-    // a value of its own): then the file's is in force again (owner, 2026-12-08).
+    // Held while the game sends it. When the game quits it stays in force, no longer held,
+    // until the Display page saves a value of its own; then the file's is in force again.
     @Test
     fun `a game's display is held while the game gives it, and dropped for the file's`() {
         val config = configWith("display.width=800", "display.height=480", "display.physical.width.mm=180")
@@ -83,8 +83,8 @@ class GameDisplayTest {
         assertEquals(800, config.now().display.width)
     }
 
-    // A connection reads the file once as it starts; a game's display taken before the iPhone asks for its screens is
-    // the one it gets (2026-12-08: ChairPlay started by Bridge told the iPhone 1280x720, the game's 2164x1184 a second late).
+    // A game's display taken before the iPhone asks for its screens is the one it gets, though the connection began earlier.
+    // Started by Bridge, ChairPlay hears the game's display about a second after connecting.
     @Test
     fun `a reading is current until a game's display is taken after it`() {
         val config = configWith("display.width=800", "display.height=480", "display.physical.width.mm=180")
@@ -97,8 +97,8 @@ class GameDisplayTest {
         assertTrue(reading.current().current().let { it.current() === it })
     }
 
-    // The file's own dock (driver or bottom) keeps its dock and side over the game's (owner, 2026-12-08): the game's are
-    // in force only while display.dock is auto. An older record, without them, leaves the file's too.
+    // A dock set in the file (driver or bottom) keeps its dock and side over the game's.
+    // The game's apply only while display.dock is auto. An older record without them leaves the file's too.
     @Test
     fun `a dock of the file's own keeps its dock and driving side over the game's`() {
         val config = configWith(

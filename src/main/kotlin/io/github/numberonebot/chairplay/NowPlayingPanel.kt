@@ -7,8 +7,8 @@ import io.github.numberonebot.chairplay.data.PhoneDataSnapshot
 data class PanelTrack(val title: String, val artist: String, val album: String, val playing: Boolean, val cover: Artwork?)
 
 /**
- * The CarPlay session's track in the system's media panel (owner, 2026-12-06): its title, artist, album, cover, and
- * whether it plays, [show]n as it changes; null takes it out, as a session ends or plays nothing with a title.
+ * Shows the CarPlay session's track in the system's media panel, on every change.
+ * [show] gets null when the session ends or plays nothing with a title.
  */
 class NowPlayingPanel(private val show: (PanelTrack?) -> Unit) {
     private var last: PanelTrack? = null

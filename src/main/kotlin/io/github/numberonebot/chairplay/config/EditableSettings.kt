@@ -16,23 +16,29 @@ enum class Applies {
 }
 
 /**
- * The settings the start and settings screens change, how each is checked and when a change takes effect. The
- * checks match [DesktopConfig]'s, so a saved value never stops the next start, and add what a Wi-Fi network allows.
+ * The settings the start and settings screens change, how each is checked, and when a change takes effect.
+ * The checks match [DesktopConfig]'s, so a saved value never stops the next start, plus Wi-Fi's own rules.
  */
 object EditableSettings {
     /** [caseless]: a switch or a choice, saved in lower case as the app reads it; [choices]: a choice's names. */
-    private class Setting(val applies: Applies, val caseless: Boolean = false, val choices: Set<String>? = null, val check: (String) -> String?)
+    private class Setting(
+        val applies: Applies,
+        val caseless: Boolean = false,
+        val choices: Set<String>? = null,
+        val check: (String) -> String?,
+    )
 
     private fun switch(applies: Applies) = Setting(applies, caseless = true, check = ::checkBoolean)
-    private fun choice(vararg values: String, applies: Applies = Applies.RESTART) = Setting(applies, caseless = true, choices = values.toSet()) { value ->
-        if (value.trim().lowercase() in values) null else "Must be one of ${values.joinToString()}"
-    }
+    private fun choice(vararg values: String, applies: Applies = Applies.RESTART) =
+        Setting(applies, caseless = true, choices = values.toSet()) { value ->
+            if (value.trim().lowercase() in values) null else "Must be one of ${values.joinToString()}"
+        }
 
-    // Before the settings, which take them as they initialise: altscreen.<group>.area's presets and custom.
+    // altscreen.<group>.area's presets and custom; declared before the settings, which read them as they initialise.
     private val AREA_CHOICES = (AreaPreset.entries.map { it.key } + AreaChoice.Custom.KEY).toTypedArray()
 
-    // Everything the app reads only as it starts applies after a restart: the iPhone's, the screens', and the sound's.
-    // What the iPhone learns of its screen it asks at each connection, so that applies at the next one.
+    // What the app reads only at start (the iPhone's, the screens', and the sound's) applies after a restart.
+    // The iPhone asks about its screen at each connection, so that applies at the next one.
     private val settings: Map<String, Setting> = mapOf(
         "network.ethernet.adapter" to Setting(Applies.RECONNECT) { value ->
             if (value.isEmpty() || value.matches(Regex("[a-fA-F0-9{}-]{36,38}"))) null else "Select an Ethernet adapter"
@@ -48,7 +54,7 @@ object EditableSettings {
         "ui.tint" to choice(*TINTS.toTypedArray(), applies = Applies.NOW),
         "ui.skin" to choice(*SKINS.toTypedArray(), applies = Applies.NOW),
         "ui.theme" to choice(*THEMES.toTypedArray(), applies = Applies.NOW),
-        // The settings' and the controls window's only: the HUD keeps its blue (owner, 2026-12-01).
+        // The settings' and the controls window's accent only; the HUD keeps its blue.
         "ui.accent" to Setting(Applies.NOW, caseless = true) {
             if (Regex("#[0-9a-fA-F]{6}").matches(it.trim())) null else "Enter a color written #rrggbb, such as ${DesktopConfig.DEFAULT_ACCENT}"
         },
@@ -94,7 +100,7 @@ object EditableSettings {
         "window.flash.on.notification" to switch(Applies.NOW),
         "window.front.on.notification" to switch(Applies.NOW),
         "window.tray" to switch(Applies.NOW),
-        // The iPhone learns of the AltScreen as it connects; the turn card moves while it runs, as Shift+F11 moves it.
+        // The iPhone learns of the AltScreen as it connects; the turn card moves live, as Shift+F11 does.
         "altscreen.enabled" to switch(Applies.RECONNECT),
         "altscreen.width" to Setting(Applies.RECONNECT, check = ::checkPositiveEven),
         "altscreen.height" to Setting(Applies.RECONNECT, check = ::checkPositiveEven),
@@ -105,32 +111,32 @@ object EditableSettings {
         "altscreen.safe.bottom" to Setting(Applies.RECONNECT, check = ::checkNonNegative),
         "altscreen.safe.left" to Setting(Applies.RECONNECT, check = ::checkNonNegative),
         "altscreen.safe.right" to Setting(Applies.RECONNECT, check = ::checkNonNegative),
-        // The margins checked against their part as well, in validate.
-        // Every part is declared as the iPhone connects, so a view moves to another at once; its margins are in /info.
+        // Every part is declared as the iPhone connects, so a view moves to another at once.
+        // Margins and custom rectangles are in /info, so they wait; validate checks them against their part and frame.
         *AreaGroup.entries.map { areaKey(it) to choice(*AREA_CHOICES, applies = Applies.NOW) }.toTypedArray(),
-        // Each group's custom part is declared as the iPhone connects, its rectangle in /info; checked against the frame in validate.
         *AreaGroup.entries.map { customKey(it) to Setting(Applies.RECONNECT, check = ::checkAreaRect) }.toTypedArray(),
-        *AreaGroup.entries.flatMap { group -> SAFE_EDGES.map { safeKey(group, it) to Setting(Applies.RECONNECT, check = ::checkOptionalNonNegative) } }
-            .toTypedArray(),
+        *AreaGroup.entries.flatMap { group ->
+            SAFE_EDGES.map { safeKey(group, it) to Setting(Applies.RECONNECT, check = ::checkOptionalNonNegative) }
+        }.toTypedArray(),
         "audio.music.mode" to choice("standard", "buffered", applies = Applies.RECONNECT),
         // "default" or a device's name; a name no device has stops the next start, as a typo in the file would.
         "audio.output" to Setting(Applies.RESTART) { null },
         "audio.input" to Setting(Applies.RESTART) { null },
         "audio.echo.cancellation" to switch(Applies.RESTART),
-        // The next music stream starts so.
+        // Applies from the next music stream.
         "audio.start.silence.ms" to Setting(Applies.NOW, check = ::checkMillis),
         "audio.start.fade.ms" to Setting(Applies.NOW, check = ::checkMillis),
-        // The next prompt ducks so.
+        // Applies from the next prompt.
         "audio.duck.db" to Setting(Applies.NOW, check = ::checkDuckDecibels),
         "audio.duck.iphone" to switch(Applies.NOW),
         "audio.head" to switch(Applies.NOW),
-        // The next block of an alternate-stream sound plays so.
+        // Applies from the next block of an alternate-stream sound.
         "audio.alt.volume" to Setting(Applies.NOW) { checkWhole(it, 0..100, "a volume", "%") },
         // The data log opens as the app starts.
         "log.carplay.data" to switch(Applies.RESTART),
         "log.level" to choice("error", "warning", "info", "debug", "trace", applies = Applies.NOW),
         // The iPhone learns which sentences the GPS sends as it connects; the car is placed and changed at once.
-        // gps.enabled is shown here but saved by the GPS output's coordinator alone, which says when a reconnect is due.
+        // gps.enabled is listed here, but only the GPS coordinator saves it and says when a reconnect is due.
         "gps.enabled" to switch(Applies.NOW),
         "gps.wheel.speed" to switch(Applies.RECONNECT),
         "gps.start" to Setting(Applies.NOW, check = ::checkStart),
@@ -146,7 +152,7 @@ object EditableSettings {
         "gps.gauges.style" to choice("german", "italian", "british", applies = Applies.NOW),
         "gps.wheel" to choice("heading", "steering", applies = Applies.NOW),
         "gps.units" to choice("metric", "imperial", applies = Applies.NOW),
-        // The next fix goes so.
+        // Applies from the next fix.
         "gps.carplay.rate" to Setting(Applies.NOW) { checkWhole(it, GpsSettings.RATE, "a rate", "fixes a second") },
         "gps.nmea" to choice("classic", "modern", applies = Applies.NOW),
         "gps.framing" to choice("joined", "messages", "params", applies = Applies.NOW),
@@ -164,8 +170,8 @@ object EditableSettings {
     fun shown(key: String, value: String): String = settings[key]?.choices?.let { if (value.trim().lowercase() in it) value else "" } ?: value
 
     /**
-     * [value] of [key] as it is saved: trimmed, a switch or a choice in lower case, a custom rectangle on the grid as the
-     * app reads it (one that is wrong stays as typed, for its error).
+     * [value] of [key] as saved: trimmed, switches and choices in lower case, a custom rectangle snapped to the grid.
+     * A wrong rectangle stays as typed, so its error shows it.
      */
     fun normalized(key: String, value: String): String = when {
         caseless(key) -> value.trim().lowercase()
@@ -175,8 +181,8 @@ object EditableSettings {
     }
 
     /**
-     * The problems with [changes] to the settings [current], by key, as sentences for the screen; empty when all can
-     * be saved. The password is checked against the security it goes with, changed or not.
+     * The problems with [changes] to [current], by key, as sentences for the screen; empty when all can be saved.
+     * The password is checked against its security setting, changed or not.
      */
     fun validate(changes: Map<String, String>, current: Map<String, String>): Map<String, String> {
         val errors = linkedMapOf<String, String>()
@@ -199,8 +205,9 @@ object EditableSettings {
     }
 
     /**
-     * A safe area must leave some of [screen]'s picture, as [DesktopConfig] requires: the two sides of each axis
-     * together less than the size, both taken as they will be after [changes]. The error goes on a side that changed.
+     * A safe area must leave some of [screen]'s picture, as [DesktopConfig] requires.
+     * The two sides of each axis, as they will be after [changes], must add up to less than the size.
+     * The error goes on a side that changed.
      */
     private fun checkSafeArea(screen: String, changes: Map<String, String>, current: Map<String, String>, errors: MutableMap<String, String>) {
         fun value(key: String) = (changes[key] ?: current[key])?.trim()?.ifEmpty { null }

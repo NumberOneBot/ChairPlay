@@ -1,5 +1,4 @@
-// Switches for the CarPlay Ultra experiments (desktop-docs/carplay-ultra-experiments.md): each changes one thing the
-// iPhone is told, for one start of the app.
+// Switches for the CarPlay Ultra experiments: each changes one thing the iPhone is told, for one start of the app.
 package io.github.numberonebot.chairplay.config
 
 /** Overrides the receiver's AirPlay version. */

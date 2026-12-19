@@ -55,7 +55,7 @@ class StartFailureTest {
         assertEquals(listOf(1), exits)
     }
 
-    // Once the windows run, an error goes on as it did: the guard neither shows nor ends anything.
+    // Once the windows run, the guard steps aside: it neither shows nor ends anything.
     @Test
     fun `a failure once the windows are open is passed on`() {
         log.open(dir)

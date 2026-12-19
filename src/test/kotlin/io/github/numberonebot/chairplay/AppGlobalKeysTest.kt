@@ -37,7 +37,7 @@ class AppGlobalKeysTest {
         assertFalse((sent.last() as Control.Knob).input.select)
     }
 
-    // Settings is an action as any other: its key acts from another app too (owner, 2026-12-11).
+    // Settings is an ordinary action, so its key works from another app too.
     @Test fun `the settings' key acts from another app`() {
         app.pass()
         key(GLFW_KEY_F1, GLFW_PRESS)
@@ -45,8 +45,8 @@ class AppGlobalKeysTest {
         assertEquals(Control.Settings, sent.single())
     }
 
-    // Enter, Escape and Num Enter are free by default: pressed in another app they do nothing; a profile that binds Enter
-    // to Select makes it select from a game (owner, 2026-12-11).
+    // Enter, Escape and Num Enter do nothing in another app by default.
+    // A profile that binds Enter to Select makes it select from a game.
     @Test fun `Enter acts from another app only when bound`() {
         app.pass()
         for (free in listOf(GLFW_KEY_ENTER, GLFW_KEY_ESCAPE, GLFW_KEY_KP_ENTER)) {

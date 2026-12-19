@@ -8,10 +8,10 @@ import java.nio.file.Path
 import java.nio.file.StandardOpenOption
 
 /**
- * One ChairPlay at a time per app folder. The window of a closed run goes at once, but the run ends its
- * CarPlay session gracefully for a few more seconds and holds the Bluetooth channel meanwhile; a run started then
- * found the iPhone busy and connected only on its second try. The lock is a file lock, so the system lets go of
- * it when a run ends, however it ends.
+ * One ChairPlay at a time per app folder.
+ *
+ * A closed run's window goes at once, but it ends its CarPlay session for a few more seconds and holds Bluetooth.
+ * A run started then finds the iPhone busy. A file lock is freed by the system however the run ends.
  */
 internal class InstanceLock private constructor(private val channel: FileChannel, private val lock: FileLock?) : Closeable {
     override fun close() {
@@ -24,8 +24,8 @@ internal class InstanceLock private constructor(private val channel: FileChannel
         private const val POLL_MILLIS = 200L
 
         /**
-         * Takes the lock in [dir], first calling [onWait] and waiting while another run holds it, at most
-         * [timeoutMillis]; after that it goes on without the lock rather than not start at all.
+         * Takes the lock in [dir], calling [onWait] and waiting up to [timeoutMillis] while another run holds it.
+         * After that it goes on without the lock rather than not start at all.
          */
         fun acquire(dir: Path, timeoutMillis: Long, onWait: () -> Unit = {}): InstanceLock {
             val channel = FileChannel.open(dir.resolve(FILE), StandardOpenOption.CREATE, StandardOpenOption.WRITE)

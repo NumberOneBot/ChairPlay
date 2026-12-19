@@ -6,7 +6,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** The main window's title bar follows the settings page's look: light where the page is (owner, 2026-12-02). */
+/** The main window's title bar follows the settings page's look: light where the page is. */
 class TitleBarLookTest {
     @Test
     fun `Classic's white tint gives a light title bar, every other tint a dark one`() {

@@ -13,10 +13,12 @@ import java.util.concurrent.atomic.AtomicReference
 private const val THEME_POLL_SECONDS = 5L
 
 /**
- * CarPlay's light or dark look: it goes out once a session is active ([send]), and again when the CarPlay page saves
- * another theme ([saved]), as a car's headlights turn CarPlay dark while it runs; with display.theme=system a change of
- * the system's theme ([systemDark]) follows, looked at on [watch]. A game's look ([game]) takes the system's place
- * while it gives one. The sends go through [touchSender] to the [active] link.
+ * Tells the iPhone whether CarPlay looks light or dark, like a car's headlights do.
+ *
+ *  - A new session gets it at once ([send]); a theme saved on the CarPlay page applies live ([saved]).
+ *  - With display.theme=system, [watch] polls the system's theme ([systemDark]) and follows it.
+ *  - A game's look ([game]) replaces the system's while the game gives one.
+ * Sends go through [touchSender] to the [active] link.
  */
 internal class CarPlayTheme(
     theme: Theme,
@@ -40,8 +42,8 @@ internal class CarPlayTheme(
     }
 
     /**
-     * The look the theme calls for now; null leaves it to the phone. A game's look (a truck's low beams) takes the
-     * system's place only while the theme is System (owner, 2026-12-08): Light, Dark and Phone keep theirs.
+     * The look the theme calls for now; null leaves it to the phone.
+     * A game's look (a truck's low beams) applies only while the theme is System; Light, Dark and Phone keep theirs.
      */
     private fun night(): Boolean? = theme.get().let { set ->
         (if (set == Theme.SYSTEM) gameDark.get() else null) ?: nightMode(set, systemDark)
@@ -54,14 +56,14 @@ internal class CarPlayTheme(
         touchSender.execute { log("CarPlay theme ${if (night) "dark" else "light"} sent=${link.nightMode(night)}") }
     }
 
-    /** The game's look (telemetry bits 11 and 12), dark or light, or null as it gives it back: sent when it changes it. */
+    /** The game's look (telemetry bits 11 and 12), or null when it gives it back; sent when it changes. */
     fun game(dark: Boolean?) {
         gameDark.set(dark)
         val link = active() ?: return
         if (night() != lastNight.get()) send(link)
     }
 
-    /** The CarPlay page saved display.theme as [value]: the running session takes it at once. */
+    /** A saved display.theme ([value]) applies to the running session at once. */
     fun saved(value: String) {
         theme.set(Theme.entries.firstOrNull { it.name.lowercase() == value.trim().lowercase() } ?: Theme.SYSTEM)
         active()?.let(::send)

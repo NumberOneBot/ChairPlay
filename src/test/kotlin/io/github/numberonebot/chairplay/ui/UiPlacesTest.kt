@@ -12,7 +12,9 @@ import java.nio.file.Path
 /** Every place the screens name opens with its command: pinned on Windows' shell. */
 class UiPlacesTest {
     private val dir: Path = Files.createTempDirectory("chairplay-places")
-    private val setup = SetupInfo(dir.resolve("offline-mfi"), FirewallStatus.MISSING, "netsh advfirewall ...", dir.resolve("settings.properties"), 1280, 720)
+    private val setup = SetupInfo(
+        dir.resolve("offline-mfi"), FirewallStatus.MISSING, "netsh advfirewall ...", dir.resolve("settings.properties"), 1280, 720,
+    )
     private val about = BuildInfo(Commit("4e6d50df", "2026-10-23"), Commit("143f4674", "2026-10-21"))
     private val launched = mutableListOf<List<String>>()
 

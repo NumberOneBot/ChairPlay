@@ -1,12 +1,12 @@
 // Over 300 lines: settings.properties' catalog, every setting with its description and default in the file's order,
-// kept whole as one list (owner, 2026-12-19: settings are not split by meaning).
+// kept whole as one list rather than split by meaning.
 package io.github.numberonebot.chairplay.config
 
 import io.github.numberonebot.chairplay.config.DesktopConfig.Companion.DEFAULT_ACCENT
 import io.github.numberonebot.chairplay.config.DesktopConfig.Companion.DEFAULT_CAR_LABEL
 import io.github.numberonebot.chairplay.ui.BuildInfo
 
-/** log.level in a new settings file: a release build (it has a version) logs warnings and errors, a development build more. */
+/** log.level in a new settings file: warnings and errors for a release build (it has a version), more for development. */
 internal fun defaultLogLevel(version: String?) = if (version != null) "warning" else "info"
 
 /** settings.properties' settings, each with its description and default, in the file's order. */
@@ -234,7 +234,11 @@ private val SETTING_BLOCKS = listOf(
             "'true' or 'false'.",
         "bridge.picture" to "false",
     ),
-    SettingBlock("How ChairPlay's volume and the brightness show over that picture for 2 seconds as they change,\n'pill', 'notch' (on the top edge), or 'off'.", "bridge.osd" to "pill"),
+    SettingBlock(
+        "How ChairPlay's volume and the brightness show over that picture for 2 seconds as they change,\n" +
+            "'pill', 'notch' (on the top edge), or 'off'.",
+        "bridge.osd" to "pill",
+    ),
     SettingBlock("The darkest the brightness of that picture goes, percent, 0 to 95.", "bridge.brightness.min" to "50"),
     SettingBlock(
         "Whether the telemetry another app on this PC sends is received, 'true' or 'false': its knob and\n" +
@@ -277,7 +281,8 @@ private val SETTING_BLOCKS = listOf(
             "'metric' (km/h) or 'imperial' (mph), for the gauges and speed readouts only. The gauges' style:\n" +
             "'german' (both clockwise over the top), 'italian' (both from 6 o'clock to 3, yellow needles) or\n" +
             "'british' (the speedometer from 5 o'clock to 1, the tachometer back from 7 to 11, green needles).",
-        "gps.car.power.hp" to "300", "gps.car.mass.kg" to "1500", "gps.car.handling" to "normal", "gps.gauges.show" to "false", "gps.gauges" to "large",
+        "gps.car.power.hp" to "300", "gps.car.mass.kg" to "1500", "gps.car.handling" to "normal",
+        "gps.gauges.show" to "false", "gps.gauges" to "large",
         "gps.wheel" to "steering", "gps.units" to "metric", "gps.gauges.style" to "german",
     ),
     SettingBlock(
@@ -293,7 +298,7 @@ private val SETTING_BLOCKS = listOf(
     ),
 )
 
-/** settings.properties as the app writes it: every setting, commented at its default unless changed (owner, 2026-11-29). */
+/** settings.properties as the app writes it: every setting, commented at its default unless changed. */
 internal val SETTINGS_TEMPLATE = ConfigTemplate(
     "# ChairPlay settings, read at start. A line that starts with # is the default; remove the # and change the value\n" +
         "# to set your own. Delete this file to get every default back (the Wi-Fi too).\n\n",

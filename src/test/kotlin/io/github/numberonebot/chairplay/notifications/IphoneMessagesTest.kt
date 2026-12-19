@@ -14,9 +14,10 @@ import java.io.PipedOutputStream
 import kotlin.concurrent.thread
 
 /**
- * IphoneMessages: each new message of the iPhone's a Windows notification (owner, 2026-12-06), over the plain
- * Bluetooth pairing: the app asks the iPhone's message server for its events, the iPhone connects back with each, and
- * the message is fetched by the event's handle. An iPhone whose switch for this PC is off forbids it.
+ * IphoneMessages: each new iPhone message becomes a Windows notification, over the plain Bluetooth pairing.
+ *
+ * The app asks the iPhone's message server for its events, and the iPhone connects back with each.
+ * The message is fetched by the event's handle. An iPhone whose switch for this PC is off forbids it.
  */
 class IphoneMessagesTest {
     /** The iPhone's message server: each request the app sends gets what [answer] gives for it. */
@@ -80,8 +81,10 @@ class IphoneMessagesTest {
                     // Registered: the iPhone connects back and tells of one new message and one deleted.
                     thread { messages.events(back) }
                     back.receive(Obex.packet(Obex.CONNECT, fields = byteArrayOf(0x10, 0, 0x0F, 0xA0.toByte())))
-                    back.receive(Obex.packet(Obex.PUT, Obex.header(Obex.BODY, """<MAP-event-report version="1.0"><event type="NewMessage" """.toByteArray())))
-                    back.receive(Obex.packet(Obex.PUT_FINAL, Obex.header(Obex.END_OF_BODY, """handle="4F69" folder="telecom/msg/inbox" msg_type="SMS_GSM"/></MAP-event-report>""".toByteArray())))
+                    val reportStart = """<MAP-event-report version="1.0"><event type="NewMessage" """
+                    val reportEnd = """handle="4F69" folder="telecom/msg/inbox" msg_type="SMS_GSM"/></MAP-event-report>"""
+                    back.receive(Obex.packet(Obex.PUT, Obex.header(Obex.BODY, reportStart.toByteArray())))
+                    back.receive(Obex.packet(Obex.PUT_FINAL, Obex.header(Obex.END_OF_BODY, reportEnd.toByteArray())))
                 }
                 // The message comes in two parts.
                 Obex.GET_FINAL -> if (gets++ == 0) Obex.packet(Obex.CONTINUE, Obex.header(Obex.BODY, bMessage.copyOf(40)))

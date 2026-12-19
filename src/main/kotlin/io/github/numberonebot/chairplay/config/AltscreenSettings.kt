@@ -8,9 +8,10 @@ import io.github.numberonebot.chairplay.phone.ScreenArea
 import java.util.Properties
 
 /**
- * The AltScreen window's title, with its stream size; without a route every mode looks alike, so the title says
- * which one is on, and the cards' place only where the view places them. AltScreen is Apple's name for it (the
- * altScreen feature and altScreenURLs). The view is named as the AltScreen page names it (owner, 2026-12-06).
+ * The AltScreen window's title, with its stream size, view, and the cards' place where the view has cards.
+ *
+ * Without a route every view looks alike, so the title names it, as the AltScreen page does.
+ * AltScreen is Apple's name for it (the altScreen feature and altScreenURLs).
  */
 fun altscreenTitle(stream: WindowSize, content: AltscreenContent, cards: AltscreenCards): String {
     val view = when (content) {
@@ -32,24 +33,25 @@ data class Altscreen(
 )
 
 /**
- * Whether the HUD shows the [session]'s route and song: as the view picked ([content]), or for a demo; on another
- * view it is shown only while that view's picture is on its way, and shows them not, nor its waiting line.
+ * Whether the HUD shows the [session]'s route and song: when it is the view picked ([content]), or for a demo.
+ * Over another view it shows only while that view's picture loads, and then without them or its waiting line.
  */
 fun hudShowsSession(content: AltscreenContent?, session: Boolean, demo: Boolean): Boolean =
     demo || (session && content == AltscreenContent.HUD)
 
 /**
- * The iPhone's view drawn while the AltScreen is on [content]: that view, the HUD's being the map view picked last
- * ([mapView]); while the window shows the HUD ([hud], also over a view for a demo), only if [underHud] keeps it
- * running, so the view comes back at once, else none.
+ * The iPhone view drawn while the AltScreen is on [content]; for the HUD, the map view picked last ([mapView]).
+ * While the window shows the HUD ([hud], also over a view for a demo), it is drawn only if [underHud] keeps it
+ * running, so the view comes back at once.
  */
 fun drawnView(content: AltscreenContent, mapView: AltscreenContent, hud: Boolean, underHud: Boolean): AltscreenContent? =
     (if (content == AltscreenContent.HUD) mapView else content).takeIf { !hud || underHud }
 
 /**
- * The AltScreen as the iPhone is told of it: [alt]'s size and view, and the view [areas]. Nothing covers a window on a
- * PC, so the safe area (where Apple Maps keeps its attribution and car marker) is the whole panel unless altscreen.safe.*
- * in [settings] leave room for an overlay.
+ * The AltScreen as the iPhone is told of it: [alt]'s size and view, and the view [areas].
+ *
+ * Nothing covers a window on a PC, so the safe area is the whole panel, unless altscreen.safe.* in [settings]
+ * leaves room for an overlay. Apple Maps keeps its attribution and car marker inside the safe area.
  */
 internal fun altscreenCluster(alt: Altscreen, settings: Properties, areas: List<ScreenArea>): ClusterSpec {
     val (width, height) = alt.size.width to alt.size.height

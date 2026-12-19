@@ -18,10 +18,12 @@ data class UpdateToast(
 )
 
 /**
- * Whether the first start of version [current] shows the update toast, after [stored] ran last (app.version.last).
- * Only a newer minor or major version, whatever the patches (1.1.4 to 1.2.1); a pre-release never, though the release
- * after it does; an install from before this feature ([stored] null, [setupDone]) as an update; a new install, a
- * development build ([current] null) or a downgrade never (owner, 2026-11-21).
+ * Whether the first start of version [current] shows the update toast; [stored] ran last (app.version.last).
+ *
+ * It shows for:
+ *  - a newer minor or major version, whatever the patches (1.1.4 to 1.2.1), and the release after a pre-release;
+ *  - an install from before this toast existed ([stored] null, [setupDone]), as an update.
+ * Never for a pre-release, a new install, a development build ([current] null), or a downgrade.
  */
 internal fun showsUpdateToast(stored: String?, current: String?, setupDone: Boolean): Boolean = runCatching {
     val now = ReleaseVersion.parse(current ?: return false)
@@ -30,7 +32,7 @@ internal fun showsUpdateToast(stored: String?, current: String?, setupDone: Bool
     now > last && (last.prerelease || !last.sameMinor(now))
 }.getOrDefault(false)
 
-/** The toast for [version]: the coffee ask when [ask], else the release's [highlight] line (owner's mock toast-b.png). */
+/** The toast for [version]: the coffee ask when [ask], else the release's [highlight] line. */
 fun updateToast(version: String, highlight: String?, ask: Boolean): UpdateToast {
     val whatsNew = tagged(releasePage(version), CAMPAIGN, version)
     val coffee = "☕ Buy me a coffee" to tagged(BUY_ME_A_COFFEE_PAGE, CAMPAIGN, version)

@@ -37,10 +37,11 @@ import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 
 /**
- * What the AltScreen [window] shows: the HUD or one of the iPhone's views and where its turn card goes, the part of the
- * frame each view shows in, the HUD demos, and what the iPhone is told it shows. Whatever changes the view runs on
- * [touchSender], as the session's own sends do; [active] is the running session, and [changed] tells the controls
- * window's page that what it shows changed.
+ * Decides what the AltScreen [window] shows and tells the iPhone.
+ *
+ * It covers the HUD or one of the iPhone's views, the turn card's place, each view's area of the frame, and the HUD
+ * demos. Every view change runs on [touchSender], like the session's own sends. [active] is the running session;
+ * [changed] tells the controls window's page that the view changed.
  */
 internal class AltscreenView(
     private val dir: Path,
@@ -51,8 +52,8 @@ internal class AltscreenView(
     private val changed: () -> Unit,
 ) {
     /**
-     * The AltScreen as the last connection had it (altscreen.*), null while altscreen.enabled is off; a connection
-     * reads it again, on the touch thread like everything that changes its view.
+     * The AltScreen settings as the last connection read them; null while altscreen.enabled is off.
+     * Each connection reads them again on the touch thread, like every view change.
      */
     val settings = AtomicReference(config.altscreen)
 
@@ -66,27 +67,27 @@ internal class AltscreenView(
 
     @Volatile private var cards = config.altscreen?.cards ?: AltscreenCards.TOP
 
-    // The view the iPhone draws, settled (kept under the HUD: no wait on black); null for none, a new stream, or a move.
+    // The view the iPhone has settled on drawing, also under a kept HUD; null for none, a new stream, or a move.
     @Volatile private var drawing: String? = null
-    // The view of the iPhone's picked last, F11's other one from the HUD.
+    // The iPhone view picked last: F11 switches between it and the HUD.
     @Volatile private var mapView = config.altscreen?.content?.takeIf { it != AltscreenContent.HUD } ?: AltscreenContent.MAP_CARD
 
     /**
-     * The HUD demo playing (HudDemo), by its kind ("maneuvers" or "lanes"): CHAIRPLAY_HUD_DEMO starts one, the
-     * Experiments page plays and stops them. The AltScreen shows the HUD, with the demo's made-up route, while one plays.
+     * The HUD demo playing (HudDemo) and its kind ("maneuvers" or "lanes").
+     *
+     * CHAIRPLAY_HUD_DEMO starts one; the Experiments page plays and stops them. While one plays, the HUD shows its route.
      */
     val hudDemo = AtomicReference<Pair<String, HudDemo.Running>?>(null)
 
-    /** Set once the UI exists: the settings screen hears of the AltScreen turning on or off with a connection. */
+    /** Set once the UI exists, so the settings screen hears when a connection turns the AltScreen on or off. */
     var onWindowsChanged: () -> Unit = {}
 
-    // What the iPhone is told the AltScreen shows: its view while the window shows it, else nothing (stopUI).
+    // Tells the iPhone what the AltScreen shows: its view while the window is seen, else nothing (stopUI).
     private val ui = AltscreenUi()
 
-    // The AltScreen's view areas (altscreen.<view>.area and .safe.*): how many the connection declared, the settings it
-    // declared them from, the one each view shows in, and the one CarPlay is in, which each connection and each new
-    // AltScreen stream starts at the first of (initialViewArea). Every part is declared, so a part saved while CarPlay
-    // runs is one the iPhone knows.
+    // The view areas (altscreen.<view>.area and .safe.*): the count declared, the settings they came from, each view's
+    // area, and CarPlay's current one. Each connection and new stream starts in the first area (initialViewArea).
+    // Every part is declared, so a part saved while CarPlay runs is one the iPhone already knows.
     private val areaCount = AtomicInteger(config.altscreenAreaCount)
     private val declared = AtomicReference(config)
     private val areaFor = AtomicReference<(AltscreenContent) -> Int>(config::altscreenAreaFor)
@@ -96,15 +97,16 @@ internal class AltscreenView(
     init {
         settings.get()?.let { log("altscreen ${it.size.width}x${it.size.height} px, starting with ${it.content.key}") }
         window.log = { log("altscreen $it") }
-        // No session yet: the HUD's waiting line, whatever the AltScreen is set to show once there is one.
+        // No session yet: show the HUD's waiting line, whatever view is set for later.
         window.showView(true)
     }
 
     /**
-     * The AltScreen's view as it is now, on the touch thread: the HUD or the iPhone's picture, the cluster URL a running
-     * [session] is asked for, the title, the view remembered for the next start, and the controls window's page. A view
-     * in another area than CarPlay's goes there first, and is asked for once the move is over, without which it stays
-     * blurred mid-way.
+     * Brings everything in line with the current view, on the touch thread.
+     *
+     * That is the HUD or the iPhone's picture, the cluster URL asked of [session], the title, the view saved for the
+     * next start, and the controls window's page. A view in another area than CarPlay's moves there first. We ask for
+     * it only after the move, because asked mid-move it stays blurred.
      */
     fun show(session: PhoneLink?) {
         val alt = settings.get() ?: return
@@ -120,7 +122,9 @@ internal class AltscreenView(
         if (session != null && seen && area != currentArea.get()) {
             val moved = AltscreenAreaMove(
                 count = areaCount::get,
-                send = { command -> altscreenCommand(session, command).also { log("altscreen view area $area of ${areaCount.get()} for ${content.key} sent=$it") } },
+                send = { command ->
+                    altscreenCommand(session, command).also { log("altscreen view area $area of ${areaCount.get()} for ${content.key} sent=$it") }
+                },
                 showView = {
                     areaTimer.schedule({ runCatching { touchSender.execute { show(session) } } }, AREA_MOVE_SETTLE_MILLIS, TimeUnit.MILLISECONDS)
                 },
@@ -128,14 +132,14 @@ internal class AltscreenView(
             if (moved) {
                 currentArea.set(area)
                 drawing = null
-                // From the HUD to a view the window goes black at once and waits there for the view the move asks for later.
+                // From the HUD, go black at once and wait for the view the move asks for later.
                 if (window.hud && !hud) window.showView(false, seen)
                 return
             }
         }
-        // Going to or from the HUD, or unseen, the window goes black before the iPhone is asked for the view, and stays so
-        // until the view is in. Between its own views the iPhone blurs from one to the next itself: the key leaves the
-        // URL out, so the window asks at once and shows the stream on.
+        // To or from the HUD, or while unseen, the window goes black before we ask for the view, until it arrives.
+        // Between its own views the iPhone blurs from one to the next itself. Then the key leaves the URL out,
+        // so the window asks at once and keeps showing the stream.
         window.showView(hud, seen) {
             val sent = session?.cluster?.let { ui.tell(it, url, seen, key = session) }
             // A view stopped leaves no picture to come back to: the next one waits on black for the iPhone's.
@@ -148,14 +152,14 @@ internal class AltscreenView(
     }
 
     /**
-     * A view chosen or a frame shown on a page or the controls window is for looking at: the AltScreen comes back if
-     * hidden or minimized, to the front, with the focus. Not while it is off.
+     * Brings the AltScreen to the front with the focus, unhiding it, when a page or the controls window picks a view.
+     * Does nothing while it is off.
      */
     fun bring() {
         if (on) window.setShown(true)
     }
 
-    /** F11 switches the HUD and the view picked last, a view chosen shows, Shift+F11 moves the turn card: with [session]. */
+    /** F11 switches between the HUD and the last view, a view key shows that view, Shift+F11 moves the turn card. */
     fun step(control: Control, session: PhoneLink) {
         val content = content ?: return
         // Shift+F11 has a turn card to move on Map + card alone.
@@ -169,7 +173,7 @@ internal class AltscreenView(
         show(session)
     }
 
-    /** A view's part saved, as the settings read [now]: the view moves there at once, among the areas declared. */
+    /** A view's saved area ([now]) takes effect at once, among the areas declared. */
     fun areasSaved(now: DesktopConfig) {
         val connection = declared.get()
         areaFor.set { content -> connection.altscreenAreaIndex(content, now.altscreenChoice(content)) }
@@ -177,7 +181,7 @@ internal class AltscreenView(
         bring()
     }
 
-    /** A turn card's place saved ([value], altscreen.cards): it moves at once, as Shift+F11 moves it. */
+    /** A saved turn card place ([value], altscreen.cards) takes effect at once, as Shift+F11 does. */
     fun cardsSaved(value: String) {
         touchSender.execute {
             cards = AltscreenCards.entries.firstOrNull { it.key == value.trim().lowercase() } ?: AltscreenCards.TOP
@@ -186,12 +190,12 @@ internal class AltscreenView(
         bring()
     }
 
-    /** Each new AltScreen stream starts on the iPhone's initial view: it is told what the window shows now. */
+    /** Each new AltScreen stream starts on the iPhone's initial view, so we tell it what the window shows now. */
     fun newStream() {
         ui.newStream()
         runCatching {
             touchSender.execute {
-                // It starts in the first view area again, as on the initial view; the view goes back to its own.
+                // The stream starts in the first area, like the initial view; then the view moves back to its own.
                 currentArea.set(0)
                 drawing = null
                 show(active())
@@ -199,23 +203,20 @@ internal class AltscreenView(
         }
     }
 
-    /** A closed AltScreen is not drawn on the iPhone, and asked for again as it opens; none once the app closes. */
+    /** Stops the iPhone drawing for a closed AltScreen and asks again as it opens; nothing once the app closes. */
     fun visibilityChanged() {
         runCatching { touchSender.execute { show(active()) } }
     }
 
     /**
-     * A session gone leaves the AltScreen on the HUD's waiting line, whatever view it was showing; a new one's AltScreen
-     * stream brings the view back ([newStream]). None once the app closes.
+     * Shows the HUD's waiting line when the session ends; the next session's stream brings the view back ([newStream]).
+     * Does nothing once the app closes.
      */
     fun sessionGone() {
         runCatching { touchSender.execute { show(null) } }
     }
 
-    /**
-     * A connection's settings ([now]): the areas it declares, and the AltScreen turning on or off, or taking its new size
-     * and the view it starts with.
-     */
+    /** Applies a connection's settings ([now]): its areas, the AltScreen on or off, its size, and its first view. */
     fun connected(now: DesktopConfig) {
         areaCount.set(now.altscreenAreaCount)
         declared.set(now)
@@ -248,10 +249,10 @@ internal class AltscreenView(
     }
 
     /**
-     * The AltScreen's HUD shows [bus]'s route, song and call, drawn again when it changes, in its own blue,
-     * with the GPS car's speedometer and tachometer over whatever the AltScreen shows while [driving] drives it.
-     * CHAIRPLAY_HUD_DEMO plays a made-up route in place of the iPhone's guidance, beside its song, for watching the
-     * maneuvers (HudDemo).
+     * Draws the HUD from [bus]'s route, song and call, again on every change.
+     *
+     * While [driving] drives the GPS car, its speedometer and tachometer go over whatever the AltScreen shows.
+     * CHAIRPLAY_HUD_DEMO replaces the iPhone's guidance with a made-up route (HudDemo).
      */
     fun paint(bus: PhoneDataBus, driving: Driving) {
         HudDemo.fromEnvironment()?.let { demo ->
@@ -259,7 +260,7 @@ internal class AltscreenView(
                 window.screenshot { image -> saveScreenshot(image, dir, ::log, "altscreen-demo-$name") }
             })
         }
-        // The wells' coming and going, which the HUD follows to make room in step with them.
+        // The gauge wells' motion, which the HUD follows to make room in step with them.
         val gaugeMotion = GaugeMotion()
         window.overlay = HudPainter({
             val demo = hudDemo.get()?.second

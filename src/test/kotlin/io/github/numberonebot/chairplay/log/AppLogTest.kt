@@ -76,8 +76,8 @@ class AppLogTest {
         assertEquals(listOf("20:35:36.228 INFO  airplay session active", "20:35:36.228 TRACE airplay event rx"), fileLines())
     }
 
-    // DiPlay's android.util.Log calls reach java.util.logging through the shim: they come in at their own level, with
-    // the error's stack, and a line DiPlay also tells the session listener is written once.
+    // DiPlay's android.util.Log calls reach java.util.logging through the shim, at their own level and with the error's stack.
+    // A line DiPlay also tells the session listener is written once.
     @Test
     fun `DiPlay's java logging comes in at its level, once`() {
         log.open(dir)

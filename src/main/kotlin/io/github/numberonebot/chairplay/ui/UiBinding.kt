@@ -10,9 +10,10 @@ internal fun uiBindAddress(network: Boolean): InetAddress =
     if (network) InetAddress.getByName("0.0.0.0") else InetAddress.getLoopbackAddress()
 
 /**
- * The UI's HTTP server on [address] and [port] (ui.port), not started. When another program has the port, or Windows
- * keeps it for itself (an excluded port range refuses the bind without anyone listening), it takes a free one for this
- * run and [log] says which; a failure on a free port goes up.
+ * The UI's HTTP server on [address] and [port] (ui.port), not started yet.
+ *
+ * When the port is taken it uses a free one for this run, and [log] says which. Windows can also keep a port
+ * for itself: an excluded port range refuses the bind with no one listening. A failure on a free port is thrown.
  */
 internal fun openHttpServer(port: Int, address: InetAddress, log: (String) -> Unit): HttpServer =
     try {

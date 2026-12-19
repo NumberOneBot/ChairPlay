@@ -2,8 +2,8 @@ package io.github.numberonebot.chairplay.ui
 
 import io.github.numberonebot.chairplay.config.WindowSize
 
-// What the screens and the app ask of each other: the app's actions and windows as the screens see them, the GPS
-// page's and the start screen's hooks into the app.
+// What the screens and the app ask of each other: the app's actions and windows as the screens see them,
+// and the GPS page's and start screen's hooks into the app.
 
 /** What the screens ask the app to do with the iPhone. */
 interface UiActions {
@@ -73,8 +73,9 @@ interface UiDemo {
 }
 
 /**
- * The AltScreen's window drawing a safe area for a moment; insets in the pixels of a [width] x [height] frame, the
- * size as the settings now give it, which the window scales to its picture. Safe from any thread.
+ * The AltScreen's window drawing a safe area for a moment. Safe from any thread.
+ *
+ * Insets are in pixels of a [width] x [height] frame, as the settings now give it; the window scales them to its picture.
  */
 fun interface UiSafeAreaFrame {
     fun show(top: Int, bottom: Int, left: Int, right: Int, width: Int, height: Int)
@@ -89,10 +90,11 @@ interface UiControls {
     fun control(action: String, down: Boolean): Boolean
 
     /**
-     * A key pressed on a page, which has the keyboard while it shows, handed on as if pressed on the window: its name
-     * as input.properties writes it ("Shift+F11"), [phase] "press", "repeat" or "release". [everything] over the
-     * controls window's page; over the settings only the keys that neither move about the page nor type work. False
-     * when the key does nothing there.
+     * A key pressed on a page, handed on as if pressed on the window; false when it does nothing there.
+     *
+     * The page has the keyboard while it shows. [name] is as input.properties writes it ("Shift+F11"); [phase] is
+     * "press", "repeat" or "release". With [everything] (the controls window's page) every key works. Over the
+     * settings, only keys that neither move about the page nor type work.
      */
     fun key(name: String, phase: String, everything: Boolean): Boolean = false
     fun keyboardFocus(client: String, focused: Boolean) {}

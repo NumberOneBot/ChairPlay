@@ -5,9 +5,10 @@ import java.io.OutputStream
 import java.io.PrintStream
 
 /**
- * An output stream that logs each line written to it as `[tag] line` at [level]. A partial line waits for its newline
- * or for [flush], or is logged once it holds 8 KiB; bytes are decoded as UTF-8 only once a line or piece is whole, so a
- * character split across writes is kept.
+ * An output stream that logs each line written to it as `[tag] line` at [level].
+ *
+ * A partial line waits for its newline or [flush], or is logged once it holds 8 KiB. Bytes are decoded as UTF-8
+ * only once a line or piece is whole, so a character split across writes stays intact.
  */
 class LineLogStream(private val tag: String, private val level: LogLevel, private val log: AppLog) : OutputStream() {
     private val pending = ByteArrayOutputStream()

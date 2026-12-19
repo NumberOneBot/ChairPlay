@@ -3,9 +3,8 @@ package io.github.numberonebot.chairplay.config
 import java.nio.file.Path
 
 /**
- * settings.properties as the start screen and the settings screen change it, written whole from [SETTINGS_TEMPLATE]:
- * a changed setting is a plain line, one back at its default a comment again (owner, 2026-11-29). The file is read
- * as UTF-8, as [DesktopConfig] reads it.
+ * settings.properties as the start and settings screens change it, written whole from [SETTINGS_TEMPLATE].
+ * A changed setting is a plain line; one back at its default is a comment again. Read as UTF-8, like [DesktopConfig].
  */
 class SettingsFile(private val file: Path) {
     /** Every setting: the file's own values over the template's defaults. */

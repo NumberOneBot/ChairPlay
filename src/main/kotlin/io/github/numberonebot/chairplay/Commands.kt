@@ -21,8 +21,9 @@ import java.nio.file.Path
 // The command line's tools besides run: the paired devices and audio devices, and the Bluetooth go/no-go probe.
 
 /**
- * Runs devices, probe-bt or (for anything else) the usage line, with the output in logs\<command>-<time>.log of
- * [appDir] instead of a console. Returns the process's exit code. [route] sends the process's output to the log.
+ * Runs devices, probe-bt, or prints the usage line; returns the exit code.
+ *
+ * The app has no console, so [route] sends the output to logs\<command>-<time>.log in [appDir].
  */
 internal fun runCommand(
     args: Array<String>,
@@ -38,7 +39,7 @@ internal fun runCommand(
     }
     appLog.open(appDir.resolve("logs"), prefix)
     return when {
-        // A call's notification's button: handed to the running ChairPlay, which goes on undisturbed.
+        // A call notification's button: hand it to the running ChairPlay, which keeps running undisturbed.
         link != null -> if (openLink(link, appDir)) 0 else 1
         args.firstOrNull() == "devices" -> 0.also { listDevices() }
         args.firstOrNull() == "probe-bt" -> if (probeBluetooth(args.getOrNull(1))) 0 else 1
@@ -52,7 +53,7 @@ internal fun listDevices() {
     bluetooth.pairedDevices().forEach {
         log("${it.address}  class=0x%06X  ${it.name}".format(it.classOfDevice))
     }
-    // The names audio.output and audio.input match against (Java Sound cuts them to 31 characters).
+    // The names audio.output and audio.input match against; Java Sound cuts them to 31 characters.
     log("audio outputs:")
     AudioDevices.outputs().forEach { log("  ${it.name}") }
     log("audio inputs:")
@@ -73,7 +74,7 @@ internal fun probeBluetooth(address: String?): Boolean {
     val mfiDirectory = dataDirectory().resolve("offline-mfi")
     val mfi = DesktopMfi(mfiDirectory).load { log("local MFi identity signs ($it-byte signature)") }
 
-    // Not openIphoneLink: the probe reports the radio and target first, and the connection only once it is made.
+    // Not openIphoneLink: the probe reports the radio and target first, then the connection once made.
     val link = bluetooth.connectRfcomm(iphone.address, IAP2_IPHONE_UUID)
     log("RFCOMM connected to the iAP2 service")
     val stream = link.toDuplexStream(::log)

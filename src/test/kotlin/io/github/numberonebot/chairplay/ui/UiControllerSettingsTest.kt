@@ -183,7 +183,10 @@ class UiControllerSettingsTest : UiControllerFixture() {
 
         assertTrue(result.errors.toString(), result.errors.isEmpty())
         val text = Files.readString(file)
-        for (line in listOf("display.theme=dark", "display.dock=driver", "altscreen.cards=left", "display.right.hand.drive=true", "device.name=My Car")) {
+        val lines = listOf(
+            "display.theme=dark", "display.dock=driver", "altscreen.cards=left", "display.right.hand.drive=true", "device.name=My Car",
+        )
+        for (line in lines) {
             assertTrue(line, "$line\n" in text)
         }
     }

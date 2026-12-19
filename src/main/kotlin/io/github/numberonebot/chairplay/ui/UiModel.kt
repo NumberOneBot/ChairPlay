@@ -44,10 +44,11 @@ data class UiState(
     /** Saved settings that differ from what the app started with and apply at the next start. */
     val restartPending: Set<String> = emptySet(),
     /**
-     * The start screen waits, black, for a connection the app makes on its own: as it starts with ui.autoconnect, and
-     * when a session shown as CarPlay ends. A failed attempt, the settings asked for, or Disconnect end the wait, and
-     * the settings show; CarPlay covers it as the session starts, the wait kept until then so the settings never show
-     * between the two.
+     * True while the start screen waits, black, for a connection the app makes on its own.
+     *
+     * It waits at start with ui.autoconnect, and when a session shown as CarPlay ends. A failed attempt, a request
+     * for the settings, or Disconnect ends the wait and shows the settings. Otherwise it lasts until CarPlay covers it,
+     * so the settings never flash in between.
      */
     val waiting: Boolean = false,
 ) {
@@ -58,10 +59,12 @@ data class UiState(
 }
 
 /**
- * The start and settings screens' state machine. CarPlay shows only with a session: with [autoshow] it covers the
- * start screen as the session starts, otherwise it waits for Show CarPlay; the settings screen, also opened by the
- * car button on the CarPlay home screen, stays open until left. A session's end brings the start screen back.
- * Safe from any thread; listeners hear each change on the thread that made it.
+ * The start and settings screens' state machine. Safe from any thread.
+ *
+ * CarPlay shows only with a session. With [autoshow] it covers the start screen as the session starts;
+ * otherwise it waits for Show CarPlay. The settings screen, also opened by the car button on the CarPlay
+ * home screen, stays open until left. A session's end brings the start screen back.
+ * Listeners hear each change on the thread that made it.
  */
 class UiModel(
     wifiSet: Boolean,
@@ -93,8 +96,8 @@ class UiModel(
     private val carPlayShown = CopyOnWriteArrayList<() -> Unit>()
 
     /**
-     * Hears the screen turned to CarPlay from another ([show]), as a car's CarPlay button turns it; on the thread that
-     * turned it. A session's start showing CarPlay is no button: a reconnect keeps the car's own screen (owner, 2026-12-16).
+     * Hears [show] turn the screen to CarPlay, as a car's CarPlay button would, on the thread that turned it.
+     * A session start showing CarPlay does not count, so a reconnect keeps the car's own screen.
      */
     fun onCarPlayShown(listener: () -> Unit) {
         carPlayShown += listener

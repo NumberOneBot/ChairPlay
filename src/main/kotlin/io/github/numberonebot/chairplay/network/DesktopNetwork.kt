@@ -7,9 +7,12 @@ import io.github.numberonebot.chairplay.platform.Platforms
 import java.net.InetAddress
 import java.net.NetworkInterface
 
-/** Desktop counterpart of upstream's explicit interface profile (#1113). Android ExistingWifiManager cannot
- * enumerate Windows NICs. Remove this adapter when upstream offers a platform-neutral shared-LAN manager.
- * Wi-Fi remains preferred; Ethernet uses the iPhone's router credentials without inventing AP radio metadata.
+/**
+ * Desktop counterpart of upstream's explicit interface profile (#1113).
+ *
+ * Android's ExistingWifiManager cannot enumerate Windows NICs. Remove this adapter when upstream offers a
+ * platform-neutral shared-LAN manager. Wi-Fi is preferred; Ethernet uses the iPhone's router credentials
+ * without inventing AP radio metadata.
  */
 class DesktopNetwork(
     private val saved: SavedWifi,

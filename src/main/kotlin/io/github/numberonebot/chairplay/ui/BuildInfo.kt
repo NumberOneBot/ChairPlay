@@ -7,9 +7,10 @@ import java.util.Properties
 data class Commit(val id: String, val date: String)
 
 /**
- * Which build this is, for the Application page: this repository's commit and the DiPlay core's (the upstream submodule),
- * as the build's buildInfo task wrote them into build-info.properties, and the release [version] (X.Y.Z) when the build was
- * given one. Each is null when the build did not record it.
+ * Which build this is, for the Application page.
+ *
+ * This repository's commit, the DiPlay core's (the upstream submodule), and the release [version] (X.Y.Z) if given.
+ * The buildInfo task writes them into build-info.properties; each is null when the build did not record it.
  */
 data class BuildInfo(
     val app: Commit?,

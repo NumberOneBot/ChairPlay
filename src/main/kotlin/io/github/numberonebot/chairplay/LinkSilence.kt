@@ -3,9 +3,10 @@ package io.github.numberonebot.chairplay
 import io.github.numberonebot.chairplay.phone.PhoneLink
 
 /**
- * Tells [onChange] when the live [link] has said nothing for five seconds, long before the connection gives up on it
- * (the picture stands still and buffered music plays on meanwhile), and again when it speaks or ends. [check] runs
- * from one thread, a few times a second.
+ * Tells [onChange] when the live [link] has been silent for five seconds, and again when it speaks or ends.
+ *
+ * The connection gives up much later; meanwhile the picture freezes and buffered music plays on.
+ * [check] runs from one thread, a few times a second.
  */
 internal class LinkSilence(
     private val link: () -> PhoneLink?,

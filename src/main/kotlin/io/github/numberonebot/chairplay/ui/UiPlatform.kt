@@ -4,8 +4,10 @@ import io.github.numberonebot.chairplay.platform.Platform
 import io.github.numberonebot.chairplay.platform.SystemPage
 
 /**
- * The system as the settings page sees it: its [id] picks the page's texts, it shows only the [features] listed, and a
- * button that opens a system page only for the [pages] (place names, as [UiController.open] takes) the system has.
+ * The system as the settings page sees it.
+ *
+ * Its [id] picks the page's texts, and the page shows only the [features] listed. A button that opens a system page
+ * shows only for the [pages] the system has (place names, as [UiController.open] takes).
  */
 data class UiPlatform(val id: String, val features: List<String>, val pages: List<String>)
 

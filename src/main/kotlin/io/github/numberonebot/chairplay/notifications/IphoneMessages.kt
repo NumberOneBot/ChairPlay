@@ -9,12 +9,15 @@ import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
 /**
- * The iPhone's messages (SMS and iMessage) as notifications (owner, 2026-12-06), over the plain Bluetooth pairing
- * ([MessageAccess]), with a CarPlay session or without one. While the [iphone] is connected over Bluetooth (its
- * address; the app does not call it up itself), one session is kept: the iPhone's message server is asked for its
- * events, the iPhone connects back to the PC's own service with each, and a new message is fetched and [show]n. The
+ * The iPhone's messages (SMS and iMessage) as notifications, over the plain Bluetooth pairing ([MessageAccess]).
+ *
+ * Works with or without a CarPlay session. While the [iphone] (its address) is connected over Bluetooth,
+ * one session is kept; the app never calls the iPhone up itself. In the session:
+ *  - the iPhone's message server is asked for its events;
+ *  - the iPhone connects back to the PC's own service with each event;
+ *  - a new message is fetched and [show]n.
  * [status] tells the pages how it is: "receiving", "forbidden" while the iPhone's switch for this PC is off, or null.
- * Left out: the messages that came while no session was open, which the iPhone does not send after.
+ * Messages that came while no session was open are lost: the iPhone does not send them later.
  */
 internal class IphoneMessages(
     private val bluetooth: Bluetooth,

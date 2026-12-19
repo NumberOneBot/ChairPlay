@@ -7,10 +7,11 @@ import io.github.numberonebot.chairplay.config.DesktopConfig
 import io.github.numberonebot.chairplay.phone.Insets
 
 /**
- * The insets Show frame draws on the AltScreen, from the settings as saved ([values]), so the frame previews them before
- * a restart puts them in force; blank is none. Without a [view], altscreen.safe.*; with one ("map", "map-card", "card"),
- * its area as the connection declares it: its own margins inside its part, or the AltScreen's clipped to its part.
- * Null for a view that has no part of the frame, or settings that give none.
+ * The insets Show frame draws, from the saved [values], so they preview before a restart applies them.
+ *
+ * Without a [view] they are altscreen.safe.*. With a view ("map", "map-card", "card") they are its area as the
+ * connection declares it: its own margins inside its part, or the AltScreen's clipped to its part. Blank is none.
+ * Null for a view with no part of the frame, or settings that give none.
  */
 internal fun altscreenFrameInsets(values: Map<String, String>, view: String?): Insets? {
     fun inset(edge: String) = values["altscreen.safe.$edge"]?.trim()?.toIntOrNull()?.coerceAtLeast(0) ?: 0
@@ -27,7 +28,7 @@ internal fun altscreenFrameInsets(values: Map<String, String>, view: String?): I
     )
 }
 
-/** The AltScreen's frame as the settings saved ([values]) give it, which the insets above are in the pixels of. */
+/** The AltScreen's frame size from the saved [values]; the insets above are in its pixels. */
 internal fun altscreenFrameSize(values: Map<String, String>): Pair<Int, Int> {
     fun size(key: String, default: Int) = values[key]?.trim()?.toIntOrNull() ?: default
     return size("altscreen.width", DesktopConfig.DEFAULT_ALTSCREEN_WIDTH) to size("altscreen.height", DesktopConfig.DEFAULT_ALTSCREEN_HEIGHT)

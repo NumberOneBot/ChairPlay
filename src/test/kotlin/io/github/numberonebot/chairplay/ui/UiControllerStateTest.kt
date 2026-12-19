@@ -6,8 +6,8 @@ import java.nio.file.Files
 import java.time.LocalDate
 
 /**
- * UiController: the state is built on every change for every open page, so it reads nothing from the disk or the
- * registry; what it shows comes from the start, from the last save, and from the setup checks.
+ * UiController: the state is built on every change for every open page, so it reads neither disk nor registry.
+ * What it shows comes from the start, the last save, and the setup checks.
  */
 class UiControllerStateTest : UiControllerFixture() {
     @Test
@@ -29,8 +29,8 @@ class UiControllerStateTest : UiControllerFixture() {
         assertEquals(true, ui.state()["controlsKeys"])
     }
 
-    // The release the last check found (updates.latest) shows on About while it is newer than this build, and a check
-    // that finds one updates the page at once (owner, 2026-11-12).
+    // The release the last check found (updates.latest) shows on About while it is newer than this build.
+    // A check that finds one updates the page at once.
     @Test
     fun `the state offers the remembered release while it is newer`() {
         val build = BuildInfo(null, null, version = "1.0.5")
@@ -49,8 +49,7 @@ class UiControllerStateTest : UiControllerFixture() {
         assertEquals(null, controller(settings = "${found}2026-11-01\n", about = dev).state()["updateAvailable"])
     }
 
-    // ui.tint colours both pages at once: the state carries it as saved, and slate, the default, for a value no
-    // palette has (owner, 2026-11-12).
+    // ui.tint colours both pages at once: the state carries it as saved, or slate, the default, for an unknown value.
     @Test
     fun `the state carries the tint as last saved`() {
         assertEquals("slate", controller().state()["tint"])
@@ -73,7 +72,7 @@ class UiControllerStateTest : UiControllerFixture() {
         assertEquals("light", ui.state()["theme"])
     }
 
-    // The controls window keeps black unless ui.tint.controls, a hand edit only, lets the tint reach it (owner).
+    // The controls window keeps black unless ui.tint.controls, a hand edit only, lets the tint reach it.
     @Test
     fun `the controls window takes the tint only when ui tint controls says so`() {
         assertEquals("black", controller(settings = "wifi.ssid=Home\nui.tint=slate\n").state()["controlsTint"])

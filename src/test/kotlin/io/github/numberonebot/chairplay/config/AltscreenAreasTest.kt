@@ -5,9 +5,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class AltscreenAreasTest {
-    // The parts a view can show in, for an 8:3 cluster: the whole frame; five eighths at the left, the middle or the
-    // right; four eighths, a half, at the left, the middle or the right; three eighths at the left, the middle or the
-    // right, between dials or in a side panel. All of the full height.
+    // The parts a view can show in, all full height, for an 8:3 cluster:
+    //  - the whole frame;
+    //  - five, four or three eighths at the left, the middle or the right.
+    // Three eighths fit between dials or in a side panel.
     @Test
     fun `the parts are the whole frame and parts of its eighths`() {
         assertEquals(

@@ -6,9 +6,10 @@ import java.io.Closeable
 import kotlin.system.exitProcess
 
 /**
- * One ChairPlay on this PC, whatever its folder. [InstanceLock] locks a copy's own folder, so the installed copy and a
- * portable one could both run and fight over the iPhone's Bluetooth channel and port 7000. The platform's claim on a
- * name in the user's session is held while a copy runs: one that finds it taken already knows another copy is running.
+ * One ChairPlay on this PC, whatever its folder.
+ *
+ * [InstanceLock] only locks a copy's own folder, so an installed and a portable copy could fight over Bluetooth
+ * and port 7000. A running copy holds a name in the user's session; a copy that finds it taken knows another runs.
  */
 internal object OneCopy {
     const val NAME = "ChairPlay"
@@ -21,8 +22,7 @@ internal object OneCopy {
 private var held: Closeable? = null
 
 /**
- * Holds the claim for this run, or, with another copy of ChairPlay running from another folder, says so in a message
- * box ([show]) and ends this one before it starts a session.
+ * Holds the claim for this run. If a copy from another folder runs, says so ([show]) and ends before a session starts.
  */
 internal fun claimOneCopy(
     waitMillis: Long,

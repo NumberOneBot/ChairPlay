@@ -99,7 +99,7 @@ class UiControllerTest : UiControllerFixture() {
         assertEquals(false, controller(autoconnect = false).state()["waiting"])
     }
 
-    // The pages colour themselves from it, at once (owner, 2026-12-01).
+    // The pages colour themselves from it, at once.
     @Test
     fun `the state carries the accent colour as last saved`() {
         val ui = controller()

@@ -12,9 +12,8 @@ class UiModelTest {
     private fun model(wifi: Boolean = true, autoconnect: Boolean = true, autoshow: Boolean = true, setupDone: Boolean = true) =
         UiModel(wifi, autoconnect, autoshow, setupDone) { LocalTime.of(14, 3, 5) }
 
-    // The window turning back to CarPlay is a car's CarPlay button: a game's car display, which the car button gave to
-    // the car, shows CarPlay again (owner, 2026-11-24). A session's own start is no button: a reconnect (a game's new
-    // display) left the car's choice of its own screen (owner, 2026-12-16).
+    // Turning the window back to CarPlay counts as the car's CarPlay button: it shows CarPlay over a game's car display.
+    // A session's own start is no button press: after a reconnect (a game's new display) the car keeps its own screen.
     @Test
     fun `turning back to CarPlay is heard once per turn, and not as a session starts`() {
         val model = model()
@@ -40,8 +39,8 @@ class UiModelTest {
         assertTrue(model().state.showsUi)
     }
 
-    // Connecting on its own, the app shows a black screen that waits for CarPlay; the settings come only when there is
-    // something to do: Get started, no network, no autoconnect, or a failed attempt.
+    // Connecting on its own, the app shows a black screen that waits for CarPlay.
+    // The settings come only when there is something to do: Get started, no network, no autoconnect, or a failed attempt.
     @Test
     fun `the start waits for the connection the app makes on its own`() {
         assertTrue(model().state.waiting)
@@ -150,7 +149,7 @@ class UiModelTest {
         assertEquals(Screen.CARPLAY, model.state.screen)
     }
 
-    // The settings' key toggles, as F does full screen (owner, 2026-11-29): back to CarPlay, or the start screen without it.
+    // The settings' key toggles, as F does full screen: back to CarPlay, or to the start screen without it.
     @Test
     fun `the settings' key opens the settings and leaves them again`() {
         val model = model()

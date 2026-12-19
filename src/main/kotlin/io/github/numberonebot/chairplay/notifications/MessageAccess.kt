@@ -7,10 +7,13 @@ import java.util.UUID
 internal data class IphoneMessage(val sender: String, val text: String)
 
 /**
- * The bytes of Bluetooth's Message Access Profile (MAP), the way a car reads the iPhone's messages (SMS and iMessage)
- * over the plain pairing: the PC asks the iPhone's message server ([SERVER]) to tell it of new ones, the iPhone
- * connects back to the PC's notification server (the first of [records]) with each event, and the PC asks for the
- * message by the event's handle. Every byte here is one the owner's iPhone took (2026-12-07, iOS 27.2.1).
+ * The bytes of Bluetooth's Message Access Profile (MAP): how a car reads the iPhone's SMS and iMessage.
+ *
+ * It runs over the plain pairing:
+ *  - the PC asks the iPhone's message server ([SERVER]) to tell it of new messages;
+ *  - the iPhone connects back to the PC's notification server (the first of [records]) with each event;
+ *  - the PC asks for the message by the event's handle.
+ * Every byte here was checked against a real iPhone on iOS 27.2.1.
  */
 internal object MessageAccess {
     val SERVER: UUID = UUID.fromString("00001132-0000-1000-8000-00805f9b34fb")
@@ -45,9 +48,10 @@ internal object MessageAccess {
     )
 
     /**
-     * The service records the PC shows the iPhone, whole, in SDP's own bytes: the notification server (0x1133, MAP 1.2)
-     * on RFCOMM [channel], and the contacts' client (0x112E), which nothing here serves. With these two the iPhone
-     * showed its message switch for the PC; whether the first alone would do was not tried.
+     * The service records the PC shows the iPhone, whole, in SDP's own bytes.
+     *
+     * They are the notification server (0x1133, MAP 1.2) on RFCOMM [channel], and the contacts' client (0x112E),
+     * which nothing here serves. With both, the iPhone shows its message switch for this PC; the first alone is untried.
      */
     fun records(channel: Int): List<ByteArray> = listOf(
         record(0x1133, 0x1134, 0x0102, "MAP MNS", channel, uint16(0x0317) + byteArrayOf(0x0A, 0, 0, 0, 0x1F)),
@@ -75,7 +79,8 @@ internal object MessageAccess {
     private fun bytes(uuid: UUID) = ByteBuffer.allocate(16).putLong(uuid.mostSignificantBits).putLong(uuid.leastSignificantBits).array()
 
     // SDP data elements: a sequence, a 16-bit UUID, a 16-bit number.
-    private fun seq(vararg parts: ByteArray): ByteArray = parts.fold(ByteArray(0)) { all, part -> all + part }.let { byteArrayOf(0x35, it.size.toByte()) + it }
+    private fun seq(vararg parts: ByteArray): ByteArray =
+        parts.fold(ByteArray(0)) { all, part -> all + part }.let { byteArrayOf(0x35, it.size.toByte()) + it }
     private fun uuid16(value: Int) = byteArrayOf(0x19, (value shr 8).toByte(), value.toByte())
     private fun uint16(value: Int) = byteArrayOf(0x09, (value shr 8).toByte(), value.toByte())
 
@@ -85,7 +90,8 @@ internal object MessageAccess {
             seq(seq(uuid16(0x0100)), seq(uuid16(0x0003), byteArrayOf(0x08, channel.toByte())), seq(uuid16(0x0008)))
         return seq(
             uint16(0x0001), seq(uuid16(service)), protocols, uint16(0x0005), seq(uuid16(0x1002)),
-            uint16(0x0009), seq(seq(uuid16(profile), uint16(version))), uint16(0x0100), byteArrayOf(0x25, name.length.toByte()) + name.toByteArray(), more,
+            uint16(0x0009), seq(seq(uuid16(profile), uint16(version))),
+            uint16(0x0100), byteArrayOf(0x25, name.length.toByte()) + name.toByteArray(), more,
         )
     }
 }

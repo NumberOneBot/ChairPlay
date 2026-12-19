@@ -5,7 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The GPS output's own settings: only its coordinator writes them, never a page's settings save (A0 §3). */
+/** The GPS output's own settings: only its coordinator writes them, never a page's settings save. */
 class UiGpsSettingsTest : UiControllerFixture() {
     @Test
     fun `a page's save cannot change the GPS method, switch or prepared iPhone`() {
@@ -36,7 +36,7 @@ class UiGpsSettingsTest : UiControllerFixture() {
         assertEquals(listOf(mapOf("gps.method" to "usb", "gps.enabled" to "true", "gps.usb.device" to "00008110-000A")), saved)
     }
 
-    // D8: a method chosen waits for the next connection, marked as any reconnect setting is.
+    // A chosen method waits for the next connection, marked as any reconnect setting is.
     @Test
     fun `a method chosen waits for the next connection`() {
         val ui = controller(gpsApplied = { "carplay" })
@@ -50,8 +50,8 @@ class UiGpsSettingsTest : UiControllerFixture() {
         assertEquals(emptyList<String>(), ui.state()["reconnectPending"])
     }
 
-    // The owner's case: connected with the simulation off, USB turned on by its switch (in force at once), then CarPlay
-    // chosen. The coordinator keeps USB in force until the next connection, so the method waits.
+    // Connected with the simulation off, USB turned on by its switch (in force at once), then CarPlay chosen.
+    // The coordinator keeps USB in force until the next connection, so the method waits.
     @Test
     fun `a method chosen waits while another is in force, whatever the connection was made with`() {
         val inForce = "usb"
@@ -81,7 +81,7 @@ class UiGpsSettingsTest : UiControllerFixture() {
         assertEquals(emptyList<String>(), ui.state()["reconnectPending"])
     }
 
-    // D4: the switch waits for a reconnect only where CarPlay identifies with the GPS; USB's acts at once.
+    // The switch waits for a reconnect only where CarPlay identifies with the GPS; USB's acts at once.
     @Test
     fun `the switch waits for a reconnect with CarPlay's method only`() {
         val ui = controller()

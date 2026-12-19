@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** A chairplay: link, as a call's notification's button opens it, names the controls window's button it presses. */
+/** A chairplay: link from a call notification's button names the controls window's button to press. */
 class LinksTest {
     @Test
     fun `the call buttons answer and end the call`() {
