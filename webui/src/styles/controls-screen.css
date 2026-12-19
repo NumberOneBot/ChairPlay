@@ -97,14 +97,23 @@
 }
 
 /*
- * While Siri listens, the icon and name light, and a ring in their blue and line width runs 1.5 px inside the key's edge.
- * Not while the key is pressed: its blue fill would hide them.
+ * While Siri listens, the Siri icon lights blue.
+ * Not while the key is pressed: its blue fill would hide it.
  */
-.controls-screen .key[data-listening]:not(.down):not([aria-pressed='true']) {
+.controls-screen .key[data-listening]:not(.down):not([aria-pressed='true']) svg {
   color: var(--blue);
-  outline: 1.6px solid var(--blue);
-  outline-offset: -3.1px;
 }
+
+/*
+ * A stronger look, kept off: the name lights too, and a ring in the icon's blue and line width runs 1.5 px inside the
+ * key's edge. To use it, replace the rule above with this one.
+ *
+ * .controls-screen .key[data-listening]:not(.down):not([aria-pressed='true']) {
+ *   color: var(--blue);
+ *   outline: 1.6px solid var(--blue);
+ *   outline-offset: -3.1px;
+ * }
+ */
 
 /* A button's keyboard key, shown in its top corner while Alt is held */
 .controls-screen .kb {
