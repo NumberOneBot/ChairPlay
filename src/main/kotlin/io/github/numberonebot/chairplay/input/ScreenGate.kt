@@ -22,7 +22,7 @@ class ScreenGate(private val bindings: AtomicReference<ControlsConfig>) {
     }
 
     /** Whether the held profile is cut to fewer keys now; the Input page shows a lock then. */
-    val limited: Boolean @Synchronized get() = kept != null && full.held && full.screenLock
+    val limited: Boolean @Synchronized get() = kept != null && full.fromGame && full.screenLock
 
     /** Tells what the cab's screen shows: nothing ([off]), the car's own picture ([car]), or CarPlay; true when [limited] changed. */
     @Synchronized fun screen(off: Boolean, car: Boolean): Boolean {

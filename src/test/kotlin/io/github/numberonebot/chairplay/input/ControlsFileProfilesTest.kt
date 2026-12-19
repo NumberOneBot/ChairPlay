@@ -13,8 +13,8 @@ import java.util.Properties
 // Saves go to the profile in force; the Input page copies, renames, and deletes profiles.
 class ControlsFileProfilesTest {
     private val dir: Path = Files.createTempDirectory("chairplay-profile-file")
-    private var held: String? = null
-    private val controls = ControlsFile(dir, held = { held })
+    private var gameProfile: String? = null
+    private val controls = ControlsFile(dir, gameProfile = { gameProfile })
 
     private fun write(name: String, text: String) = Files.writeString(dir.resolve(name), text)
     private fun plain(name: String): Map<String, String> =
@@ -37,7 +37,7 @@ class ControlsFileProfilesTest {
     @Test
     fun `a binding goes to the profile another app holds`() {
         write("input.ETS2.properties", "")
-        held = "ETS2"
+        gameProfile = "ETS2"
 
         assertEquals("ETS2", saved(controls.save(mapOf("key.siri" to "Insert"))).config.profile)
 
@@ -80,10 +80,10 @@ class ControlsFileProfilesTest {
     fun `a delete takes the choice back to Default, but not while another app holds the profile`() {
         write("input.properties", "input.profile=ETS2\n")
         write("input.ETS2.properties", "")
-        held = "ets2"
+        gameProfile = "ets2"
         refused(controls.delete("ETS2"))
         refused(controls.rename("ETS2", "Other"))
-        held = null
+        gameProfile = null
         refused(controls.delete("Default"))
 
         assertEquals("Default", saved(controls.delete("ETS2")).config.profile)
@@ -99,7 +99,7 @@ class ControlsFileProfilesTest {
         write("input.ETS2 Cursor.properties", "key.cursor=Pad RB\n")
         val file = ControlsFile(dir)
         try {
-            HeldProfile.hold("ETS2", "ETS2 Cursor", dir, {}) {}
+            GameProfile.select("ETS2", "ETS2 Cursor", dir, {}) {}
 
             val config = saved(file.save(mapOf("key.cursor.tap" to "Pad X"))).config
 
@@ -111,7 +111,7 @@ class ControlsFileProfilesTest {
                 refused(file.delete(name))
             }
         } finally {
-            HeldProfile.hold(null, null, dir, {}) {}
+            GameProfile.select(null, null, dir, {}) {}
         }
     }
 }

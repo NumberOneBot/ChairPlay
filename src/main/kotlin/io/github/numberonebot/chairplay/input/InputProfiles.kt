@@ -64,7 +64,7 @@ class InputProfiles(private val dir: Path) {
 }
 
 /** The profile another app holds through its telemetry while it runs, over the one chosen; null for none. */
-object HeldProfile {
+object GameProfile {
     /** The profile the Input page shows and saves to. */
     @Volatile var name: String? = null
         private set
@@ -84,18 +84,18 @@ object HeldProfile {
     }
 
     /**
-     * Holds [held], or lets go with null, and puts its bindings from [dir] in force through [set].
+     * Takes [profile] as the game's, or drops it with null, and puts its bindings from [dir] in force through [set].
      *
      * A profile held [over] it adds its bindings ([config]) and is the one the Input page shows.
      * A file that can't be read leaves the bindings as they are and goes to the [log].
      */
-    fun hold(held: String?, over: String?, dir: Path, set: (ControlsConfig) -> Unit, log: (String) -> Unit) {
-        val top = over?.takeIf { held != null }
-        under = held.takeIf { top != null }
-        name = top ?: held
-        val beneath = if (top != null) " over $held" else ""
+    fun select(profile: String?, over: String?, dir: Path, set: (ControlsConfig) -> Unit, log: (String) -> Unit) {
+        val top = over?.takeIf { profile != null }
+        under = profile.takeIf { top != null }
+        name = top ?: profile
+        val beneath = if (top != null) " over $profile" else ""
         val config = runCatching { config(dir) }.getOrElse { return log("input profile $name$beneath not read: ${it.message}") }
         set(config)
-        log(if (config.held) "input profile ${config.profile}$beneath, held by another app" else "input profile ${config.profile}$beneath")
+        log(if (config.fromGame) "input profile ${config.profile}$beneath, held by another app" else "input profile ${config.profile}$beneath")
     }
 }

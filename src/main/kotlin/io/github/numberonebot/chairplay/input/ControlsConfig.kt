@@ -38,10 +38,10 @@ data class ControlsConfig(
     val joystickRepeatRate: Int = 30,
     /** The file's settings the app doesn't know, ignored and named in a warning ([report]). */
     val ignored: List<String> = emptyList(),
-    /** The input profile whose bindings these are; [held] when another app holds it ([load]). */
+    /** The input profile whose bindings these are; [fromGame] when another app holds it ([load]). */
     val profile: String = InputProfiles.DEFAULT,
-    val held: Boolean = false,
-    /** held.screen.lock: a held profile keeps only the keys that bring CarPlay back while it is not shown ([ScreenGate]). */
+    val fromGame: Boolean = false,
+    /** held.screen.lock: a game's profile keeps only the keys that bring CarPlay back while it is not shown ([ScreenGate]). */
     val screenLock: Boolean = true,
 ) {
     /**
@@ -142,24 +142,24 @@ data class ControlsConfig(
          * Reads [FILE] in [dir], first rewriting it when missing or stale (a default written plainly, an old description).
          *
          * The keys come from the first profile that applies:
-         *  - [held], the one another app holds, when it has a file;
+         *  - [gameProfile], the one another app holds, when it has a file;
          *  - the one chosen in [PROFILE];
          *  - Default, whose keys are [FILE]'s own.
-         * A held profile turns both global switches on.
+         * A game's profile turns both global switches on.
          */
-        fun load(dir: Path, held: String? = HeldProfile.name): ControlsConfig {
+        fun load(dir: Path, gameProfile: String? = GameProfile.name): ControlsConfig {
             val settings = properties(renderConfig(dir.resolve(FILE), CONTROLS_TEMPLATE, REMEDY))
             val profiles = InputProfiles(dir)
-            val holding = held?.let(profiles::find)
-            val profile = holding ?: settings.getProperty(PROFILE)?.let(profiles::find) ?: InputProfiles.DEFAULT
+            val fromGame = gameProfile?.let(profiles::find)
+            val profile = fromGame ?: settings.getProperty(PROFILE)?.let(profiles::find) ?: InputProfiles.DEFAULT
             val elsewhere = mutableListOf<String>()
             if (!InputProfiles.isDefault(profile)) {
                 val keys = properties(renderConfig(profiles.file(profile), PROFILE_TEMPLATE, REMEDY))
                 settings.stringPropertyNames().filter { it.startsWith(KEY_PREFIX) }.forEach(settings::remove)
                 for (key in keys.stringPropertyNames()) if (key.startsWith(KEY_PREFIX)) settings[key] = keys[key] else elsewhere += key
             }
-            if (holding != null) settings.putAll(mapOf(GLOBAL to "true", GLOBAL_JOYSTICKS to "true"))
-            return parse(settings, profile, holding != null, elsewhere)
+            if (fromGame != null) settings.putAll(mapOf(GLOBAL to "true", GLOBAL_JOYSTICKS to "true"))
+            return parse(settings, profile, fromGame != null, elsewhere)
         }
 
         /** [FILE]'s [text] as the start reads it; a mistake throws with the setting named. */
@@ -169,7 +169,7 @@ data class ControlsConfig(
 
         /** [elsewhere]: the settings a profile's file has that only [FILE] can hold, ignored as unknown ones are. */
         private fun parse(
-            settings: Properties, profile: String = InputProfiles.DEFAULT, held: Boolean = false, elsewhere: List<String> = emptyList(),
+            settings: Properties, profile: String = InputProfiles.DEFAULT, fromGame: Boolean = false, elsewhere: List<String> = emptyList(),
         ): ControlsConfig {
             val known = ControlAction.entries.map { it.key }.toSet() +
                 setOf(REPEAT, ZOOM_REPEAT, WHEEL, INVERT, NOTCHES, GLOBAL, GLOBAL_JOYSTICKS, SCREEN_LOCK, JOY_DELAY, JOY_RATE, PROFILE)
@@ -244,7 +244,7 @@ data class ControlsConfig(
                 joystickRepeatRate = positive(settings, JOY_RATE, 30),
                 ignored = ignored,
                 profile = profile,
-                held = held,
+                fromGame = fromGame,
                 screenLock = flag(settings, SCREEN_LOCK, default = true),
             )
         }

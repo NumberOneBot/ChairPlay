@@ -6,7 +6,7 @@ import io.github.numberonebot.chairplay.input.Control
 import io.github.numberonebot.chairplay.input.ControlAction
 import io.github.numberonebot.chairplay.input.ControlPad
 import io.github.numberonebot.chairplay.input.ControlsConfig
-import io.github.numberonebot.chairplay.input.HeldProfile
+import io.github.numberonebot.chairplay.input.GameProfile
 import io.github.numberonebot.chairplay.input.InputNames
 import io.github.numberonebot.chairplay.input.KeyControls
 import io.github.numberonebot.chairplay.input.KnobOwners
@@ -93,7 +93,7 @@ internal class AppControls(
             changed()  // the Display page locks or unlocks its fields at once
         }
         // A game's input profile holds while the game sends it; the user's choice returns after.
-        driving.game.profile = { name, over -> HeldProfile.hold(name, over, config.dir, gate::set, ::log).also { changed() } }
+        driving.game.profile = { name, over -> GameProfile.select(name, over, config.dir, gate::set, ::log).also { changed() } }
         driving.game.screenOff = { off -> if (gate.screen(off, screen.carShown)) changed() }
         // The brightness a game app asks for its screens, taken once per change.
         driving.game.brightness = brightness::given
@@ -284,7 +284,7 @@ internal class AppControls(
             "voiceListening" to voiceListening(),
             "globalKeyboard" to global.state(),
             "profile" to bindings.get().profile,
-            "profileHeld" to bindings.get().held,
+            "profileHeld" to bindings.get().fromGame,
             "profileLocked" to gate.limited,
         )
     }

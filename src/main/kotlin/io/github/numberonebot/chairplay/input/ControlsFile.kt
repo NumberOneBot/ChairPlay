@@ -20,23 +20,23 @@ sealed interface ControlsSave {
  *  - The file is written whole from [CONTROLS_TEMPLATE]: a changed action is a plain line, one back at its defaults a comment.
  *  - A key another action has moves at once: that action loses it in the same write.
  *  - Each change is checked with the start's own parser first, so its reasons read as the file's do.
- *  - Keys go to the profile in force, [held] or the one chosen, in its own file ([PROFILE_TEMPLATE]) unless it is Default.
+ *  - Keys go to the profile in force, [gameProfile] or the one chosen, in its own file ([PROFILE_TEMPLATE]) unless it is Default.
  * The page also copies, renames and deletes profiles here.
  */
 class ControlsFile(
     private val dir: Path,
-    private val held: () -> String? = { HeldProfile.name },
-    /** The profile [held] is held over ([HeldProfile.under]): its bindings stay in force under the page's. */
-    private val under: () -> String? = { HeldProfile.under },
+    private val gameProfile: () -> String? = { GameProfile.name },
+    /** The profile [gameProfile] is held over ([GameProfile.under]): its bindings stay in force under the page's. */
+    private val under: () -> String? = { GameProfile.under },
 ) {
     private val path = dir.resolve(ControlsConfig.FILE)
     private val profiles = InputProfiles(dir)
 
     /** The bindings as the files have them now, of the profile the page shows. */
-    fun read(): ControlsConfig = ControlsConfig.load(dir, held())
+    fun read(): ControlsConfig = ControlsConfig.load(dir, gameProfile())
 
     /** What a change leaves in force: [read]'s bindings over [under]'s. */
-    private fun saved(changes: Map<String, String>) = ControlsSave.Saved(HeldProfile.config(dir, held(), under()), changes)
+    private fun saved(changes: Map<String, String>) = ControlsSave.Saved(GameProfile.config(dir, gameProfile(), under()), changes)
 
     /** Every profile's name, Default first. */
     fun profiles(): List<String> = profiles.names()
@@ -112,7 +112,7 @@ class ControlsFile(
 
     private fun locked(profile: String): ControlsSave.Refused? = when {
         InputProfiles.isDefault(profile) -> ControlsSave.Refused(ControlsConfig.PROFILE, "Default is the profile in input.properties")
-        listOf(held(), under()).any { it.equals(profile, ignoreCase = true) } ->
+        listOf(gameProfile(), under()).any { it.equals(profile, ignoreCase = true) } ->
             ControlsSave.Refused(ControlsConfig.PROFILE, "Another app uses this profile")
         else -> null
     }

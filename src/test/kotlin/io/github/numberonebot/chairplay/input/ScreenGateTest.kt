@@ -13,25 +13,25 @@ class ScreenGateTest {
     private val screen = KeyBinding(GLFW_KEY_C, 0)
     private val throttle = KeyBinding(GLFW_KEY_UP, 0)
 
-    private fun config(held: Boolean, screenLock: Boolean = true) = ControlsConfig(
+    private fun config(fromGame: Boolean, screenLock: Boolean = true) = ControlsConfig(
         mapOf(select to ControlAction.SELECT, siri to ControlAction.SIRI, screen to ControlAction.CAR_SCREEN),
         mapOf(throttle to ControlAction.THROTTLE),
-        held = held, screenLock = screenLock,
+        fromGame = fromGame, screenLock = screenLock,
     )
 
     private fun actions(config: ControlsConfig) = (config.bindings.values + config.driveBindings.values).toSet()
 
     @Test
-    fun `a held profile keeps the car-screen and Siri keys on the car's screen and none on a dark one`() {
+    fun `a game's profile keeps the car-screen and Siri keys on the car's screen and none on a dark one`() {
         val bindings = AtomicReference(ControlsConfig.DEFAULT)
         val gate = ScreenGate(bindings)
-        val held = config(held = true)
-        gate.set(held)
-        assertSame(held, bindings.get())  // CarPlay on the screen: every key
+        val fromGame = config(fromGame = true)
+        gate.set(fromGame)
+        assertSame(fromGame, bindings.get())  // CarPlay on the screen: every key
 
         gate.screen(off = false, car = true)
         assertEquals(setOf(ControlAction.CAR_SCREEN, ControlAction.SIRI), actions(bindings.get()))
-        assertEquals(true, bindings.get().held)
+        assertEquals(true, bindings.get().fromGame)
 
         gate.screen(off = true, car = true)
         assertEquals(emptySet<ControlAction>(), actions(bindings.get()))
@@ -39,21 +39,21 @@ class ScreenGateTest {
         assertEquals(emptySet<ControlAction>(), actions(bindings.get()))
 
         gate.screen(off = false, car = false)
-        assertSame(held, bindings.get())
+        assertSame(fromGame, bindings.get())
     }
 
     @Test
-    fun `bindings saved or held while the screen shows no CarPlay are kept to its keys too`() {
+    fun `bindings saved or taken from a game while the screen shows no CarPlay are kept to its keys too`() {
         val bindings = AtomicReference(ControlsConfig.DEFAULT)
         val gate = ScreenGate(bindings)
         gate.screen(off = false, car = true)
-        gate.set(config(held = true))
+        gate.set(config(fromGame = true))
         assertEquals(setOf(ControlAction.CAR_SCREEN, ControlAction.SIRI), actions(bindings.get()))
     }
 
     @Test
     fun `the user's own profile, or the switch off, keeps every key`() {
-        for (config in listOf(config(held = false), config(held = true, screenLock = false))) {
+        for (config in listOf(config(fromGame = false), config(fromGame = true, screenLock = false))) {
             val bindings = AtomicReference(ControlsConfig.DEFAULT)
             val gate = ScreenGate(bindings)
             gate.set(config)
@@ -64,9 +64,9 @@ class ScreenGateTest {
     }
 
     @Test
-    fun `limited says whether the held profile is kept to fewer keys, and screen whether that changed`() {
+    fun `limited says whether the game's profile is kept to fewer keys, and screen whether that changed`() {
         val gate = ScreenGate(AtomicReference(ControlsConfig.DEFAULT))
-        gate.set(config(held = true))
+        gate.set(config(fromGame = true))
         assertEquals(false, gate.limited)
         assertEquals(true, gate.screen(off = false, car = true))
         assertEquals(true, gate.limited)
