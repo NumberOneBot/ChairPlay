@@ -8,6 +8,7 @@ import org.lwjgl.glfw.GLFW.GLFW_KEY_F6
 import io.github.numberonebot.chairplay.phone.LinkStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -139,16 +140,23 @@ class UiControllerTest : UiControllerFixture() {
     }
 
     @Test
-    fun `the controls carry each action's keys, defaults, and fixed keys, and the wheel and repeat`() {
+    fun `the controls carry each action's keys, defaults, fixed keys and why, and whether it is analog, and the wheel and repeat`() {
         val controls = controller(bindings = keyboard()).controls()!!
 
         val actions = controls["actions"] as Map<*, *>
+        val next = actions["key.media.next"] as Map<*, *>
         assertEquals(
-            mapOf("keys" to listOf("MediaNext", "F9"), "defaults" to listOf("MediaNext", "F9"), "fixed" to listOf("MediaNext")),
-            actions["key.media.next"],
+            mapOf("keys" to listOf("MediaNext", "F9"), "defaults" to listOf("MediaNext", "F9"), "fixed" to listOf("MediaNext"), "analog" to false),
+            next - "fixedReason",
         )
+        assertNotNull(next["fixedReason"])
         assertEquals(emptyMap<String, String>(), controls["devices"])
-        assertEquals(mapOf("keys" to listOf("Home"), "defaults" to listOf("Home"), "fixed" to emptyList<String>()), actions["key.home"])
+        assertEquals(
+            mapOf("keys" to listOf("Home"), "defaults" to listOf("Home"), "fixed" to emptyList<String>(), "analog" to false),
+            actions["key.home"],
+        )
+        assertEquals(true, (actions["key.steering"] as Map<*, *>)["analog"])
+        assertEquals(true, (actions["key.cursor.move"] as Map<*, *>)["analog"])
         assertEquals(ControlAction.entries.map { it.key }, actions.keys.toList())
         assertEquals(
             mapOf("wheel.action" to "knob", "wheel.invert" to "false", "wheel.notches.per.step" to "1",

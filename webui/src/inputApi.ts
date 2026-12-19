@@ -7,6 +7,10 @@ export interface ActionKeys {
   defaults: string[]
   /** The keys it has whatever the file says: the keyboard's track keys for theirs. */
   fixed: string[]
+  /** Why its fixed keys stay its own; absent for an action without any. */
+  fixedReason?: string
+  /** It takes only an axis, bound whole (ControlAction.analog). */
+  analog: boolean
 }
 
 /** The Keyboard page's data (GET /api/controls): the actions in the file's order, then the wheel and repeat. */

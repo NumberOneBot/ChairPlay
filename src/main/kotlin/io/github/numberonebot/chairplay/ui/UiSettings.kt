@@ -199,8 +199,8 @@ internal class UiSettings(
     }
 
     /**
-     * The Keyboard page's bindings: each action's keys, defaults and fixed keys, and the wheel and repeat settings as
-     * input.properties names them; null when the app has none to change.
+     * The Keyboard page's bindings: each action's keys, defaults, fixed keys and why, and whether it takes only an axis,
+     * and the wheel and repeat settings as input.properties names them; null when the app has none to change.
      */
     fun controls(): Map<String, Any?>? {
         val config = bindings?.read() ?: return null
@@ -210,7 +210,8 @@ internal class UiSettings(
                     "keys" to config.keys(action),
                     "defaults" to action.defaults.split(',').map(String::trim).filter(String::isNotEmpty),
                     "fixed" to config.fixedKeys(action),
-                )
+                    "analog" to action.analog,
+                ) + listOfNotNull(config.fixedReason(action)?.let { "fixedReason" to it.replaceFirstChar(Char::uppercase) })
             },
             "devices" to devices(),
             "profiles" to (bindings?.profiles() ?: emptyList()),

@@ -3,16 +3,6 @@ import type { Backend, ControlsData } from '../api'
 import { isAxis, wholeAxis } from './inputNames'
 import { bindingName, isModifier } from './keyNames'
 
-/** Why a fixed key stays where it is. */
-export const FIXED_REASON: Record<string, string> = {
-  mediaprevious: "The keyboard's Previous track key always goes back a track",
-  mediaplaypause: "The keyboard's Play/Pause key always plays or pauses",
-  medianext: "The keyboard's Next track key always skips a track",
-}
-
-/** The actions that take only an axis, bound whole (ControlAction's analog ones). */
-export const ANALOG_ACTIONS = new Set(['key.steering', 'key.cursor.move'])
-
 /** MouseEvent.button to input.properties' name: the middle, right, back (XButton1), and forward (XButton2) buttons. */
 const MOUSE_BUTTONS: Record<number, string> = { 1: 'Mouse Middle', 2: 'Mouse Right', 3: 'Mouse Back', 4: 'Mouse Forward' }
 
@@ -54,30 +44,29 @@ export function useInputWait(
     }
     // The name [name] in place of the waiting chip, or after the last.
     const take = (input: string) => {
-      // The cursor's Move takes a gamepad's stick whole, whichever way it moved (owner, 2026-12-12).
-      if (wait.action === 'key.cursor.move') {
-        const side = /^Pad (Left|Right)[XY][+-]?$/.exec(input)?.[1]
-        if (!side) {
-          setWait({ ...wait })
-          return setNotice('Move a gamepad stick')
-        }
-        input = `Pad ${side}Stick`
-      }
-      const analog = ANALOG_ACTIONS.has(wait.action) && wait.action !== 'key.cursor.move'
-      const name = analog ? wholeAxis(input) : input
       const { data: current, saveKeys: save } = latest.current
-      if (!current?.actions[wait.action]) return stop()
-      const lower = name.toLowerCase()
-      const owner = Object.entries(current.actions).find(
-        ([key, action]) => key !== wait.action && action.fixed.some((fixed) => fixed.toLowerCase() === lower),
-      )
-      if (owner) return setNotice(FIXED_REASON[lower])
+      const action = current?.actions[wait.action]
+      if (!current || !action) return stop()
       // The app would refuse it in input.properties' words; a new wait asks the app for the next input again.
-      if (analog && !isAxis(name)) {
+      const refuse = (notice: string) => {
         setWait({ ...wait })
-        return setNotice(wait.action === 'key.steering' ? "Keys and buttons don't steer" : "Keys and buttons don't move the cursor")
+        setNotice(notice)
       }
-      const before = current.actions[wait.action].keys
+      // The cursor's Move takes a gamepad's stick whole, whichever way it moved (owner, 2026-12-12).
+      const stick = wait.action === 'key.cursor.move'
+      let name = action.analog ? wholeAxis(input) : input
+      if (stick) {
+        const side = /^Pad (Left|Right)[XY][+-]?$/.exec(input)?.[1]
+        if (!side) return refuse('Move a gamepad stick')
+        name = `Pad ${side}Stick`
+      }
+      const lower = name.toLowerCase()
+      const owner = Object.values(current.actions).find(
+        (other) => other !== action && other.fixed.some((fixed) => fixed.toLowerCase() === lower),
+      )
+      if (owner) return setNotice(owner.fixedReason ?? null)
+      if (action.analog && !stick && !isAxis(name)) return refuse("Keys and buttons don't steer")
+      const before = action.keys
       const names = [...before]
       if (wait.index === null) names.push(name)
       else names[wait.index] = name

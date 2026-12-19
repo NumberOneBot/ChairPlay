@@ -169,6 +169,9 @@ const FIXED_KEYS: Record<string, string[]> = {
   'key.media.next': ['MediaNext'],
 }
 
+/** The actions that take only an axis, as the app reports them. */
+const ANALOG_ACTIONS = ['key.steering', 'key.cursor.move']
+
 export function controlsData(): ControlsData {
   return {
     actions: Object.fromEntries(
@@ -178,6 +181,8 @@ export function controlsData(): ControlsData {
           keys: [...keys],
           defaults: [...keys],
           fixed: FIXED_KEYS[key] ?? [],
+          ...(FIXED_KEYS[key] && { fixedReason: 'Fixed' }),
+          analog: ANALOG_ACTIONS.includes(key),
         },
       ]),
     ),
