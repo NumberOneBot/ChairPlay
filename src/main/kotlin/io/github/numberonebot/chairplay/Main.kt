@@ -119,7 +119,6 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
         brightness = game.brightness,
         screen = game.screen,
         driving = driving,
-        config = config,
         altView = altView,
         touchSender = touchSender,
         active = active::get,
@@ -132,8 +131,11 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
             sessionDropped.get()()
             reconnect()
         },
+        fullscreen = window::toggleFullscreen,
+        controlsPass = { controlsWindow.repaint() },
         changed = { controlsChanged.get()() },
-    ).apply { fullscreen = window::toggleFullscreen }
+    )
+    wireGame(driving.game, appControls, config, game.screen, game.brightness, touchSender, active::get) { controlsChanged.get()() }
     val lockReady = CountDownLatch(1)
     // Connect reads it only after lockReady opens, and lockReady opens only after it is set.
     lateinit var connection: PhoneConnection
@@ -185,7 +187,6 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     gps.set(appGps)
     altView.onWindowsChanged = { ui.windowsChanged() }
     controlsChanged.set { ui.controlsChanged() }
-    appControls.controlsPass = { controlsWindow.repaint() }
     appControls.gaugeSize = { ui.saveSettings(mapOf("gps.gauges" to driving.settings.gauges.other().key)) }
     appControls.gaugesShow = { ui.saveSettings(mapOf("gps.gauges.show" to (!driving.settings.gaugesShown).toString())) }
     // Works only while a game reports the head; otherwise the binding does nothing and shows no pill.
