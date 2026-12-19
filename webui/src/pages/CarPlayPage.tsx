@@ -72,8 +72,8 @@ export function CarPlayPage({ state, backend, settings }: { state: AppState; bac
         fallback={displayFallback}
         after={<ActualSize sizes={state.mainWindow} window="main" backend={backend} />}
         pending={pending}
-        held={game}
-        off={gameHolds}
+        gameSize={game}
+        gameHolds={gameHolds}
         title={gameHoldsTip}
       />
       <Row

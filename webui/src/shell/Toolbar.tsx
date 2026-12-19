@@ -39,7 +39,7 @@ export function Toolbar({ state, backend, guide }: { state: AppState; backend: B
         aria-label="CarPlay"
         data-testid="tb-carplay"
         disabled={!session}
-        title={!session ? 'Connect the iPhone first' : state.embedded ? 'Show CarPlay (Esc)' : "Show CarPlay in ChairPlay's window"}
+        title={carPlayButtonTip(session, state.embedded)}
         onClick={() => backend.show('carplay')}
       >
         {color ? <CarPlayColorIcon /> : <CarPlayIcon />}
@@ -105,6 +105,13 @@ export function Toolbar({ state, backend, guide }: { state: AppState; backend: B
       )}
     </header>
   )
+}
+
+/** The CarPlay button's tooltip; Esc shows CarPlay only from inside the app's window ([embedded]). */
+function carPlayButtonTip(session: boolean, embedded: boolean): string {
+  if (!session) return 'Connect the iPhone first'
+  if (embedded) return 'Show CarPlay (Esc)'
+  return "Show CarPlay in ChairPlay's window"
 }
 
 /** Under Get started ([guide]), while not connecting, the status says where the steps stand; else the connection's. */

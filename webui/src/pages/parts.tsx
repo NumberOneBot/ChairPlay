@@ -105,12 +105,12 @@ export function SizeRows(props: {
   after?: ReactNode
   /** To mark a changed size. */
   pending?: Pending
-  /** A game's size, shown instead of the settings ([held]), off while the game still gives it ([off]); [title] says why. */
-  held?: { width: number; height: number }
-  off?: boolean
+  /** A game's size, shown instead of the settings; the rows are off while the game still gives it; [title] says why. */
+  gameSize?: { width: number; height: number }
+  gameHolds?: boolean
   title?: string
 }) {
-  const { settings, prefix, fallback, held, off = false } = props
+  const { settings, prefix, fallback, gameSize, gameHolds = false } = props
   const { field } = parts(settings)
   const [widthKey, heightKey] = [`${prefix}.width`, `${prefix}.height`]
   const width = settings.value(widthKey) || String(fallback.width)
@@ -123,8 +123,8 @@ export function SizeRows(props: {
           label="Size"
           testId={`${prefix}-size`}
           columns={props.columns}
-          disabled={off}
-          value={refused ? '' : held ? `${held.width}x${held.height}` : `${width}x${height}`}
+          disabled={gameHolds}
+          value={refused ? '' : gameSize ? `${gameSize.width}x${gameSize.height}` : `${width}x${height}`}
           options={props.presets.map(([w, h]) => [`${w}x${h}`, `${w}×${h}`])}
           onChange={(preset) => {
             const [presetWidth, presetHeight] = preset.split('x')
@@ -135,14 +135,14 @@ export function SizeRows(props: {
       <Row title={props.title}>
         {field(widthKey, 'Width', String(fallback.width), {
           className: 'short c',
-          shown: held && String(held.width),
-          disabled: off,
+          shown: gameSize && String(gameSize.width),
+          disabled: gameHolds,
         })}
         <span className="x times">×</span>
         {field(heightKey, 'Height', String(fallback.height), {
           className: 'short c',
-          shown: held && String(held.height),
-          disabled: off,
+          shown: gameSize && String(gameSize.height),
+          disabled: gameHolds,
         })}
         <span className="unit">px</span>
         <Changed keys={[widthKey, heightKey]} pending={props.pending ?? NOTHING_PENDING} />
