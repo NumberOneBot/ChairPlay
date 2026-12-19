@@ -41,7 +41,8 @@ internal class CarPlayProtocol(
     private var carButtonShown = config.carButton
     // car.button.back as the file has it now: read at each request, which is rare, so a change applies at once.
     private val backLeaves = {
-        settingsProperties(SETTINGS_TEMPLATE, dir.resolve(DesktopConfig.SETTINGS_FILE), DesktopConfig.SETTINGS_REMEDY).booleanSetting("car.button.back", false)
+        // A value made invalid by hand while the app runs reads as off: the session's request must not fail on it
+        runCatching { settingsProperties(SETTINGS_TEMPLATE, dir.resolve(DesktopConfig.SETTINGS_FILE), DesktopConfig.SETTINGS_REMEDY).booleanSetting("car.button.back", false) }.getOrDefault(false)
     }
     private val bootstrap = WirelessBootstrap(config, sink, textInput.listener(carPlaySessions(carButton, { carButtonShown }, backLeaves)), data).apply {
         // The iPhone's GPS for each connection that identifies with the GPS on, as the settings have it then: the car.
