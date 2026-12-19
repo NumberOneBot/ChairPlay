@@ -28,6 +28,6 @@ class WindowBehavior(settings: Properties) {
     /** window.front.on.notification: an iPhone notification with its sound brings the CarPlay window to the front. */
     val frontOnNotification = settings.booleanSetting("window.front.on.notification", false)
 
-    /** window.tray: ChairPlay's icon in the system tray, where minimized windows go (AppTray); on by default (owner, 2026-12-19). */
-    val tray = settings.booleanSetting("window.tray", true)
+    /** window.tray: ChairPlay's icon in the system tray, where minimized windows go (AppTray). */
+    val tray = settings.booleanSetting("window.tray", false)
 }
