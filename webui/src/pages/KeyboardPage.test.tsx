@@ -155,6 +155,16 @@ describe('Input page', () => {
     await waitFor(() => expect(backend.controlsSaved).toEqual([{ [action]: saved }]))
   })
 
+  it('binds an axis whole to any action the app says is analog', async () => {
+    const backend = new FakeBackend()
+    backend.bindings!.actions['key.siri'].analog = true
+    await inputPage(backend)
+    pressAdd('key.siri')
+    await screen.findByTestId('input-wait')
+    backend.captured('Pad RightY-')
+    await waitFor(() => expect(backend.controlsSaved).toEqual([{ 'key.siri': 'S, Pad RightY' }]))
+  })
+
   // The app refuses a key or button on Steering with input.properties' own words: the wait keeps it from being sent.
   it('keeps waiting on Steering through a key and a button, then saves the axis', async () => {
     const backend = new FakeBackend()

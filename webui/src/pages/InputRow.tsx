@@ -5,7 +5,7 @@ import { ReconnectIcon } from '../shell/icons'
 import { MouseIcon, PadIcon, WheelIcon } from '../shell/inputIcons'
 import { LockIcon } from '../shell/lucideIcons'
 import { inputLook } from './inputNames'
-import { ANALOG_ACTIONS, FIXED_REASON, type Wait } from './useInputWait'
+import type { Wait } from './useInputWait'
 
 /** Up to five inputs an action, keys, buttons and axes together: the + goes at five. */
 export const MOST_KEYS = 5
@@ -38,7 +38,7 @@ export function InputRow(props: {
     <div className="input-wait-veil">
       <div className="input-wait-panel" role="dialog" aria-label={props.label}>
         <div className="input-wait-action">{props.label}</div>
-        <div>{ANALOG_ACTIONS.has(id) ? 'Move a stick or a wheel' : 'Press a key or button, or move an axis'}</div>
+        <div>{action.analog ? 'Move a stick or a wheel' : 'Press a key or button, or move an axis'}</div>
         <div className="input-wait-hint">Esc cancels</div>
         {props.notice && <div className="errtext">{props.notice}</div>}
       </div>
@@ -51,7 +51,7 @@ export function InputRow(props: {
       {action.keys.map((name, index) => {
         if (action.fixed.some((fixed) => fixed.toLowerCase() === name.toLowerCase())) {
           return (
-            <span key={name} className="kbd lock" title={FIXED_REASON[name.toLowerCase()]}>
+            <span key={name} className="kbd lock" title={action.fixedReason}>
               {keyLabel(name)}
               <LockIcon />
             </span>

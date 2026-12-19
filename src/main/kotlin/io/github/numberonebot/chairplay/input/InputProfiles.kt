@@ -7,7 +7,7 @@ import kotlin.io.path.name
 /**
  * The input profiles in the app folder: sets of bindings, each in input.<name>.properties; Default's are in
  * input.properties itself (owner, 2026-12-11). A name is what the file is called, so only letters, digits, spaces,
- * hyphens and underscores, up to 24, can make one.
+ * hyphens and underscores, up to [MAX], can make one.
  */
 class InputProfiles(private val dir: Path) {
     fun file(name: String): Path = if (isDefault(name)) dir.resolve(ControlsConfig.FILE) else dir.resolve("input.$name.properties")
@@ -64,22 +64,35 @@ class InputProfiles(private val dir: Path) {
 
 /** The profile another app holds through its telemetry while it runs, over the one chosen; null for none. */
 object HeldProfile {
+    /** The profile the Input page shows and saves to. */
     @Volatile var name: String? = null
+        private set
+
+    /** The profile [name] is held over, whose bindings it adds to; null for none. */
+    @Volatile var under: String? = null
+        private set
+
+    /**
+     * The bindings in force from [dir]: [name]'s, and over [under]'s when it is held over one (a cockpit cursor's over a
+     * game's, owner 2026-12-12), its own inputs first. A file that can't be read throws.
+     */
+    fun config(dir: Path, name: String? = this.name, under: String? = this.under): ControlsConfig {
+        val base = ControlsConfig.load(dir, under ?: name)
+        return if (under == null) base else ControlsConfig.load(dir, name).over(base)
+    }
 
     /**
      * Holds [held], or lets go with null, and puts the bindings it brings in force through [set], read from [dir]; files
-     * that can't be read leave the bindings as they are, said in the [log]. A profile held [over] it (a cockpit cursor's
-     * over a game's, owner 2026-12-12) adds its bindings, its own inputs first, and is the one the Input page shows.
+     * that can't be read leave the bindings as they are, said in the [log]. A profile held [over] it adds its bindings
+     * ([config]) and is the one the Input page shows.
      */
     fun hold(held: String?, over: String?, dir: Path, set: (ControlsConfig) -> Unit, log: (String) -> Unit) {
         val top = over?.takeIf { held != null }
+        under = held.takeIf { top != null }
         name = top ?: held
-        var config = runCatching { ControlsConfig.load(dir, held) }.getOrElse { return log("input profile $held not read: ${it.message}") }
-        if (top != null) {
-            config = runCatching { ControlsConfig.load(dir, top).over(config) }.getOrElse { return log("input profile $top not read: ${it.message}") }
-        }
+        val beneath = if (top != null) " over $held" else ""
+        val config = runCatching { config(dir) }.getOrElse { return log("input profile $name$beneath not read: ${it.message}") }
         set(config)
-        val under = if (top != null) " over $held" else ""
-        log(if (config.held) "input profile ${config.profile}$under, held by another app" else "input profile ${config.profile}$under")
+        log(if (config.held) "input profile ${config.profile}$beneath, held by another app" else "input profile ${config.profile}$beneath")
     }
 }

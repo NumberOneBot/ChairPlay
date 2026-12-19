@@ -16,7 +16,6 @@ data class KnobInput(
 /** One finger on the picture: [x] and [y] in 0..1 of it, [down] while it touches. */
 data class TouchPoint(val id: Int, val x: Double, val y: Double, val down: Boolean)
 
-/** The media keys a car has. */
 /** A car's media keys; [PLAY] and [PAUSE] are commands that change nothing when already so, for the app's own sends. */
 enum class MediaKey { PREVIOUS, PLAY_PAUSE, NEXT, PLAY, PAUSE }
 

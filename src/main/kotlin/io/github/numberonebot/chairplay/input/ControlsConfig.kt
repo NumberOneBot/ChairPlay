@@ -16,7 +16,7 @@ enum class WheelAction { KNOB, NONE }
  * and their documentation on the first start. A setting left out keeps its default; an empty one turns the
  * action off. Mistakes stop the start with the setting named, so a typo never silently loses a control.
  */
-class ControlsConfig(
+data class ControlsConfig(
     val bindings: Map<InputBinding, ControlAction>,
     /** The drive actions' inputs, kept apart: the arrows tilt the knob in [bindings] and work the pedals here. */
     val driveBindings: Map<InputBinding, ControlAction> = emptyMap(),
@@ -56,20 +56,17 @@ class ControlsConfig(
      * These bindings over [base]'s: an input bound in both is these ones' (a cockpit cursor's profile over a game's, owner
      * 2026-12-12). The keys shown and every other setting stay these ones'.
      */
-    fun over(base: ControlsConfig) = ControlsConfig(
-        base.bindings + bindings, base.driveBindings + driveBindings, repeatEvery, zoomRepeatEvery, wheel, wheelInvert,
-        notchesPerStep, keyNames, globalEnabled, globalJoysticks, joystickRepeatDelay, joystickRepeatRate, ignored, profile, held, screenLock,
-    )
+    fun over(base: ControlsConfig) = copy(bindings = base.bindings + bindings, driveBindings = base.driveBindings + driveBindings)
 
     /** These bindings with only [actions]' inputs; the keys shown and every setting stay ([ScreenGate]). */
-    fun only(actions: Set<ControlAction>) = ControlsConfig(
-        bindings.filterValues { it in actions }, driveBindings.filterValues { it in actions }, repeatEvery, zoomRepeatEvery, wheel,
-        wheelInvert, notchesPerStep, keyNames, globalEnabled, globalJoysticks, joystickRepeatDelay, joystickRepeatRate, ignored, profile,
-        held, screenLock,
-    )
+    fun only(actions: Set<ControlAction>) =
+        copy(bindings = bindings.filterValues { it in actions }, driveBindings = driveBindings.filterValues { it in actions })
 
     /** The keys [action] has whatever the file says: the keyboard's track keys for theirs. */
     fun fixedKeys(action: ControlAction): List<String> = FIXED.filter { it.action == action }.map { it.name }
+
+    /** Why [action]'s [fixedKeys] stay its own; null for an action without any. */
+    fun fixedReason(action: ControlAction): String? = FIXED.firstOrNull { it.action == action }?.reason
 
     fun summary(): String =
         "controls: ${bindings.values.toSet().size} actions, wheel=${if (wheel == WheelAction.NONE) "none" else "knob"}"
@@ -110,9 +107,9 @@ class ControlsConfig(
         private class Fixed(val binding: KeyBinding, val action: ControlAction, val name: String, val reason: String)
 
         private val FIXED = listOf(
-            Fixed(KeyBinding(MediaKeys.PREVIOUS, 0), ControlAction.MEDIA_PREVIOUS, "MediaPrevious", "the Previous track key always goes back a track"),
-            Fixed(KeyBinding(MediaKeys.PLAY_PAUSE, 0), ControlAction.MEDIA_PLAY_PAUSE, "MediaPlayPause", "the Play/Pause key always plays or pauses"),
-            Fixed(KeyBinding(MediaKeys.NEXT, 0), ControlAction.MEDIA_NEXT, "MediaNext", "the Next track key always skips a track"),
+            Fixed(KeyBinding(MediaKeys.PREVIOUS, 0), ControlAction.MEDIA_PREVIOUS, "MediaPrevious", "the keyboard's Previous track key always goes back a track"),
+            Fixed(KeyBinding(MediaKeys.PLAY_PAUSE, 0), ControlAction.MEDIA_PLAY_PAUSE, "MediaPlayPause", "the keyboard's Play/Pause key always plays or pauses"),
+            Fixed(KeyBinding(MediaKeys.NEXT, 0), ControlAction.MEDIA_NEXT, "MediaNext", "the keyboard's Next track key always skips a track"),
         )
 
         /** The fixed keys, which name no button. */
@@ -219,11 +216,7 @@ class ControlsConfig(
                     "none" -> WheelAction.NONE
                     else -> throw IllegalArgumentException("$FILE: $WHEEL must be knob or none, not $wheel")
                 },
-                wheelInvert = when (val invert = settings.getProperty(INVERT)?.trim()?.lowercase() ?: "false") {
-                    "true" -> true
-                    "false" -> false
-                    else -> throw IllegalArgumentException("$FILE: $INVERT must be true or false, not $invert")
-                },
+                wheelInvert = flag(settings, INVERT),
                 notchesPerStep = positive(settings, NOTCHES, 1),
                 keyNames = keyNames,
                 globalEnabled = flag(settings, GLOBAL),
