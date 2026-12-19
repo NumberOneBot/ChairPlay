@@ -54,7 +54,7 @@ export function Segmented(props: {
   const columns = props.columns ?? Math.ceil(props.options.length / 2)
   return (
     <span
-      className={`seg ${props.className ?? (props.options.length >= 6 ? 'rows' : props.options.length >= 4 ? 'wide' : '')}`}
+      className={`seg ${props.className ?? sizeClass(props.options.length)}`}
       data-items={props.options.length}
       data-columns={columns}
       style={props.options.length >= 6 ? ({ '--columns': columns } as CSSProperties) : undefined}
@@ -84,6 +84,13 @@ export function Segmented(props: {
       })}
     </span>
   )
+}
+
+/** The width rule above, by the count of choices. */
+function sizeClass(count: number): string {
+  if (count >= 6) return 'rows'
+  if (count >= 4) return 'wide'
+  return ''
 }
 
 /**

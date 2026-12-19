@@ -35,6 +35,10 @@ const LOOK_KEYS = [
   'display.touch',
 ]
 
+// Shown both as the Decoding row's tooltip and as the hint line under the video rows.
+const DECODING_FALLBACK =
+  'Hardware decoding automatically falls back to software if the GPU is unavailable or decoding fails'
+
 /** The picture CarPlay draws: its size and frame rate, how large it is, its look, and the safe area. */
 export function CarPlayPage({ state, backend, settings }: { state: AppState; backend: Backend; settings: Settings }) {
   const pending = pendingOf(state)
@@ -42,16 +46,19 @@ export function CarPlayPage({ state, backend, settings }: { state: AppState; bac
   const displayFallback = settings.data?.display ?? { width: 1280, height: 720 }
   const game = state.gameDisplay ?? undefined
   // While a game still sends its display, its fields are off; they open once the game is gone.
-  const off = game?.held ?? false
-  const held = off ? 'Another app controls this through telemetry. Close that app to set your own.' : undefined
+  const gameHolds = game?.held ?? false
+  const gameHoldsTip = gameHolds
+    ? 'Another app controls this through telemetry. Close that app to set your own.'
+    : undefined
   // The game's dock and side apply only while this page's dock is auto; then the side is the game's.
   // The game's rounded corners replace the file's while it sends them; a game that says nothing leaves the file's.
-  const cornersFromGame = off && game?.roundedCorners === true
-  const sideFromGame = off && !!game?.dock && game.rightHandDrive !== null && (settings.value('display.dock') || 'auto') === 'auto'
+  const cornersFromGame = gameHolds && game?.roundedCorners === true
+  const sideFromGame =
+    gameHolds && !!game?.dock && game.rightHandDrive !== null && (settings.value('display.dock') || 'auto') === 'auto'
   return (
     <>
       {/* One notice for the page, saying what each held control's tooltip says. */}
-      {off && (
+      {gameHolds && (
         <Message tone="info" testId="game-holds-display" head="Another app controls some of these settings through telemetry."
           text="Close that app to set your own." />
       )}
@@ -66,16 +73,27 @@ export function CarPlayPage({ state, backend, settings }: { state: AppState; bac
         after={<ActualSize sizes={state.mainWindow} window="main" backend={backend} />}
         pending={pending}
         held={game}
-        off={off}
-        title={held}
+        off={gameHolds}
+        title={gameHoldsTip}
       />
-      <Row label="Physical size" title={held ?? 'Leave blank for 200 mm wide, with the height from the aspect ratio'}>
-        {field('display.physical.width.mm', 'Physical width', '200', 'short c', game && String(game.widthMm), off)}
+      <Row
+        label="Physical size"
+        title={gameHoldsTip ?? 'Leave blank for 200 mm wide, with the height from the aspect ratio'}
+      >
+        {field('display.physical.width.mm', 'Physical width', '200', {
+          className: 'short c',
+          shown: game && String(game.widthMm),
+          disabled: gameHolds,
+        })}
         <span className="x times">×</span>
-        {field('display.physical.height.mm', 'Physical height', 'auto', 'short c', game && String(game.heightMm), off)}
+        {field('display.physical.height.mm', 'Physical height', 'auto', {
+          className: 'short c',
+          shown: game && String(game.heightMm),
+          disabled: gameHolds,
+        })}
         <span className="unit">mm</span>
         <span className="x">or</span>
-        {field('display.ppi', 'Pixels per inch', 'auto', 'short c', game && '', off)}
+        {field('display.ppi', 'Pixels per inch', 'auto', { className: 'short c', shown: game && '', disabled: gameHolds })}
         <span className="unit">ppi</span>
         <Changed keys={['display.physical.width.mm', 'display.physical.height.mm', 'display.ppi']} pending={pending} />
       </Row>
@@ -88,8 +106,7 @@ export function CarPlayPage({ state, backend, settings }: { state: AppState; bac
             ['30', '30'],
             ['60', '60'],
           ],
-          'half',
-          'fps',
+          { className: 'half', unit: 'fps' },
         )}
       </Row>
       <Row label="Video codec" title="Codecs offered to the iPhone for both screens">
@@ -98,7 +115,7 @@ export function CarPlayPage({ state, backend, settings }: { state: AppState; bac
           ['h264+h265', 'H265'],
         ])}
       </Row>
-      <Row label="Decoding" title="Hardware decoding automatically falls back to software if the GPU is unavailable or decoding fails">
+      <Row label="Decoding" title={DECODING_FALLBACK}>
         {choice('video.decoder', 'Decoding', 'hardware', [
           ['hardware', 'Hardware', 'Use the GPU for both screens; fall back to software if unavailable or decoding fails'],
           ['software', 'Software', 'Decode both screens on the CPU'],
@@ -110,9 +127,7 @@ export function CarPlayPage({ state, backend, settings }: { state: AppState; bac
         </span>
       </Row>
       <Row className="hint-row">
-        <span className="hint">
-          Hardware decoding automatically falls back to software if the GPU is unavailable or decoding fails
-        </span>
+        <span className="hint">{DECODING_FALLBACK}</span>
       </Row>
       <Group title="Appearance" note={note(LOOK_KEYS)} />
       <Row label="Theme">
@@ -164,9 +179,7 @@ export function CarPlayPage({ state, backend, settings }: { state: AppState; bac
             ['false', 'Left'],
             ['true', 'Right'],
           ],
-          undefined,
-          undefined,
-          sideFromGame,
+          { disabled: sideFromGame },
         )}
       </Row>
       <Row label="Outside safe area" title="What CarPlay draws outside the safe area (drawUIOutsideSafeArea)">
@@ -175,7 +188,7 @@ export function CarPlayPage({ state, backend, settings }: { state: AppState; bac
           ['true', 'Wallpaper'],
         ])}
       </Row>
-      <Row label="Corners" title={cornersFromGame ? held : undefined}>
+      <Row label="Corners" title={cornersFromGame ? gameHoldsTip : undefined}>
         {choice(
           'display.corners',
           'Corners',
@@ -184,9 +197,7 @@ export function CarPlayPage({ state, backend, settings }: { state: AppState; bac
             ['square', 'Square'],
             ['rounded', 'Rounded'],
           ],
-          undefined,
-          undefined,
-          cornersFromGame,
+          { disabled: cornersFromGame },
         )}
       </Row>
       {/* What leaves CarPlay for the settings or a game's car screen: the button, and Back on the home screen. */}

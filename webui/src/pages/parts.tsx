@@ -33,10 +33,16 @@ export function parts(settings: Settings, pending: Pending = NOTHING_PENDING) {
   const { value, error, save } = settings
   return {
     /**
-     * A field for [key]; [placeholder] is what applies while it is blank; a game's value [shown] instead, off while the
-     * game still gives it ([off]).
+     * A field for [key]; [placeholder] is what applies while it is blank.
+     *
+     * A game's value [shown] replaces the setting's, and the field is [disabled] while the game still gives it.
      */
-    field: (key: string, label: string, placeholder: string, className = 'n', shown?: string, off = false) => (
+    field: (
+      key: string,
+      label: string,
+      placeholder: string,
+      { className = 'n', shown, disabled = false }: { className?: string; shown?: string; disabled?: boolean } = {},
+    ) => (
       <Field
         label={label}
         className={className}
@@ -44,7 +50,7 @@ export function parts(settings: Settings, pending: Pending = NOTHING_PENDING) {
         placeholder={placeholder}
         error={shown === undefined ? error(key) : undefined}
         testId={key}
-        disabled={off}
+        disabled={disabled}
         onCommit={(text) => save({ [key]: text })}
       />
     ),
@@ -56,17 +62,15 @@ export function parts(settings: Settings, pending: Pending = NOTHING_PENDING) {
       key: string,
       label: string,
       fallback: string,
-      options: readonly Choice[],
-      className?: string,
-      unit?: string,
-      disabled?: boolean,
+      choices: readonly Choice[],
+      { className, unit, disabled }: { className?: string; unit?: string; disabled?: boolean } = {},
     ) => (
       <>
         <Segmented
           label={label}
           testId={key}
           value={value(key) || fallback}
-          options={options}
+          options={choices}
           className={className}
           disabled={disabled}
           onChange={(chosen) => save({ [key]: chosen })}
@@ -129,9 +133,17 @@ export function SizeRows(props: {
         />
       </Row>
       <Row title={props.title}>
-        {field(widthKey, 'Width', String(fallback.width), 'short c', held && String(held.width), off)}
+        {field(widthKey, 'Width', String(fallback.width), {
+          className: 'short c',
+          shown: held && String(held.width),
+          disabled: off,
+        })}
         <span className="x times">×</span>
-        {field(heightKey, 'Height', String(fallback.height), 'short c', held && String(held.height), off)}
+        {field(heightKey, 'Height', String(fallback.height), {
+          className: 'short c',
+          shown: held && String(held.height),
+          disabled: off,
+        })}
         <span className="unit">px</span>
         <Changed keys={[widthKey, heightKey]} pending={props.pending ?? NOTHING_PENDING} />
         {props.after}
