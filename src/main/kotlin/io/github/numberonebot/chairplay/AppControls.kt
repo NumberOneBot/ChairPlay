@@ -101,15 +101,15 @@ internal class AppControls(
 
     // Keys a page with the keyboard hands on, held and repeated apart from the window's own.
     private val pageKeys = PageKeys { bindings.get() }
-    private val altHeld = AtomicBoolean()
+    private val altPressed = AtomicBoolean()
     private var volumeTitle: VolumeTitle? = null
 
-    // Every source of held controls: window keys, gamepads and wheels, pages, and global shortcuts.
-    // The controls window shows their buttons as held.
-    private val holders = listOf(keys, pageKeys.keys, global.keys)
+    // Every source of pressed controls: window keys, gamepads and wheels, pages, and global shortcuts.
+    // The controls window shows their buttons as pressed.
+    private val pressSources = listOf(keys, pageKeys.keys, global.keys)
 
     init {
-        holders.forEach { it.holdChanged = changed }
+        pressSources.forEach { it.pressedChanged = changed }
     }
 
     /** Keeps transient volume feedback alive until the window loop is due to restore the title. */
@@ -211,8 +211,8 @@ internal class AppControls(
      */
     fun windowKeys(fullscreen: () -> Unit = this.fullscreen, text: Boolean = false, covered: () -> Boolean): (Int, Int, Int) -> Unit = { key, action, mods ->
         if (key == GLFW_KEY_LEFT_ALT || key == GLFW_KEY_RIGHT_ALT) {
-            val held = action != GLFW_RELEASE
-            if (altHeld.getAndSet(held) != held) changed()
+            val pressed = action != GLFW_RELEASE
+            if (altPressed.getAndSet(pressed) != pressed) changed()
         }
         if (!covered() && !global.owns(key)) {
             if (text && (textInput.key(key, action, mods) || textInput.capturesKey(key, mods))) send(keys.key(key, GLFW_RELEASE, mods))
@@ -278,8 +278,8 @@ internal class AppControls(
             "keys" to ControlAction.entries.associate { it.key.removePrefix("key.") to bindings.get().firstKey(it) },
             "volume" to mapOf("level" to volume.level, "muted" to volume.muted),
             "altscreen" to altView.content?.key,
-            "altHeld" to altHeld.get(),
-            "held" to holders.flatMap { it.holding }.map { it.key.removePrefix("key.") }.distinct(),
+            "altHeld" to altPressed.get(),
+            "held" to pressSources.flatMap { it.pressedActions }.map { it.key.removePrefix("key.") }.distinct(),
             "playing" to playing(),
             "voiceListening" to voiceListening(),
             "globalKeyboard" to global.state(),

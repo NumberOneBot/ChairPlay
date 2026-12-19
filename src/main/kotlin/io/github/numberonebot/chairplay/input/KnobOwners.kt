@@ -4,21 +4,21 @@ import io.github.numberonebot.chairplay.phone.KnobInput
 
 /** A global key's release must not release a button held by another input source. Used on the HID sender. */
 class KnobOwners {
-    private val held = LinkedHashMap<String, KnobInput>()
-    fun clear() = held.clear()
+    private val pressed = LinkedHashMap<String, KnobInput>()
+    fun clear() = pressed.clear()
     fun apply(owner: String, control: Control.Knob): List<Control.Knob> {
         if (control.again) {
             // The owner's hold let go and taken again; anyone else's stays held throughout.
-            val others = merge(held.filterKeys { it != owner }.values)
-            held[owner] = control.input
-            return listOf(Control.Knob(others, false), Control.Knob(merge(held.values), false))
+            val others = merge(pressed.filterKeys { it != owner }.values)
+            pressed[owner] = control.input
+            return listOf(Control.Knob(others, false), Control.Knob(merge(pressed.values), false))
         }
         if (!control.momentary) {
-            if (control.input == KnobInput()) held.remove(owner) else held[owner] = control.input
-            return listOf(Control.Knob(merge(held.values), false))
+            if (control.input == KnobInput()) pressed.remove(owner) else pressed[owner] = control.input
+            return listOf(Control.Knob(merge(pressed.values), false))
         }
-        val rest = merge(held.values)
-        return listOf(Control.Knob(merge(held.values + control.input), false), Control.Knob(rest, false))
+        val rest = merge(pressed.values)
+        return listOf(Control.Knob(merge(pressed.values + control.input), false), Control.Knob(rest, false))
     }
     private fun merge(states: Collection<KnobInput>) = KnobInput(
         select = states.any { it.select }, home = states.any { it.home }, back = states.any { it.back },

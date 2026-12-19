@@ -75,7 +75,7 @@ class KeyControls(private val window: Boolean = false, private val source: () ->
     private val config get() = source()
 
     /** The action each held key started, and how many repeats it has had. */
-    private val held = HashMap<Any, ControlAction>()
+    private val pressed = HashMap<Any, ControlAction>()
     private val repeats = HashMap<Any, Int>()
     private var scrolled = 0.0
     private var zoomScrolled = 0.0
@@ -84,11 +84,11 @@ class KeyControls(private val window: Boolean = false, private val source: () ->
     var windowFocused: () -> Boolean = { true }
 
     /** The actions held down now. Read from any thread: the controls window shows their buttons pressed. */
-    @Volatile var holding: Set<ControlAction> = emptySet()
+    @Volatile var pressedActions: Set<ControlAction> = emptySet()
         private set
 
-    /** Told when [holding] changes. */
-    var holdChanged: () -> Unit = {}
+    /** Told when [pressedActions] changes. */
+    var pressedChanged: () -> Unit = {}
 
     /** [action] is GLFW_PRESS, GLFW_REPEAT or GLFW_RELEASE; [mods] GLFW's modifier bits. */
     fun key(key: Int, action: Int, mods: Int): Control? =
@@ -103,7 +103,7 @@ class KeyControls(private val window: Boolean = false, private val source: () ->
         handle(binding, if (down) GLFW_PRESS else GLFW_RELEASE) {
             config.bindings[binding]?.takeIf { windowFocused() || config.globalJoysticks }
         }.also {
-            if (down && binding in held) joyRepeats[binding] = clock() + config.joystickRepeatDelay * 1_000_000L
+            if (down && binding in pressed) joyRepeats[binding] = clock() + config.joystickRepeatDelay * 1_000_000L
             if (!down) joyRepeats.remove(binding)
         }
 
@@ -143,13 +143,13 @@ class KeyControls(private val window: Boolean = false, private val source: () ->
     private fun handle(key: Any, action: Int, find: () -> ControlAction?): Control? {
         val bound = when (action) {
             GLFW_PRESS -> find()?.also {
-                held[key] = it
+                pressed[key] = it
                 repeats[key] = 0
             }
-            else -> held[key]
+            else -> pressed[key]
         } ?: return null
-        if (action == GLFW_RELEASE) held.remove(key)
-        held.values.toSet().takeIf { it != holding }?.let { holding = it; holdChanged() }
+        if (action == GLFW_RELEASE) pressed.remove(key)
+        pressed.values.toSet().takeIf { it != pressedActions }?.let { pressedActions = it; pressedChanged() }
         return when (bound) {
             ControlAction.KNOB_NEXT -> turn(key, action, 1)
             ControlAction.KNOB_PREVIOUS -> turn(key, action, -1)

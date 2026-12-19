@@ -24,13 +24,13 @@ class DriveKeys(private val nanoTime: () -> Long = System::nanoTime) {
     private var steer = 0.0
     private var lastNanos: Long? = null
 
-    /** Moves the pedals and wheel toward where the [held] actions aim them, by the time since the last call. */
-    fun input(held: Collection<ControlAction>): CarInput {
+    /** Moves the pedals and wheel toward where the [pressed] actions aim them, by the time since the last call. */
+    fun input(pressed: Collection<ControlAction>): CarInput {
         val now = nanoTime()
         // A stalled loop's gap counts as no more than a short press.
         val seconds = lastNanos?.let { ((now - it) / 1e9).coerceIn(0.0, MAX_GAP_SECONDS) } ?: 0.0
         lastNanos = now
-        fun aim(action: ControlAction) = if (action in held) 1.0 else 0.0
+        fun aim(action: ControlAction) = if (action in pressed) 1.0 else 0.0
         throttle = toward(throttle, aim(ControlAction.THROTTLE), seconds)
         brake = toward(brake, aim(ControlAction.BRAKE), seconds)
         steer = toward(steer, aim(ControlAction.STEER_RIGHT) - aim(ControlAction.STEER_LEFT), seconds)
@@ -114,7 +114,7 @@ class DriveControl(
 ) {
     private val keys = DriveKeys(nanoTime)
     // The action each held key or joystick input started; null when an axis presses its pedal itself.
-    private val held = HashMap<Any, ControlAction?>()
+    private val pressed = HashMap<Any, ControlAction?>()
     private var wasMoving = false
     // A drive mode request from another thread (the GPS page), applied on the next pass.
     private val keyboardRequest = AtomicReference<Boolean?>()
@@ -136,7 +136,7 @@ class DriveControl(
     fun toggleKeyboard(): Boolean {
         keyboard = !keyboard
         if (!keyboard) {
-            held.clear()
+            pressed.clear()
             keys.release()
         }
         return keyboard
@@ -153,21 +153,21 @@ class DriveControl(
     /** Takes a key bound to a drive action in drive mode; false leaves it to the app. */
     fun key(key: Int, action: Int, mods: Int = 0): Boolean = when (action) {
         // Only repeats of a press drive mode took, so an arrow held as the knob keeps repeating there.
-        GLFW_REPEAT -> keyboard && held.containsKey(key)
-        else -> take(key, KeyBinding(key, mods and InputNames.MOD_MASK), action != GLFW_RELEASE)
+        GLFW_REPEAT -> keyboard && pressed.containsKey(key)
+        else -> claim(key, KeyBinding(key, mods and InputNames.MOD_MASK), action != GLFW_RELEASE)
     }
 
     /** Takes a joystick input bound to a drive action in drive mode; false leaves it to its other action. */
-    fun input(binding: InputBinding, down: Boolean): Boolean = take(binding, binding, down)
+    fun input(binding: InputBinding, down: Boolean): Boolean = claim(binding, binding, down)
 
     // Only releases of a press drive mode took, so one held before drive mode began still reaches the knob.
-    private fun take(id: Any, binding: InputBinding, down: Boolean): Boolean {
+    private fun claim(id: Any, binding: InputBinding, down: Boolean): Boolean {
         if (!keyboard) return false
-        if (!down) return held.containsKey(id).also { held.remove(id) }
-        if (held.containsKey(id)) return true
+        if (!down) return pressed.containsKey(id).also { pressed.remove(id) }
+        if (pressed.containsKey(id)) return true
         val action = config().driveBindings[binding] ?: return false
         val axisPedal = binding is PadAxis || binding is JoyAxis
-        held[id] = action.takeUnless { axisPedal && (action == ControlAction.THROTTLE || action == ControlAction.BRAKE) }
+        pressed[id] = action.takeUnless { axisPedal && (action == ControlAction.THROTTLE || action == ControlAction.BRAKE) }
         return true
     }
 
@@ -178,7 +178,7 @@ class DriveControl(
      */
     fun pass(): Double? {
         takeKeyboardRequest()
-        val input = if (keyboard) combined(keys.input(held.values.filterNotNull()), axisInput(axes, config().driveBindings)) else CarInput()
+        val input = if (keyboard) combined(keys.input(pressed.values.filterNotNull()), axisInput(axes, config().driveBindings)) else CarInput()
         drive.input = combined(input, scripted)
         val active = keyboard || drive.input != CarInput() || drive.moving
         if (active) drive.advance()

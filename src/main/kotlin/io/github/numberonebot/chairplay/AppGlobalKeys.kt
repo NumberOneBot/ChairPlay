@@ -19,7 +19,7 @@ internal class AppGlobalKeys(
     private val router = GlobalKeyRouter()
     private val leases = ClientLease()
     val keys = KeyControls(source = config)
-    private val held = HashMap<Int, Boolean>()
+    private val pressedByDrive = HashMap<Int, Boolean>()
     private var applied: ControlsConfig? = null
     private var previousSession: Any? = null
     private var source: GlobalKeyboardSource? = null
@@ -44,7 +44,7 @@ internal class AppGlobalKeys(
         val sameSession = previousSession === session()
         if (applied !== now || !sameSession) {
             router.reset()
-            releaseHeld(sameSession)
+            releasePressed(sameSession)
             router.drain()
             previousSession = session()
         }
@@ -80,31 +80,31 @@ internal class AppGlobalKeys(
             failure = "Global shortcuts stopped: too many pending keys. Turn the switch off and on to restart."
             generation++
             source?.close()
-            releaseHeld(previousSession === session())
+            releasePressed(previousSession === session())
             router.clear()
             changed()
         }
         if (leases.active()) router.reset()
         for (event in router.drain()) {
             val (key, phase, mods) = event
-            if (phase == GLFW_PRESS) held[key] = drive(key, phase, mods)
-            else if (held[key] == true) drive(key, phase, mods)
-            if (held[key] == false) send(key, keys.key(key, phase, mods), previousSession)
-            if (phase == GLFW_RELEASE) held.remove(key)
+            if (phase == GLFW_PRESS) pressedByDrive[key] = drive(key, phase, mods)
+            else if (pressedByDrive[key] == true) drive(key, phase, mods)
+            if (pressedByDrive[key] == false) send(key, keys.key(key, phase, mods), previousSession)
+            if (phase == GLFW_RELEASE) pressedByDrive.remove(key)
             // An action such as reconnect can invalidate the rest of this batch.
-            if (previousSession !== session()) { router.reset(); releaseHeld(false); break }
+            if (previousSession !== session()) { router.reset(); releasePressed(false); break }
         }
         // Nothing here is due later: each key, reset and failure wakes the loop, and a saved binding repaints the window.
         return null
     }
 
-    private fun releaseHeld(deliver: Boolean) {
-        for ((key, driving) in held) {
+    private fun releasePressed(deliver: Boolean) {
+        for ((key, driving) in pressedByDrive) {
             if (driving) drive(key, GLFW_RELEASE, 0)
             val released = keys.key(key, GLFW_RELEASE, 0)
             if (deliver) send(key, released, previousSession)
         }
-        held.clear()
+        pressedByDrive.clear()
     }
 
     @Synchronized override fun close() {
@@ -112,7 +112,7 @@ internal class AppGlobalKeys(
         generation++
         source?.close(); source = null
         router.reset()
-        releaseHeld(previousSession === session())
+        releasePressed(previousSession === session())
         router.clear()
         wake = {}
     }
