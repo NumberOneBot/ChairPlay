@@ -11,12 +11,12 @@ import io.github.numberonebot.chairplay.media.VideoWindow
 import io.github.numberonebot.chairplay.ui.UiDriving
 
 /**
- * The GPS car as the GPS page and its experiments reach it: drive mode, the car driven by a script, and the CarPlay
- * screens saved. Each change goes in on the next pass of the window loop, which [window]'s repaint wakes.
+ * The GPS car for the GPS page and its experiments: drive mode, scripted driving, and CarPlay screenshots.
+ * Each change applies on the window loop's next pass, which [window]'s repaint wakes.
  */
 internal fun uiDriving(driving: Driving, window: VideoWindow, screenshots: () -> Unit, log: (String) -> Unit) = object : UiDriving {
     init {
-        // A game found, or bridge.telemetry saved off: the repaint wakes a loop waiting for an event, to follow or close it.
+        // When a game appears or bridge.telemetry turns off, the repaint wakes a loop waiting for events.
         driving.wake = window::repaint
     }
 
@@ -37,9 +37,12 @@ internal fun uiDriving(driving: Driving, window: VideoWindow, screenshots: () ->
 }
 
 /**
- * The window loop's pass, on the main thread: every joystick's changes, which drive mode takes when a drive action holds
- * them and the bindings map to the rest ([KeyControls.input], sent to [controls]), then the GPS car's pass with the axes read;
- * joysticks are looked at now and then while any is present; then drive mode, however it came or went, for a title.
+ * One pass of the window loop on the main thread; returns the seconds until the next one is due.
+ *
+ *  - Joystick changes go to drive mode when a drive action holds them, else through the bindings to [controls].
+ *  - The GPS car then runs its pass with the axes read.
+ *  - Joysticks are polled while any is present.
+ *  - Drive mode, however it changed, updates the title.
  */
 internal fun windowPass(driving: Driving, controls: AppControls, joysticks: JoystickInputs, driveTitle: (Boolean) -> Unit): () -> Double? = {
     val globalDue = controls.global.pass()
@@ -50,12 +53,15 @@ internal fun windowPass(driving: Driving, controls: AppControls, joysticks: Joys
     controls.keys.joystickRepeats().forEach { (binding, control) -> controls.send(control, owner = "joy:$binding") }
     val due = driving.pass()
     driveTitle(driving.control.keyboard)
-    listOfNotNull(due, globalDue, controls.volumeTitlePass(), controls.keys.repeatDue(), DriveControl.GAMEPAD_POLL_SECONDS.takeIf { joysticks.any }).minOrNull()
+    listOfNotNull(
+        due, globalDue, controls.volumeTitlePass(), controls.keys.repeatDue(), DriveControl.GAMEPAD_POLL_SECONDS.takeIf { joysticks.any },
+    ).minOrNull()
 }
 
 /**
- * Each joystick change to drive mode when a drive action holds it, else to [send] as what the bindings make of it, each input
- * the knob owner of its own hold, so its release lets go of nothing a key or another input holds.
+ * Sends each joystick change to drive mode when a drive action holds it, else through the bindings to [send].
+ *
+ * Each input owns its own knob hold, so releasing it lets go of nothing a key or another input holds.
  */
 internal fun routeJoystick(changes: List<Pair<InputBinding, Boolean>>, drive: DriveControl, keys: KeyControls, send: (Control?, String) -> Unit) =
     changes.forEach { (binding, down) -> if (!drive.input(binding, down)) send(keys.input(binding, down), "joy:$binding") }

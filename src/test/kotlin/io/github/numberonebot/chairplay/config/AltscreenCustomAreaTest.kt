@@ -76,7 +76,10 @@ class AltscreenCustomAreaTest {
         assertEquals(emptyList<String>(), configWith("altscreen.enabled=true", "altscreen.card.area.custom=0, 0, 400, 300").altscreenWarnings)
         // Off the grid is snapped without a warning.
         val offGrid = configWith("altscreen.enabled=true", "altscreen.card.area=custom", "altscreen.card.area.custom=413, 37, 619, 469")
-        assertEquals(AirPlayViewArea(616, 468, originX = 412, originY = 36), offGrid.airPlay.cluster!!.viewAreas!![offGrid.altscreenAreaFor(AltscreenContent.CARD)])
+        assertEquals(
+            AirPlayViewArea(616, 468, originX = 412, originY = 36),
+            offGrid.airPlay.cluster!!.viewAreas!![offGrid.altscreenAreaFor(AltscreenContent.CARD)],
+        )
         assertEquals(emptyList<String>(), offGrid.altscreenWarnings)
     }
 

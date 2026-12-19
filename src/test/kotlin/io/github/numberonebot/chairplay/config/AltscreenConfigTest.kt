@@ -19,15 +19,15 @@ import java.util.Properties
 
 /** DesktopConfig: the AltScreen's settings, its view areas and what /info declares of it. */
 class AltscreenConfigTest {
-    // Without the setting the iPhone hears of no second screen, as before.
+    // Without the setting the iPhone hears of no second screen.
     @Test
     fun `the altscreen is off unless asked for`() {
         assertNull(configWith().airPlay.cluster)
         assertNull(configWith().altscreen)
     }
 
-    // An enabled AltScreen declares every part of the frame as it connects, the whole frame first, so a view moves to
-    // its part as soon as it is set, without reconnecting; a view on the full frame stays in the first.
+    // An enabled AltScreen declares every part of the frame as it connects, the whole frame first.
+    // A view then moves to its part at once, without reconnecting; a view on the full frame stays in the first.
     @Test
     fun `the altscreen declares every part, the views on the full frame in the first`() {
         val config = configWith("altscreen.enabled=true", "altscreen.width=1920", "altscreen.height=720", "altscreen.card.area=right3")
@@ -43,8 +43,7 @@ class AltscreenConfigTest {
         assertNull(configWith().airPlay.cluster)
     }
 
-    // The views start as the owner set them up (2026-10-24): the turn card in the middle three eighths; both maps on the
-    // whole frame, all of it safe.
+    // The default views: the turn card in the middle three eighths; both maps on the whole frame, all of it safe.
     @Test
     fun `the views default to the card in the middle and the maps on the whole frame`() {
         val config = configWith("altscreen.enabled=true")
@@ -64,8 +63,8 @@ class AltscreenConfigTest {
         assertTrue(defaults.stringPropertyNames().none { it.startsWith("altscreen.map-card.") })
     }
 
-    // Center 5/8 of the default 1440x540 frame: 900 px as a width keeps to a multiple of 8 (896, as Right 5/8), in the
-    // middle with an even origin.
+    // Center 5/8 of the default 1440x540 frame: 900 px rounds to a multiple of 8 (896, as Right 5/8).
+    // It sits in the middle with an even origin.
     @Test
     fun `Center 5 of 8 is the middle five eighths`() {
         assertEquals(ScreenArea(896, 540, x = 272), AreaPreset.CENTER5.area(1440, 540))
@@ -101,8 +100,8 @@ class AltscreenConfigTest {
         assertEquals(listOf(null, AreaGroup.MAP, AreaGroup.MAP, AreaGroup.CARD), AltscreenContent.entries.map { it.areaGroup })
     }
 
-    // A view with margins of its own gets every part again with its margins, counted inside each part; the iPhone hears
-    // of each area's own safe area as it connects, so the margins apply from the next connection, its part at once.
+    // A view with its own margins gets every part again, the margins counted inside each part.
+    // The iPhone hears each area's safe area as it connects: margins apply from the next connection, the part at once.
     @Test
     fun `a view with margins of its own gets every part with them`() {
         val config = configWith("altscreen.enabled=true", "altscreen.width=1920", "altscreen.height=720",
@@ -121,7 +120,7 @@ class AltscreenConfigTest {
         assertEquals(0, config.altscreenAreaFor(AltscreenContent.HUD))
         assertEquals(24, config.altscreenAreaIndex(AltscreenContent.CARD, AreaChoice.Preset(AreaPreset.LEFT5)))
 
-        // DiPlay's /info carries the area's own safe area, where it clipped the display's to every area.
+        // /info carries the area's own safe area, not the display's clipped to the area.
         val alt = (AirPlayInfoPlist.build(config.airPlay)["displays"] as List<*>)[1] as Map<*, *>
         val card = (alt["viewAreas"] as List<*>)[31] as Map<*, *>
         val safe = card["safeArea"] as Map<*, *>
@@ -131,8 +130,8 @@ class AltscreenConfigTest {
         assertEquals(AirPlayViewArea(896, 540, originX = 544), small.airPlay.cluster!!.viewAreas!![AreaPreset.RIGHT5.ordinal])
     }
 
-    // Margins that fit the view's own part but not a narrower one shrink in that one with its width, so the view can
-    // still move there: the maps kept to the middle three eighths of the whole frame, in the five eighths.
+    // Margins too wide for a narrower part shrink there with its width, so the view can still move there.
+    // Here the maps keep to the middle three eighths of the whole frame, inside the five eighths.
     @Test
     fun `margins too wide for a narrower part shrink with it`() {
         val config = configWith("altscreen.enabled=true", "altscreen.width=1280", "altscreen.height=480",
@@ -171,10 +170,13 @@ class AltscreenConfigTest {
         assertEquals("maps:/car/instrumentcluster/instructioncard?showETA=yes&maneuverLayout=topAligned", config.airPlay.cluster!!.initialUrl)
     }
 
-    // DashBoard reads the card layout from the cluster URL for every navigation app (MHI2Q CarPlay project notes).
+    // DashBoard reads the card layout from the cluster URL for every navigation app.
     @Test
     fun `the altscreen card layout goes into the cluster url`() {
-        assertEquals("maps:/car/instrumentcluster/map", configWith("altscreen.enabled=true", "altscreen.content=map", "altscreen.cards=auto").airPlay.cluster!!.initialUrl)
+        assertEquals(
+            "maps:/car/instrumentcluster/map",
+            configWith("altscreen.enabled=true", "altscreen.content=map", "altscreen.cards=auto").airPlay.cluster!!.initialUrl,
+        )
         assertEquals(
             "maps:/car/instrumentcluster?showETA=yes&maneuverLayout=rightAligned",
             configWith("altscreen.enabled=true", "altscreen.content=map-card", "altscreen.cards=right").airPlay.cluster!!.initialUrl,
@@ -226,8 +228,8 @@ class AltscreenConfigTest {
         assertEquals(AltscreenContent.MAP, drawnView(AltscreenContent.MAP, AltscreenContent.MAP_CARD, hud = false, underHud = false))
     }
 
-    // The HUD shows a session's route and song only when it is the view picked, or for a demo: on another view, it keeps
-    // its waiting line while that view's picture is on its way, rather than flash the song first.
+    // The HUD shows a session's route and song only when it is the view picked, or for a demo.
+    // On another view it keeps its waiting line until that view's picture arrives, rather than flash the song first.
     @Test
     fun `the HUD shows the session only as the view picked or for a demo`() {
         assertEquals(false, hudShowsSession(AltscreenContent.HUD, session = false, demo = false))
@@ -251,7 +253,7 @@ class AltscreenConfigTest {
         assertEquals(AltscreenCards.TOP, configWith("altscreen.enabled=true", "altscreen.cards=off").altscreen!!.cards)
     }
 
-    // Every start is on the settings' view, whatever view the AltScreen was left on (an older version remembered it).
+    // Every start is on the settings' view, whatever view the AltScreen was left on.
     @Test
     fun `the AltScreen starts on the settings' view, not the one it was left on`() {
         val dir = Files.createTempDirectory("chairplay-config")

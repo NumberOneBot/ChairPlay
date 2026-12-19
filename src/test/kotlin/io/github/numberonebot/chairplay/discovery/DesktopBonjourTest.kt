@@ -138,15 +138,15 @@ class DesktopBonjourTest {
         }
     }
 
-    // JmDNS's close() sends its goodbyes and waits about 2 s for them: the addresses' instances close at once, not
-    // one after another (owner, 2026-12-10: ChairPlay took 8 s to quit, its two instances unregistered then closed).
+    // JmDNS's close() sends its goodbyes and waits about 2 s for them.
+    // So the addresses' instances close at once, not one after another.
     @Test
     fun `closes its addresses' instances at once`() {
         val addresses = listOf(InetAddress.getByName("127.0.0.1"), InetAddress.getByName("::1"))
         val bonjour = DesktopBonjour(config.copy(port = 47124), identity, addresses)
         bonjour.start()
         val millis = kotlin.system.measureTimeMillis { bonjour.close() }
-        // The first goodbye is all ChairPlay waits for; JmDNS's repeats go on behind it (owner, 2026-12-10).
+        // The first goodbye is all ChairPlay waits for; JmDNS's repeats go on behind it.
         assertTrue("closing took $millis ms", millis < 1000)
     }
 

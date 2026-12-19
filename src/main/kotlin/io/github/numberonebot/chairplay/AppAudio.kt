@@ -19,10 +19,11 @@ import java.util.concurrent.atomic.AtomicReference
 import javax.sound.sampled.Mixer
 
 /**
- * The app's sound: the devices it plays through and listens on, its own volume, how the music starts and how low a
- * prompt puts it, and the screens decoded into [window], [altscreen] and the [game] screens' shared picture, for a
- * phone's sink to play and show. The volume and Binaural 3D show their pills on the [game] screens; the music follows a
- * game's [head] in headphones. [changed] tells the controls window's page that the volume changed.
+ * The app's sound and decoders, ready for a phone's sink to play and show.
+ *
+ * It holds the output and microphone, the app's volume, the music's start fade and prompt ducking, and the screens
+ * decoded into [window], [altscreen] and the [game] screens. Volume and Binaural 3D show pills on the [game] screens.
+ * In headphones the music follows a game's [head]. [changed] tells the controls window's page the volume changed.
  */
 internal class AppAudio(
     dir: Path, config: DesktopConfig, window: VideoWindow, altscreen: VideoWindow, private val game: GameScreens, head: () -> HeadScene?,
@@ -31,14 +32,14 @@ internal class AppAudio(
     /** The app's own volume (Ctrl+Up, Ctrl+Down, Ctrl+M), kept from the last run. */
     val volume: Volume
 
-    // How the music starts, silent and then rising (and how long the sound fades out over), and how low a prompt puts it;
-    // the Audio page changes both at once.
+    // The music's start (silence, then a fade in; also the fade-out length) and prompt ducking.
+    // The Audio page saves both together.
     private val musicStart = AtomicReference(StartFade(config.musicStartSilenceMillis, config.musicStartFadeMillis))
     private val duck = AtomicReference(config.duckSetting)
     private val altVolume = AtomicReference(config.altVolume)
     private val headOnNow = AtomicReference(config.head)
 
-    /** audio.head as last saved: Binaural 3D. */
+    /** Binaural 3D (audio.head) as last saved. */
     val headOn: Boolean get() = headOnNow.get()
     /** The main screen and the AltScreen, decoded into [window] and [altscreen]; the sink closes them. */
     val screens: ScreenDecoders
@@ -56,11 +57,11 @@ internal class AppAudio(
     /** Fades the sound out as long as the music fades in, for a reconnect or a close. */
     fun fadeOut() = renderer.fadeOut()
 
-    /** A connection comes up at [now]'s display: the game screens' ([GameScreens.connected]). */
+    /** A connection starts with [now]'s display ([GameScreens.connected]). */
     fun connected(now: DesktopConfig) = game.connected(now)
 
     init {
-        // A device that is gone gives way to the Windows default, with a warning that lists the devices.
+        // A missing device falls back to the Windows default, with a warning that lists the devices.
         val output = AudioDevices.output(config.audioOutput) { appLog.log(LogLevel.WARNING, it) }
         val input = AudioDevices.input(config.audioInput) { appLog.log(LogLevel.WARNING, it) }
         microphone = input
@@ -75,7 +76,7 @@ internal class AppAudio(
             changed()
         }
         renderer = AudioRenderer(::log, output, volume::gain, musicStart::get, changed, altVolume::get)
-        // A game's head as the music's head stage takes it: none while Binaural 3D is off.
+        // The game's head pose for the music's head stage; none while Binaural 3D is off.
         renderer.head = { head()?.takeIf { headOnNow.get() } }
         if (config.head) HeadRenderer.warm()
         renderer.configureSpatial {
@@ -86,7 +87,7 @@ internal class AppAudio(
         }
     }
 
-    /** The Audio page saved [saved]: the music's start and the prompts' ducking take what the file reads now. */
+    /** After an Audio page save ([saved]), the music's start and prompt ducking take the file's new values. */
     fun saved(saved: Map<String, String>, config: DesktopConfig) {
         if ("audio.start.silence.ms" in saved || "audio.start.fade.ms" in saved) {
             runCatching { config.now() }.onSuccess { now ->
@@ -107,7 +108,7 @@ internal class AppAudio(
             }
         }
         if ("audio.head" in saved) runCatching { config.now() }.onSuccess {
-            // The pill shows the switch from the key or from Bridge's page, on the game screens.
+            // Show the pill on the game screens whether the key or Bridge's page flipped the switch.
             if (headOnNow.getAndSet(it.head) != it.head) game.head(it.head)
             if (it.head) HeadRenderer.warm()
             log("Binaural 3D ${if (it.head) "on" else "off"}")

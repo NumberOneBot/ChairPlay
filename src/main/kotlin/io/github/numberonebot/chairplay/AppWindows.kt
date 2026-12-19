@@ -15,16 +15,16 @@ import io.github.numberonebot.chairplay.media.VideoWindow
 import java.nio.file.Path
 
 /*
- * The controls page's size, from its CSS (controls-screen.css, controls-knob.css). Wide: 3 keys of 61 px, 2 gaps of 6,
- * and 6 at each side, 207. High: the knob's row of 202, a gap of 1, n rows of keys with n - 1 gaps of 6, and 6 at the
- * bottom, 203 + n (row + 6): 464 for 5 rows of 46.2 px. A row of keys and its gap taller for the screen keys (owner,
- * 2026-12-19).
+ * The controls page's size, from its CSS (controls-screen.css, controls-knob.css).
+ * Width: 3 keys of 61 px, 2 gaps of 6, and 6 at each side: 207.
+ * Height: the knob's row of 202, a gap of 1, n rows of keys with n - 1 gaps of 6, and 6 at the bottom.
+ * That is 203 + n (row + 6): 464 for 5 rows of 46.2 px.
  */
 private val CONTROLS_SIZE = WindowSize(207, 464)
 
 /**
- * The app's three windows, each opening where it was left (window.properties) and saving its place as it closes:
- * CarPlay's, titled [mainTitle]; the car's controls; and the AltScreen.
+ * The app's three windows: CarPlay's, titled [mainTitle]; the car's controls; and the AltScreen.
+ * Each opens where it was left and saves its place on close (window.properties).
  */
 internal class AppWindows(dir: Path, config: DesktopConfig, mainTitle: String) {
     val main: VideoWindow
@@ -35,12 +35,12 @@ internal class AppWindows(dir: Path, config: DesktopConfig, mainTitle: String) {
     val altscreen: VideoWindow
 
     /**
-     * The system tray's icon (window.tray). The controls window is not owned by CarPlay's: owned, it would follow it to
-     * another virtual desktop (a user's report on 1.1.4).
+     * The system tray's icon (window.tray).
+     * CarPlay's window does not own the controls window, or it would follow it to another virtual desktop.
      */
     val tray: AppTray
 
-    /** The settings as the start read them and the saves changed them, for the main window's title bar (ui.*). */
+    /** The current settings (start plus saves), for the main window's title bar (ui.*). */
     private var look = config.values
 
     init {
@@ -54,9 +54,9 @@ internal class AppWindows(dir: Path, config: DesktopConfig, mainTitle: String) {
         main.onPlacement = { placement ->
             runCatching { placements.save(placement, config.window) }.onFailure { log("window place not saved: $it") }
         }
-        // The car's controls as buttons in a window of their own, at a fixed size: the web UI's controls page. Its close
-        // button and the settings screen's trigger hide and show it, and it opens as it was left; until then
-        // window.controls decides.
+        // The car's controls: the web UI's controls page in a fixed-size window of its own.
+        // Its close button and the settings screen's trigger hide and show it. It opens as it was left;
+        // before it was ever left, window.controls decides.
         controls = run {
             val placements = WindowPlacementStore(dir, prefix = "controls.")
             VideoWindow(
@@ -71,9 +71,9 @@ internal class AppWindows(dir: Path, config: DesktopConfig, mainTitle: String) {
                 }
             }
         }
-        // The altscreen (altscreen.enabled) gets a window of its own beside the main one; it takes no clicks, so a press
-        // anywhere on it moves it. Its close button hides it, and the settings screen's trigger shows it again; it opens
-        // at every start it is on for, and waits hidden while it is off, until a connection turns it on.
+        // The AltScreen (altscreen.enabled) gets its own window. It takes no clicks, so a press anywhere drags it.
+        // Its close button hides it and the settings screen's trigger shows it again.
+        // It opens at every start while on; while off it waits hidden until a connection turns it on.
         val altPlacements = WindowPlacementStore(dir, prefix = "altscreen.")
         altscreen = config.altscreenSize.let { size ->
             val alt = config.altscreen

@@ -6,7 +6,7 @@ import org.junit.Test
 import java.nio.file.Files
 
 // The Input page's profiles through the controls' API: listed with the one in force; chosen, copied, renamed, and
-// deleted as saves of their own keys (owner, 2026-12-11).
+// deleted as saves of their own keys.
 class UiProfilesTest : UiControllerFixture() {
     @Test
     fun `the controls name the profiles and the one in force`() {

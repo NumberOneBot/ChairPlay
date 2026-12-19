@@ -5,8 +5,8 @@ import io.github.numberonebot.chairplay.ui.UiMainWindow
 import io.github.numberonebot.chairplay.ui.UiWindow
 
 /**
- * A window as the settings screen's triggers and its key see it; there for them while [available] says so. One
- * minimized, on the taskbar or waiting in the tray, is not on screen: they show it rather than hide it.
+ * A window for the settings screen's triggers and keys, present while [available] says so.
+ * A minimized window, on the taskbar or in the tray, counts as hidden, so a trigger shows it.
  */
 internal fun VideoWindow.asUiWindow(available: () -> Boolean = { true }) = object : UiWindow {
     override val visible get() = this@asUiWindow.visible && !commands.minimized
@@ -15,8 +15,8 @@ internal fun VideoWindow.asUiWindow(available: () -> Boolean = { true }) = objec
 }
 
 /**
- * The main window for Bridge's buttons (POST window "main"): back from the tray or the taskbar, in front; never hidden.
- * The page's state leaves it out, listing its own triggers' windows alone (UiController.WINDOWS).
+ * The main window for Bridge's buttons (POST window "main"): restored and brought to the front, never hidden.
+ * The page's state lists only its own triggers' windows (UiController.WINDOWS), so it leaves this one out.
  */
 internal fun AppWindows.asUiWindow() = object : UiWindow {
     override val visible get() = main.visible
@@ -27,7 +27,7 @@ internal fun AppWindows.asUiWindow() = object : UiWindow {
     }
 }
 
-/** A window for its page's Actual size, which brings it to the picture it shows now; there while [available] says so. */
+/** A window for its page's Actual size, which fits it to the picture it shows now; present while [available]. */
 internal fun VideoWindow.asUiMainWindow(available: () -> Boolean = { true }) = object : UiMainWindow {
     override val available get() = available()
     override val width get() = framebufferSize.width

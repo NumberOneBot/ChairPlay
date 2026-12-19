@@ -13,7 +13,7 @@ import javax.imageio.ImageIO
 import kotlin.io.path.exists
 import kotlin.io.path.writeText
 
-// The receiver's own files in the app folder [dir], besides settings.properties: its AirPlay identity, the iPhones'
+// The receiver's own files in the app folder besides settings.properties: its AirPlay identity, the iPhones'
 // pairings, and the car button's icon, which only the app's image puts there.
 
 private const val MAX_ICON_PIXELS = 192
@@ -41,9 +41,10 @@ internal fun loadIdentity(dir: Path): AirPlayIdentity {
 }
 
 /**
- * The icon on the CarPlay home screen, from car.icon ([setting]) in the app folder. The default file comes with the app,
- * each update putting it over the old (owner, 2026-12-16); any square image is sent at [MAX_ICON_PIXELS] at most,
- * as upstream's AirPlayIconSizing does, because a large icon in /info stopped the iPhone connecting (#567).
+ * The icon on the CarPlay home screen, from car.icon ([setting]) in the app folder.
+ *
+ * The default file comes with the app, and each update replaces it. Any square image is sent at [MAX_ICON_PIXELS]
+ * at most, as upstream's AirPlayIconSizing does: a large icon in /info stops the iPhone connecting (#567).
  */
 internal fun carIcon(dir: Path, setting: String?): AirPlayIcon {
     val name = setting?.trim()?.ifEmpty { null } ?: DEFAULT_ICON_FILE

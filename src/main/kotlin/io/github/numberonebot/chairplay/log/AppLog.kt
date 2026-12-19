@@ -33,10 +33,13 @@ enum class LogLevel(val key: String, val shown: String, internal val java: Level
 }
 
 /**
- * The app's log: each line at [level] or above goes to the console and to logs\chairplay-<date-time>.log, with the ten
- * newest such files kept. ChairPlay's own lines, what DiPlay tells the session listener ([fromDiPlay]), and DiPlay's
- * android.util.Log calls, which the shim hands to java.util.logging ([javaLoggingHandler]), all come here. Lines before
- * [open] wait in memory and are written as the file opens.
+ * The app's log: lines at [level] or above go to the console and logs\chairplay-<date-time>.log.
+ *
+ * The ten newest such files are kept. All of these come here:
+ *  - ChairPlay's own lines;
+ *  - what DiPlay tells the session listener ([fromDiPlay]);
+ *  - DiPlay's android.util.Log calls, which the shim hands to java.util.logging ([javaLoggingHandler]).
+ * Lines before [open] wait in memory and are written as the file opens.
  */
 class AppLog(
     private val clock: () -> LocalDateTime = LocalDateTime::now,

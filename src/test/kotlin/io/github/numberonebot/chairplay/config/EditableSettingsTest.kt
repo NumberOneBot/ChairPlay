@@ -61,7 +61,7 @@ class EditableSettingsTest {
         // Blank is the default, as the app reads it and the page shows it.
         assertEquals(emptyMap<String, String>(), errors("gps.start" to "", "gps.heading" to "", "gps.car.power.hp" to "", "gps.car.mass.kg" to ""))
         assertEquals(Applies.RECONNECT, EditableSettings.applies("gps.wheel.speed"))
-        // The GPS output's coordinator says itself when its switch needs a reconnect (D4).
+        // The GPS output's coordinator decides itself when its switch needs a reconnect.
         assertEquals(Applies.NOW, EditableSettings.applies("gps.enabled"))
         assertEquals(emptyMap<String, String>(), errors("gps.carplay.rate" to "10", "gps.nmea" to "modern"))
         for (rate in listOf("1", "3", "7", "20", "")) assertEquals(rate, emptyMap<String, String>(), errors("gps.carplay.rate" to rate))
@@ -136,8 +136,10 @@ class EditableSettingsTest {
             errorsAt("altscreen.card.area" to "full", "altscreen.card.safe.left" to "360", "altscreen.card.safe.right" to "360"))
     }
 
-    // The error goes on what made the margins too wide: a narrower part picked under margins already saved goes on the
-    // part, never on a margin that is zero; a margin changed goes on that side; a smaller frame on its size.
+    // The error goes on what made the margins too wide:
+    //  - a narrower part picked under saved margins: on the part, never on a zero margin;
+    //  - a changed margin: on that side;
+    //  - a smaller frame: on its size.
     @Test
     fun `margins left too wide are blamed on the part, the side, or the size that changed`() {
         val wide = current + ("altscreen.width" to "1440") + ("altscreen.height" to "540") +
@@ -164,7 +166,10 @@ class EditableSettingsTest {
     fun `a safe area leaves some of the screen`() {
         val wide = errors("display.safe.left" to "400", "display.safe.right" to "500", "display.width" to "800")
         assertTrue(wide.toString(), "display.safe.left" in wide)
-        val tall = EditableSettings.validate(mapOf("display.safe.top" to "300"), current + ("display.height" to "480") + ("display.safe.bottom" to "200"))
+        val tall = EditableSettings.validate(
+            mapOf("display.safe.top" to "300"),
+            current + ("display.height" to "480") + ("display.safe.bottom" to "200"),
+        )
         assertTrue(tall.toString(), "display.safe.top" in tall)
         assertTrue("display.safe.top" in errors("display.safe.top" to "-1"))
         assertTrue("altscreen.safe.left" in errors("altscreen.safe.left" to "x"))

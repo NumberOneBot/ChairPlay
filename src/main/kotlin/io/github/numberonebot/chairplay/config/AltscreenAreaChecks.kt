@@ -1,10 +1,11 @@
 package io.github.numberonebot.chairplay.config
 
 /**
- * Each AltScreen group's part must lie inside the frame and leave some of itself inside its margins, all taken as they
- * will be after [changes]; an error goes on the key that is wrong, when it or the frame's size changed. A custom
- * rectangle saved now must fit the frame; one saved before is clamped into a frame made smaller since, as the app reads
- * it. [EditableSettings] checks with it.
+ * Checks each AltScreen group's part against the frame, as [EditableSettings] saves [changes].
+ *
+ * A part must lie inside the frame and leave some room inside its margins, all as they will be after [changes].
+ * An error goes on the wrong key, if it or the frame's size changed. A custom rectangle saved now must fit the frame.
+ * One saved before is clamped into a frame made smaller since, as the app reads it.
  */
 internal fun checkViewParts(changes: Map<String, String>, current: Map<String, String>, errors: MutableMap<String, String>) {
     fun value(key: String) = (changes[key] ?: current[key])?.trim()?.ifEmpty { null }
@@ -31,8 +32,8 @@ internal fun checkViewParts(changes: Map<String, String>, current: Map<String, S
         val across = left + right >= area.width
         val down = top + bottom >= area.height
         if (!across && !down) continue
-        // On what made them too wide: a side of the axis that fails changed, else the part (the rectangle of a custom
-        // one, or the choice), else the frame's size.
+        // Put the error on what changed: a margin of the failing axis, else the part (custom rectangle or choice),
+        // else the frame's size.
         val sides = (if (across) listOf("left", "right") else emptyList()) + (if (down) listOf("top", "bottom") else emptyList())
         val blamed = sides.map { safeKey(view, it) }.firstOrNull { it in changes }
             ?: custom.takeIf { it in changes && choice == AreaChoice.Custom }

@@ -1,8 +1,8 @@
 package io.github.numberonebot.chairplay
 
 /**
- * The shutdown hook's [steps], in order, each logged as it starts and with how long it took (2026-12-12: a close that
- * stopped left no line saying where). A step that fails is logged and the next one runs.
+ * Runs the shutdown hook's [steps] in order, logging each start and duration, so a stuck close shows where.
+ * A step that fails is logged and the next one runs.
  */
 internal fun closeInSteps(vararg steps: Pair<String, () -> Unit>) {
     log("closing: the shutdown hook runs")

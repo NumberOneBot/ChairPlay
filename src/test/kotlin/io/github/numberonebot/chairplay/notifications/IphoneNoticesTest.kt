@@ -4,9 +4,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * IphoneNotices: each new iPhone notification a Windows notification, as the calls' (owner, 2026-12-05): its text asked
- * of the iPhone one request at a time, its app's name once; the ones already on the iPhone and the calls (shown from
- * iAP2) left out; one the iPhone removes taken out.
+ * IphoneNotices: each new iPhone notification becomes a Windows notification, as calls do.
+ *  - its text is asked of the iPhone one request at a time, its app's name once;
+ *  - ones already on the iPhone, and calls (shown from iAP2), are left out;
+ *  - one the iPhone removes is taken out.
  */
 class IphoneNoticesTest {
     private val written = mutableListOf<ByteArray>()
@@ -59,7 +60,7 @@ class IphoneNoticesTest {
         assertEquals(Ancs.attributesRequest(6L).toList(), written.last().toList())
     }
 
-    // Delivered quietly on the iPhone (its Silent flag): no pop-up here either, only the notification center (owner, 2026-12-05).
+    // Delivered quietly on the iPhone (its Silent flag): no pop-up here either, only the notification center.
     @Test fun `a silent notification goes to the notification center without popping up`() {
         event(0, 5, flags = 0x01)
         attributes(5)

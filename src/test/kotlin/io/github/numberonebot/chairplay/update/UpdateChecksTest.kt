@@ -58,7 +58,7 @@ class UpdateChecksTest {
         assertEquals(1, opened)
     }
 
-    // What a check found stays for the About page, which offers it while it is newer (owner, 2026-11-12).
+    // What a check found stays for the About page, which offers it while it is newer.
     @Test fun `a check that reaches GitHub remembers the release it found`() {
         val remembered = mutableListOf<String>()
         fun checks() = UpdateChecks("1.0.5",
@@ -75,8 +75,8 @@ class UpdateChecksTest {
         assertEquals(listOf("1.0.6", "1.0.5"), remembered)
     }
 
-    // A build without a version, from a commit of [built], takes a release published after that day for newer, in the
-    // startup dialog and Check now alike (owner, 2026-11-12).
+    // A build without a version, from a commit of [built], takes a release published after that day for newer.
+    // The startup dialog and Check now do so alike.
     @Test fun `a development build takes a release published after its commit for newer`() {
         val built = LocalDate.of(2026, 11, 1)
         fun dev() = UpdateChecks(null, built = built, lookup = { requests++; found() },

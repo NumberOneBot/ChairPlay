@@ -11,7 +11,7 @@ import io.github.numberonebot.chairplay.gps.UsbSetupView
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** The GPS output's commands over HTTP (A0 §3): what each post asks of the coordinator, and its status. */
+/** The GPS output's commands over HTTP: what each post asks of the coordinator, and its status. */
 class AppUiGpsTest : UiControllerFixture() {
     private val asked = mutableListOf<String>()
     private var outcome = CommandOutcome.ACCEPTED

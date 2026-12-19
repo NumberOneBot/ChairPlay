@@ -9,20 +9,15 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
 /**
- * The UI's bridge to the app: an HTTP server on 127.0.0.1, or with [network] (ui.network) on every address ([bind]),
- * that serves the built page from [assets] and the JSON API of [api], on the port asked for or, when it is taken or 0,
- * a free one ([port]), at a plain address ([url]) with no secret in it. [HostCheck] stands in for one: a request
- * naming another host than this PC's loopback names, or with [network] its addresses on the network ([lan]), with this
- * port is refused, so a web page cannot reach the API through a name of its own that resolves to this PC. With
- * [network], any client that reaches the port is served. A POST must be JSON, which another site's page cannot send
- * without a CORS preflight, and this server answers none.
+ * Local HTTP server for the settings page: serves the built page from [assets] and the JSON API of [api].
  *
- * API: GET state and settings, POST settings ({"changes": {key: value}}), connect, reconnect, screen
- * ({"screen": "start" | "settings" | "carplay"}), window ({"name": "altscreen" | "controls" | "main", "visible": bool};
- * main only comes forward, from the tray too), control
- * ({"action": "knob.select", "down": bool}, a button of the controls window), altscreen ({"content": "hud"}) and open
- * ({"place": "bluetooth"}, a Windows page by a name the app knows), open-in-browser (the default browser, by
- * [openBrowser], opens [url] or a listed address), and GET events, a stream of the state on every change.
+ * Listens on 127.0.0.1, or on every address with [network] (ui.network). Takes a free [port] if the asked one is busy.
+ * The [url] has no secret, so two other guards keep web pages out:
+ *  - [HostCheck] refuses a Host header that isn't this PC (stops DNS rebinding);
+ *  - a POST must be JSON, which another site can't send without a CORS preflight, and we never answer one.
+ * With [network], any client that reaches the port is served.
+ *
+ * Routes: see postRoute(); GET /api/events streams the state on every change.
  */
 class UiServer(
     private val api: UiApi,
@@ -96,7 +91,13 @@ class UiServer(
 
     private fun api(exchange: HttpExchange, route: String) {
         val method = exchange.requestMethod
-        val posts = setOf("settings", "controls", "connect", "reconnect", "disconnect", "screen", "window", "control", "key", "keyboard-focus", "altscreen", "open", "window-size", "firewall-rule", "setup-check", "forget", "pair-iphone", "altscreen-frame", "demo", "volume", "windows-location", "gps-drive", "screenshot", "drive-mode", "check-updates", "open-in-browser", "gps-method", "gps-enabled", "usb-setup", "track", "support", "input/capture", "input/capture/cancel", "tray-host")
+        val posts = setOf(
+            "settings", "controls", "connect", "reconnect", "disconnect", "screen", "window", "control", "key",
+            "keyboard-focus", "altscreen", "open", "window-size", "firewall-rule", "setup-check", "forget", "pair-iphone",
+            "altscreen-frame", "demo", "volume", "windows-location", "gps-drive", "screenshot", "drive-mode",
+            "check-updates", "open-in-browser", "gps-method", "gps-enabled", "usb-setup", "track", "support",
+            "input/capture", "input/capture/cancel", "tray-host",
+        )
         val gets = setOf("state", "settings", "passphrase", "controls", "folder-sizes", "events")
         when {
             method == "GET" && route in gets -> when (route) {

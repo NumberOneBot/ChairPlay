@@ -9,8 +9,8 @@ const val MIN_AREA = 64
 fun customKey(group: AreaGroup) = "altscreen.${group.key}.area.custom"
 
 /**
- * A custom part of the AltScreen's frame, in its pixels, as altscreen.<group>.area.custom holds it. On the presets' grid
- * ([snapped]): x, y and the height even, the width a multiple of 8, as DiPlay's streams take them.
+ * A custom part of the AltScreen's frame in pixels, as altscreen.<group>.area.custom holds it.
+ * On the presets' grid ([snapped]), x, y and height are even and width a multiple of 8, as DiPlay's streams need.
  */
 data class AreaRect(val x: Int, val y: Int, val width: Int, val height: Int) {
     /** Down to the grid, and at least [MIN_AREA] each way. */
@@ -21,7 +21,7 @@ data class AreaRect(val x: Int, val y: Int, val width: Int, val height: Int) {
         maxOf(MIN_AREA, Math.floorDiv(height, 2) * 2),
     )
 
-    /** Inside a [frameWidth]x[frameHeight] frame: its size kept if it fits, else shrunk to the frame's; then moved in. */
+    /** Fits it into a [frameWidth]x[frameHeight] frame: shrinks it only if too big, then moves it inside. */
     fun clampedInto(frameWidth: Int, frameHeight: Int): AreaRect {
         val w = minOf(width, frameWidth)
         val h = minOf(height, frameHeight)

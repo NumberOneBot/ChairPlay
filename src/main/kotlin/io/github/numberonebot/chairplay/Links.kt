@@ -11,7 +11,7 @@ import java.nio.file.Path
 import java.time.Duration
 import java.util.Properties
 
-/** The scheme of the links a call's notification's buttons open: ChairPlay.exe started with one hands it on. */
+/** The link scheme of a call notification's buttons; ChairPlay.exe started with such a link hands it on. */
 internal const val LINK_SCHEME = "chairplay:"
 
 /** The controls window's button [link] presses ("call.answer"), or null for a link that presses none. */
@@ -25,12 +25,12 @@ internal fun linkControl(link: String): String? {
 }
 
 /**
- * Hands [link] to the ChairPlay running from [appDir]: its button pressed and let go through the local API, as the
- * controls window presses it. A copy started by a link does only this, and leaves the running one alone.
+ * Hands [link] to the ChairPlay running from [appDir], pressing and releasing its button through the local API.
+ * A copy started by a link does only this and leaves the running one alone.
  */
 internal fun openLink(link: String, appDir: Path): Boolean {
     val action = linkControl(link) ?: return false.also { log("link $link presses nothing") }
-    // shortcut: ui.port as the settings have it; a run that found it taken took another, which no button reaches then.
+    // shortcut: reads ui.port from the settings; if the running copy took another port, the button cannot reach it.
     val settings = Properties().apply {
         appDir.resolve("settings.properties").takeIf(Files::isRegularFile)?.let { file -> Files.newBufferedReader(file).use(::load) }
     }

@@ -44,8 +44,8 @@ class SetupChecksTest {
         assertEquals(listOf("firewall", "wifi", "ethernet", "iphone", "mfi").sorted(), reads.sorted())
     }
 
-    // The settings' first look must not take "not read yet" for "not found" (owner, 2026-12-11: No iPhone paired and MFi
-    // files not found flashed as the settings first opened): the start reads the quick checks before the firewall's walk.
+    // The settings' first look must not take "not read yet" for "not found".
+    // So the start reads the quick checks before the firewall's walk.
     @Test
     fun `the start reads what a check reads first, then the firewall, each telling a change`() {
         iphone = "iPhone"
@@ -145,8 +145,8 @@ class SetupChecksTest {
         }
     }
 
-    // Windows hiding the PC's Wi-Fi network is told apart from no Wi-Fi, for the page to say how to show it; a cable is
-    // still looked for, and the hiding is logged once.
+    // Windows hiding the PC's Wi-Fi network is told apart from no Wi-Fi, so the page can say how to show it.
+    // A cable is still looked for, and the hiding is logged once.
     @Test
     fun `a Wi-Fi network Windows hides is told apart from none`() {
         var hidden = true

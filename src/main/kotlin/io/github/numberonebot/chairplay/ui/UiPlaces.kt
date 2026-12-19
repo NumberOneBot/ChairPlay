@@ -10,11 +10,16 @@ import java.net.URLEncoder
 import java.nio.file.Files
 
 /**
- * The system pages, folders and web pages the screens link to, by the name the page gives, opened through [launch]:
- * Bluetooth or Wi-Fi in the system settings, the firewall in the system's security page or its console with the rules, location, the MFi,
- * logs, and screenshots folders (made first if they are missing), and the Application page's: the project's pages on GitHub
- * (a new issue with [details] filled in), DiPlay's, xcertplay's, LIVI's, the HUD renderer's, and the third-party notices beside
- * the app ([setup]), in the system's text editor as the file has no extension. [about] and [systemVersion] name the build in a report.
+ * Opens the system pages, folders and web pages the screens link to, by the name the page gives.
+ *
+ * Each goes through [launch]:
+ *  - Bluetooth, Wi-Fi and location in the system settings;
+ *  - the firewall in the system's security page, or its console with the rules;
+ *  - the MFi, logs and screenshots folders, made first if missing;
+ *  - the Application page's links: the project's GitHub pages (a new issue gets [details]), DiPlay's, xcertplay's,
+ *    LIVI's and the HUD renderer's;
+ *  - the third-party notices beside the app ([setup]), in the system's text editor, as the file has no extension.
+ * [about] and [systemVersion] name the build in a report.
  */
 internal class UiPlaces(
     private val setup: SetupInfo,
@@ -25,9 +30,10 @@ internal class UiPlaces(
     private val shell: DesktopShell = Platforms.current.shell,
 ) {
     /**
-     * Opens [place]. Each but the notices goes through the shell's command, which hands it on: a settings address
-     * opens its page, a web address the browser, and the console asks for the administrator's consent it needs. False
-     * for a name the app does not know, or when the system did not start it.
+     * Opens [place]; false for a name the app does not know, or when the system did not start it.
+     *
+     * Each but the notices goes through the shell's command, which hands it on. A settings address opens its page,
+     * a web address the browser, and the console asks for the administrator's consent it needs.
      */
     fun open(place: String, from: String? = null): Boolean {
         if (place !in PLACES) return false
@@ -64,8 +70,8 @@ internal class UiPlaces(
     }
 
     /**
-     * The logs and screenshots folders' sizes in bytes, the files in their subfolders too; a missing folder is 0 and
-     * stays unmade, and a file that goes while they are added up counts nothing.
+     * The logs and screenshots folders' sizes in bytes, subfolders included.
+     * A missing folder is 0 and stays unmade; a file deleted while counting counts nothing.
      */
     fun folderSizes(): Map<String, Long> = listOf("logs", "screenshots").associateWith { size(setup.settingsFile.resolveSibling(it)) } +
         // Developer tools only once a package is published in the store (its manifest is written last).
@@ -102,7 +108,8 @@ internal class UiPlaces(
         /** The names the page may give ([open]). */
         val PLACES = listOf(
             "bluetooth", "wifi", "firewall", "firewall-rules", "mfi-folder", "location",
-            "issues", "discussions", "pull-requests", "author", "source", "website", "releases", "latest-release", "notices", "diplay", "xcertplay", "livi", "rgi",
+            "issues", "discussions", "pull-requests", "author", "source", "website", "releases", "latest-release",
+            "notices", "diplay", "xcertplay", "livi", "rgi",
             "logs", "screenshots", "buy-me-a-coffee", "developer-tools", "apple-devices", "apple-devices-app",
         )
 

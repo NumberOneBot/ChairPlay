@@ -8,16 +8,13 @@ import io.github.numberonebot.chairplay.data.Power
 import io.github.numberonebot.chairplay.media.VideoWindow
 import java.util.concurrent.atomic.AtomicBoolean
 
-// Every piece of a window's title starts with a capital, as the settings pages name things (owner, 2026-12-06).
+// Every piece of a window's title starts with a capital, as the settings pages name things.
 private const val CONNECTING = "Connecting…"
 private const val RECONNECTING = "Reconnecting…"
 private const val NOT_CONNECTED = "Not connected"
 private const val CLOSING_PREVIOUS = "Closing previous run…"
 
-/**
- * The main [window]'s title: the size of the picture it shows, and, while there is no session to show, where the
- * connection stands and why.
- */
+/** The main [window]'s title: the picture's size, and the connection's state while no session shows. */
 internal class MainTitle(private val window: VideoWindow, private val config: DesktopConfig) {
     private var base = opening(config)
     private var volume: String? = null
@@ -75,14 +72,13 @@ internal class MainTitle(private val window: VideoWindow, private val config: De
 }
 
 /**
- * The iPhone's battery as the title shows it (owner, 2026-12-06): a battery, a bolt beside it on the charger, and its
- * percent; null before the iPhone has told its charge. The title is Windows' own text, so the symbols are characters,
- * drawn in the title's color.
+ * The iPhone's battery for the title: a battery, a bolt while charging, and the percent; null before it is known.
+ * The title is Windows' own text, so the symbols are characters in the title's color.
  */
 internal fun batteryNotice(power: Power?): String? {
     val percent = power?.batteryPercent ?: return null
-    // The charger decides once told: it comes some 20 s before charging starts, stays while the charge holds at 80 %, and
-    // unplugged at 100 % is all the iPhone sends, its state left at charged (seen live, 2026-12-06).
+    // The charger flag decides, not the charging state. The flag comes some 20 s before charging starts and stays
+    // while the charge holds at 80 %. Unplugged at 100 %, the flag is all the iPhone sends; the state stays charged.
     val charging = power.externalChargerConnected
         ?: (power.chargingState == BatteryChargingState.CHARGING || power.chargingState == BatteryChargingState.CHARGED)
     return "🔋" + (if (charging) "⚡" else "") + " $percent%"

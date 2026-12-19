@@ -6,10 +6,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import java.io.ByteArrayInputStream
 
-/**
- * The bytes of the iPhone's messages over Bluetooth (OBEX and MAP), against what the owner's iPhone took and sent
- * (2026-12-07, iOS 27.2.1; desktop-docs/2026-12-06-map-messages-research.md).
- */
+/** The bytes of the iPhone's messages over Bluetooth (OBEX and MAP), as a real iPhone (iOS 27.2.1) took and sent them. */
 class MessageAccessTest {
     private fun hex(text: String) = text.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
     private fun ByteArray.hex() = joinToString("") { "%02x".format(it) }

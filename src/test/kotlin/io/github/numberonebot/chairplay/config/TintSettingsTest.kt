@@ -5,7 +5,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.nio.file.Files
 
-/** ui.tint: the greys of the settings and the controls window, slate unless chosen (owner, 2026-11-12). */
+/** ui.tint: the greys of the settings and the controls window, slate unless chosen. */
 class TintSettingsTest {
     @Test
     fun `a new settings file and an older one both get slate`() {
@@ -22,12 +22,11 @@ class TintSettingsTest {
 
     @Test
     fun `the tint is one of the six palettes and applies at once`() {
-        // white, the light theme (owner, 2026-11-12)
-        // dracula, a purple dark theme (owner, 2026-11-12)
+        // white is the light theme; dracula a purple dark one.
         for (tint in listOf("black", "graphite", "slate", "teal", "white", "dracula")) {
             assertTrue(tint, EditableSettings.validate(mapOf("ui.tint" to tint), emptyMap()).isEmpty())
         }
-        // warm was dropped (owner, 2026-11-12)
+        // warm is not a palette.
         for (tint in listOf("pink", "warm")) {
             assertTrue(tint, "ui.tint" in EditableSettings.validate(mapOf("ui.tint" to tint), emptyMap()))
         }

@@ -9,11 +9,11 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
 /**
- * ChairPlay's icon in the system tray while window.tray is on (owner, 2026-11-26): a click on it shows the windows
- * waiting there or hides them ([TrayWindows]); its menu (owner, 2026-11-29) holds [menu]'s items and Exit. The system
- * draws both (Platform.trayIcon): AWT's tray drew its menu items itself, in no system's style.
- * While another app keeps the tray for ChairPlay ([hosts], TrayWindows.HOSTS), the windows still go there, without
- * ChairPlay's own icon.
+ * ChairPlay's system tray icon while window.tray is on.
+ *
+ * A click shows or hides the windows waiting there ([TrayWindows]); its menu holds [menu]'s items and Exit.
+ * The system draws both (Platform.trayIcon), so the menu looks native, unlike AWT's tray.
+ * While another app keeps the tray for ChairPlay ([hosts], TrayWindows.HOSTS), windows still go there without our icon.
  */
 internal class AppTray(
     private val main: VideoWindow,
@@ -21,13 +21,13 @@ internal class AppTray(
     private val hosts: ClientLease = TrayWindows.HOSTS,
     private val trayIcon: (String, () -> Unit, () -> List<List<MenuItem>>) -> AutoCloseable = Platforms.current::trayIcon,
 ) {
-    // Back by the way its trigger shows a window, so it counts as shown again (VideoWindow.visible)
+    // Restore through the trigger's own way of showing a window, so it counts as shown again (VideoWindow.visible).
     private val windows = TrayWindows(main, others, { it.visible }) { window, on -> if (on) window.commands.toTray() else window.setShown(true) }
 
     @Volatile
     private var icon: AutoCloseable? = null
 
-    // window.tray as last set
+    // window.tray as last set.
     private var wanted = false
 
     /** The menu's items before Exit (WindowMenus), read each time the menu opens. */
@@ -45,7 +45,7 @@ internal class AppTray(
                 minimizedChanged()
             }
         }
-        // A host's lease that ran out brings the icon back within a second (owner, 2026-12-19)
+        // When a host's lease runs out, our icon comes back within a second.
         Executors.newSingleThreadScheduledExecutor { Thread(it, "tray host").apply { isDaemon = true } }
             .scheduleWithFixedDelay(::sync, 1, 1, TimeUnit.SECONDS)
     }
@@ -61,8 +61,8 @@ internal class AppTray(
     }
 
     /**
-     * The icon while window.tray is on and no other app keeps the tray; the windows go there while it is on and an
-     * icon, its own or the host's, brings them back.
+     * Shows our icon while window.tray is on and no other app keeps the tray.
+     * Windows go to the tray while it is on; either icon, ours or the host's, brings them back.
      */
     @Synchronized
     internal fun sync() {
@@ -77,7 +77,7 @@ internal class AppTray(
 
     private fun add() {
         icon = trayIcon("ChairPlay", windows::clicked) {
-            // Each item brings back what waits in the tray first; then Exit, the close button's way out.
+            // Each item first restores what waits in the tray; Exit closes as the close button does.
             listOf(menu.map { item -> item.copy(picked = { windows.restore(); item.picked() }) }, listOf(MenuItem("Exit") { main.close() }))
         }
     }

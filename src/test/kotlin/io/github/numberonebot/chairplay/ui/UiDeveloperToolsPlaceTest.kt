@@ -7,7 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.nio.file.Files
 
-/** Experiments' Developer tools folder (A6, V33, V34) and the wizard's Apple Devices link. */
+/** Experiments' Developer tools folder and the wizard's Apple Devices link. */
 class UiDeveloperToolsPlaceTest : UiControllerFixture() {
     private val store get() = dir.resolve("cache").resolve("developer-tools")
 

@@ -4,7 +4,10 @@ import io.github.numberonebot.chairplay.input.*
 import io.github.numberonebot.chairplay.platform.Platforms
 import org.lwjgl.glfw.GLFW.*
 
-/** Native producer -> bounded router -> existing control actions on the window thread. */
+/**
+ * Global shortcuts: keys caught while another app has the focus. A native hook fills a bounded queue
+ * (GlobalKeyRouter); pass() drains it on the window loop and sends each key as a window key would go.
+ */
 internal class AppGlobalKeys(
     private val config: () -> ControlsConfig,
     private val session: () -> Any?,
@@ -29,7 +32,7 @@ internal class AppGlobalKeys(
 
     fun owns(key: Int) = enabled && ready && router.owns(key)
     fun state(): Map<String, Any?> = mapOf("enabled" to (enabled && ready), "error" to failure)
-    /** A page's renewals keep its lease without waking the loop: only the page taking the focus releases holds. */
+    /** A page's renewals keep its lease without waking the loop; only a page taking the focus releases holds. */
     fun focus(client: String, focused: Boolean) {
         if (leases.update(client, focused)) reset()
     }

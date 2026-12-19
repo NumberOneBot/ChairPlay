@@ -7,8 +7,9 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 /**
- * The iPhone's battery in the CarPlay window's title (owner, 2026-12-06): its percent, and a bolt on the charger. What
- * the title says around them is the owner's to change; these check only which facts it carries.
+ * The iPhone's battery in the CarPlay window's title: its percent, and a bolt on the charger.
+ *
+ * The title's wording may change, so these check only which facts it carries.
  */
 class BatteryTitleTest {
     private val bolt = "⚡"
@@ -21,15 +22,18 @@ class BatteryTitleTest {
         assertEquals(Pair(100, true), facts(Power(chargeLevel = 104, chargingState = BatteryChargingState.CHARGED)))
     }
 
-    // The iPhone tells of the charger first and starts charging some 20 s later (seen live, 2026-12-06).
+    // The iPhone reports the charger first and starts charging about 20 s later.
     @Test fun `a bolt as soon as the charger is connected`() {
         assertEquals(Pair(85, true), facts(Power(chargeLevel = 85, externalChargerConnected = true)))
         assertEquals(Pair(85, false), facts(Power(chargeLevel = 85, externalChargerConnected = false)))
     }
 
-    // Unplugged at 100 %, the iPhone tells only of the charger; its state stays charged (seen live, 2026-12-06).
+    // Unplugged at 100 %, the iPhone reports only the charger; its state stays charged.
     @Test fun `no bolt once the charger is gone, whatever the state left behind`() {
-        assertEquals(Pair(100, false), facts(Power(chargeLevel = 100, chargingState = BatteryChargingState.CHARGED, externalChargerConnected = false)))
+        assertEquals(
+            Pair(100, false),
+            facts(Power(chargeLevel = 100, chargingState = BatteryChargingState.CHARGED, externalChargerConnected = false)),
+        )
         assertEquals(Pair(85, false), facts(Power(chargeLevel = 85, chargingState = BatteryChargingState.CHARGING, externalChargerConnected = false)))
     }
 

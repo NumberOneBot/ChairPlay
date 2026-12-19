@@ -3,8 +3,8 @@ package io.github.numberonebot.chairplay.ui
 import io.github.numberonebot.chairplay.drive.gaugeWells
 
 /**
- * The virtual car's wells in the AltScreen's frame, for the page to draw them in a custom area's rectangle: from the
- * settings as saved ([values]), none while the AltScreen is off.
+ * The virtual car's wells in the AltScreen frame, for the page to draw in a custom area.
+ * From the saved [values]; none while the AltScreen is off.
  */
 internal fun altscreenWellsState(values: Map<String, String>): List<Map<String, Float>> {
     if (values["altscreen.enabled"]?.trim() != "true") return emptyList()

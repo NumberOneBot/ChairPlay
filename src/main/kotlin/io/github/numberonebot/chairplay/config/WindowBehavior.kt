@@ -6,19 +6,19 @@ import java.util.Properties
 class WindowBehavior(settings: Properties) {
     val mainOnTop = settings.booleanSetting("window.always.on.top", false)
 
-    /** window.title.battery: the iPhone's battery in the CarPlay window's title while a session runs (owner, 2026-12-06). */
+    /** window.title.battery: the iPhone's battery in the CarPlay window's title while a session runs. */
     val titleBattery = settings.booleanSetting("window.title.battery", false)
     val altscreenOnTop = settings.booleanSetting("altscreen.always.on.top", false)
 
-    /** controls.always.on.top: the Controls window above the others, on its own (owner, 2026-12-11). */
+    /** controls.always.on.top: the Controls window above the others, independent of window.always.on.top. */
     val controlsOnTop = settings.booleanSetting("controls.always.on.top", false)
 
     /** window.front.on.call: an incoming call shows the CarPlay window and brings it to the front. */
     val frontOnCall = settings.booleanSetting("window.front.on.call", false)
 
     /**
-     * window.iphone.notifications: the iPhone's notifications, over Bluetooth LE, as Windows' own (owner, 2026-12-05),
-     * and its messages, over the plain pairing (owner, 2026-12-07).
+     * window.iphone.notifications: the iPhone's notifications as Windows' own, over Bluetooth LE,
+     * and its messages, over the plain pairing.
      */
     val iphoneNotifications = settings.booleanSetting("window.iphone.notifications", true)
 

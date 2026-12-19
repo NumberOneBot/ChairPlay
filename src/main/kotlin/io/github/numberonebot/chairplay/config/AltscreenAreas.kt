@@ -5,11 +5,14 @@ import io.github.numberonebot.chairplay.phone.Insets
 import io.github.numberonebot.chairplay.phone.ScreenArea
 
 /**
- * A part of the AltScreen's frame a view can show in, laid out for an 8:3 cluster, all of the full height: the whole
- * frame; five eighths at the left, the middle or the right, beside a dial or between two; four eighths, a half, at the
- * left, the middle or the right; three eighths at the left, the middle or the right, between dials or as a side panel.
- * A width keeps to a multiple of 8, as DiPlay's streams do, and the middle ones to an even origin; [key] is how
- * altscreen.<group>.area names it.
+ * A full-height part of the AltScreen's frame a view can show in, laid out for an 8:3 cluster.
+ *
+ *  - the whole frame;
+ *  - five eighths at the left, middle or right, beside a dial or between two;
+ *  - four eighths (a half) at the left, middle or right;
+ *  - three eighths at the left, middle or right, between dials or as a side panel.
+ * Widths are multiples of 8, as DiPlay's streams need, and middle parts start at an even x.
+ * [key] is the part's name in altscreen.<group>.area.
  */
 enum class AreaPreset(val key: String, private val eighths: Int) {
     FULL("full", 8),
@@ -58,8 +61,8 @@ val AltscreenContent.areaGroup: AreaGroup?
 val SAFE_EDGES = listOf("top", "bottom", "left", "right")
 
 /**
- * A group's part when altscreen.<group>.area is blank, as the owner set the views up (2026-10-24): the turn card in the
- * middle three eighths, between the dials; the maps on the whole frame.
+ * A group's part when altscreen.<group>.area is blank: the turn card in the middle three eighths, between the dials;
+ * the maps on the whole frame.
  */
 fun defaultArea(group: AreaGroup): AreaPreset = if (group == AreaGroup.CARD) AreaPreset.CENTER3 else AreaPreset.FULL
 
@@ -70,12 +73,16 @@ fun areaKey(group: AreaGroup) = "altscreen.${group.key}.area"
 fun safeKey(group: AreaGroup, edge: String) = "altscreen.${group.key}.safe.$edge"
 
 /**
- * The AltScreen's view areas for a [width]x[height] frame, read through [value] (altscreen.<group>.area, .area.custom
- * and .safe.*): every [AreaPreset] in its order, the whole frame first, then each group's custom part (the maps', then
- * the turn card's), with altscreen.safe.* clipped to each as DiPlay builds them; then, for each group with margins of
- * its own, every preset and its custom part again, those margins counted inside each part and given as insets from the
- * whole frame, as /info takes them. All are declared as the iPhone connects, so a view moves to any part, its custom one
- * too, at once; its margins and its custom rectangle wait for the next connection.
+ * The AltScreen's view areas for a [width]x[height] frame, read through [value] (altscreen.<group>.area,
+ * .area.custom and .safe.*).
+ *
+ * The list, in order:
+ *  - every [AreaPreset], the whole frame first, then each group's custom part (maps, then turn card), with
+ *    altscreen.safe.* clipped to each, as DiPlay builds them;
+ *  - for each group with its own margins, every preset and its custom part again, with those margins inside each
+ *    part, given as insets from the whole frame as /info takes them.
+ * All are declared as the iPhone connects, so a view moves to any part at once.
+ * New margins and custom rectangles wait for the next connection.
  */
 class AltscreenViewParts(width: Int, height: Int, value: (String) -> String?) {
     // Where a group's own block starts: none for the groups without margins of their own.
@@ -106,7 +113,7 @@ class AltscreenViewParts(width: Int, height: Int, value: (String) -> String?) {
                         ?: throw IllegalArgumentException("$key must be a whole number of zero or more, not $it")
                 }
             }
-            // Margins all zero are none: the view keeps to the plain frame's areas, where a stream starts.
+            // All-zero margins count as none: the view uses the plain areas, where a stream starts.
             if (margins.all { it == null || it == 0 }) continue
             val (top, bottom, left, right) = margins.map { it ?: 0 }
             // The margins must leave some of the view's own part.
@@ -117,7 +124,7 @@ class AltscreenViewParts(width: Int, height: Int, value: (String) -> String?) {
             }
             offsets[view] = list.size
             list += (presets + custom).map { area ->
-                // A part too narrow or low for them takes them shrunk with it, as a share of the view's own part.
+                // A part too small for the margins shrinks them in proportion to the view's own part.
                 val across = if (left + right < area.width) 1.0 else area.width.toDouble() / own.width
                 val down = if (top + bottom < area.height) 1.0 else area.height.toDouble() / own.height
                 fun scaled(margin: Int, by: Double) = (margin * by).toInt()
@@ -130,8 +137,8 @@ class AltscreenViewParts(width: Int, height: Int, value: (String) -> String?) {
     }
 
     /**
-     * [group]'s custom part: its saved rectangle on the grid, clamped into a frame made smaller since; while none is
-     * saved, its preset, or its default one while it is set to custom, holds the place.
+     * [group]'s custom part: its saved rectangle on the grid, clamped into a frame made smaller since.
+     * Until one is saved, its preset holds the place, or its default preset while set to custom.
      */
     private fun customArea(group: AreaGroup, choice: AreaChoice, width: Int, height: Int, value: (String) -> String?): ScreenArea {
         val key = customKey(group)
@@ -147,10 +154,7 @@ class AltscreenViewParts(width: Int, height: Int, value: (String) -> String?) {
     /** What [content]'s group was set to show in as the frame was read; the HUD's is the whole frame. */
     fun choiceOf(content: AltscreenContent): AreaChoice = content.areaGroup?.let(choices::get) ?: AreaChoice.Preset(AreaPreset.FULL)
 
-    /**
-     * The area [content] shows in when set to [choice]: among its group's own block, or the plain areas; the HUD's the
-     * first.
-     */
+    /** The area [content] shows in when set to [choice]: in its group's own block or the plain areas; the HUD's is 0. */
     fun indexOf(content: AltscreenContent, choice: AreaChoice): Int {
         val group = content.areaGroup ?: return 0
         val offset = offsets[group]

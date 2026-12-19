@@ -3,9 +3,10 @@ package io.github.numberonebot.chairplay.config
 import java.util.Properties
 
 /**
- * ui.port: the port of the settings' address in a browser, `http://localhost:7529`. When another program has it at
- * start, the app takes a free one for that run (ui/UiBinding.kt). ui.network: the local network may open them too, at
- * this PC's address; read at the start only.
+ * The settings page's server, read at start only.
+ *
+ *  - ui.port: the port in `http://localhost:7529`. If another program has it, the app takes a free one (UiBinding).
+ *  - ui.network: the local network may open the pages too, at this PC's address.
  */
 data class UiServerSettings(val port: Int = DEFAULT_PORT, val network: Boolean = false) {
     /** The port the firewall rule opens to the network: ui.port while ui.network is on, none while it is off. */

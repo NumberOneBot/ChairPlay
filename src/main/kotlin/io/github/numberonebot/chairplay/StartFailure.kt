@@ -9,10 +9,11 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.system.exitProcess
 
 /**
- * Runs the app's [start]: its setup, then the window loop, which calls the `windowsOpen` it is given once every window
- * is open. The app has no console, so a failure before that (a bad setting, no OpenGL) would end it without a word: it
- * goes into [log] with its stack, a message box ([show]) gives the reason and the log file, and the process [exit]s with
- * code 1. A failure once the windows run goes on as before.
+ * Runs the app's [start] and reports a failure before the windows open, since the app has no console.
+ *
+ * [start] does the setup, then runs the window loop, which calls `windowsOpen` once every window is open.
+ * An earlier failure (a bad setting, no OpenGL) goes into [log] with its stack. A message box ([show]) gives
+ * the reason and the log file, and the process [exit]s with code 1. Later failures are not caught here.
  */
 internal fun guardStart(
     log: AppLog,

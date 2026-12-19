@@ -22,17 +22,18 @@ import java.io.Closeable
 import java.nio.file.Path
 
 /**
- * The start and settings screens as the app runs them: the state machine, the settings file, the HTTP bridge on
- * 127.0.0.1, and the page in the main window ([view]), or in the default browser without WebView2. [wake] makes
- * the window's loop lay the page out again after a change; [actions] connect and reconnect.
+ * Runs the start and settings screens: the state machine, the settings file, and the local HTTP server.
  *
- * CHAIRPLAY_UI_PORT sets the bridge's port in place of ui.port, for Vite's dev server; CHAIRPLAY_UI_DEBUG=1 allows
- * the web view's developer tools.
+ * The page shows in the main window ([view]), or in the default browser without WebView2. [wake] makes the
+ * window's loop lay the page out again after a change; [actions] connect and reconnect.
+ *
+ * CHAIRPLAY_UI_PORT sets the server's port in place of ui.port, for Vite's dev server.
+ * CHAIRPLAY_UI_DEBUG=1 allows the web view's developer tools.
  */
 class ChairPlayUi(
     dir: Path,
     config: DesktopConfig,
-    /** The start's read of the firewall, with its log lines: run on a thread of its own, the windows not waiting. */
+    /** Reads the firewall at start, with its log lines; runs on its own thread so the windows don't wait. */
     checkFirewall: () -> FirewallStatus,
     actions: UiActions,
     wake: () -> Unit,
@@ -76,8 +77,8 @@ class ChairPlayUi(
     val model = UiModel(config.wifi != null, config.autoconnect, config.autoshow, setupDone = SetupStore(dir).done())
         .apply { onCarPlayShown(carPlayShown) }
     private val settingsFile = SettingsFile(dir.resolve(DesktopConfig.SETTINGS_FILE))
-    // A release found stays for the About page (updates.latest), called on the check's worker once the UI is up. A build
-    // without a version compares by its commit's day (owner, 2026-11-12).
+    // A release found is kept for the About page (updates.latest); the check's worker calls this once the UI is up.
+    // A build without a version compares by its commit's day.
     private val updates = BuildInfo.load().let { build ->
         UpdateChecks(build.version, built = build.app?.date?.let { runCatching { java.time.LocalDate.parse(it) }.getOrNull() },
             remember = { controller.updateFound(it.version.toString(), it.published) }, log = log)
@@ -137,9 +138,8 @@ class ChairPlayUi(
         devices = devices,
     )
 
-    // The setup read once at the start, the firewall's rules last: they take about a second to walk, and Get started
-    // shows Not checked until they are read. A read that fails still ends the start's, so the pages' checks read the
-    // firewall again.
+    // Read the setup once at start, the firewall's rules last: walking them takes about a second.
+    // Get started shows Not checked until then. A failed read still ends the start's, so the pages' checks retry it.
     init {
         Thread({ checks.start(checkFirewall) { controller.setupChanged() } }, "setup-check").apply { isDaemon = true }.start()
     }
@@ -160,8 +160,8 @@ class ChairPlayUi(
     /** The GPS output coordinator's own save of gps.method, gps.enabled and gps.usb.device. */
     fun saveGps(changes: Map<String, String>) = controller.saveGps(changes)
 
-    // The coffee card's state, and the CarPlay time it waits for: a session is live while the model is ACTIVE, which
-    // every end (the iPhone's, Disconnect, a dropped link) leaves. Saved every few minutes too; a change tells the pages.
+    // The coffee card's state and the CarPlay time it waits for. A session counts while the model is ACTIVE,
+    // which every end leaves (the iPhone's, Disconnect, a dropped link). Saved every few minutes; a change tells the pages.
     private val support = SupportStore(dir)
     private val carPlayTime = CarPlayTime(support)
     private val timeSaver = Timer("carplay-time", true).apply {

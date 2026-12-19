@@ -3,9 +3,10 @@ package io.github.numberonebot.chairplay.ui
 import io.github.numberonebot.chairplay.config.WindowSize
 
 /**
- * The app's windows as the settings screen sees them, for [UiController]: the [windows] its triggers show and hide, by
- * name (one left out is not there), and the main and AltScreen windows its pages' Actual size resizes ([mainWindow],
- * [altscreenWindow]; null without one).
+ * The app's windows as the settings screen sees them, for [UiController].
+ *
+ * [windows] are the ones its triggers show and hide, by name; one left out is not there.
+ * [mainWindow] and [altscreenWindow] are the ones Actual size resizes; null without one.
  */
 internal class UiPageWindows(
     setup: SetupInfo,

@@ -21,12 +21,13 @@ internal const val LATEST_RELEASE = "updates.latest"
 internal const val LATEST_RELEASE_DATE = "updates.latest.date"
 
 /**
- * The settings as the pages read and save them: settings.properties ([settings]) with when each change applies, the
- * sound devices ([audioDevices]) beside them, and input.properties ([bindings]) for the Keyboard page. The stored
- * Wi-Fi password never leaves: the page and the log learn only whether it is set. A save, and each connection's reading
- * of the settings ([connected]), tell the [model] what waits for a reconnection or a restart; a save tells [onSaved]
- * what changed, [onBindings] the bindings to put in force, and the pages ([changed]); a Wi-Fi network saved [connects]
- * when the controller says the first one should.
+ * The settings as the pages read and save them, with when each change applies.
+ *
+ * It holds settings.properties ([settings]), the sound devices ([audioDevices]) and input.properties ([bindings]).
+ * The stored Wi-Fi password never leaves: the page and the log learn only whether it is set.
+ * A save, and each connection's read of the settings ([connected]), tell the [model] what waits for a reconnect
+ * or restart. A save also tells [onSaved] what changed, [onBindings] the bindings to apply, and the pages ([changed]).
+ * A saved Wi-Fi network [connects] when the controller says the first one should.
  */
 internal class UiSettings(
     private val settings: SettingsFile,
@@ -54,9 +55,10 @@ internal class UiSettings(
         private set
 
     /**
-     * The state's colours of the pages, as [values] have them, which apply at once: ui.accent, ui.tint (black for a
-     * value no palette has), ui.skin, and Fluent's ui.theme. The controls window keeps black unless ui.tint.controls,
-     * a hand edit, is true (owner, 2026-11-11).
+     * The pages' colors from [values], which apply at once: ui.accent, ui.tint, ui.skin, and Fluent's ui.theme.
+     *
+     * A ui.tint no palette has reads as black. The controls window stays black unless ui.tint.controls,
+     * a hand edit, is true.
      */
     fun appearance(): Array<Pair<String, Any?>> {
         val tint = tintOf(values["ui.tint"])
@@ -137,8 +139,8 @@ internal class UiSettings(
     }
 
     /**
-     * updates.latest: the release the last update check found, which the app writes and the page never edits; the
-     * About page offers it while it is newer than this build (owner, 2026-11-12).
+     * Stores updates.latest, the release the last update check found; the app writes it, the page never edits it.
+     * The About page offers it while it is newer than this build.
      */
     fun rememberLatest(version: String, published: LocalDate?) {
         val found = mapOf(LATEST_RELEASE to version, LATEST_RELEASE_DATE to published?.toString().orEmpty())
@@ -168,8 +170,10 @@ internal class UiSettings(
     }
 
     /**
-     * What waits, as the settings file has it now: a restart key unlike the start's value, and while a connection runs,
-     * a reconnect key unlike the value it was made with. A value set back is in force again, and waits no more.
+     * Works out what waits, from the settings file as it is now.
+     *
+     * A restart key waits while it differs from the start's value. While a connection runs, a reconnect key waits
+     * while it differs from the value the connection was made with. A value set back waits no more.
      */
     private fun updatePending() = synchronized(pendingLock) {
         appliedSeen = gpsApplied()
@@ -183,10 +187,10 @@ internal class UiSettings(
     }
 
     /**
-     * The GPS output's own keys a connection waits for, each on its own: a method chosen that is not the one the
-     * coordinator has in force (D8: it keeps a sending method until the next connection, and puts one chosen with the
-     * switch off in force at once; without a coordinator, the connection's), and the switch changed since the
-     * connection was made while CarPlay's method was the one it was made with (D4; USB's acts at once).
+     * The GPS output's own keys that wait for the next connection:
+     *  - gps.method, while the chosen method is not the one in force. The coordinator keeps a sending method until
+     *    the next connection, and applies one chosen with the switch off at once. Without it, the connection's counts.
+     *  - gps.enabled, when the switch changed since a connection made with CarPlay's method; USB's acts at once.
      */
     private fun gpsPending(now: Map<String, String>, made: Map<String, String>): List<String> {
         fun method(values: Map<String, String>) = values["gps.method"]?.trim()?.lowercase()?.ifEmpty { null } ?: "carplay"
@@ -199,8 +203,10 @@ internal class UiSettings(
     }
 
     /**
-     * The Keyboard page's bindings: each action's keys, defaults, fixed keys and why, and whether it takes only an axis,
-     * and the wheel and repeat settings as input.properties names them; null when the app has none to change.
+     * The Keyboard page's bindings; null when the app has none to change.
+     *
+     * Each action's keys, defaults, fixed keys and why, and whether it takes only an axis.
+     * Also the wheel and repeat settings, as input.properties names them.
      */
     fun controls(): Map<String, Any?>? {
         val config = bindings?.read() ?: return null
@@ -231,7 +237,7 @@ internal class UiSettings(
     /** A save also tells the controls window's page, whose buttons show each action's first key. */
     fun saveControls(changes: Map<String, String>): SaveResult {
         val file = bindings ?: return SaveResult(changes.keys.associateWith { "The app has no key bindings to change" }, emptyMap())
-        // The page's profile actions come as saves of their own keys (owner, 2026-12-11).
+        // The page's profile actions come as saves of their own keys.
         val result = when {
             "profile.copy" in changes -> file.copy(changes.getValue("profile.copy"))
             "profile.rename" in changes -> file.rename(changes.getValue("profile.rename"), changes["profile.to"].orEmpty())

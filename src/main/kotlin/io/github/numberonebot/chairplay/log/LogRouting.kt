@@ -11,9 +11,10 @@ fun routeAllOutput(log: AppLog) {
 }
 
 /**
- * Sends FFmpeg's native log to [log], following the log's level, through [install]. It loads FFmpeg's natives, which can
- * fail (a missing or broken DLL): the failure is logged and the app goes on, the decoder failing again when a session
- * needs it. Call it once the log file is open, so the failure reaches it.
+ * Sends FFmpeg's native log to [log], following the log's level, through [install].
+ *
+ * Loading FFmpeg's natives can fail (a missing or broken DLL). The failure is logged and the app goes on;
+ * the decoder fails again when a session needs it. Call this once the log file is open, so the failure reaches it.
  */
 fun routeFfmpegLog(log: AppLog, install: (AppLog) -> Unit = ::installFfmpegLog) {
     runCatching { install(log) }.onFailure { error ->

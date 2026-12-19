@@ -5,7 +5,7 @@ import io.github.numberonebot.chairplay.platform.TitleBarLook
 /** ui.tint's palettes: the greys of the settings and the controls window (tints.css); white is the light theme. */
 val TINTS = listOf("black", "graphite", "slate", "teal", "white", "dracula")
 
-/** The tint a new settings file gets, and what a value no palette has falls back to (owner, 2026-11-12). */
+/** The tint a new settings file gets, and the fallback for a value no palette has. */
 const val DEFAULT_TINT = "slate"
 
 /** The controls window's greys unless ui.tint.controls lets the tint reach it. */
@@ -15,8 +15,8 @@ const val CONTROLS_TINT = "black"
 fun tintOf(value: String?): String = value?.trim()?.lowercase()?.takeIf { it in TINTS } ?: DEFAULT_TINT
 
 /**
- * ui.skin: Fluent, Windows 11's look, light or dark by ui.theme, the default since 1.2.3, or Classic, ChairPlay's own
- * look in the tints above (owner, 2026-12-01, 2026-12-05). The controls window is dark in both.
+ * ui.skin: Fluent, Windows 11's look, light or dark by ui.theme (the default), or Classic, ChairPlay's own look in
+ * the tints above. The controls window is dark in both.
  */
 val SKINS = listOf("fluent", "classic")
 
@@ -28,9 +28,9 @@ val THEMES = listOf("system", "light", "dark")
 const val DEFAULT_THEME = "system"
 
 /**
- * The main window's title bar under the settings page's look (webui accent.ts tintFor; owner, 2026-12-02): on the
- * page's light ground with Classic's white tint and Fluent's light theme, and with Fluent's system theme while Windows'
- * apps are light; dark otherwise.
+ * The main window's title bar, matching the settings page's look (webui accent.ts tintFor).
+ * It is light with Classic's white tint, Fluent's light theme, or Fluent's system theme while Windows' apps are light.
+ * It is dark otherwise.
  */
 fun titleBarLook(values: Map<String, String>): TitleBarLook =
     if (skinOf(values["ui.skin"]) == "fluent") when (themeOf(values["ui.theme"])) {
@@ -51,7 +51,7 @@ fun themeOf(value: String?): String = value?.trim()?.lowercase()?.takeIf { it in
 
 /**
  * ui.accent, the settings' and the controls window's, as #rrggbb in lower case; the palette's blue for anything else.
- * The HUD keeps that blue whatever this is (owner, 2026-12-01).
+ * The HUD keeps that blue whatever this is.
  */
 fun accentOf(value: String?): String =
     value?.trim()?.lowercase()?.takeIf { Regex("#[0-9a-f]{6}").matches(it) } ?: DesktopConfig.DEFAULT_ACCENT

@@ -5,16 +5,18 @@ import java.util.Properties
 import kotlin.io.path.reader
 
 /**
- * A file of the app's own that cannot be read, named in the message the start shows: [file], what is wrong with it
- * ([problem]), and what to do ([todo]), where Java's own message ("Input length = 1") named no file.
+ * One of the app's own files that cannot be read: [file], what is wrong ([problem]), and what to do ([todo]).
+ * The start shows it, since Java's own message ("Input length = 1") names no file.
  */
 internal class DamagedFileException(val file: Path, problem: String, todo: String, cause: Throwable? = null) :
     IllegalArgumentException("${file.fileName} $problem. $todo", cause)
 
 /**
- * [file] as properties, or a [DamagedFileException] saying why not: a backslash starts an escape, and \u wants four
- * hexadecimal digits after it, which a Windows path typed with single backslashes (C:\users) lacks. [remedy] is the
- * other way out, as "delete it to get the defaults back". Bytes that are not UTF-8 read as U+FFFD, not as an error.
+ * Reads [file] as properties, or throws a [DamagedFileException] saying why.
+ *
+ * A backslash starts an escape, and \u needs four hex digits after it. A Windows path typed with single backslashes
+ * (C:\users) breaks that. [remedy] is the other way out, such as "delete it to get the defaults back".
+ * Bytes that are not UTF-8 read as U+FFFD, not as an error.
  */
 internal fun loadProperties(file: Path, remedy: String): Properties = try {
     Properties().apply { file.reader().use(::load) }

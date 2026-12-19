@@ -117,7 +117,7 @@ class WindowPlacementTest {
         assertEquals(WindowSize(1000, 375), WindowSize(1000, 900).fittedTo(WindowSize(1280, 480)))
     }
 
-    // A window that keeps its picture's shape must not stop at a minimum of another shape, or the picture gets bars:
+    // A window that keeps its picture's shape must not stop at a minimum of another shape, or the picture gets bars.
     // 800x480 is 5:3, so a 16:9 picture's window stops at 854x480 and a 4:3 one's at 800x600.
     @Test
     fun `a minimum grows to the picture's shape`() {
@@ -127,8 +127,8 @@ class WindowPlacementTest {
         assertEquals(WindowSize(1280, 480), MAIN_WINDOW_MIN_SIZE.grownTo(WindowSize(1920, 720)))
     }
 
-    // The scaled minimum must not keep a window from its picture's own size: an 800x480 stream at 160 % display scale
-    // would otherwise stop the window at 1280x768, and Actual size could never reach one pixel per pixel.
+    // The scaled minimum must not keep a window from its picture's own size.
+    // Otherwise an 800x480 stream at 160 % scale stops the window at 1280x768, and Actual size never reaches 1:1.
     @Test
     fun `a window's smallest size never outgrows its picture`() {
         assertEquals(WindowSize(800, 480), MAIN_WINDOW_MIN_SIZE.limitFor(1.6f, picture = WindowSize(800, 480)))
@@ -145,8 +145,8 @@ class WindowPlacementTest {
         assertEquals(MAIN_WINDOW_MIN_SIZE, MAIN_WINDOW_MIN_SIZE.scaledBy(0f))
     }
 
-    // The AltScreen shows no page, so its smallest size is in screen pixels: 1280 wide in the picture's shape, below a
-    // 1440x540 picture's own size.
+    // The AltScreen shows no page, so its smallest size is in screen pixels.
+    // That is 1280 wide in the picture's shape, below a 1440x540 picture's own size.
     @Test
     fun `the AltScreen's smallest size is 1280 screen pixels wide in its picture's shape`() {
         val min = WindowSize(ALTSCREEN_MIN_WIDTH, 1).fittedTo(WindowSize(1440, 540))
@@ -154,8 +154,8 @@ class WindowPlacementTest {
         assertEquals(WindowSize(1280, 480), min.limitFor(1f, picture = WindowSize(1440, 540)))
     }
 
-    // The controls window's size is its page's, in the web view's pixels, which GLFW scales to the monitor; a size it
-    // was left at is in screen pixels already, scaled once, so only its place is taken back.
+    // The controls window's size is its page's, in web view pixels that GLFW scales to the monitor.
+    // A size it was left at is already in screen pixels, so only its place is restored.
     @Test
     fun `a window sized by its page opens at its page's size wherever it was left`() {
         val left = WindowPlacement(2247, 1036, 960, 444, maximized = false)

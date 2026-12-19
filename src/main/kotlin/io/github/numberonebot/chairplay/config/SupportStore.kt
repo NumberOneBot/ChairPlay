@@ -3,8 +3,8 @@ package io.github.numberonebot.chairplay.config
 import java.nio.file.Path
 
 /**
- * The coffee ask's state in window.properties: the CarPlay time counted, whether the person supported (Buy me a coffee
- * or I already did, in the card or the toast), and when Later was last pressed. [now] is the time in epoch seconds.
+ * The coffee ask's state in window.properties: CarPlay time counted, whether the person supported, and the last Later.
+ * "Supported" is Buy me a coffee or I already did, in the card or the toast. [now] is the time in epoch seconds.
  */
 class SupportStore(private val dir: Path, private val now: () -> Long = { System.currentTimeMillis() / 1000 }) {
     /** The CarPlay seconds counted; null before this build counted any. */
@@ -13,8 +13,8 @@ class SupportStore(private val dir: Path, private val now: () -> Long = { System
     fun done(): Boolean = text(DONE)?.toBooleanStrictOrNull() ?: false
 
     /**
-     * The coffee ask's rule, for the card and the update toast alike: not supported, and two hours of CarPlay; an install
-     * from before the count ([unknownTime], the toast's first) asks while it has counted nothing (owner, 2026-11-21).
+     * Whether to ask for a coffee, in the card and the update toast alike: not supported, and two hours of CarPlay.
+     * An install from before the count ([unknownTime], the toast's first) asks while it has counted nothing.
      */
     fun asks(unknownTime: Boolean = false): Boolean {
         val seconds = carPlaySeconds()
@@ -47,8 +47,10 @@ class SupportStore(private val dir: Path, private val now: () -> Long = { System
 }
 
 /**
- * Counts the time a CarPlay session is live into [store]: [live] as one starts or ends, [save] now and then while it
- * runs, so a crash loses little. [clock] is in nanoseconds; a part of a second waits for the next save.
+ * Counts live CarPlay session time into [store].
+ *
+ * Call [live] as a session starts or ends, and [save] now and then while it runs, so a crash loses little.
+ * [clock] is in nanoseconds; a partial second carries over to the next save.
  */
 class CarPlayTime(private val store: SupportStore, private val clock: () -> Long = System::nanoTime) {
     private var since: Long? = null

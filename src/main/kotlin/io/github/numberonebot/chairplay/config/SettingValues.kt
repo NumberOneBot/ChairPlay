@@ -3,8 +3,8 @@ package io.github.numberonebot.chairplay.config
 import io.github.numberonebot.chairplay.log
 import java.util.Properties
 
-// The kinds of value settings.properties holds, each read by its key and refused, naming the key, when it is not one;
-// a choice the app does not know reads as its default instead.
+// Readers for each kind of value in settings.properties. A bad value throws an error naming its key;
+// an unknown choice reads as its default instead.
 
 /** A whole number of zero or more; blank means 0. */
 internal fun Properties.nonNegativeSetting(key: String): Int {
@@ -26,8 +26,8 @@ internal fun Properties.booleanSetting(key: String, default: Boolean): Boolean =
     }
 
 /**
- * One of [choices] by its (lower-case) name; blank means [default], and so does a name the app does not know, as one an
- * older version wrote: the file keeps it, and the start goes on.
+ * One of [choices] by its lower-case name; blank means [default].
+ * An unknown name, such as one an older version wrote, also means [default]: the file keeps it and the start goes on.
  */
 internal fun <T> Properties.choiceSetting(key: String, default: T, choices: Map<String, T>): T {
     val raw = getProperty(key)?.trim()?.lowercase()?.ifEmpty { null } ?: return default

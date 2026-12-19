@@ -4,10 +4,11 @@ package io.github.numberonebot.chairplay.notifications
 data class IphoneNotice(val uid: Long, val app: String, val title: String, val message: String, val popup: Boolean)
 
 /**
- * The iPhone's notifications in Windows' notifications, as the calls' (owner, 2026-12-05): each new one pops up, one
- * changed is replaced quietly, one the iPhone removes is taken out. Left out: the ones already on the iPhone as the
- * link starts, and the calls, whose notices come from the CarPlay session. Each notification's text is asked of the
- * iPhone ([write] to Control Point), one request at a time, and its app's name once.
+ * The iPhone's notifications in Windows' notifications, like the calls'.
+ *
+ * A new one pops up, a changed one is replaced quietly, and one the iPhone removes is taken out. Left out are
+ * those already on the iPhone as the link starts, and calls, whose notices come from the CarPlay session.
+ * Each text is asked of the iPhone ([write] to Control Point), one request at a time, and each app's name once.
  */
 internal class IphoneNotices(
     private val write: (ByteArray) -> Unit,
@@ -35,7 +36,7 @@ internal class IphoneNotices(
             return
         }
         if (event.preExisting || event.call) return
-        // Delivered quietly on the iPhone, quietly here too: into the notification center (owner, 2026-12-05).
+        // Delivered quietly on the iPhone, quietly here too: into the notification center.
         queue += Waiting.Text(event.uid, popup = event.kind == AncsEvent.Kind.ADDED && !event.silent)
         next()
     }

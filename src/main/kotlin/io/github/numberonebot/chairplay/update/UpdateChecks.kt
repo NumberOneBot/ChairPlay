@@ -15,9 +15,10 @@ internal sealed interface UpdateResult {
 }
 
 /**
- * [stored], the release the last check found (updates.latest), while it is newer than this build: than [installed],
- * its version; or, for a development build, which has none, when it was [published] after the day of the build's
- * commit, [built] (owner, 2026-11-12). Null for anything that is not a version or a day.
+ * [stored] (updates.latest, the release the last check found) while it is newer than this build; else null.
+ *
+ * A release build compares with its version, [installed]. A development build has none, so a release counts as
+ * newer when it was [published] after the day of the build's commit, [built]. Anything not a version or a day is null.
  */
 internal fun newerRelease(stored: String?, installed: String?, published: String? = null, built: String? = null): String? {
     val found = stored?.trim()?.ifEmpty { null } ?: return null
@@ -29,27 +30,29 @@ internal fun newerRelease(stored: String?, installed: String?, published: String
     }.getOrNull()
 }
 
-/** The latest stable release's page: GitHub sends it on to the release itself (owner, 2026-11-12). */
+/** The latest stable release's page: GitHub sends it on to the release itself. */
 internal const val LATEST_RELEASE_PAGE = "https://github.com/NumberOneBot/ChairPlay/releases/latest"
 
 /** One release's page, by its tag. */
 internal fun releasePage(version: String) = "https://github.com/NumberOneBot/ChairPlay/releases/tag/v$version"
 
-/** Buy Me a Coffee through the site, which counts the click by its tags and sends the browser on (owner, 2026-12-14). */
+/** Buy Me a Coffee through the site, which counts the click by its tags and sends the browser on. */
 internal const val BUY_ME_A_COFFEE_PAGE = "https://chairplay.app/api/go/bmc"
 
 /**
- * One of the project's own pages, [url], tagged with where in the app it was opened ([campaign]) and the build
- * ([version], "dev" without one): GitHub ignores the tags, the site's /api/go/ counts them (owner, 2026-11-21).
+ * One of the project's own pages, [url], tagged with where in the app it opened ([campaign]) and the build
+ * ([version], "dev" without one). GitHub ignores the tags; the site's /api/go/ counts them.
  */
 internal fun tagged(url: String, campaign: String, version: String?): String =
     url + (if ('?' in url) "&" else "?") + "utm_source=chairplay&utm_medium=app&utm_campaign=$campaign&utm_content=${version ?: "dev"}"
 
 /**
- * One check/dialog at a time. Each check that reaches GitHub tells [remember] the release it found, so the About page
- * can offer it after the dialog is gone (owner, 2026-11-12). Startup is quiet unless an update exists; an explicit
- * check always reports its result. A build without a version ([current] null) made from a commit of [built] takes a
- * release published after that day for newer; without that day it has nothing to compare, and asks nothing.
+ * Runs one update check or dialog at a time.
+ *
+ * Each check that reaches GitHub tells [remember] the release it found, so About can offer it after the dialog closes.
+ * The start check is quiet unless an update exists; Check now always reports its result.
+ * A build without a version ([current] null) counts a release published after its commit's day, [built], as newer.
+ * Without that day it has nothing to compare, and asks nothing.
  */
 internal class UpdateChecks(
     private val current: String?,

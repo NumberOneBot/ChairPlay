@@ -7,7 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** NowPlayingPanel: the session's track in Windows' media panel (owner, 2026-12-06), told only when it changes. */
+/** NowPlayingPanel: the session's track in Windows' media panel, sent only when it changes. */
 class NowPlayingPanelTest {
     private val shown = mutableListOf<PanelTrack?>()
     private val panel = NowPlayingPanel(shown::add)

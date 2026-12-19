@@ -8,7 +8,7 @@ import org.junit.Test
 import java.nio.file.Files
 
 class UpdateNoticeTest {
-    // stored version, setup done, this build's version → toast (desktop-docs/2026-11-21-update-toast.md, rows 1 to 8)
+    // stored version, setup done, this build's version → whether the toast shows
     @Test
     fun `a toast shows on the first start of a new minor or major version only`() {
         val rows = listOf(
@@ -32,7 +32,7 @@ class UpdateNoticeTest {
         }
     }
 
-    // Row 9: the toast asks by the card's rule, and an install from before the count asks without waiting for it.
+    // The toast asks by the card's rule; an install from before the count asks without waiting for it.
     @Test
     fun `the toast asks for a coffee by the card's rule, Later aside`() {
         val store = SupportStore(Files.createTempDirectory("chairplay-toast")) { 0L }

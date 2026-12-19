@@ -8,9 +8,8 @@ import kotlin.io.path.exists
 import kotlin.io.path.writeText
 
 /**
- * Writes the default settings.properties and input.properties into the app folder [dir], each only
- * if it is not there yet, and returns the names written. deploy runs it, so the Wi-Fi can be filled in before
- * the first start; the app writes the same files on its own start too.
+ * Writes the default settings.properties and input.properties into [dir] where missing; returns the names written.
+ * deploy runs it so the Wi-Fi can be filled in before the first start; the app also writes them as it starts.
  */
 fun writeAppDefaults(dir: Path): List<String> {
     Files.createDirectories(dir)

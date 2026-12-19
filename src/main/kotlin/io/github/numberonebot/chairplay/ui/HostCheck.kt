@@ -3,9 +3,10 @@ package io.github.numberonebot.chairplay.ui
 import java.net.InetAddress
 
 /**
- * What the UI's HTTP server on [port] asks of a request in place of a secret: that its `Host` names this PC by a
- * loopback name with this port, or, with ui.network on, by one of its own addresses on the network ([lan]), so a web
- * site whose own name resolves to this PC (DNS rebinding) is refused. Names are compared as text and never looked up.
+ * Refuses requests whose `Host` does not name this PC, which stops DNS rebinding; the URL has no secret.
+ *
+ * Allowed are a loopback name with [port], or with ui.network on, one of this PC's network addresses ([lan]).
+ * A web site whose own name resolves to this PC is refused. Names are compared as text and never looked up.
  */
 internal class HostCheck(private val port: Int, private val lan: () -> List<InetAddress> = { emptyList() }) {
     /** [host] names 127.0.0.1, localhost, [::1] (in any case) or an address of [lan], with this server's port. */

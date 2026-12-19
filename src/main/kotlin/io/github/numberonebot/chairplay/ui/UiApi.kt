@@ -86,8 +86,8 @@ interface UiApi {
     fun keyboardFocus(client: String, focused: Boolean) {}
 
     /**
-     * Another app (ChairPlay Bridge) renews a short lease while it keeps the tray for this one: the windows still go
-     * to the tray, without the app's own icon (owner, 2026-12-19).
+     * Another app (ChairPlay Bridge) renews a short lease while it hosts the tray for this one.
+     * The windows still hide to the tray, but without the app's own icon.
      */
     fun trayHost(client: String, held: Boolean) {}
 
@@ -143,8 +143,8 @@ interface UiApi {
     fun windowsLocation(): Map<String, Any?> = mapOf("error" to "unknown")
 
     /**
-     * GPS experiments: presses the GPS car's pedals and turns its wheel as a script asks, on top of the keys and a
-     * gamepad, until it asks again (all zero lets go); false without a car.
+     * GPS experiments: a script presses the GPS car's pedals and turns its wheel; false without a car.
+     * It adds to the keys and a gamepad and holds until the next call; all zero lets go.
      */
     fun gpsDrive(throttle: Double, brake: Double, steer: Double): Boolean = false
 

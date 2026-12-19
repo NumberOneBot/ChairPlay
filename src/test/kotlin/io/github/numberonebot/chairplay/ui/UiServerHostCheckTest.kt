@@ -4,7 +4,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** What replaced the token: the API answers a request that names this server's own host, and only such a request. */
+/** The API answers only a request that names this server's own host. */
 class UiServerHostCheckTest {
     private val api = FakeUiApi()
     private val server = UiServer(api, { null }).also { it.start() }

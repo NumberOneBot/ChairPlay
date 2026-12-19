@@ -55,7 +55,7 @@ class AppUiApiTest : UiControllerFixture() {
         assertEquals(400, postRoute(api, "support", mapOf("action" to "maybe")).first)
     }
 
-    // The wrapper once lacked the forwarding method and answered the default, an empty map.
+    // The wrapper must forward the call, not answer the interface's default, an empty map.
     @Test
     fun `the folder sizes come through the app's API from the real folders`() {
         Files.createDirectories(dir.resolve("logs"))

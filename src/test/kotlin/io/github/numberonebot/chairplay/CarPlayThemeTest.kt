@@ -62,8 +62,8 @@ class CarPlayThemeTest {
         assertEquals(listOf(true, false), link.nights)
     }
 
-    // A game's look (telemetry bits 11 and 12, a truck's low beams) takes the system's place while display.theme is
-    // system and the game gives one (owner, 2026-12-08), sent at once and once per change; Light and Dark keep theirs.
+    // While display.theme is system, a game's look (telemetry bits 11 and 12, a truck's low beams) replaces the system's.
+    // It is sent at once and once per change; Light and Dark keep their own.
     @Test
     fun `a game's theme holds over the system's until given back, and never over Light or Dark`() {
         val shell = FakeShell(dark = false)

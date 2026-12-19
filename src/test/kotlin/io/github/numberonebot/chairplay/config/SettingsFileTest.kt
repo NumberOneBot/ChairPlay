@@ -14,8 +14,7 @@ class SettingsFileTest {
 
     private fun plain(): Map<String, String> = readPlain(file, "delete it")
 
-    // An older file wrote every default plainly; its first start with this version keeps its own values and turns
-    // the defaults into comments, with no conversion code (owner, 2026-11-30).
+    // A file with every default written plainly keeps its own values on start, and its defaults turn into comments.
     @Test
     fun `an old file keeps its values and comments its defaults`() {
         val lines = SETTINGS_TEMPLATE.defaults + mapOf("wifi.ssid" to "Garage", "altscreen.enabled" to "true")

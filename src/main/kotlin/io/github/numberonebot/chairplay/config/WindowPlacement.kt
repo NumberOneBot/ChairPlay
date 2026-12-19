@@ -27,8 +27,8 @@ fun WindowSize.scaledBy(scale: Float): WindowSize {
 }
 
 /**
- * A window's smallest size: this minimum [scaledBy] the display's scale, but never bigger than the [picture] it shows,
- * so the window can always come down to one screen pixel per picture pixel.
+ * A window's smallest size: this minimum [scaledBy] the display's scale, but never bigger than its [picture].
+ * So the window can always shrink to one screen pixel per picture pixel.
  */
 fun WindowSize.limitFor(scale: Float, picture: WindowSize?): WindowSize {
     val scaled = scaledBy(scale)
@@ -50,9 +50,10 @@ fun WindowSize.fittedTo(aspect: WindowSize): WindowSize =
     WindowSize(width, Math.round(width.toDouble() * aspect.height / aspect.width).toInt().coerceAtLeast(1))
 
 /**
- * The size a window opens at: the one it was left at ([restore]), else [configured]. A window sized by its page
- * ([pageSized]) always opens at [configured], in the web view's pixels for GLFW to scale to the monitor; the size it
- * was left at is in screen pixels, scaled once already.
+ * The size a window opens at: the one it was left at ([restore]), else [configured].
+ *
+ * A page-sized window ([pageSized]) always opens at [configured], in web view pixels that GLFW scales to the monitor.
+ * The size it was left at is in screen pixels, already scaled once.
  */
 fun openingSize(configured: WindowSize, restore: WindowPlacement?, pageSized: Boolean): WindowSize =
     if (pageSized || restore == null) configured else WindowSize(restore.width, restore.height)
@@ -61,8 +62,8 @@ fun openingSize(configured: WindowSize, restore: WindowPlacement?, pageSized: Bo
 data class ScreenArea(val x: Int, val y: Int, val width: Int, val height: Int)
 
 /**
- * True when enough of the title bar falls on one of [screens] to grab it, so a window remembered on a monitor
- * that has since been unplugged, or moved out of reach, is not restored there.
+ * True when enough of the title bar falls on one of [screens] to grab it.
+ * A window remembered on a monitor since unplugged or moved out of reach is not restored there.
  */
 fun WindowPlacement.isVisibleOn(screens: List<ScreenArea>): Boolean {
     val top = y - TITLE_BAR_HEIGHT
@@ -79,11 +80,10 @@ private const val MIN_GRAB_WIDTH = 100
 private const val MIN_GRAB_HEIGHT = 16
 
 /**
- * Remembers the window between starts in window.properties in the app folder [dir]. The app writes that file
- * itself; settings.properties stays the user's. The file also keeps the window size the settings asked for at the
- * time, so a changed window.width/height (or display size) replaces the remembered size. Another window keeps its
- * place in the same file with its keys under [prefix] (the altscreen's under "altscreen."); saving one window
- * rewrites only its own lines.
+ * Remembers a window's place between starts in window.properties in [dir], which the app owns.
+ *
+ * It also keeps the size the settings asked for then, so a changed window.width/height (or display size) wins.
+ * Each window uses its own [prefix] in the same file ("altscreen." for the AltScreen); saving rewrites only its lines.
  */
 class WindowPlacementStore(private val dir: Path, private val prefix: String = "") {
     /** The remembered placement, or null before the first close or when the file is broken. */
@@ -140,8 +140,8 @@ class VolumeStore(private val dir: Path) {
 }
 
 /**
- * Remembers whether the controls window was shown or hidden (its close button, or the settings screen's trigger) in
- * window.properties, so it opens that way; before it was ever left, window.controls decides.
+ * Remembers in window.properties whether the controls window was shown or hidden, so it opens that way.
+ * Before it was ever closed or opened, window.controls decides.
  */
 class ControlsWindowStore(private val dir: Path) {
     fun load(default: Boolean): Boolean =
@@ -155,9 +155,10 @@ class ControlsWindowStore(private val dir: Path) {
 }
 
 /**
- * Remembers in window.properties whether the setup is done: Get started shows until an iPhone has connected once, and
- * again after Forget this iPhone. An install that connected before this mark existed has its pairing records in
- * pairings/, which count as done until the mark says otherwise.
+ * Remembers in window.properties whether the setup is done.
+ *
+ * Get started shows until an iPhone has connected once, and again after Forget this iPhone.
+ * Without the mark, pairing records in pairings/ count as done, for installs that connected before it existed.
  */
 class SetupStore(private val dir: Path, private val forgetLoaded: () -> Unit = {}) {
     fun done(): Boolean = readWindowState(dir)?.getProperty(DONE)?.trim()?.toBooleanStrictOrNull() ?: paired()
@@ -165,8 +166,8 @@ class SetupStore(private val dir: Path, private val forgetLoaded: () -> Unit = {
     fun save(done: Boolean) = writeWindowState(dir, listOf(DONE to done.toString()))
 
     /**
-     * Forget this iPhone: deletes ChairPlay's pairing records, and through [forgetLoaded] the keys the running app loaded
-     * from them, and undoes the setup. Windows' own Bluetooth pairing stays.
+     * Forget this iPhone: deletes ChairPlay's pairing records and, through [forgetLoaded], their loaded keys.
+     * It also undoes the setup. Windows' own Bluetooth pairing stays.
      */
     fun forget() {
         val pairings = dir.resolve("pairings")
@@ -198,8 +199,9 @@ internal fun readWindowState(dir: Path): Properties? {
 }
 
 /**
- * Sets [values] in window.properties, each on its own line, leaving the other lines as they are. The file is replaced
- * in one step: written in place, a write cut off (the process killed, the power gone) left its start as NUL bytes.
+ * Sets [values] in window.properties, each on its own line, leaving the other lines as they are.
+ *
+ * The file is replaced in one step, because a write in place that is cut off leaves NUL bytes at its start.
  * One writer at a time, as the replacement goes through one temporary file.
  */
 @Synchronized

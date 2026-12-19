@@ -15,7 +15,7 @@ class EmbeddedUiTest {
     private var mouseHeld = false
     private var inFront = true
 
-    // Owner 2026-12-09: started behind a game, the page kept its thread's focus and the wheel drove CarPlay over the game.
+    // Started behind a game, the page must not keep its thread's focus, or the wheel drives CarPlay over the game.
     @Test
     fun `the page has the keyboard only while its window is the one in front`() {
         val ui = ui()
@@ -78,8 +78,8 @@ class EmbeddedUiTest {
         assertEquals(true, embedded)
     }
 
-    // The hidden view shows its last frame again as it comes back (owner, 2026-12-11: the waiting screen flashed as the
-    // settings first opened): it keeps drawing half a second after it hides, so that frame is the page's next look.
+    // The hidden view keeps drawing half a second after it hides, so its last frame is the page's look when it comes back.
+    // Otherwise the waiting screen flashes as the settings open.
     @Test
     fun `a hidden page keeps drawing half a second, and draws again before it shows`() {
         val ui = ui()
@@ -162,9 +162,9 @@ class EmbeddedUiTest {
         EmbeddedUi("http://127.0.0.1:1/controls", { true }, { backend }, { opened += it }, { logged += it }, { embedded = it },
             takesKeyboard = false)
 
-    // The controls window's page: the window keeps the keyboard, so the keys stay CarPlay's, where with the page they
-    // went nowhere or moved its focus about. A click anywhere on the page takes it; the window gets it back once the
-    // mouse button is up, so a button held down is not let go of.
+    // The controls window's page: the window keeps the keyboard, so the keys stay CarPlay's.
+    // A click on the page takes the keyboard; the window gets it back once the mouse button is up,
+    // so a button held down is not released.
     @Test
     fun `a page that leaves the keys to the window gives them back once the mouse is up`() {
         val ui = controlsPage()

@@ -3,8 +3,10 @@ package io.github.numberonebot.chairplay.notifications
 import java.io.InputStream
 
 /**
- * OBEX, the requests and answers the iPhone's messages ride on: a packet is a code, its whole length (two bytes,
- * big-endian), and headers; a header is an id with a length and bytes, with one byte, or with four, by the id's top bits.
+ * OBEX, the requests and answers the iPhone's messages ride on.
+ *
+ * A packet is a code, its whole length (two bytes, big-endian), and headers. A header is an id followed by
+ * a length and bytes, one byte, or four bytes; the id's top bits say which.
  */
 internal object Obex {
     const val CONNECT = 0x80

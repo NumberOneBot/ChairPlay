@@ -41,14 +41,15 @@ interface WebViewBackend {
 class WebViewUnavailable(message: String) : Exception(message)
 
 /**
- * The web UI as the main window's [WindowChild]: it covers the window, and has the keyboard, while [showsUi] says
- * so ([covers]), and hides otherwise, so that CarPlay's picture shows and takes the keys. [backend] is made in [attach], on the
- * window's thread; when it cannot be (no WebView2 runtime, no DLL), [url] opens in the default browser instead and
- * the log says why. [onEmbedded] hears which of the two it is.
+ * The web UI as a window's [WindowChild]: it covers the window while [showsUi] says so, else CarPlay shows.
  *
- * Without [takesKeyboard] (the controls window) the window keeps the keyboard, so its keys stay CarPlay's: a click on
- * the page takes it, and the window takes it back at the first layout with the mouse button up, so a button held on
- * the page is not let go of. The page never keeps it, where its keys went nowhere or moved its focus about.
+ * While it covers the window ([covers]) it has the keyboard; hidden, CarPlay's picture takes the keys.
+ * [backend] is made in [attach], on the window's thread. Without one (no WebView2 runtime, no DLL), [url] opens
+ * in the default browser and the log says why. [onEmbedded] hears which of the two it is.
+ *
+ * Without [takesKeyboard] (the controls window) the window keeps the keyboard, so its keys stay CarPlay's.
+ * A click on the page takes the keyboard. The window takes it back at the first layout with the mouse button up,
+ * so a button held on the page is not released. The page never keeps it: its keys would go nowhere or move its focus.
  */
 class EmbeddedUi(
     private val url: String,
@@ -119,9 +120,10 @@ class EmbeddedUi(
     }
 
     /**
-     * Shows or hides the view; true when that changed. A hidden view shows its last frame again as it comes back, so it
-     * draws on for [DRAWS_HIDDEN_NANOS] after it hides: that frame is then what the page drew next, not what it showed
-     * before (owner, 2026-12-11: the waiting screen flashed as the settings first opened).
+     * Shows or hides the view; true when that changed.
+     *
+     * A view shows its last frame again as it comes back, so it keeps drawing for [DRAWS_HIDDEN_NANOS] after hiding.
+     * That frame is then what the page drew next, not an old screen that flashes as the settings open.
      */
     private fun place(made: WebViewBackend, show: Boolean): Boolean {
         if (show && !rendering) {

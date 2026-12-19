@@ -2,7 +2,7 @@ package io.github.numberonebot.chairplay.config
 
 import io.github.numberonebot.chairplay.drive.Coordinates
 
-// The checks of single values the settings screens save, each giving the message for a value it refuses or null.
+// Checks of single values the settings screens save: each returns the message for a refused value, or null.
 
 internal fun checkBoolean(value: String): String? =
     if (value.trim().lowercase() in setOf("true", "false")) null else "Must be true or false"

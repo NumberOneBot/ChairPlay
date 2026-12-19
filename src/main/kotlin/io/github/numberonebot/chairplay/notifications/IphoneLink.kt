@@ -5,9 +5,11 @@ import io.github.numberonebot.chairplay.platform.Platforms
 import kotlin.concurrent.thread
 
 /**
- * The iPhone's Bluetooth LE side as the pages show it (owner, 2026-12-05): its notifications' channel ([reported]),
- * Pair's progress, and Forget's "pair it again", which lasts until Pair has paired. [pair] pairs the iPhone over LE
- * (0 paired), [unpair] removes its pairing on this PC; Pair runs through [run], as the iPhone's prompt waits for its user.
+ * The iPhone's Bluetooth LE side as the pages show it: notifications, pairing, and Forget.
+ *
+ * [reported] takes the notifications channel's status. Forget's "pair it again" lasts until Pair has paired.
+ * [pair] pairs the iPhone over LE (0 is paired) and [unpair] removes its pairing on this PC.
+ * Pair runs through [run], as the iPhone's prompt waits for its user.
  */
 internal class IphoneLink(
     private val pair: () -> Int,
@@ -71,7 +73,9 @@ internal class IphoneLink(
 
         /** The app's one: the notifications' channel reports to it, the pages read it. */
         val app: IphoneLink by lazy {
-            IphoneLink({ Platforms.current.pairIphone() }, { Platforms.current.unpairIphone() }) { Feature.IPHONE_NOTIFICATIONS in Platforms.current.features }
+            IphoneLink({ Platforms.current.pairIphone() }, { Platforms.current.unpairIphone() }) {
+                Feature.IPHONE_NOTIFICATIONS in Platforms.current.features
+            }
         }
     }
 }
