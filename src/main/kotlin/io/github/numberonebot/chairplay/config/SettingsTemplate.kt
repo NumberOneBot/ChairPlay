@@ -172,7 +172,7 @@ private val SETTING_BLOCKS = listOf(
         "'true' keeps ChairPlay's icon in the system tray: minimizing the CarPlay window takes it there, off\n" +
             "the taskbar, with the other windows. A click on the icon shows them or hides them again.\n" +
             "Changes apply immediately.",
-        "window.tray" to "false",
+        "window.tray" to "true",
     ),
     SettingBlock(
         "'true' resizes the windows only with the picture's shape (a maximized one still fills the screen),\n" +

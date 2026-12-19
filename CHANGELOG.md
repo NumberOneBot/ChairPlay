@@ -12,6 +12,7 @@ New features and fixed bugs in ChairPlay.
 
 ### Changed
 
+- **Minimize to the system tray** is on by default: minimizing CarPlay's window takes it to ChairPlay's icon in the tray. Turn it off on the Application page or with `window.tray=false`.
 - The car button's icon on the CarPlay home screen is a light armchair on dark, which reads in CarPlay's light and dark themes alike. It comes with the app, and each update puts it over `carplay-icon.png`: an image of your own keeps under another name, set in `car.icon`.
 
 ### Fixed
