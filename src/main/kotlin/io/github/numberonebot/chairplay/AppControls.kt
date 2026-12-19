@@ -1,17 +1,14 @@
 package io.github.numberonebot.chairplay
 
-import io.github.numberonebot.chairplay.config.DesktopConfig
 import io.github.numberonebot.chairplay.drive.Driving
 import io.github.numberonebot.chairplay.input.Control
 import io.github.numberonebot.chairplay.input.ControlAction
 import io.github.numberonebot.chairplay.input.ControlPad
 import io.github.numberonebot.chairplay.input.ControlsConfig
-import io.github.numberonebot.chairplay.input.GameProfile
 import io.github.numberonebot.chairplay.input.InputNames
 import io.github.numberonebot.chairplay.input.KeyControls
 import io.github.numberonebot.chairplay.input.PageKeys
 import io.github.numberonebot.chairplay.input.ScreenGate
-import io.github.numberonebot.chairplay.input.TouchQueue
 import io.github.numberonebot.chairplay.input.CarPlayTextInput
 import io.github.numberonebot.chairplay.media.Volume
 import io.github.numberonebot.chairplay.media.VideoWindow
@@ -39,12 +36,15 @@ internal class AppControls(
     /** Which screen a game's car display shows, CarPlay or the car's own, for the screen keys. */
     private val screen: io.github.numberonebot.chairplay.bridge.BridgeScreen,
     private val driving: Driving,
-    private val config: DesktopConfig,
     private val altView: AltscreenView,
     private val touchSender: ExecutorService,
     private val active: () -> PhoneLink?,
     private val screenshots: () -> Unit,
     private val reconnect: () -> Unit,
+    /** The main window's full screen; the AltScreen's keys pass their own. */
+    private val fullscreen: () -> Unit,
+    /** Takes the keyboard back from the controls window's page after each click. */
+    private val controlsPass: () -> Unit,
     private val changed: () -> Unit,
 ) {
     /** Puts bindings in force; limits a game's profile to fewer keys while the game's screen shows no CarPlay. */
@@ -59,41 +59,6 @@ internal class AppControls(
 
     // Turns the controls window's button presses into the same Controls a key makes.
     private val pad = ControlPad()
-
-    init {
-        // A game's knob and buttons act as keys do; the knob has its own owner so the two don't mix.
-        driving.game.controls.send = { send(it, owner = "bridge") }
-        driving.game.controls.wheel = { keys.scroll(-it.toDouble()) }  // scroll's dy is + up
-        // Pausing the game (its menus) pauses the iPhone's music, as switching a car off does.
-        driving.game.pause.send = { send(it) }
-        driving.game.pause.playing = { playing() }
-        // A game's touches share the touch sender with the window's clicks, so they stay in order.
-        // Their own queue keeps one source's moves from replacing the other's.
-        val gameTouches = TouchQueue()
-        driving.game.touch.send = { point ->
-            if (active() != null) {
-                gameTouches.offer(point)
-                touchSender.execute { gameTouches.poll()?.let { active()?.control?.touch(listOf(it)) } }
-            }
-        }
-        // A game's car display holds until the app restarts or a Display page value replaces it.
-        // A running session reconnects to take it at once. After the game quits, it stays but is no longer held.
-        driving.game.display = { display ->
-            if (display == null) config.leaveGameDisplay() else if (config.takeGameDisplay(display)) {
-                val side = display.rightHandDrive?.let { if (it) "right" else "left" } ?: "as set"
-                val dock = display.dock?.name?.lowercase() ?: "as set"
-                log("CarPlay display from the game: ${display.width}x${display.height} px, ${display.widthMm} mm wide, " +
-                    "driver side $side, dock $dock")
-                if (active() != null) send(Control.Reconnect)
-            }
-            changed()  // the Display page locks or unlocks its fields at once
-        }
-        // A game's input profile holds while the game sends it; the user's choice returns after.
-        driving.game.profile = { name, over -> GameProfile.select(name, over, config.dir, gate::set, ::log).also { changed() } }
-        driving.game.screenOff = { off -> if (gate.screen(off, screen.carShown)) changed() }
-        // The brightness a game app asks for its screens, taken once per change.
-        driving.game.brightness = brightness::given
-    }
 
     // Keys a page with the keyboard hands on, held and repeated apart from the window's own.
     private val pageKeys = PageKeys { bindings.get() }
@@ -111,29 +76,19 @@ internal class AppControls(
     /** Keeps transient volume feedback alive until the window loop is due to restore the title. */
     fun volumeTitlePass(): Double? = volumeTitle?.pass()
 
-    /** Whether the iPhone plays, for the play/pause button's glyph; set once the CarPlay data exists. */
+    // Main sets these once the UI and the CarPlay data exist, through windowMenus for the last three.
+    // Until then they do nothing and say false.
     var playing: () -> Boolean = { false }
-    /** Whether the phone's voice assistant listens, for the Siri key's light; set once the CarPlay data exists. */
     var voiceListening: () -> Boolean = { false }
-
-    /** Takes the keyboard back from the controls window's page after each click; set once the UI exists. */
-    var controlsPass: () -> Unit = {}
-
-    /** Switches the gauges between large and small and saves it, as the GPS page does; set once the UI exists. */
     var gaugeSize: () -> Unit = {}
-    /** Shows or hides the gauges and saves it; set once the UI exists. */
     var gaugesShow: () -> Unit = {}
-    /** Turns Binaural 3D (audio.head) on or off and saves it; set once the UI exists. */
     var headToggle: () -> Unit = {}
-    var fullscreen: () -> Unit = {}
+    var settings: () -> Unit = {}
+    var controlsWindow: () -> Unit = {}
+    var altscreenWindow: () -> Unit = {}
+
     /** The first key bound to [action] now, as a menu names it. */
     fun keyOf(action: ControlAction): String? = bindings.get().firstKey(action)
-    /** Shows the settings over CarPlay; WindowMenus sets it once the UI exists. */
-    var settings: () -> Unit = {}
-    /** Shows or hides the controls window; WindowMenus sets it once the windows exist. */
-    var controlsWindow: () -> Unit = {}
-    /** Shows or hides the AltScreen window while there is one. */
-    var altscreenWindow: () -> Unit = {}
 
     fun close() {
         global.close()
