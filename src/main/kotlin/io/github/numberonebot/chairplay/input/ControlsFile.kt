@@ -7,7 +7,7 @@ import java.nio.file.Path
 
 /** What a save of the Keyboard page's changes came to. */
 sealed interface ControlsSave {
-    /** Written: the bindings as they now are, and every setting written, the actions keys were taken from among them. */
+    /** Written: the bindings now in force, and every setting written, the actions keys were taken from among them. */
     class Saved(val config: ControlsConfig, val changes: Map<String, String>) : ControlsSave
 
     /** Not written: the start would refuse the file for [message], about the change to [key]. */
@@ -21,12 +21,20 @@ sealed interface ControlsSave {
  * The actions' keys go to the profile in force, [held] or the one chosen, in its own file ([PROFILE_TEMPLATE]) unless it
  * is Default; the page copies, renames, and deletes profiles here too (owner, 2026-12-11).
  */
-class ControlsFile(private val dir: Path, private val held: () -> String? = { HeldProfile.name }) {
+class ControlsFile(
+    private val dir: Path,
+    private val held: () -> String? = { HeldProfile.name },
+    /** The profile [held] is held over ([HeldProfile.under]): its bindings stay in force under the page's. */
+    private val under: () -> String? = { HeldProfile.under },
+) {
     private val path = dir.resolve(ControlsConfig.FILE)
     private val profiles = InputProfiles(dir)
 
-    /** The bindings as the files have them now. */
+    /** The bindings as the files have them now, of the profile the page shows. */
     fun read(): ControlsConfig = ControlsConfig.load(dir, held())
+
+    /** What a change leaves in force: [read]'s bindings over [under]'s. */
+    private fun saved(changes: Map<String, String>) = ControlsSave.Saved(HeldProfile.config(dir, held(), under()), changes)
 
     /** Every profile's name, Default first. */
     fun profiles(): List<String> = profiles.names()
@@ -60,7 +68,7 @@ class ControlsFile(private val dir: Path, private val held: () -> String? = { He
         runCatching { ControlsConfig.parse(CONTROLS_TEMPLATE.render(merged)) }.getOrElse { return refused(changes, it) }
         writeConfigText(path, CONTROLS_TEMPLATE.render(newGeneral))
         if (own) writeConfigText(profiles.file(current.profile), PROFILE_TEMPLATE.render(newKeys))
-        return ControlsSave.Saved(read(), all)
+        return saved(all)
     }
 
     /** A new profile with [from]'s keys alone, named by [InputProfiles.copyName], and chosen. */
@@ -84,7 +92,7 @@ class ControlsFile(private val dir: Path, private val held: () -> String? = { He
         val passing = dir.resolve("input.$name.renaming")
         Files.move(profiles.file(source), passing)
         Files.move(passing, profiles.file(name))
-        return if (chosen().equals(source, ignoreCase = true)) save(mapOf(ControlsConfig.PROFILE to name)) else ControlsSave.Saved(read(), emptyMap())
+        return if (chosen().equals(source, ignoreCase = true)) save(mapOf(ControlsConfig.PROFILE to name)) else saved(emptyMap())
     }
 
     /** Deletes [name]'s file; not Default's, not one another app holds. The chosen one gives way to Default. */
@@ -94,14 +102,14 @@ class ControlsFile(private val dir: Path, private val held: () -> String? = { He
         locked(source)?.let { return it }
         Files.delete(profiles.file(source))
         return if (chosen().equals(source, ignoreCase = true)) save(mapOf(ControlsConfig.PROFILE to InputProfiles.DEFAULT))
-        else ControlsSave.Saved(read(), emptyMap())
+        else saved(emptyMap())
     }
 
     private fun chosen(): String? = readPlain(path, ControlsConfig.REMEDY)[ControlsConfig.PROFILE]?.trim()
 
     private fun locked(profile: String): ControlsSave.Refused? = when {
         InputProfiles.isDefault(profile) -> ControlsSave.Refused(ControlsConfig.PROFILE, "Default is the profile in input.properties")
-        held()?.equals(profile, ignoreCase = true) == true -> ControlsSave.Refused(ControlsConfig.PROFILE, "Another app uses this profile")
+        listOf(held(), under()).any { it.equals(profile, ignoreCase = true) } -> ControlsSave.Refused(ControlsConfig.PROFILE, "Another app uses this profile")
         else -> null
     }
 

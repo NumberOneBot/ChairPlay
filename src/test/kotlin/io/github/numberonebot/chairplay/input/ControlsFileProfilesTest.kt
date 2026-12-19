@@ -4,6 +4,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.lwjgl.glfw.GLFW.GLFW_GAMEPAD_BUTTON_Y
+import org.lwjgl.glfw.GLFW.GLFW_GAMEPAD_BUTTON_X
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.Properties
@@ -12,7 +14,7 @@ import java.util.Properties
 class ControlsFileProfilesTest {
     private val dir: Path = Files.createTempDirectory("chairplay-profile-file")
     private var held: String? = null
-    private val controls = ControlsFile(dir) { held }
+    private val controls = ControlsFile(dir, held = { held })
 
     private fun write(name: String, text: String) = Files.writeString(dir.resolve(name), text)
     private fun plain(name: String): Map<String, String> =
@@ -87,5 +89,28 @@ class ControlsFileProfilesTest {
 
         assertFalse(Files.exists(dir.resolve("input.ETS2.properties")))
         assertTrue(InputProfiles.isDefault(plain("input.properties")["input.profile"] ?: "Default"))
+    }
+
+    // A cursor's profile held over a game's (owner, 2026-12-12): a save puts both in force again, and neither moves.
+    @Test
+    fun `a save while a profile is held over another keeps the one under in force, and neither can be renamed or deleted`() {
+        write("input.ETS2.properties", "key.siri=Pad Y\n")
+        write("input.ETS2 Cursor.properties", "key.cursor=Pad RB\n")
+        val file = ControlsFile(dir)
+        try {
+            HeldProfile.hold("ETS2", "ETS2 Cursor", dir, {}) {}
+
+            val config = saved(file.save(mapOf("key.cursor.tap" to "Pad X"))).config
+
+            assertEquals(ControlAction.SIRI, config.bindings[PadButton(GLFW_GAMEPAD_BUTTON_Y)])
+            assertEquals(ControlAction.CURSOR_TAP, config.bindings[PadButton(GLFW_GAMEPAD_BUTTON_X)])
+            assertEquals("ETS2 Cursor", file.read().profile)
+            for (name in listOf("ETS2", "ETS2 Cursor")) {
+                refused(file.rename(name, "Other"))
+                refused(file.delete(name))
+            }
+        } finally {
+            HeldProfile.hold(null, null, dir, {}) {}
+        }
     }
 }
