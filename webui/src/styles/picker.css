@@ -1,15 +1,16 @@
 /*
- * The open drop-down list, drawn by the page rather than Windows (the customizable select, appearance: base-select,
- * WebView2 135 and later; owner, 2026-12-01). Classic's is a pop-up menu as macOS draws one: a raised panel rounded
- * 10 px with a soft shadow, the item under the pointer tinted and lettered as the sidebar's chosen page (nav.css), a
- * check before the chosen one. The field itself keeps its look (fields.css); Fluent's list is fluent/picker.css.
+ * The open drop-down list, drawn by the page rather than Windows (appearance: base-select, WebView2 135+).
+ *
+ * Classic's is a macOS-style pop-up menu: a raised panel with 10 px corners and a soft shadow.
+ * The hovered item looks like the sidebar's chosen page (nav.css); a check marks the chosen one.
+ * The field keeps its look (fields.css); Fluent's list is in fluent/picker.css.
  */
 .shell select.t,
 .shell select.t::picker(select) {
   appearance: base-select;
 }
 
-/* The chosen item's name in the middle of the field's height, as the native list set it; base-select put it at the top */
+/* Centers the chosen item's name vertically, as the native list did; base-select puts it at the top */
 .shell select.t {
   display: inline-flex;
   align-items: center;
@@ -51,7 +52,7 @@
   color: var(--accent-text);
 }
 
-/* The check before the chosen item, in the accent, as its name on the hovered one */
+/* The check before the chosen item, in the accent like the hovered item's name */
 .shell select.t option::checkmark {
   width: 12px;
   color: var(--accent-ink);

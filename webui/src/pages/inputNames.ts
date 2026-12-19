@@ -32,7 +32,7 @@ const STICK_ARROWS: Record<string, [string, string]> = {
 }
 
 function pad(rest: string): InputLook {
-  // A stick whole, both its axes (the cockpit cursor's Move, owner 2026-12-12)
+  // A whole stick, both its axes, as the cockpit cursor's Move binds it.
   const whole = /^(Left|Right)Stick$/.exec(rest)
   if (whole) return { device: 'pad', text: `${whole[1]} stick`, title: `Gamepad: ${whole[1].toLowerCase()} stick` }
   const stick = /^(Left|Right)([XY])([+-]?)$/.exec(rest)
@@ -41,7 +41,11 @@ function pad(rest: string): InputLook {
     const name = `${side} stick`
     const lower = name.toLowerCase()
     if (!sign) {
-      return { device: 'pad', text: `${name} ${axis === 'X' ? '↔' : '↕'}`, title: `Gamepad: ${lower}, ${axis === 'X' ? 'left and right' : 'up and down'}` }
+      return {
+        device: 'pad',
+        text: `${name} ${axis === 'X' ? '↔' : '↕'}`,
+        title: `Gamepad: ${lower}, ${axis === 'X' ? 'left and right' : 'up and down'}`,
+      }
     }
     const [arrow, word] = STICK_ARROWS[`${sign}${axis}`]
     return { device: 'pad', text: `${name} ${arrow}`, title: `Gamepad: ${lower} pushed ${word}` }
@@ -88,8 +92,8 @@ function joy(guid: string, rest: string, devices: Record<string, string>): Input
 }
 
 /**
- * [name] as the whole axis when it is one side of an axis resting in the middle (a stick, a wheel): on Steering a side
- * steers toward itself only. Anything else, a pedal resting at an end among them, stays as it is.
+ * [name] as the whole axis when it is one side of a centered axis, such as a stick or a wheel.
+ * On Steering a side steers toward itself only. Anything else, such as a pedal resting at an end, stays as it is.
  */
 export function wholeAxis(name: string): string {
   return name.replace(/^(Pad (?:Left|Right)[XY])[+-]$/, '$1').replace(/^(Joy \S+ Axis \d+)[+-]( rest 0)$/, '$1$2')

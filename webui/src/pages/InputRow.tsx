@@ -7,12 +7,13 @@ import { LockIcon } from '../shell/lucideIcons'
 import { inputLook } from './inputNames'
 import type { Wait } from './useInputWait'
 
-/** Up to five inputs an action, keys, buttons and axes together: the + goes at five. */
+/** At most five inputs per action, keys, buttons, and axes together; + hides at five. */
 export const MOST_KEYS = 5
 
 /**
- * One action: its inputs as chips (a click waits for another in place of it, a right-click removes it), the wait chip,
- * + for one more, and Reset when they differ from the defaults.
+ * One action: its inputs as chips, the wait chip, + for one more, and Reset when they differ from the defaults.
+ *
+ * Clicking a chip waits for an input to replace it; a right-click removes it.
  */
 export function InputRow(props: {
   id: string

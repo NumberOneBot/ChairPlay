@@ -1,4 +1,4 @@
-// The device before an input's name on the Input page: a gamepad or a wheel (none for the keyboard). From the mock.
+// Device icons before an input's name on the Input page; the keyboard has none.
 export function PadIcon() {
   return (
     <svg className="device" viewBox="0 0 14 10" aria-hidden="true">
@@ -10,7 +10,7 @@ export function PadIcon() {
   )
 }
 
-/** Lucide's mouse (https://lucide.dev, ISC), filled as the pad's silhouette is, the wheel's slot cut out (owner, 2026-12-12). */
+/** Lucide's mouse (https://lucide.dev, ISC), filled like the pad, with the wheel's slot cut out. */
 export function MouseIcon() {
   return (
     <svg className="device mouse" viewBox="3.5 0 7 10" aria-hidden="true">

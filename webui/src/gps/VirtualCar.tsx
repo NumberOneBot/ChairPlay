@@ -20,9 +20,10 @@ function going(state: AppState, imperial: boolean): string | undefined {
 }
 
 /**
- * The car itself. [held] says why it waits, or null when it does not; [modelHeld] why the car's own
- * driving, its power, mass and handling, does (a track drives the car instead), or null. Drive mode stays free: a track
- * blocks its keys.
+ * The Virtual car group: the simulated car's drive mode, power, mass, and handling.
+ *
+ * [held] says why the whole group waits, or null. [modelHeld] says why power, mass and handling wait, as while a track drives.
+ * Drive mode stays usable even then, since the track blocks only its keys.
  */
 export function VirtualCar({
   state,

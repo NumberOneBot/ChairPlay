@@ -23,7 +23,6 @@ function classic() {
 }
 
 describe('Application page: skin and accent', () => {
-  // Fluent is the default since 1.2.3 (owner, 2026-12-05).
   it('shows Fluent until a skin is chosen, and saves the one chosen', async () => {
     const backend = await application()
     expect(control('app-skin-fluent', 'radio').getAttribute('aria-checked')).toBe('true')
@@ -33,7 +32,7 @@ describe('Application page: skin and accent', () => {
     await waitFor(() => expect(backend.saved).toEqual([{ 'ui.skin': 'classic' }]))
   })
 
-  // Fluent is light or dark, or Windows' app mode; Classic's six tints are not offered there (owner, 2026-12-01).
+  // Fluent is light or dark, or Windows' app mode; Classic's six tints are not offered there.
   it('offers Fluent System, Light, and Dark as its theme, and saves ui.theme', async () => {
     const backend = new FakeBackend()
     backend.data.values['ui.skin'] = 'fluent'
@@ -62,7 +61,7 @@ describe('Application page: skin and accent', () => {
     await waitFor(() => expect(backend.saved).toEqual([{ 'ui.accent': '#ff9f0a' }]))
   })
 
-  // The accent colours the pages only and applies at once; the HUD keeps its blue (owner, 2026-12-01).
+  // The accent colors the pages only and applies at once; the HUD keeps its blue.
   it('marks no restart beside the accent', async () => {
     await application(new FakeBackend(), { restartPending: ['ui.accent'] })
 

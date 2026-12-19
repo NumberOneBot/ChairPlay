@@ -1,8 +1,8 @@
 import { currentPlatform, type PlatformId } from './platform'
 
 /**
- * A text that differs by system: the system's own where it has one, else the shared `default`. Systems without their
- * own settings pages written here yet (Linux, macOS) get the shared text, which names no settings path.
+ * A text that differs by system: the system's own variant where it has one, else the shared `default`.
+ * Systems without their own variant (Linux, macOS) get the shared text, which names no settings path.
  */
 type Variants = Partial<Record<PlatformId, string>> & ({ default: string } | Record<PlatformId, string>)
 

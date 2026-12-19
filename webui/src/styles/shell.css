@@ -1,10 +1,8 @@
-/* The settings window: its frame and the waiting screen */
+/* The settings window's frame and the waiting screen */
 
 /*
- * The settings shell (shell/): a toolbar over a section list and the
- * chosen page, dense for a mouse and fitting 800x480, all of it in Reddit Sans (base.css).
- * The page scrolls on its own, so its scrollbar runs from the toolbar to the window's bottom edge, and the window
- * itself never does.
+ * The settings shell (shell/): a toolbar over the section list and the chosen page, dense for a mouse, fits 800x480.
+ * Only the page scrolls, so its scrollbar runs from the toolbar to the window's bottom edge.
  */
 html:has(.shell) {
   overflow: hidden;
@@ -13,17 +11,17 @@ html:has(.shell) {
 .shell {
   /* The greys are the tint's (tints.css) */
   --accent-bg: color-mix(in srgb, var(--accent) 18%, transparent);
-  /* Hover lightens a control's own colours with a thin white layer, so a button on an amber message stays amber */
+  /* Hover lightens a control's own colors with a thin white layer, so a button on an amber message stays amber */
   --lighten: linear-gradient(rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.09));
   --ui: 'Reddit Sans', 'Segoe UI Variable Text', 'Segoe UI', sans-serif;
   display: grid;
   /* The window's width decides how the toolbar fits (its narrow form below) */
   container: shell / inline-size;
-  /* As wide as the window whatever the page needs: only the page scrolls, in either direction */
+  /* As wide as the window whatever the page needs; only the page scrolls, in either direction */
   grid-template-columns: minmax(0, 1fr);
   /*
-   * One cell for the toolbar and the body: the bar floats over the body's top, frosted, and the page scrolls under it
-   * (toolbar.css). The bar is as tall as its buttons and padding, --bar-height (nav.css)
+   * One cell for the toolbar and the body: the frosted bar floats over the body's top, the page scrolls under it.
+   * The bar's height is --bar-height (nav.css).
    */
   grid-template-rows: minmax(0, 1fr);
   height: 100vh;
@@ -37,16 +35,16 @@ html:has(.shell) {
   font: inherit;
 }
 
-/* A button Tab reaches: a ring in the accent, as the tint has it; Chromium's own black ring was lost on the dark tints */
+/* Keyboard focus: a ring in the tint's accent, because Chromium's black ring is invisible on the dark tints */
 .shell button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
 /*
- * Waiting for the connection the app makes on its own: the icon over the status, black under every dark theme, as the
- * window's ground and title bar are there, not the settings' grey (owner, 2026-12-11); the light theme's own ground,
- * so the title bar over it turns with it (owner, 2026-12-02)
+ * Waiting while the app connects by itself: the icon over the status.
+ * Black on every dark theme, to match the window's ground and title bar, not the settings' grey.
+ * The light theme's own ground, so the title bar turns with it.
  */
 .shell.waiting {
   display: flex;

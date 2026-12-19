@@ -23,10 +23,10 @@ export function CarPlayIcon() {
 }
 
 /**
- * An instrument cluster: a long panel filled, with the speedometer and the rev counter cut out of it as evenly in from
- * its edges as apart, each with a mark at 6 o'clock, where the Italian dials' needles rest (owner, 2026-11-30), and
- * a scale arc as thick as the marks, clockwise from half past 7 round to 3 o'clock, as the Italian dials' and the controls
- * icon's (owner, 2026-12-02; 1.2 wide, 2026-12-03)
+ * An instrument cluster: a filled panel with two dials cut out, as far from its edges as from each other.
+ *
+ * Each dial has a mark at 6 o'clock, where the Italian dials' needles rest.
+ * Its scale arc runs clockwise from half past 7 to 3 o'clock, like the Italian dials' and the controls icon's.
  */
 export function AltScreenIcon() {
   const mask = useMaskId('cluster')
@@ -40,7 +40,6 @@ export function AltScreenIcon() {
         </mask>
       </defs>
       <rect x="0.2" y="1.6" width="25.6" height="12.8" rx="4.2" fill="currentColor" mask={`url(#${mask})`} />
-      {/* The marks reach a little further toward the dials' centers (owner, 2026-12-02) */}
       <path d="M6.6 8.6v3M19.4 8.6v3" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
       <path
         d="M4.05 10.55A3.6 3.6 0 1 1 10.2 8M16.85 10.55A3.6 3.6 0 1 1 23 8"
@@ -128,10 +127,7 @@ export function CarPlayLineIcon() {
   )
 }
 
-/**
- * The AltScreen in the section list: a gauge, the speed glyph of the track playback mock
- * (desktop-docs/mockups/usb-gps/track-playback.js) as it is; the toolbar's is the filled cluster.
- */
+/** The AltScreen in the section list: a gauge, the same glyph as track playback's speed; the toolbar uses the cluster. */
 export function AltScreenLineIcon() {
   return (
     <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -175,7 +171,7 @@ export function GpsIcon() {
   )
 }
 
-/** The app's windows, one behind and one in front with its title bar: the Application page (owner, 2026-12-06). */
+/** The Application page: two windows, the front one with a title bar. */
 export function WindowsIcon() {
   return (
     <svg viewBox="0 0 14 14" aria-hidden="true">

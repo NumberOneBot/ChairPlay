@@ -127,7 +127,7 @@ describe('Api', () => {
 })
 
 describe('Api.subscribe', () => {
-  // A page back from the back/forward cache had its stream closed while it was kept, and may get no error for it.
+  // The back/forward cache closes the stream while it keeps the page, and may report no error.
   it('opens its stream again when the page comes back from going back', () => {
     const sources: { url: string; closed: boolean }[] = []
     vi.stubGlobal('EventSource', class {

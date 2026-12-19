@@ -19,9 +19,10 @@ export const SECURITY_CHOICES: readonly Choice[] = [
 ]
 
 /**
- * Above the network and its password, here and in Get started: ChairPlay makes no network of its own, so these name one
- * that already exists and that both this PC and the iPhone can reach. On this page it is a hint lined up with the
- * fields; in a Get started step ([inStep]), it is the step's own text, in its place, size, and color.
+ * The hint above the network and its password: ChairPlay makes no network of its own.
+ *
+ * The fields name an existing network that both this PC and the iPhone can reach.
+ * On this page the hint lines up with the fields; in a Get started step ([inStep]) it is the step's own text.
  */
 export function ExistingNetworkHint({ inStep = false }: { inStep?: boolean }) {
   const hint = (
@@ -66,7 +67,7 @@ export function ConnectionPage(props: {
       <JoiningMessage state={state} />
       <ErrorMessage state={state} backend={backend} onShowGuide={props.onShowGuide} />
       <SetupMessages state={state} backend={backend} onShowGuide={props.onShowGuide} />
-      {/* Paired before ChairPlay paired it itself: no LE pairing, which its notifications need (owner, 2026-12-05) */}
+      {/* An iPhone paired before ChairPlay paired it has no LE pairing, which its notifications need. */}
       {supports('iphoneNotifications') && state.setup.pairedIphone && state.setup.notifications === 'unpaired' && (
         <Message tone="info" head="The iPhone's notifications don't reach this PC." text="Pair the iPhone again to get them.">
           <div className="acts">

@@ -9,7 +9,7 @@ afterEach(() => {
   setPlatform(WINDOWS)
 })
 
-// Each text is the system's own when it has one, the shared one otherwise (owner, 2026-11-24); no test reads the words.
+// Checks which variant is picked, never the words themselves.
 describe('texts', () => {
   it('picks the platform’s own variant, and the shared one for a platform without its own', () => {
     const entry = TEXTS['audio.systemDefault']

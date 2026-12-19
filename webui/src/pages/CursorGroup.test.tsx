@@ -1,5 +1,5 @@
-// A game's cockpit cursor on the Input page (owner, 2026-12-12): its group shows, first, only in a profile that binds
-// Cursor, which says the game gets none of its inputs in the cursor mode; Move takes a gamepad's stick whole.
+// The cockpit cursor group on the Input page shows first, and only in a profile that binds Cursor.
+// Such a profile means the game gets none of its inputs in cursor mode. Move takes a gamepad's stick whole.
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, it } from 'vitest'
 import { FakeBackend } from '../fakeBackend'

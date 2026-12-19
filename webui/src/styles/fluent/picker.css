@@ -1,8 +1,8 @@
 /*
- * Fluent's drop-down list (picker.css makes it the page's to draw): the ComboBox's flyout, a panel on the flyout's
- * grey rounded 8 px with an edge and a shadow, items rounded 4 px a little in from it, a faint fill under the pointer,
- * and the chosen one marked as the section list marks its item, a faint plate and the accent's pill at its left. The
- * field's caret is the ComboBox's chevron.
+ * Fluent's drop-down list, drawn as the ComboBox's flyout (picker.css lets the page draw it).
+ *
+ * The panel is flyout grey with 8 px corners, an edge, and a shadow; items have 4 px corners, a little inset.
+ * The chosen item is marked like the section list's: a faint plate with the accent pill at its left.
  */
 :where(:root[data-skin='fluent']) .shell select.t::picker(select) {
   margin: 4px 0;
@@ -48,7 +48,7 @@
   background: var(--f-accent);
 }
 
-/* The chevron, as the ComboBox's, for the triangle */
+/* The ComboBox's chevron instead of the triangle */
 :where(:root[data-skin='fluent']) .shell .caret::after {
   top: 10px;
   right: 10px;

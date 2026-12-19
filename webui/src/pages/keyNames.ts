@@ -1,5 +1,5 @@
-// Keys as input.properties names them, from a key press on the Keyboard page. The file names keys after their place
-// on a US keyboard (GLFW's names), so a key is read from event.code, its place, not from the character it types.
+// Keys as input.properties names them, from a key press on the Keyboard page.
+// The file names keys by their place on a US keyboard (GLFW's names), so we read event.code, not the typed character.
 
 const NAMED: Record<string, string> = {
   Enter: 'Enter',

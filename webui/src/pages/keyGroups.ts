@@ -5,7 +5,7 @@ import { t } from '../i18n/texts'
  * Made as the page renders, after the state named the system the texts are for.
  */
 export const keyGroups = (): [group: string, actions: [key: string, label: string, title?: string][], note?: string][] => [
-  // A game's, through ChairPlay Bridge: first, and only in a profile that binds Cursor (owner, 2026-12-12)
+  // A game's, through ChairPlay Bridge: first, and only in a profile that binds Cursor.
   [
     CURSOR_GROUP,
     [
@@ -69,7 +69,7 @@ export const keyGroups = (): [group: string, actions: [key: string, label: strin
       ['key.drive', 'Drive mode', 'Drive the GPS car with the drive mode controls, until pressed again'],
       ['key.brightness.up', 'Brightness up', "Make CarPlay on a game's screens brighter"],
       ['key.brightness.down', 'Brightness down', "Make CarPlay on a game's screens darker"],
-      // ChairPlay's own, not the iPhone's (owner, 2026-12-13): with the game's screens' brightness.
+      // ChairPlay's own, not the iPhone's, so it sits with the game's screens' brightness.
       ['key.car.screen', 'Car screen', "Switch a game's car display between CarPlay and the car's own screen"],
       ['key.head', 'Binaural 3D', "Turn Binaural 3D on or off: the music from the cab's speakers as you turn your head"],
     ],

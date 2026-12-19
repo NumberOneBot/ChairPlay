@@ -107,7 +107,7 @@ describe('Shell toolbar', () => {
     expect(absent('reconnect-mark')).toBe(true)
   })
 
-  // A change for the next connection lights the bar's Reconnect button, with no mark of its own (owner, 2026-11-12).
+  // The lit Reconnect button is the mark, so the bar shows no ⟳ of its own.
   it('lights Reconnect in the toolbar when changes wait for the next connection', () => {
     render(<Shell state={appState({ ...live, reconnectPending: ['display.physical.width.mm'] })} backend={new FakeBackend()} />)
 

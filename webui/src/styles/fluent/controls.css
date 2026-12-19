@@ -1,12 +1,12 @@
 /* Fluent's controls window (tokens.css): dark on black in every theme, flat keys, the knob a plain ring and pad */
 
-/* Dark on black in every theme, as the controls window is by design (owner, 2026-12-01) */
+/* The controls window is dark on black in every theme */
 :where(:root[data-skin='fluent']) .controls-screen {
   --bg: #000;
   /*
-   * As bright as the Classic skin's keys, measured: their gradient averages 28 (owner, 2026-12-01). Opaque, since
-   * Fluent's translucent white over black left them near black; the knob's pad a shade over them, Select about
-   * Classic's 43 (6 % white over the pad, the rule below)
+   * Keys as bright as Classic's, whose gradient averages 28.
+   * Opaque, because Fluent's translucent white over black looks near black.
+   * The knob's pad is a shade lighter; Select is about Classic's 43 (6 % white over the pad, below).
    */
   --f-fill: #1c1c1c;
   --f-fill-hover: #242424;
@@ -98,7 +98,7 @@
   color: var(--f-accent);
 }
 
-/* Fluent's disabled text: the tint's --line vanished on the Fluent greys */
+/* Fluent's disabled text color, because the tint's --line is invisible on Fluent's greys */
 :where(:root[data-skin='fluent']) .controls-screen .key.wing:disabled {
   color: color-mix(in srgb, var(--text) 36%, transparent);
 }

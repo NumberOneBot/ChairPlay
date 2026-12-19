@@ -1,4 +1,5 @@
-// The settings pages' parts: a property grid of rows under group headers, segmented groups, checkboxes, and the messages that say what is wrong; the fields are in fields.tsx.
+// Building blocks of the settings pages: rows, group headers, choices, sliders, switches, and messages.
+// Text and number fields are in fields.tsx.
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 
 /** A group's header: its name in bold capitals, and a note at its right end. */
@@ -27,17 +28,17 @@ export function Row(props: {
   )
 }
 
-/** One choice of a segmented group: the value saved, the text shown, and its tooltip. */
-/** A choice's value, its text, its tooltip, and a picture before the text. */
+/** One choice of a segmented group; the title is its tooltip, the icon goes before the text. */
 export type Choice = readonly [value: string, text: string, title?: string, icon?: ReactNode]
 
 /**
- * Choices side by side, the chosen one a lit plate. A disabled group shows none chosen. Two or three choices are equal
- * plates; four or more ("wide") keep to the length of a row's controls, and are as long as four plates where the page
- * has room, and five where it has room for that; six or more ("rows") wrap onto two rows of ordinary plates, as long
- * as a group of as many as a row holds (three for six), or [columns] a row. [className]
- * sets the width by hand instead, for a group no other is like: "half" for short figures, narrow plates two of which
- * are as long as a size's two fields, or a grid of its own ("rows view-areas", "rows cities").
+ * A row of choice plates with the chosen one lit; a disabled group shows none lit.
+ *
+ * The width follows the count, so every group on every page sizes by one rule:
+ *  - 2–3 choices: equal plates;
+ *  - 4–5 ("wide"): the length of a row's controls, four or five plates where the page has room;
+ *  - 6+ ("rows"): two rows of ordinary plates, [columns] to a row.
+ * [className] replaces that for one-off groups: "half" for short figures, "rows view-areas", "rows cities".
  */
 export function Segmented(props: {
   label: string
@@ -86,12 +87,12 @@ export function Segmented(props: {
 }
 
 /**
- * A level from [min] to [max], 0 to 100 unless given: a track like a segmented group's frame, lit up to the level as a
- * chosen plate is, under [marks] marks, with a plate to drag, and the level beside it, in percent unless [format] says
- * otherwise ([idle] in its place while it is not dragged, for a muted level). Each move passes the level to [onChange]
- * (a live level, as the volume), and letting go passes where it stopped to [onRelease] (a setting, saved once). The
- * slider keeps its own level from the drag until [value] comes back with it, so the app's answers to the steps on the
- * way never pull it back or make it jump; it follows [value] again after a second if the app takes another.
+ * A level slider styled like a segmented group, with the level shown beside it.
+ *
+ * [onChange] gets every move, for live levels such as the volume. [onRelease] gets the final level, for a setting saved once.
+ * [idle] replaces the shown level while not dragged, for a muted level.
+ * The slider keeps the dragged level until [value] catches up, so the app's answers to earlier steps never make it jump.
+ * If the app settles on another value, the slider follows it after a second.
  */
 export function Slider(props: {
   label: string
@@ -104,12 +105,11 @@ export function Slider(props: {
   max?: number
   marks?: number
   format?: (value: number) => string
-  /** The slider's data-testid, for the tests (CLAUDE.md: never by its words). */
   testId?: string
   disabled?: boolean
 }) {
   const [dragged, setDragged] = useState<number | null>(null)
-  // Moved and not let go yet: pointer up, key up, or the focus leaving ends it.
+  // True from the first move until pointer up, key up, or blur.
   const [held, setHeld] = useState(false)
   const value = dragged ?? props.value
   const letGo = () => {
@@ -157,13 +157,12 @@ export function Slider(props: {
   )
 }
 
-/** A setting turned on or off at once: a checkbox drawn and announced as a switch */
+/** An on/off setting that applies at once: a checkbox drawn and announced as a switch. */
 export function Switch(props: {
   label: string
   checked: boolean
   onChange: (checked: boolean) => void
   disabled?: boolean
-  /** The switch's data-testid, for the tests (CLAUDE.md: never by its words). */
   testId?: string
 }) {
   return (
@@ -182,8 +181,9 @@ export function Switch(props: {
 }
 
 /**
- * What is wrong: the problem in the message's colour, then the cause and what to do, the time at the right for an
- * error; [children] go on the grid below, a field in the wide column and its button beside it, or a line of actions.
+ * A notice on a page: the problem in its tone's color, then the cause and what to do.
+ *
+ * [at] shows an error's time at the right. [children] go on the grid below: a field with its button, or a line of actions.
  */
 export function Message(props: {
   tone: 'bad' | 'warn' | 'info'

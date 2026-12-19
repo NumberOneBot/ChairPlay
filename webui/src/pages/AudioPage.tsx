@@ -16,8 +16,7 @@ function deviceChoices(devices: readonly string[], saved: string): Choice[] {
 }
 
 /**
- * How loud CarPlay plays, where its sound goes, where the microphone for calls and Siri comes from, how the music fades
- * in and out, and how low navigation prompts put it.
+ * The Audio page: volume, output and microphone devices, music fades, and how low prompts put the music.
  */
 export function AudioPage({ state, backend, settings }: { state: AppState; backend: Backend; settings: Settings }) {
   const { value, save, data } = settings

@@ -1,4 +1,3 @@
-// The track-unreadable notice's reason arrives as a code (gps/trackApi.ts) and is worded here; no test pins the words.
 import { describe, expect, it } from 'vitest'
 import type { GpsNotice } from '../gpsApi'
 import type { TrackFormatReason } from './trackApi'

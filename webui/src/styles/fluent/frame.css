@@ -2,9 +2,9 @@
 
 /* ---------- Buttons ---------- */
 /*
- * 4 px corners, a faint fill and edge, a darker edge at the bottom. Filled with the accent: the primary one of both
- * skins, and a screen's main action, which only Fluent marks (.main: the open step's action in Get started and the
- * USB setup, Check now; owner, 2026-12-07)
+ * 4 px corners, a faint fill and edge, a darker edge at the bottom.
+ * Accent-filled: the primary button of both skins, and a screen's main action (.main), which only Fluent marks.
+ * Main actions: the open step's action in Get started and the USB setup, and Check now.
  */
 :where(:root[data-skin='fluent']) .shell .btn {
   border: 1px solid var(--f-stroke);
@@ -35,7 +35,7 @@
   background-color: var(--f-accent-hover);
 }
 
-/* The transport keys (track.css: Track playback, HUD demo) as the buttons above: flat and edged, no shadow or sink */
+/* The transport keys (track.css: Track playback, HUD demo) look like the buttons above: flat, edged, no shadow or sink */
 :where(:root[data-skin='fluent']) .shell .track-keys .key {
   border: 1px solid var(--f-stroke);
   border-bottom-color: var(--f-stroke-bottom);
@@ -77,7 +77,7 @@
   box-shadow: none;
 }
 
-/* 13 px, a size under the page's 14 (owner, 2026-12-01) */
+/* 13 px, a size under the page's 14 */
 :where(:root[data-skin='fluent']) .shell .nav button {
   position: relative;
   border-radius: 4px;
@@ -96,10 +96,10 @@
 }
 
 /*
- * Every item has the pill, 16 px tall at the chosen one and shut to nothing at the others, at the edge that faces the
- * chosen item: the top of the items under it, the bottom of those over it. So a choice sends the old pill out toward
- * the new item and brings the new one in from the old item's side, as Windows' Settings do (motion.css; owner,
- * 2026-12-06). Its top and bottom are set apart, not its height, so each edge moves on its own
+ * Every item has the pill: 16 px on the chosen one, shut on the others at the edge facing the chosen item.
+ *
+ * So the old pill leaves toward the new item, and the new one enters from the old item's side, as in Windows'
+ * Settings (motion.css). Top and bottom are set separately, not the height, so each edge can move on its own.
  */
 :where(:root[data-skin='fluent']) .shell .nav button::before {
   content: '';
@@ -155,9 +155,8 @@
 
 /* ---------- Dialog ---------- */
 /*
- * The input wait as Windows 11's ContentDialog: its smoke, 30 % black, over the page; the panel on the flyouts' grey,
- * 8 px round, a dialog's shadow, 24 px in, the title and text at the left, the title in Subtitle (tokens.css); no edge
- * (owner, 2026-12-11)
+ * The input wait as Windows 11's ContentDialog: 30 % black smoke over the page.
+ * The panel: flyout grey, 8 px corners, a dialog's shadow, no edge, 24 px padding, the title in Subtitle (tokens.css).
  */
 :where(:root[data-skin='fluent']) .shell .input-wait-veil {
   background: rgb(0 0 0 / 30%);

@@ -1,4 +1,4 @@
-// Clear all at the end of the Keyboard page: every action down to its pinned keys in one save (owner, 2026-12-11).
+// Clear all at the end of the Keyboard page: every action down to its pinned keys in one save.
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { FakeBackend } from '../fakeBackend'

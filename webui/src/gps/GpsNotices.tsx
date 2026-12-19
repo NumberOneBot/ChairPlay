@@ -5,7 +5,7 @@ import { Message } from '../shell/controls'
 import { PhoneIcon } from './icons'
 import { noticeText } from './noticeText'
 
-/** The notices not yet gone: one with an expiresAt leaves the page then, by the clock the page has. */
+/** The notices not yet expired; re-renders when the next one's expiresAt passes on the page's clock. */
 export function useLiveNotices(notices: GpsNotice[]): GpsNotice[] {
   const [, tick] = useState(0)
   const next = notices.reduce<number | null>(
@@ -21,12 +21,12 @@ export function useLiveNotices(notices: GpsNotice[]): GpsNotice[] {
   return notices.filter(({ expiresAt }) => expiresAt === null || expiresAt > Date.now())
 }
 
-/** One notice as a block. A reconnect that waits is the settings' own mark, not a notice. */
+/** One notice as a block. A method waiting for reconnect gets the settings' ⟳ mark instead. */
 export function NoticeBlock({ notice, backend }: { notice: GpsNotice; backend?: Backend }) {
   const { head, text } = noticeText(notice)
   return (
     <Message tone={notice.tone} head={head} text={text} testId={`gps-notice-${notice.code}`}>
-      {/* The setup's own Open Apple Devices: its usbmux runs while the app does. */}
+      {/* Same button as in the setup: Apple Devices runs usbmux while it is open. */}
       {notice.code === 'usb-driver-off' && backend && (
         <div className="acts">
           <button
@@ -46,9 +46,10 @@ export function NoticeBlock({ notice, backend }: { notice: GpsNotice; backend?: 
 }
 
 /**
- * Above the GPS group, off its card, as a page's notice (owner, 2026-12-09): the USB warning there alone, never over
- * other sections. An operation under way shows nothing: the switch waits for it.
- * A file track playback cannot play is said in its own section (TrackPlayback), near Open…, and not here.
+ * The GPS page's notices, above the GPS group and never on other pages.
+ *
+ * An operation under way shows none, since the waiting switch already says so.
+ * A file that can't be played is reported in Track playback, near Open…, not here.
  */
 export function GpsNotices({ output, backend }: { output: GpsOutput; backend: Backend }) {
   const notices = useLiveNotices(output.notices).filter(({ code }) => code !== 'track-unreadable')

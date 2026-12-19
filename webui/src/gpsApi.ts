@@ -1,6 +1,6 @@
-// The GPS output and USB setup as the app reports them (state.gps.output, state.gps.usbSetup) and the commands that
-// change them; the Kotlin side is gps/GpsOutput.kt, UsbSetupView.kt and GpsCommands.kt. Frozen by A0
-// (desktop-docs/usb-gps-spec/10-a0-contracts.md): codes, never English, for the page to word.
+// The GPS output and USB setup as the app reports them, and the commands that change them.
+// The Kotlin side is gps/GpsOutput.kt, UsbSetupView.kt and GpsCommands.kt.
+// The app sends codes, never English, so the page owns every wording.
 
 export type GpsMethod = 'carplay' | 'usb'
 
@@ -19,7 +19,7 @@ export type GpsReason =
 export type GpsOperationKind = 'apply' | 'enable' | 'disable' | 'resume' | 'shutdown'
 export type GpsOperationStage = 'quiesce' | 'close' | 'start'
 
-/** The one operation running; while there is one, the whole app is held (S-09). */
+/** The one operation running; while it runs, the car stops and the app ignores input. */
 export interface GpsOperation {
   id: number
   generation: number
@@ -32,7 +32,10 @@ export interface GpsOperation {
 
 export type NoticeTone = 'info' | 'warn' | 'bad'
 
-/** track-unreadable: the file Open… chose cannot be played, args.reason its code (gps/trackApi.ts TrackFormatReason), shown in Track playback. */
+/**
+ * track-unreadable: the file chosen with Open… can't be played; shown in Track playback.
+ * Its args.reason is a TrackFormatReason (gps/trackApi.ts).
+ */
 export type GpsNoticeCode = 'usb-unavailable' | 'usb-driver-off' | 'track-unreadable'
 
 export interface GpsNotice {
@@ -55,7 +58,7 @@ export interface GpsOutput {
   selected: GpsMethod
   /** The method in force until then; the two differ while a reconnect is needed. */
   applied: GpsMethod
-  /** The saved Enable signal simulation: kept while the phone is away (checked and disabled, P-06). */
+  /** The saved Enable signal simulation, kept while the phone is away (shown checked and disabled). */
   enabledIntent: boolean
   activeMethod: GpsMethod | null
   running: boolean
@@ -78,9 +81,12 @@ export type SetupStep = 'usb' | 'trust' | 'developer-mode' | 'tools' | 'ready'
 export type StepStatus = 'unknown' | 'checking' | 'waiting' | 'action' | 'working' | 'done' | 'error'
 
 /**
- * detail by step — usb: no-device, drivers-missing, apple-devices-closed, locked; trust:
- * trust-prompt, locked; developer-mode: hidden, revealed, link-lost; tools: missing, downloading, cached, connecting,
- * unsupported-ios. error: a UsbErrorCode (download-failed, disk-full, mount-failed, service-unavailable, …).
+ * A wizard step's state. [detail] by step:
+ *  - usb: no-device, drivers-missing, apple-devices-closed, locked;
+ *  - trust: trust-prompt, locked;
+ *  - developer-mode: hidden, revealed, link-lost;
+ *  - tools: missing, downloading, cached, connecting, unsupported-ios.
+ * [error] is a UsbErrorCode (download-failed, disk-full, mount-failed, service-unavailable, …).
  */
 export interface StepState {
   status: StepStatus

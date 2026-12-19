@@ -9,10 +9,10 @@ function typesHere(target: EventTarget | null): boolean {
 }
 
 /**
- * A page has the keyboard while it shows, so the window's keys would never reach the app: they are handed on, as
- * pressed on the window ([Backend.key]). [everything] over the controls window, which has nothing to type in or move
- * about; over the settings the app takes only its own keys. A key the page used (preventDefault) is the page's, and
- * so is a character typed in a field.
+ * Hands the page's key presses on to the app, which would otherwise never see them while the page has the keyboard.
+ *
+ * [everything] is for the controls window, which has nothing to type in; over the settings the app takes only its own keys.
+ * A key the page used (preventDefault) stays with the page, and so does a character typed in a field.
  */
 export function useKeysToApp(backend: Backend, everything: boolean) {
   useEffect(() => {

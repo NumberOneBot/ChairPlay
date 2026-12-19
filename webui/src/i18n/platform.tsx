@@ -16,15 +16,15 @@ export interface PlatformState {
   systemPages: string[]
 }
 
-/** Windows, which has every feature and page: today's page. */
+/** Windows, which has every feature and system page. */
 export const WINDOWS: PlatformState = {
   platform: 'windows',
   features: ALL_FEATURES,
   systemPages: ['bluetooth', 'wifi', 'firewall', 'firewall-rules', 'location', 'apple-devices-app'],
 }
 
-// One system per run, so the page keeps it here for texts made outside React too; Windows until the state comes (and
-// in tests).
+// Kept in a module variable, not React state, so texts made outside React can read it too.
+// Windows until the first state arrives, and in tests.
 let current: PlatformState = WINDOWS
 
 /** Called by App with each state; the system never changes while the app runs. */

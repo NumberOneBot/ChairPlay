@@ -12,15 +12,16 @@ import { networkWaits } from '../pages/NetworkConnection'
 const DOT = { ok: 'ok', busy: 'busy', warn: 'warn', idle: '' } as const
 
 /**
- * The bar over every page: CarPlay and the app's other windows at the left, which act on the app's own windows only
- * (a tab never shows CarPlay itself); at the right what waits for a restart, where the connection stands, and Connect,
- * or Reconnect and Disconnect once connecting has begun, Reconnect ringed in orange while changes wait for it (owner,
- * 2026-11-12). In a narrow window the window buttons show their icons alone, and the status gives way before the
- * buttons do.
+ * The bar over every page: window buttons at the left, connection status and actions at the right.
+ *
+ * The window buttons act on the app's own windows; a browser tab never shows CarPlay itself.
+ * Connect becomes Reconnect and Disconnect once connecting begins, so a stuck attempt can be ended.
+ * Reconnect is ringed while changes wait for the next connection.
+ * In a narrow window the window buttons drop their labels, and the status gives way before the buttons.
  */
 export function Toolbar({ state, backend, guide }: { state: AppState; backend: Backend; guide?: Steps | null }) {
   const session = state.canShowCarPlay
-  // Fluent draws the window buttons' icons in color, Classic in the text's one (owner, 2026-12-06); as accent.ts reads ui.skin
+  // Fluent draws the window icons in color, Classic in the text color.
   const color = state.skin !== 'classic'
   const titles = (keys: string[]) => sectionsOf(keys).map((id) => SECTIONS.find((section) => section.id === id)!.title)
   const restart = titles(state.restartPending)
@@ -52,7 +53,7 @@ export function Toolbar({ state, backend, guide }: { state: AppState; backend: B
       <WindowButton state={state} backend={backend} name="altscreen" label="AltScreen" icon={color ? <AltScreenColorIcon /> : <AltScreenIcon />} />
       <WindowButton state={state} backend={backend} name="controls" label="Controls" icon={color ? <ControlsColorIcon /> : <ControlsIcon />} />
       <span className="grow" />
-      {/* The sign alone: at 640 px "Restart needed" and the connection's status never shared the bar whole */}
+      {/* The sign alone, without its text: at 640 px the text and the status don't both fit */}
       {restart.length > 0 && (
         <PendingMark
           what="restart"
@@ -112,8 +113,10 @@ export function Toolbar({ state, backend, guide }: { state: AppState; backend: B
 }
 
 /**
- * Shows or hides one of the app's other windows, lit while it is shown; off without a session, or while its feature
- * is turned off. It changes only when the app's state says the window did, not on the click.
+ * Shows or hides one of the app's other windows; lit while the window shows.
+ *
+ * Disabled without a session or while the window's feature is off.
+ * It lights from the app's state, not on the click, so it shows what is really on screen.
  */
 function WindowButton(props: { state: AppState; backend: Backend; name: WindowName; label: string; icon: ReactNode }) {
   const { available, visible } = props.state.windows[props.name]

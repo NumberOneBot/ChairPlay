@@ -14,9 +14,11 @@ const STEPS: readonly (readonly [SetupStep, title: string])[] = [
 ]
 
 /**
- * Getting an iPhone ready for USB GPS, in the GPS page's place: its header is the way back, the five steps keep their
- * titles whatever happens in them (the one the app is at is open, those before it are done, those after it wait), and
- * Cancel and, once ready, the final action stay at the bottom. Everything shown is the app's state; the buttons only ask.
+ * The USB GPS setup wizard, shown in place of the GPS page.
+ *
+ * The header button goes back. The app's current step is open, earlier ones done, later ones waiting.
+ * Cancel and, once ready, the final action stay at the bottom.
+ * Everything shown comes from the app's state; the buttons only send requests.
  */
 export function UsbSetupWizard({
   setup,
@@ -25,7 +27,7 @@ export function UsbSetupWizard({
 }: {
   setup: UsbSetupView
   backend: Backend
-  /** The simulation is on (saved): the final action then starts the USB one, as the setup's intent says or not. */
+  /** The saved simulation switch; when on, the final action starts USB GPS whatever the setup's intent. */
   enabled: boolean
 }) {
   const at = STEPS.findIndex(([name]) => name === setup.current)
@@ -43,7 +45,7 @@ export function UsbSetupWizard({
           USB GPS setup
         </button>
       </h3>
-      {/* The steps scroll on their own, between the header and the foot, which stay (owner, 2026-12-03) */}
+      {/* Only the steps scroll; the header and the foot stay in place */}
       <div className="setup-steps">
         {STEPS.map(([name, title], index) => {
           const state: StepState =

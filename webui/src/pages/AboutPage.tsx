@@ -3,8 +3,9 @@ import type { Settings } from '../shell/useSettings'
 import { About, AboutHead, Version } from './About'
 
 /**
- * What the app is: its head, the build with the update checks, the credits, and where to get help (owner, 2026-11-11).
- * It never waits for the settings; the update switch is off until they are in.
+ * The About page: the app's head, its build and update checks, the credits, and help.
+ *
+ * It never waits for the settings; the update switch stays off until they are in.
  */
 export function AboutPage({
   state,

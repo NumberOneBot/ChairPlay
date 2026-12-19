@@ -1,15 +1,12 @@
 /* The volume slider and its level */
 
 /*
- * The volume slider, as iOS draws one: a thin track, the accent up to the level (--level, set by the slider) and the
- * fields' gray after it, and a white round pin with a soft shadow; as long as the device list above it
- */
-/*
- * Over the track, a mark every 5 % (as the volume keys step): 21 marks from the pin's first centre (8 px in) to its
- * last, a twentieth of its travel (the width less the 16 px pin) apart
+ * An iOS-style slider: a thin track, accent up to the level (--level), and a round white pin with a soft shadow.
+ *
+ * Marks over the track every 5 %, as the volume keys step: 21 marks spread over the pin's travel (the width less 16 px).
  */
 .shell .slider {
-  /* The track at the height of the label's lowercase letters, 2 px under the line's middle, the marks above it */
+  /* The track at the label's lowercase height, 2 px below the line's middle, the marks above it */
   position: relative;
   top: 2px;
   width: 280px;
@@ -29,8 +26,8 @@
   height: 4px;
   border-radius: 2px;
   /*
-   * In sRGB, as with hex stops (a stop made from a token would turn it to Oklab), and the fill's 32 % as the 8 bits a
-   * gradient kept of a hex colour's alpha, 82/255 (8200% / 255)
+   * In sRGB, as with hex stops; a stop made from a token would switch it to Oklab.
+   * The fill's 32 % is 82/255, the 8-bit alpha a hex color's gradient kept.
    */
   background: linear-gradient(
     to right in srgb,
@@ -39,7 +36,7 @@
   );
 }
 
-/* The pin: white, lifted by its shadow; hover and drag widen the shadow, focus rings it in the accent */
+/* The pin: white, lifted by its shadow; hover and drag widen the shadow, focus adds an accent ring */
 .shell .slider::-webkit-slider-thumb {
   box-sizing: border-box;
   width: 16px;
@@ -74,23 +71,20 @@
     0 0 0 2px var(--accent-fill);
 }
 
-/*
- * A hint under a slider as near its track as a hint under a field is to the field's edge: the thin track sits in the
- * middle of a row that leaves 6 px more under it (owner, 2026-12-03)
- */
+/* A hint under a slider moves up the 6 px the thin track leaves, to sit as near it as a field's hint to the field */
 .shell .row:has(.slider) + .hint-row {
   margin-top: -6px;
 }
 
-/* Disabled, with its level: faded to 0.45 as a disabled segmented group (states.css); hover and drag leave its pin */
+/* Disabled slider and level fade to 0.45, like a disabled segmented group (states.css); the pin ignores hover and drag */
 .shell .slider:disabled,
 .shell .slider:disabled + .level {
   opacity: 0.45;
 }
 
 /*
- * The level beside it, in figures that keep their width as it moves; Muted in its place, dimmer. One line, as wide as
- * its widest value, −30 dB in Fluent's 14 px (45 px), so the slider never moves or wraps as it changes (owner, 2026-12-03)
+ * The level beside the slider, in tabular figures; Muted replaces it, dimmer.
+ * One line as wide as the widest value, −30 dB in Fluent's 14 px (45 px), so the slider never shifts or wraps.
  */
 .shell .level {
   flex: none;

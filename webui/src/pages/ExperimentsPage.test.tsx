@@ -52,8 +52,8 @@ describe('Experiments page', () => {
     await waitFor(() => expect(backend.demos).toEqual([null]))
   })
 
-  // Unticked on its page, the AltScreen is off, though this connection still has it: no demo to start; one playing
-  // can still be stopped.
+  // With the AltScreen turned off on its page, though this connection still has it, no demo starts.
+  // A playing one can still be stopped.
   it('starts no demo while the AltScreen is turned off', async () => {
     const backend = await experiments(appState({ ...live, demo: { playing: 'lanes', available: true } }))
 
@@ -145,8 +145,8 @@ describe('Experiments page', () => {
     await waitFor(() => expect(backend.saved).toEqual([{ 'bridge.picture': 'true' }]))
   })
 
-  // The volume and brightness over the shared picture (owner, 2026-12-12): a pill by default, or a notch, or off; held
-  // while the picture isn't shared.
+  // The volume and brightness over the shared picture: a pill by default, a notch, or off.
+  // Held while the picture isn't shared.
   it('saves how the volume and brightness show over the shared picture, only while it is shared', async () => {
     const backend = new FakeBackend()
     await experiments(appState(live), backend)
@@ -161,7 +161,7 @@ describe('Experiments page', () => {
     await waitFor(() => expect(sharing.saved).toEqual([{ 'bridge.osd': 'notch' }]))
   })
 
-  // A game's controls work CarPlay without the GPS: the switch waits for nothing (owner, 2026-11-24).
+  // A game's controls work CarPlay without the GPS, so the switch waits for nothing.
   it('saves receiving telemetry from other apps, with the GPS off too', async () => {
     const backend = new FakeBackend()
     backend.data = { ...backend.data, values: { ...backend.data.values, 'gps.enabled': 'false' } }

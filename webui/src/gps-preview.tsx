@@ -1,5 +1,5 @@
-// Development-only entry point: the GPS page, the USB setup and Experiments on the fixtures (gpsFixtures.ts), with no
-// app behind them. ?s=<scene>&section=<GPS|Experiments> picks what shows; scenes is the list of them, for the check.
+// Development-only entry point: settings pages on the fixtures (gpsFixtures.ts), with no app behind them.
+// ?s=<scene>&section=<GPS|Experiments> picks what shows; SCENES lists them.
 import { useEffect, useMemo, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { AppState } from './api'
@@ -57,7 +57,7 @@ const wheelInput: Scene = {
   devices: { '030000006d04000072c2000000000000': 'Logitech G29 Driving Force Racing Wheel' },
 }
 
-/** The states the mock draws, and the few the owner added (reconnect needed, no position, Apple Devices closed, locked). */
+/** Every state the preview can show, by name. */
 export const SCENES: Record<string, Scene> = {
   carplay: { output: outputs.carplayOn },
   'usb-unprepared': { output: outputs.usbUnprepared },
@@ -98,20 +98,20 @@ export const SCENES: Record<string, Scene> = {
     },
     devices: { '030000006d04000072c2000000000000': 'Logitech G29 Driving Force Racing Wheel' },
   },
-  // A profile of one's own for the wheel, and the same held by another app through its telemetry (the site's guide).
+  // The user's own wheel profile, and the same profile held by another app through its telemetry.
   'input-profile': { ...wheelInput, profile: { profiles: ['Default', 'Desk', 'Wheel'], profile: 'Wheel' } },
   'input-held': {
     ...wheelInput,
     profile: { profiles: ['Default', 'Desk', 'Wheel'], profile: 'Wheel', held: true },
   },
-  // The held profile kept to fewer keys: a lock after its name (owner, 2026-12-17).
+  // A held profile limited to fewer keys shows a lock after its name.
   'input-locked': {
     output: outputs.carplayOff,
     section: 'Input',
     profile: { profiles: ['Default', 'Desk', 'Wheel'], profile: 'Wheel', held: true },
     state: { controls: { ...appState().controls!, profileHeld: true, profileLocked: true } },
   },
-  // A cockpit cursor's profile: its notice under the profile's buttons (owner, 2026-12-12).
+  // A cockpit cursor's profile shows its notice under the profile's buttons.
   'input-cursor': { output: outputs.carplayOff, section: 'Input', inputs: { 'key.cursor': ['Pad RB'] } },
   'experiments-empty': { output: outputs.carplayOff, section: 'Experiments' },
   'experiments-cached': { output: outputs.carplayOff, section: 'Experiments', tools: 16_680_000 },
@@ -128,11 +128,34 @@ function Preview() {
   // ?skin=fluent&theme=light&tint=black: the look; the app's defaults (Tint.kt) without them
   const look = { skin: query.get('skin') ?? 'classic', theme: query.get('theme') ?? 'system', tint: query.get('tint') ?? 'slate' }
   const real = useMemo(
-    () => tracked(gpsState(scene.output, scene.setup, { ...look, reconnectPending: scene.pending ?? [], updateAvailable: update, ...(scene.connected === false ? { phase: 'idle' as const, canShowCarPlay: false } : {}), ...scene.state }), scene.track),
+    () =>
+      tracked(
+        gpsState(scene.output, scene.setup, {
+          ...look,
+          reconnectPending: scene.pending ?? [],
+          updateAvailable: update,
+          ...(scene.connected === false ? { phase: 'idle' as const, canShowCarPlay: false } : {}),
+          ...scene.state,
+        }),
+        scene.track,
+      ),
     [scene, update],
   )
   // The page opens its section while the window is free; the scene's own state, locked or not, comes after.
-  const free = useMemo(() => tracked(gpsState({ ...scene.output, operation: null }, scene.setup, { ...look, ...scene.state, phase: real.phase, canShowCarPlay: real.canShowCarPlay, reconnectPending: real.reconnectPending }), scene.track), [scene, real])
+  const free = useMemo(
+    () =>
+      tracked(
+        gpsState({ ...scene.output, operation: null }, scene.setup, {
+          ...look,
+          ...scene.state,
+          phase: real.phase,
+          canShowCarPlay: real.canShowCarPlay,
+          reconnectPending: real.reconnectPending,
+        }),
+        scene.track,
+      ),
+    [scene, real],
+  )
   // The look the app gives the page (App.tsx): ui.skin, and the tint of its settings or of the controls window.
   useEffect(() => applySkin(real.skin), [real.skin])
   useEffect(() => applyTint(tintFor(real, scene.controls === true, true)), [real, scene])

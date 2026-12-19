@@ -1,8 +1,8 @@
 /* Switches */
 
 /*
- * A switch as iOS draws one, sized for a mouse: a 30 × 18 track as faint as a segmented group's, the accent when on,
- * and a round white knob that slides across (owner, 2026-11-12)
+ * An iOS-style switch sized for a mouse: a 30 × 18 track as faint as a segmented group's, the accent when on,
+ * and a round white knob that slides across.
  */
 .shell .chk {
   display: inline-flex;
@@ -39,7 +39,7 @@
   transition: transform 0.15s;
 }
 
-/* Under the pointer the track darkens or lightens; on white half as much (tints.css) */
+/* Hover shifts the track's shade; half as much on white (tints.css) */
 .shell .chk input:not(:disabled):hover {
   background: var(--switch-hover, color-mix(in srgb, var(--fill) 44%, transparent));
 }

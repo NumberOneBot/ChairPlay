@@ -1,12 +1,13 @@
-/* The controls window's knob: the wings over its corners, the AltScreen's zoom and the knob's turns */
+/* The wings over the controls knob's corners: the AltScreen's zoom and the knob's turns */
 
 /*
- * Wings over the knob's four corners, the AltScreen's zoom over the top ones and the turns under the bottom ones: a
- * straight outer top or bottom and side, a rounded outer corner, and an inner edge following the bezel 5 px clear of it
- * (a circle of 102 round the knob's centre, 115 px in). Each box starts 16 px into the knob and is as wide as where its
- * edge meets that circle, so both ends taper to a point; the centres are in its own coordinates. The wing is drawn on a
- * layer under the icon and key, so its mask cuts neither, and the button answers the mouse only in the triangle of its
- * corner whose long side stays off the bezel.
+ * A wing in each of the knob's corners: zoom at the top, turns at the bottom.
+ *
+ * Shape: straight outer edges, a rounded outer corner, and an inner edge 5 px clear of the bezel.
+ * That edge is a circle of radius 102 round the knob's center, 115 px in.
+ * Each box starts 16 px into the knob and ends where its edge meets the circle, so both ends taper to a point.
+ * The wing is drawn on a layer under the icon and key, so its mask cuts neither.
+ * The button takes the mouse only in its corner's triangle, which stays off the bezel.
  */
 .controls-screen .key.wing {
   position: absolute;
@@ -91,7 +92,7 @@
   clip-path: polygon(75px 21px, 75px 75px, 21px 75px);
 }
 
-/* A wing without its AltScreen: its sign dim, no press, but its tooltip on hover says what enables it */
+/* A wing without its AltScreen: dim and not pressable, but its tooltip still says what enables it */
 .controls-screen .key.wing:disabled {
   color: var(--line);
 }
@@ -103,8 +104,8 @@
 }
 
 /*
- * Each turn's arrow turned so its arc runs along the bezel at its wing, pointing the way the knob turns: a quarter turn
- * on from where it would sit at the top corner keeps its direction round the knob.
+ * Each turn's arrow is rotated so its arc runs along the bezel, pointing the way the knob turns.
+ * A quarter turn on from the top corner's angle keeps its direction round the knob.
  */
 .controls-screen .turn-back svg {
   transform: rotate(-166deg);
@@ -127,7 +128,7 @@
   );
 }
 
-/* A wing pressed as a quarter of the pad is: its surface tinted blue, its sign blue */
+/* A pressed wing looks like a pressed quarter of the pad: surface tinted blue, sign blue */
 .controls-screen .key.wing.down {
   color: var(--accent);
   background: transparent;

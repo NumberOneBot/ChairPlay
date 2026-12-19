@@ -1,4 +1,4 @@
-/* A field with a fixed start (PrefixField): one box in the fields' look, its start gray, the value typed after it */
+/* A field with a fixed prefix (PrefixField): one box in the fields' look, the prefix gray, the value typed after it */
 
 .shell .pre {
   display: inline-flex;
@@ -27,7 +27,7 @@
   border-color: var(--red);
 }
 
-/* The value itself: no box of its own, as wide as five digits, straight after the start */
+/* The value itself: no box of its own, five digits wide, right after the prefix */
 .shell .pre input.t,
 .shell .pre input.t:hover:not(:disabled),
 .shell .pre input.t:focus {

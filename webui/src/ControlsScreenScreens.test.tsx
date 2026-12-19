@@ -6,7 +6,7 @@ import { FakeBackend } from './fakeBackend'
 
 afterEach(cleanup)
 
-// Owner 2026-12-19: Maps, Media and Phone, a car's NAV, MEDIA and PHONE keys, open their CarPlay screens.
+// Maps, Media and Phone stand for a car's NAV, MEDIA and PHONE keys and open those CarPlay screens.
 describe('ControlsScreen screen keys', () => {
   it('sends each screen key as its action, pressed and released', () => {
     const backend = new FakeBackend()

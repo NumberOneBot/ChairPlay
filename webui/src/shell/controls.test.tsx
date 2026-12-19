@@ -106,7 +106,6 @@ describe('Segmented', () => {
     expect(onChange.mock.calls).toEqual([['dark']])
   })
 
-  // A disabled group shows no chosen item at all.
   it('chooses nothing while disabled', () => {
     const onChange = vi.fn()
     render(

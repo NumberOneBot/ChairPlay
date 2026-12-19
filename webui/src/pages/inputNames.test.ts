@@ -19,7 +19,7 @@ describe('shortDeviceName', () => {
   })
 })
 
-// A mouse button shows the mouse before its name, as a pad's shows the pad (owner, 2026-12-12).
+// A mouse button shows the mouse before its name, as a pad's shows the pad.
 describe('inputLook', () => {
   it('gives a mouse button the mouse', () => {
     for (const name of ['Mouse Right', 'Mouse Middle', 'Mouse Back', 'Mouse Forward']) expect(inputLook(name).device).toBe('mouse')

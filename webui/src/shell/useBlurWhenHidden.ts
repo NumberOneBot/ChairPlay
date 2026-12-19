@@ -1,9 +1,11 @@
 import { useEffect } from 'react'
 
 /**
- * Takes the focus off what has it as the page is hidden (CarPlay shown over it). ChairPlay's window gives the page the
- * keyboard back where it was as it shows again, and shown by a key (F1) Chromium then ringed that button as if Tab had
- * reached it; with nothing focused there is nothing to ring. Tab still rings what it reaches.
+ * Clears the focus when the page is hidden behind CarPlay, so no stray focus ring shows on return.
+ *
+ * The window restores the old focus when the page shows again.
+ * After a key such as F1, Chromium then rings that button as if Tab had reached it.
+ * Tab still rings what it reaches.
  */
 export function useBlurWhenHidden() {
   useEffect(() => {

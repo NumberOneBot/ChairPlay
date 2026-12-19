@@ -20,10 +20,10 @@
 }
 
 /*
- * Focus: Fluent's 2 px accent line along the bottom, its second pixel drawn inside the field, since a 2 px border took
- * a pixel from the fixed-height field and lifted its text (owner, 2026-12-01). That pixel is a straight line in the
- * background, cut off at the corners as Windows draws it, not an inner shadow, which bent up round them (owner,
- * 2026-12-11).
+ * Focus: Fluent's 2 px accent line along the bottom.
+ *
+ * The second pixel is drawn inside the field, because a 2 px border would shrink the fixed-height field and lift its text.
+ * It is a straight background line cut off at the corners, as Windows draws it; an inner shadow would bend round them.
  */
 :where(:root[data-skin='fluent']) .shell input.t:focus {
   border-color: var(--f-stroke);
@@ -32,7 +32,7 @@
   box-shadow: none;
 }
 
-/* A field with a fixed start (the settings browser's address): the same box */
+/* A field with a fixed prefix (the settings browser's address) gets the same box */
 :where(:root[data-skin='fluent']) .shell .pre {
   height: 26px;
   border: 1px solid var(--f-stroke);
@@ -56,8 +56,7 @@
 }
 
 
-/* The safe area's cross: rows as tall as these 26 px fields, 6 px between the top and bottom ones and the frame
-   (owner, 2026-12-09: they touched it) */
+/* The safe area's cross: rows as tall as the 26 px fields, so the top and bottom ones keep 6 px from the frame */
 :where(:root[data-skin='fluent']) .shell .safe {
   grid-template-rows: 26px 26px 26px;
   row-gap: 6px;

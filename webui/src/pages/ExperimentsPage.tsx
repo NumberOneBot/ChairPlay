@@ -40,8 +40,9 @@ const DEMOS: readonly (readonly [kind: DemoKind, label: string, title: string])[
 ]
 
 /**
- * What is still being tried, and what helps to look into it: the HUD's demos, played on the AltScreen without an iPhone,
- * the app log's level, the CarPlay data log, and the folders the logs and the screenshots go to.
+ * Experiments and diagnostics: HUD demos, the log level, the CarPlay data log, and the log folders.
+ *
+ * The HUD's demos play on the AltScreen without an iPhone.
  */
 export function ExperimentsPage({
   state,
@@ -130,7 +131,7 @@ export function ExperimentsPage({
       </Row>
       <WhenSupported feature="gameBridge">
         <Group title="Integrations" note="With other apps on this PC" />
-        {/* Its controls work without the GPS; its position drives the GPS car only while the GPS is on (owner, 2026-11-24). */}
+        {/* Its controls work without the GPS; its position drives the GPS car only while the GPS is on. */}
         <Row
           label="Telemetry"
           title="Take the CarPlay knob and buttons, and the GPS car's position, from the telemetry another app sends"
@@ -153,7 +154,7 @@ export function ExperimentsPage({
             onChange={(checked) => settings.save({ 'bridge.picture': String(checked) })}
           />
         </Row>
-        {/* The volume and brightness pill over the shared picture (owner, 2026-12-12); nothing to show it on without it */}
+        {/* Held while the picture isn't shared: there is nothing to show the indicators on. */}
         <Row
           label="Overlay indicators"
           title={
@@ -162,7 +163,7 @@ export function ExperimentsPage({
               : 'Turn on Publish as a shared texture first'
           }
         >
-          {/* A pill under the top edge or a MacBook's notch on it (owner, 2026-12-12) */}
+          {/* Pill sits under the top edge; Notch looks like a MacBook's notch on it. */}
           <Segmented
             label="Overlay indicators"
             testId="integrations-osd"
@@ -178,7 +179,7 @@ export function ExperimentsPage({
         </Row>
       </WhenSupported>
       <Group title="HUD demo" note="On the AltScreen's HUD" />
-      {/* Track playback's keys, one per demo: the playing one stops it (owner, 2026-12-02, mock A). */}
+      {/* Keys like Track playback's, one per demo; the playing one stops it. */}
       <Row label="Demo" className="track-keys-row">
         <span className="track-keys demos" role="group" aria-label="HUD demos">
           {DEMOS.map(([kind, label, title]) => {

@@ -14,8 +14,8 @@ export interface Settings {
 }
 
 /**
- * [settingsVersion] is the app's settings-save counter (AppState.settingsVersion): the state does not stream the
- * settings, so the page re-reads them whenever it moves on, catching changes made outside the page (e.g. Shift+F10).
+ * Reads the settings and re-reads them whenever [settingsVersion], the app's save counter, moves on.
+ * The state stream doesn't carry the settings, so this catches changes made outside the page (e.g. Shift+F10).
  */
 export function useSettings(backend: Backend, settingsVersion?: number): Settings {
   const [data, setData] = useState<SettingsData | null>(null)

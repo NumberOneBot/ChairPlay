@@ -1,4 +1,4 @@
-// Reset all keys at the end of the Keyboard page: every changed action back to its defaults in one save (owner).
+// Reset all keys at the end of the Keyboard page: every changed action back to its defaults in one save.
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { FakeBackend } from '../fakeBackend'

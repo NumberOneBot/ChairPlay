@@ -4,9 +4,10 @@ import type { Choice } from './controls'
 import { EyeIcon } from './icons'
 
 /**
- * A text field that saves on Enter or when it loses the focus, and only what changed. [onCommit] resolving true says
- * the value was saved; otherwise what was typed stays, red with [error] beside it, rather than jumping back. Escape
- * puts the saved value back, and goes no further (it would otherwise show CarPlay).
+ * A text field that saves on Enter or blur, and only when the value changed.
+ *
+ * [onCommit] resolves true once the value is saved. Otherwise the typed text stays, red with [error] beside it.
+ * Escape restores the saved value and stops there, since an unhandled Escape shows CarPlay.
  */
 export function Field(props: {
   label: string
@@ -17,14 +18,14 @@ export function Field(props: {
   className?: string
   type?: 'text' | 'password'
   title?: string
-  /** False where the reason goes elsewhere, as under the safe-area frame: the field only turns red. */
+  /** False where the reason shows elsewhere, such as under the safe-area frame; the field only turns red. */
   showReason?: boolean
   disabled?: boolean
   testId?: string
 }) {
   const [draft, setDraft] = useState(props.value)
   const [dirty, setDirty] = useState(false)
-  // A value saved, or a reason gone, by another control (a preset saving both sizes) replaces what was typed.
+  // When another control saves this value or clears its reason (a preset saving both sizes), drop the typed text.
   const [seen, setSeen] = useState({ value: props.value, error: props.error })
   if (seen.value !== props.value || (seen.error && !props.error)) {
     setSeen({ value: props.value, error: props.error })
@@ -35,7 +36,7 @@ export function Field(props: {
   const shown = dirty ? draft : props.value
 
   function commit() {
-    // While a reason shows, even the saved value is sent again: saving it is how the reason goes.
+    // While a reason shows, send even the saved value again: saving it is what clears the reason.
     if (shown === props.value && !props.error) return
     Promise.resolve(props.onCommit(shown)).then((saved) => {
       if (saved === true) setDirty(false)
@@ -77,8 +78,10 @@ export function Field(props: {
 }
 
 /**
- * A password field: empty, with dots for a saved password, and saves what is typed. The eye shows what is typed, and
- * the saved password itself, which it asks the app for ([saved]) only then; hiding it empties the field again.
+ * A password field that starts empty, with dots as placeholder when a password is saved.
+ *
+ * The eye shows what is typed, or the saved password, which it asks the app for ([saved]) only then.
+ * Hiding it empties the field again, so the password stays on the page no longer than needed.
  */
 export function PasswordField(props: {
   label: string
@@ -145,7 +148,7 @@ export function PasswordField(props: {
   )
 }
 
-/** A drop-down list: the value saved and the text shown for each choice; its wrapper draws the caret in the tint. */
+/** A drop-down list drawn as a field; its wrapper draws the caret. */
 export function Select(props: {
   label: string
   value: string

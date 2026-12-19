@@ -161,7 +161,6 @@ const DEFAULT_KEYS: [string, string[]][] = [
   ['key.steering', ['Pad LeftX']],
 ]
 
-/** The bindings as a fresh input.properties has them. */
 /** The keys each action has whatever the file says, as the app reports them. */
 const FIXED_KEYS: Record<string, string[]> = {
   'key.media.previous': ['MediaPrevious'],

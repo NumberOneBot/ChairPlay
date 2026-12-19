@@ -1,5 +1,5 @@
-// A custom part of the AltScreen's frame, in its pixels, as altscreen.<group>.area.custom holds it: the grid it keeps
-// to, moving and resizing it inside the frame, and the presets' parts, as AreaRect.kt and AltscreenAreas.kt have them.
+// Geometry of a custom AltScreen area (altscreen.<group>.area.custom), in frame pixels.
+// Snapping, moving, resizing, and the presets' parts match AreaRect.kt and AltscreenAreas.kt.
 import { AREA_PRESETS } from './areas'
 
 export type Rect = { x: number; y: number; width: number; height: number }
@@ -12,7 +12,7 @@ export const MIN_AREA = 64
 const down = (value: number, step: number) => Math.floor(value / step) * step
 const within = (value: number, low: number, high: number) => Math.min(Math.max(value, low), high)
 
-/** Down to the grid, x, y and the height even and the width a multiple of 8, and at least [MIN_AREA] each way. */
+/** Snaps down to the grid: x, y, and height even, width a multiple of 8, each side at least [MIN_AREA]. */
 export function snap(r: Rect): Rect {
   return {
     x: down(r.x, 2),
@@ -40,8 +40,10 @@ export function moved(r: Rect, dx: number, dy: number, frame: Frame): Rect {
 }
 
 /**
- * [r] with [corner] moved by [dx], [dy] and the opposite corner kept: no smaller than [MIN_AREA] and no further than
- * the edges of [frame], each side on the grid. [r] is on the grid, so the kept corner is too.
+ * [r] with [corner] moved by [dx], [dy] and the opposite corner kept.
+ *
+ * Each side stays on the grid, at least [MIN_AREA] long, and inside [frame].
+ * [r] is on the grid, so the kept corner is too.
  */
 export function resized(r: Rect, corner: Corner, dx: number, dy: number, frame: Frame): Rect {
   const west = corner === 'nw' || corner === 'sw'
@@ -56,8 +58,9 @@ export function resized(r: Rect, corner: Corner, dx: number, dy: number, frame: 
 }
 
 /**
- * The part a preset ([key], as altscreen.<group>.area names it) takes of [frame], as AreaPreset.area gives it: its
- * eighths of the width down to a multiple of 8, at the left, in the middle on an even x, or at the right, full height;
+ * The part of [frame] a preset [key] takes, as AreaPreset.area computes it.
+ *
+ * Its eighths of the width, down to a multiple of 8, at the left, middle (even x), or right, full height.
  * "full", or a key it does not know, is the whole frame.
  */
 export function presetRect(key: string, frame: Frame): Rect {

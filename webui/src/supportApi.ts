@@ -4,7 +4,7 @@
 export type SupportAction = 'done' | 'later'
 
 export interface SupportState {
-  /** The card asks for a coffee: two hours of CarPlay, not supported, and Later not pressed in the last three days. */
+  /** True after two hours of CarPlay, unless already supported or Later was pressed in the last three days. */
   supportDue: boolean
 }
 

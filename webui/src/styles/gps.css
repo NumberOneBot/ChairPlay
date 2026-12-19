@@ -1,6 +1,6 @@
-/* The GPS page's USB part: the USB setup */
+/* The GPS page's USB setup */
 
-/* The USB setup's header is the group header of the page, with the way back in it */
+/* The USB setup's header is the page's group header, with the Back button in it */
 .shell .grp.back {
   padding: 0;
 }
@@ -31,7 +31,7 @@
   height: 14px;
 }
 
-/* The header's own line is the first step's top */
+/* The header's line is the first step's top border */
 .shell .usb-setup .step:first-of-type {
   border-top: 0;
 }
@@ -47,7 +47,7 @@
   accent-color: var(--accent-fill);
 }
 
-/* With a size known, the fill takes the bar's whole height, not an inset inside its edge */
+/* With a known size, the fill takes the bar's whole height, not an inset inside its edge */
 .shell .step .acts progress[value] {
   appearance: none;
   border: 0;
@@ -81,9 +81,8 @@
 }
 
 /*
- * The setup is the page's height, a frame: its header (the way back) at the top and its foot (the divider, Cancel and
- * the final action) at the bottom stay, and the steps between them take the rest, scrolling on their own when taller.
- * The page itself never scrolls, so no step shows above the header or under the foot (owner, 2026-12-03)
+ * The setup fills the page's height: the header (Back) stays at the top, the foot (Cancel, the final action) at the bottom.
+ * The steps between scroll on their own. The page never scrolls, so no step shows above the header or below the foot.
  */
 .shell .page-inner:has(> .usb-setup) {
   flex: 1 1 0;

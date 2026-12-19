@@ -1,10 +1,10 @@
-// The controls window's icons, in the button's text colour: Lucide's (lucide-static 1.94.0), and the knob's turns ours.
+// The controls window's icons, in the button's text color: Lucide's (lucide-static 1.94.0), plus our knob turns.
 import type { ReactNode } from 'react'
 import { Lucide } from './shell/lucideIcons'
 
 /**
- * Lucide's icons are drawn at a zoom of their grid, so each stands about 13 px of a 16 px box (owner, 2026-12-19); its
- * line stays 2.4 on 24, a tenth of the box: 1.6 px in 16.
+ * Lucide's icons are zoomed to stand about 13 px in a 16 px box.
+ * Their line stays 2.4 on 24, a tenth of the box: 1.6 px in 16.
  */
 const LUCIDE_LINE = 2.4
 const ZOOM = 0.86
@@ -18,7 +18,7 @@ function Icon({ children, glyph }: { children: ReactNode; glyph?: string }) {
   )
 }
 
-/** The knob's turns, ours on a 16 grid, in Lucide's line: 1.6 on 16 is its 2.4 on 24, so as wide in the same box. */
+/** The knob's turns, drawn on a 16 grid with Lucide's line width: 1.6 on 16 matches its 2.4 on 24. */
 function Turn({ d }: { d: string }) {
   return (
     <svg
@@ -36,7 +36,7 @@ function Turn({ d }: { d: string }) {
 }
 
 export const icons = {
-  // A car's NAV, MEDIA and PHONE keys (owner, 2026-12-19): Lucide's navigation, music and phone
+  // A car's NAV, MEDIA and PHONE keys: Lucide's navigation, music and users-round
   maps: (
     <Lucide zoom={0.9} line={LUCIDE_LINE}>
       <path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z" />
@@ -49,7 +49,7 @@ export const icons = {
       <circle cx="6" cy="19" r="3" />
     </Icon>
   ),
-  // The Phone app: Lucide's users-round, its contacts, so it is not Answer's handset below (owner, 2026-12-19)
+  // The Phone app as contacts, so it differs from Answer's handset below
   phone: (
     <Icon>
       <path d="M18 21a8 8 0 0 0-16 0" />
@@ -148,13 +148,13 @@ export const icons = {
       <path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" />
     </Icon>
   ),
-  // Answer's handset laid down, as a phone's end-call key shows it, instead of Lucide's crossed one (owner, 2026-12-19)
+  // Answer's handset laid down, like a phone's end-call key, instead of Lucide's crossed one
   end: (
     <Icon>
       <path transform="rotate(135 12 12)" d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" />
     </Icon>
   ),
-  // Lucide's plus as one path: two crossed at their middle in Fluent's see-through disabled colour (36 %) lit it twice
+  // Lucide's plus as one path: two crossing paths in Fluent's translucent disabled color would double the middle
   zoomIn: (
     <Icon>
       <path d="M5 12h14M12 5v14" />

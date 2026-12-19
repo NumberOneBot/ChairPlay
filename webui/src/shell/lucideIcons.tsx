@@ -2,9 +2,10 @@
 import type { ReactNode } from 'react'
 
 /**
- * Lucide's icons as the app draws them: a stroke in the text's color, [line] wide on their 24-pixel grid; [zoom] draws
- * one that much larger about its middle, its line kept; [glyph] names an icon that changes with a state (play or
- * pause), so the page and its tests can tell which shows.
+ * Draws a Lucide icon's paths as a stroke in the text color.
+ *
+ * [zoom] enlarges the icon about its middle and keeps the [line] width unchanged.
+ * [glyph] names an icon that changes with a state (play or pause), so the page and its tests can tell which shows.
  */
 export function Lucide({
   children,

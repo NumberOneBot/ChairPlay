@@ -41,16 +41,16 @@ export function CarPlayPage({ state, backend, settings }: { state: AppState; bac
   const { field, choice, note } = parts(settings, pending)
   const displayFallback = settings.data?.display ?? { width: 1280, height: 720 }
   const game = state.gameDisplay ?? undefined
-  // While the game still gives its display, its fields are off (owner, 2026-12-08): the game gone, they open.
+  // While a game still sends its display, its fields are off; they open once the game is gone.
   const off = game?.held ?? false
   const held = off ? 'Another app controls this through telemetry. Close that app to set your own.' : undefined
-  // The game's dock and side are in force only while this dock is auto (owner, 2026-12-08): then the side is the game's.
-  // The game's rounded corners over the file's while it gives them; a game that says nothing of them leaves the file's.
+  // The game's dock and side apply only while this page's dock is auto; then the side is the game's.
+  // The game's rounded corners replace the file's while it sends them; a game that says nothing leaves the file's.
   const cornersFromGame = off && game?.roundedCorners === true
   const sideFromGame = off && !!game?.dock && game.rightHandDrive !== null && (settings.value('display.dock') || 'auto') === 'auto'
   return (
     <>
-      {/* The page says what the held controls' tooltips each say (owner, 2026-12-09). */}
+      {/* One notice for the page, saying what each held control's tooltip says. */}
       {off && (
         <Message tone="info" testId="game-holds-display" head="Another app controls some of these settings through telemetry."
           text="Close that app to set your own." />
@@ -189,8 +189,7 @@ export function CarPlayPage({ state, backend, settings }: { state: AppState; bac
           cornersFromGame,
         )}
       </Row>
-      {/* What leaves CarPlay for the settings or a game's car screen: the button, and Back on the home screen (owner,
-          2026-12-13). */}
+      {/* What leaves CarPlay for the settings or a game's car screen: the button, and Back on the home screen. */}
       <Group title="Car button" note="Opens the settings or a game's car screen" />
       <Row label="Home screen" title="Show ChairPlay's button, the armchair, on the CarPlay home screen">
         {/* Blank in the file is on, as the app reads it. */}
@@ -202,7 +201,7 @@ export function CarPlayPage({ state, backend, settings }: { state: AppState; bac
         />
         <Changed keys={['car.button']} pending={pending} />
       </Row>
-      {/* Off, Back pressed again and again past the home screen stays in CarPlay (owner, 2026-12-13). */}
+      {/* When off, pressing Back on the home screen keeps you in CarPlay. */}
       <Row
         title={
           settings.value('car.button') === 'false'

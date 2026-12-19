@@ -4,7 +4,7 @@ import { Group, Row, Segmented, type Choice } from '../shell/controls'
 import { Swatches } from '../shell/Swatches'
 import type { Settings } from '../shell/useSettings'
 
-/** ui.skin: Windows 11's Fluent, the default, or ChairPlay's own look (owner, 2026-12-01, 2026-12-05). */
+/** ui.skin: Windows 11's Fluent, the default, or ChairPlay's own look. */
 const SKINS: readonly Choice[] = [
   ['fluent', 'Fluent'],
   ['classic', 'Classic'],
@@ -27,7 +27,7 @@ const THEMES: readonly Choice[] = [
   ['dark', 'Dark'],
 ]
 
-/** ui.accent's swatches: today's blue first, then Apple's system colors (owner, 2026-12-01). */
+/** ui.accent's swatches: the default blue first, then Apple's system colors. */
 const ACCENTS: readonly Choice[] = [
   ['#52c4ff', 'Blue'],
   ['#7d7aff', 'Indigo'],
@@ -40,8 +40,9 @@ const ACCENTS: readonly Choice[] = [
 ]
 
 /**
- * The look: the skin, its theme (Classic's tints or Fluent's light and dark), and the accent of the settings and the
- * controls window, all at once; the HUD keeps its blue whatever the accent (owner, 2026-12-01).
+ * The look of the settings and the controls window: skin, theme, and accent, all applied at once.
+ *
+ * The theme is Classic's tints or Fluent's light and dark. The HUD keeps its blue whatever the accent.
  */
 export function AppearanceSettings({ state, settings }: { state: AppState; settings: Settings }) {
   const save = (key: string) => (value: string) => settings.save({ [key]: value })

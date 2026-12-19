@@ -1,16 +1,15 @@
-/* The settings window's toolbar: its buttons, connection chip and status dot */
+/* The settings window's toolbar: its buttons, connection chip, and status dot */
 
 /*
- * Toolbar: 34 px buttons in a 42 px bar, 8 px from its ends and between them, half that above and below (owner,
- * 2026-11-12); what never fits is cut off, never scrolled.
- * Frosted glass over the body's top (shell.css): the bar's grey let through and the page blurred under it, with the
- * faintest shadow on what scrolls by
+ * Toolbar: 34 px buttons in a 42 px bar, 8 px from its ends and between them, half that above and below.
+ * What doesn't fit is cut off, never scrolled.
+ * Frosted glass over the body's top (shell.css): the page blurs under it, with the faintest shadow on what scrolls by.
  */
 .shell .tb {
   z-index: 2;
   grid-area: 1 / 1;
   align-self: start;
-  /* The gap between the bar's parts, and what a button adds beside another or a separator beside each (below) */
+  /* The gap between the bar's parts; buttons and separators add to it (below) */
   --tb-gap: 6px;
   --tb-nudge: 2px;
   display: flex;
@@ -19,7 +18,7 @@
   min-width: 0;
   overflow: hidden;
   padding: 4px 8px;
-  /* A white veil over the bar's grey: over the bare background the glass is as light as the bar was, black tint too */
+  /* A white veil over the bar's grey, so over the bare background the glass is as light as a solid bar, black tint too */
   background:
     linear-gradient(rgb(255 255 255 / 8%), rgb(255 255 255 / 8%)),
     color-mix(in srgb, var(--bar) 35%, transparent);
@@ -87,9 +86,9 @@
 }
 
 /*
- * Buttons as iOS draws its gray and tinted ones: a flat translucent fill and no outline, gradient or shadow; a button
- * that is on is tinted, the accent at a fifth for the fill and lightened for its icon and text. background-color, not
- * background, so the hover's layer stays on top of every variant.
+ * iOS-style gray and tinted buttons: a flat translucent fill, no outline, gradient, or shadow.
+ * A button that is on is tinted: the accent at a fifth for the fill, lightened for its icon and text.
+ * background-color, not background, so the hover layer stays on top of every variant.
  */
 .shell .btn {
   flex: none;
@@ -134,10 +133,8 @@
 }
 
 /*
- * The bar's buttons are flat capsules, with no shadow (owner, 2026-11-12); an open window's button is on, and Connect
- * is filled with the accent. 34 px tall (--tb-button) in every window (owner, 2026-11-12). The icon sits close
- * to the capsule's round end, about 8.5 px on the drawn pixels, and the label's end 2 px further from the other
- * (owner, 2026-11-12)
+ * The bar's buttons are flat capsules, 34 px tall (--tb-button); an open window's button is on, Connect is accent-filled.
+ * The icon sits about 8.5 px from the round end; the label ends 2 px further from the other end.
  */
 .shell .tb {
   --tb-button: 34px;
@@ -168,11 +165,9 @@
 }
 
 /*
- * A window under 640 px, the narrow form of the whole window (narrow.css; owner, 2026-12-01): the window buttons are
- * squares with their icons alone,
- * the AltScreen's wide one smaller to keep clear of the square's edges, and the bar's padding and gaps are smaller:
- * 4 px from its ends and between buttons, 3 above and below (owner, 2026-11-12). Whole pixels: a button 2.5 px down
- * is drawn at 3, which left it 3 px under the bar's top and 2 over its bottom
+ * Under 640 px (narrow.css): window buttons become icon-only squares, the AltScreen's wide icon smaller to fit.
+ * Padding and gaps shrink to 4 px at the ends and between buttons, 3 px above and below.
+ * Whole pixels only: a button 2.5 px down would be drawn at 3, off center.
  */
 @container shell (max-width: 639px) {
   .shell .tb {
@@ -198,9 +193,8 @@
 }
 
 /*
- * Buttons side by side 8 px apart, as far as a button is from a separator (the bar's 6 px gap and the separator's
- * 2 px nudge; 3 and 1 in a narrow window, 4 px). Connect takes the place of Reconnect and Disconnect, two squares and
- * that gap, so nothing shifts.
+ * Adjacent buttons are 8 px apart, as from a separator: the bar's 6 px gap plus 2 (narrow: 3 plus 1).
+ * Connect fills the place of Reconnect and Disconnect, two squares and that gap, so nothing shifts.
  */
 .shell .tb > .btn + .btn {
   margin-left: var(--tb-nudge);
@@ -213,9 +207,8 @@
 }
 
 /*
- * Reconnect while changes wait for the next connection: a 1.5 px ring 1.5 px off it in the orange dimmed as the thin ⟳
- * it replaces looked, in place of that mark in the bar (owner, 2026-11-12); 3 px out in all, the narrow bar's 3 px
- * above and below
+ * Reconnect while changes wait for the next connection: a dimmed orange 1.5 px ring, 1.5 px off the button.
+ * It stands in for the ⟳ mark in the bar; 3 px out in all, the narrow bar's margin above and below.
  */
 .shell .tb .btn.reconnect[data-pending] {
   outline: 1.5px solid color-mix(in srgb, var(--orange) 86%, black);

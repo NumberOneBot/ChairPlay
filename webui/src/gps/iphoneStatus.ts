@@ -30,8 +30,10 @@ function carplayStatus(car: GpsState | null): string {
 }
 
 /**
- * The iPhone row, last in the GPS section: what the method in force does (until a reconnect applies a new choice, the
- * old method still sends); an operation under way has its own status line above, so the row does not repeat it.
+ * The GPS section's iPhone row: what the method in force is doing.
+ *
+ * It follows the applied method, not the chosen one, because the old method keeps sending until a reconnect.
+ * A running operation has its own status line above, so the row leaves it out.
  */
 export function iphoneStatus(output: GpsOutput, car: GpsState | null): string {
   return output.applied === 'usb' ? usbStatus(output) : carplayStatus(car)

@@ -22,10 +22,11 @@ export function placeOf(car: GpsState | null, saved: string) {
 }
 
 /**
- * The car's latitude and longitude, in that order, as map apps give them: where it is now, following it as it drives,
- * and where it goes when they are changed (gps.start, with the heading shown). Both are saved together when either
- * field is left or Enter is pressed; one alone is no place, so the page says what is missing instead. A pair or a map
- * link pasted into either fills both. Escape puts the car's place back.
+ * The car's latitude and longitude, in map apps' order, following the car as it drives.
+ *
+ * Changing them moves the car there (gps.start, saved with the heading shown).
+ * Both save together when either field is left or Enter is pressed; one alone is no place, so the page says what is missing.
+ * A pair or a map link pasted into either fills both. Escape puts the car's place back.
  */
 export function PositionFields({
   settings,

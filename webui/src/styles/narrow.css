@@ -1,9 +1,10 @@
 /* A narrow settings window: rows that stack and wrap */
 
 /*
- * In a window under 640 px (owner, 2026-12-01), as narrow as the toolbar's icons-only form, the page is one column:
- * each label over its controls, which take the page's width, wrap rather than run past its edge, and keep the longer
- * segmented groups within it. Last in the file, so it outweighs the rows', steps', and groups' own rules.
+ * In a window under 640 px (the toolbar's icons-only form), the page is one column.
+ *
+ * Each label sits over its controls, which take the page's width and wrap rather than overflow.
+ * Last in the file, so it outweighs the rows', steps', and groups' own rules.
  */
 @container shell (max-width: 639px) {
   .shell .row,
@@ -13,7 +14,7 @@
     padding: 4px 0;
   }
 
-  /* 8 px between a label and the controls under it, which 4 px left too close (owner, 2026-12-01) */
+  /* 8 px between a label and the controls under it */
   .shell .row > label,
   .shell .step .row > label {
     padding: 0 0 8px;
@@ -42,16 +43,16 @@
     width: min(var(--row-width), 100%);
   }
 
-  /* Beside its level (slider.css) and the gap */
+  /* Leaves room for its level (slider.css) and the gap */
   .shell .slider {
     width: min(280px, calc(100% - 52px));
   }
 
   /*
-   * A key row: Add and Reset on the label's line, right after it, the keys on the next (owner, 2026-12-11; Reset at the
-   * left end covered the first keycap once the label stood over the keys). The controls' box gives up its own so they
-   * can sit apart: a zero-high break of the row's width starts the keys' line. Label and keys stand inside the hovered
-   * row's plate, which they touched at its left edge.
+   * A key row: Add and Reset right after the label, the keys on the next line.
+   * Reset at the left end would cover the first keycap once the label sits over the keys.
+   * The controls' box is dissolved so they can sit apart; a zero-height full-width break starts the keys' line.
+   * Label and keys are inset from the hovered row's plate.
    */
   .shell .keys-row {
     display: flex;
@@ -76,7 +77,7 @@
     order: 3;
   }
 
-  /* As high as the buttons beside it, so they don't grow the line when the row is hovered */
+  /* As tall as the buttons beside it, so they don't grow the line when the row is hovered */
   .shell .keys-row > label {
     padding: 0;
     line-height: 24px;
@@ -87,7 +88,7 @@
     margin: 0;
   }
 
-  /* Add keeps its own position: relative, which its drawn cross stands in */
+  /* Add keeps its position: relative, which its drawn cross needs */
   .shell .keys-row > .ctl > .reset {
     position: static;
     transform: none;

@@ -17,9 +17,10 @@ import { pendingOf } from './parts'
 import { WindowsLocationButton } from './WindowsLocationButton'
 
 /**
- * The spoofed GPS: whether the iPhone navigates by the car ChairPlay drives, and how the position reaches it (CarPlay
- * or a USB cable, which has its own setup); where the car is and which way it faces, following it as it drives; and the
- * car itself with its gauges. While the USB setup is open it takes the page's place.
+ * The spoofed GPS: whether and how the iPhone navigates by the car ChairPlay drives.
+ *
+ * The position goes over CarPlay or a USB cable; while the USB setup is open, it replaces the page.
+ * Position and heading follow the car as it drives. The car's own settings and gauges come last.
  */
 export function GpsPage({ state, backend, settings }: { state: AppState; backend: Backend; settings: Settings }) {
   const pending = pendingOf(state)
@@ -37,12 +38,12 @@ export function GpsPage({ state, backend, settings }: { state: AppState; backend
     )
   }
 
-  // Off, the GPS has nothing to set: the rest waits for it. So does a USB one that is not sending; the car waits for
-  // a position too, while the position itself is what is missing, and stays open.
+  // With the GPS off, the rest of the page is held. So is it while a USB GPS isn't sending,
+  // except Position when a missing position is the reason.
   const off = !output.enabledIntent
-  // Until the reconnect the method in force is the old one: a USB that cannot send is the one in force.
+  // Until the reconnect the old method stays in force, so only a USB GPS already in force counts as not sending.
   const notSending = usb && output.applied === 'usb' && output.availability !== 'ready'
-  // With no place for the car at all, Position is how it gets one: it stays open whatever the switch says (L-09).
+  // With no place for the car at all, Position stays open whatever the switch says: it is how the car gets one.
   const placed = placeOf(state.gps, value('gps.start')) !== null
   const positionHeld = placed && (off || (notSending && output.reason !== 'no-position'))
   const carHeld = off || notSending
@@ -56,14 +57,13 @@ export function GpsPage({ state, backend, settings }: { state: AppState; backend
         : output.reason === 'no-position'
           ? 'Set a position first'
           : 'Connect the iPhone first'
-  // A recording playing or paused drives the car: Position and the car's own driving (power, mass, handling) wait for
-  // Stop, only while the section and its Stop are on the page; Drive mode stays free, its keys blocked, its gauges
-  // showing the recording (§8, owner).
+  // A playing or paused recording drives the car, so Position and the car's driving settings wait for Stop.
+  // That holds only while Track playback and its Stop are on the page.
+  // Drive mode stays free, though its keys are blocked and its gauges show the recording.
   const trackDrives =
     usbReady && trackOwnsCar(state.gps?.track) ? 'Stop track playback to move the car yourself' : null
   const positionHold = holdTitle(positionHeld) ?? trackDrives
-  // CarPlay's GPS sends the car's speed and heading too: gps.wheel.speed and gps.heading.send, on by default and a
-  // hand edit only (owner, 2026-11-11).
+  // Sending speed and heading over CarPlay (gps.wheel.speed, gps.heading.send) is on by default, a hand edit only.
   return (
     <>
       <GpsNotices output={output} backend={backend} />
@@ -91,7 +91,7 @@ export function GpsPage({ state, backend, settings }: { state: AppState; backend
           >
             <PositionFields settings={settings} car={state.gps} heading={heading} />
           </Row>
-          {/* USB GPS sets the position alone: the iPhone works out the car's heading itself (owner, 2026-11-13) */}
+          {/* USB GPS sends the position only; the iPhone works out the heading itself. */}
           {usb && (
             <Row className="hint-row">
               <span className="hint">

@@ -1,11 +1,12 @@
 /* The controls window: its frame, keys, and key labels */
 
 /*
- * The controls window (ControlsScreen), not resizable, its size computed from these numbers in AppWindows.kt, after
- * the desktop mockups: the knob a puck with a knurled bezel, keys lit from above and lifted off the window.
+ * The controls window (ControlsScreen): a knob like a puck with a knurled bezel, keys lit from above.
+ *
+ * The window is not resizable; AppWindows.kt computes its size from these numbers.
  */
 .controls-screen {
-  /* The AltScreen's font set in every skin: Fluent's Segoe never applies here (owner, 2026-12-19) */
+  /* The AltScreen's font set in every skin: Fluent's Segoe never applies here */
   --ui: 'Reddit Sans', 'Segoe UI Variable Text', 'Segoe UI', sans-serif;
   /* The greys are the tint's, as the settings' are (tints.css) */
   --accent-tint: color-mix(in srgb, var(--accent) 16%, transparent);
@@ -13,11 +14,15 @@
   box-sizing: border-box;
   height: 100vh;
   overflow: hidden;
-  /* As much outside the keys as between them, 6 px, at the sides and the bottom; none at the top. The knob, 14.3 px of
-   * its box clear, keeps about as much room below it as beside it with 1 px between it and the keys */
+  /*
+   * 6 px at the sides and bottom, as between the keys; none at the top.
+   * The knob's box has 14.3 px of clear edge, so 1 px above the keys leaves it as much room below as beside.
+   */
   padding: 0 6px 6px;
-  /* The knob on top, its box a little wider than the keys' 195 px, its clear edge into the padding; the keys under it.
-   * Its row is 4 px shorter than the knob, whose clear top edge passes the window's */
+  /*
+   * The knob on top, its box a little wider than the keys' 195 px, its clear edge into the padding; the keys below.
+   * Its row is 4 px shorter than the knob, whose clear top edge runs past the window's.
+   */
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 202px 1fr;
@@ -63,8 +68,8 @@
 }
 
 /*
- * The rows' keys only: the knob's parts have hovers of their own (a wing's button is the square its mask cuts the wing
- * from). Not on a pressed key: the pointer is over it while it is held, and the press must show.
+ * Hover for the rows' keys only: the knob's parts have their own (a wing's button is the square its mask cuts).
+ * Not on a pressed key: the pointer is over it while held, and the press must show.
  */
 .controls-screen .key-rows .key:is(:hover, .key-held):not(:disabled):not(.down):not([aria-pressed='true']) {
   border-color: rgb(from var(--edge) calc(r + 2) calc(g + 2) calc(b + 3));
@@ -91,16 +96,17 @@
   color: var(--red);
 }
 
-/* Siri listening: the icon and the name light, and a ring in their blue and the icon's line (1.6 px) runs inside the
-   key's edge, 1.5 px in, following its corners (owner, 2026-12-19). Not while the key is pressed: its blue fill would
-   hide them */
+/*
+ * While Siri listens, the icon and name light, and a ring in their blue and line width runs 1.5 px inside the key's edge.
+ * Not while the key is pressed: its blue fill would hide them.
+ */
 .controls-screen .key[data-listening]:not(.down):not([aria-pressed='true']) {
   color: var(--blue);
   outline: 1.6px solid var(--blue);
   outline-offset: -3.1px;
 }
 
-/* A button's key, in its top corner while Alt is held */
+/* A button's keyboard key, shown in its top corner while Alt is held */
 .controls-screen .kb {
   position: absolute;
   top: 1px;

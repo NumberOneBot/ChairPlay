@@ -260,8 +260,8 @@ describe('Connection page, messages', () => {
     expect(screen.queryAllByRole('alert')).toEqual([])
   })
 
-  // The iPhone answered over Bluetooth and is joining the Wi-Fi: said at once, not only once the attempt has failed;
-  // after a failure its error stays instead (owner, 2026-11-12).
+  // The iPhone answered over Bluetooth and is joining the Wi-Fi: said at once, not only once the attempt has failed.
+  // After a failure its error stays instead.
   it('says the iPhone answered while it joins the Wi-Fi, before any attempt failed', async () => {
     await connection(appState({ phase: 'joining', knownIphone: true }))
     expect(control('joining-message', 'status')).toBeTruthy()

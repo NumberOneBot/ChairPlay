@@ -52,7 +52,7 @@ export function useInputWait(
         setWait({ ...wait })
         setNotice(notice)
       }
-      // The cursor's Move takes a gamepad's stick whole, whichever way it moved (owner, 2026-12-12).
+      // The cursor's Move takes a gamepad's stick whole, whichever way it moved.
       const stick = wait.action === 'key.cursor.move'
       let name = action.analog ? wholeAxis(input) : input
       if (stick) {
@@ -88,7 +88,7 @@ export function useInputWait(
       if (!name) return setNotice("This key can't be used")
       take(name)
     }
-    // A mouse button but the left one, which clicks the page (owner, 2026-12-12); its menu stays shut meanwhile.
+    // Any mouse button but the left one, which clicks the page; its menu stays shut meanwhile.
     const onMouse = (event: MouseEvent) => {
       const name = MOUSE_BUTTONS[event.button]
       if (!name) return
@@ -106,8 +106,8 @@ export function useInputWait(
     window.addEventListener('contextmenu', noMenu, true)
     document.addEventListener('visibilitychange', onHidden)
     window.addEventListener('pagehide', stop)
-    // The app serves requests on a thread pool, and a cancel ends whatever wait is current: ask for this capture only
-    // once the last cancel has settled, or it could end this wait.
+    // The app serves requests on a thread pool, and a cancel ends whatever wait is current.
+    // So ask for this capture only once the last cancel has settled, or that cancel could end this wait.
     void cancelled.current
       .then(() => (over ? null : backend.captureInput()))
       .then((name) => {

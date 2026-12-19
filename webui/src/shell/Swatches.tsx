@@ -1,11 +1,11 @@
-// Colours to choose one from, as the accent's: round dots in Classic, square tiles in Fluent (styles/swatches.css,
-// styles/fluent/). No other control picks a colour.
 import type { CSSProperties } from 'react'
 import type { Choice } from './controls'
 
 /**
- * Colour swatches side by side, the chosen one ringed: each a radio named by its tooltip, its colour the choice's value
- * (#rrggbb). Each one's data-testid is [testId] and the colour without its #.
+ * Color swatches for a color setting such as the accent, the chosen one ringed.
+ *
+ * Each choice's value is a #rrggbb color and its text names it for screen readers and the tooltip.
+ * Classic draws round dots, Fluent square tiles.
  */
 export function Swatches(props: {
   label: string

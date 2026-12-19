@@ -2,8 +2,8 @@
 .shell .ethernet-select { width: 280px; max-width: 100%; }
 
 /*
- * Get started: the main window before the first connection. One column of steps the app checks on its own; a step
- * done folds to its line with a tick, the open one shows what to do.
+ * Get started: the main window before the first connection, one column of steps the app checks by itself.
+ * A finished step folds to one line with a tick; the open one shows what to do.
  */
 .shell .body.setup-body {
   display: block;
@@ -11,7 +11,7 @@
   overflow-y: auto;
 }
 
-/* Under the frosted bar as a settings page is (rows.css) */
+/* Under the frosted bar, like a settings page (rows.css) */
 .shell .body.setup-body::-webkit-scrollbar-track {
   margin-top: var(--bar-height);
 }
@@ -49,16 +49,18 @@
   justify-content: center;
   width: 26px;
   height: 26px;
-  /* A step ahead: white on gray, so that reaching it and passing it change the ground; the gray leans to the page's
-     ground, lighter on a light theme and darker on a dark one, to stay quiet (owner, 2026-12-06) */
+  /*
+   * A step ahead: white on gray, so reaching it and passing it each change the ground.
+   * The gray leans toward the page's ground to stay quiet on both themes.
+   */
   border: 1px solid transparent;
   border-radius: 50%;
   background: color-mix(in srgb, #636366 72%, var(--bg));
   color: #fff;
-  /* The gauges' numbers; trimmed to the digits' height, so they sit in the circle's middle, not the line's */
+  /* The gauges' numbers, trimmed to the digits' height so they center in the circle, not the line */
   font: 600 13px / 1 'Roboto Flex Wide', var(--ui);
   text-box: trim-both cap alphabetic;
-  /* WebView2 draws the digits a device pixel high (measured in the app's window, 2026-12-06) */
+  /* WebView2 draws the digits a device pixel too high */
   padding-top: 0.5px;
 }
 
@@ -79,7 +81,7 @@
   color: #fff;
 }
 
-/* You're all set: its tick filled green */
+/* You're all set: the tick filled green */
 .shell .step.all-set .mark {
   background: var(--green);
   color: #000;
@@ -110,8 +112,8 @@
 }
 
 /*
- * Edit before a step done's note: a 16 px pencil at the line's right end, which the note follows. Like the password
- * field's eye, it brightens on a disc of its own; open, it keeps the accent.
+ * Edit on a finished step: a 16 px pencil at the line's right end, before the note.
+ * Like the password field's eye, it brightens on a disc of its own; while open, it keeps the accent.
  */
 .shell .step .st .edit {
   flex: none;
@@ -161,10 +163,7 @@
   gap: 8px;
 }
 
-/*
- * A step's last row, its buttons, its wait or its download, is a button tall whichever it shows, so the step keeps its
- * height as one gives way to another
- */
+/* A step's last row (buttons, wait, or download) is always a button tall, so the step keeps its height as they swap */
 .shell .step .acts,
 .shell .step .bd > .waiting {
   min-height: 24px;
@@ -191,12 +190,12 @@
   text-align: left;
 }
 
-/* A button named in a step's text: only whiter than the text round it */
+/* A button named in a step's text: just whiter than the text around it */
 .shell .step .ref {
   color: var(--strong);
 }
 
-/* Waiting for something the app checks by itself: a ring that turns */
+/* Waiting for something the app checks by itself: a spinning ring */
 .shell .waiting {
   display: inline-flex;
   align-items: center;

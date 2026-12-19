@@ -29,10 +29,11 @@ export interface Steps {
 }
 
 /**
- * Get started's checks: each done, open now (the first one not done), or still to do.
+ * Get started's steps, each done, open now (the first one not done), or still to do.
+ *
  * Present MFi files and a disabled firewall need no visible step.
- * A join that timed out reopens the Wi-Fi step, since the password is the likely cause, until a password is saved
- * after it ([joinFailureSeen] is that error's time).
+ * A join timeout reopens the Wi-Fi step, since the password is the likely cause.
+ * It stays open until a password is saved after it; [joinFailureSeen] is that error's time.
  */
 export function setupSteps(state: AppState, joinFailureSeen: string | null): Steps {
   const { setup, wifi, error } = state
@@ -52,7 +53,7 @@ export function setupSteps(state: AppState, joinFailureSeen: string | null): Ste
     present: 'Rule added',
     unknown: 'Not checked',
     missing: 'Rule missing',
-    // The iPhone gets in; only another device's way to the settings waits for the rule (the Connection page says so).
+    // The iPhone gets in; only other devices can't reach the settings, which the Connection page reports.
     partial: 'Rule added',
     blocked: 'Blocked by a rule',
     off: 'Firewall off',

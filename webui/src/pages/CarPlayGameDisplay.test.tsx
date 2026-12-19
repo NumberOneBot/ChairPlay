@@ -44,7 +44,7 @@ describe('CarPlay page, a game\'s car display', () => {
       gameDisplay: { width: 2160, height: 1182, widthMm: 355, heightMm: 194, rightHandDrive: true, dock, held },
     })
 
-  // Owner 2026-12-09: the page says the game holds some of its controls, not only each control's tooltip.
+  // The page says the game holds some of its controls, not only each control's tooltip.
   it('says the game holds some settings while it gives its display, and no more once it is gone', async () => {
     await carplay(driving('driver'))
     expect(screen.queryByTestId('game-holds-display')).not.toBeNull()
@@ -87,7 +87,9 @@ describe('CarPlay page, a game\'s car display', () => {
       appState({
         phase: 'active',
         canShowCarPlay: true,
-        gameDisplay: { width: 1168, height: 560, widthMm: 223, heightMm: 107, rightHandDrive: false, dock: 'driver', roundedCorners: true, held: true },
+        gameDisplay: {
+          width: 1168, height: 560, widthMm: 223, heightMm: 107, rightHandDrive: false, dock: 'driver', roundedCorners: true, held: true,
+        },
       }),
       { 'display.corners': 'square' },
     )

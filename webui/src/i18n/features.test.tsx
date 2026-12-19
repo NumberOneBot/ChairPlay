@@ -25,7 +25,7 @@ async function openTab(tab: string, anchor: string) {
   await screen.findByTestId(anchor)
 }
 
-// A system without a feature shows none of its controls (owner, 2026-11-24): Linux has no USB GPS.
+// A system without a feature shows none of its controls; Linux, for one, has no USB GPS.
 describe('a feature’s controls', () => {
   for (const { feature, tab, anchor, parts } of PARTS) {
     it(`show for ${feature} where the system has it`, async () => {

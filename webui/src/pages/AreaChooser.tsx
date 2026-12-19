@@ -28,9 +28,11 @@ export function forgetPresets() {
 }
 
 /**
- * The Area rows of a group: Full screen, Preset, or Custom, saved as altscreen.<group>.area; under Preset the grid of
- * parts follows, under Custom [onCustom] draws its editor. [disabled] holds both while no view with a part is shown.
- * Custom chosen while altscreen.<group>.area.custom is blank starts it as the part the group had of [frame].
+ * A group's Area rows: Full screen, Preset, or Custom, saved as altscreen.<group>.area.
+ *
+ * Preset shows the grid of parts; Custom shows the editor [onCustom] draws.
+ * [disabled] holds both while no view with a part is shown.
+ * Custom with a blank altscreen.<group>.area.custom starts from the part the group had of [frame].
  */
 export function AreaChooser(props: {
   group: AreaGroup
