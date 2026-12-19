@@ -8,10 +8,10 @@ import com.sun.jna.platform.win32.WinDef.LRESULT
 import com.sun.jna.platform.win32.WinUser
 
 /**
- * Moves a window by a press anywhere on its picture, for a window that takes no clicks (the AltScreen): its client
- * area answers WM_NCHITTEST as the title bar does, so Windows drags it, snaps it and maximizes it on a double-click
- * there too. The edges, which Windows answers before the client area, keep sizing it. Runs on the thread that pumps
- * its messages.
+ * Lets a window that takes no clicks (the AltScreen) be dragged from anywhere on it.
+ *
+ * Its client area answers WM_NCHITTEST as the title bar does, so Windows drags, snaps and maximizes it from there.
+ * The edges, which Windows hit-tests first, still resize it. Runs on the thread that pumps its messages.
  */
 internal object ClientDrag {
     const val HTCLIENT = 1L

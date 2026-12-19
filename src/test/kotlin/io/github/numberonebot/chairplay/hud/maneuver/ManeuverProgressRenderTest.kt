@@ -23,9 +23,9 @@ class ManeuverProgressRenderTest : ManeuverRenderFixture() {
         save("arrive", pixels())
     }
 
-    // At the arrival the arrow's head turns into a disc over the end of its shaft. The fill rising into the disc must
-    // colour both alike: the shaft under the disc filled while the disc stayed white, and as the two lie in one plane
-    // they took turns row by row, white stripes across the blue.
+    // At the arrival the arrow's head turns into a disc over the end of its shaft.
+    // The fill rising into the disc must colour both alike.
+    // They lie in one plane, so a fill of only one of them shows as white stripes across the blue.
     @Test
     fun `the fill rises into the arrival's disc in one piece`() {
         // A sixteenth or two still to go: the front is in the disc.
@@ -57,9 +57,9 @@ class ManeuverProgressRenderTest : ManeuverRenderFixture() {
         }
     }
 
-    // Each frame of this atlas is a gradient, red across and green down: the flag drawn from it must show both to
-    // their ends. Drawn as a 3D quad in this context, the flag's texture coordinates reached the fragments divided
-    // by w after some frames, and it showed the top left quarter of its picture.
+    // Each frame of this atlas is a gradient, red across and green down; the flag must show both to their ends.
+    // Drawn as a 3D quad, the flag's texture coordinates can reach the fragments divided by w.
+    // It then shows only the top left quarter of its picture.
     @Test
     fun `the flag's picture covers its whole sprite`() {
         val frames = ManeuverNative.FLAG_FRAMES

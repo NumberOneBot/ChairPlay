@@ -92,9 +92,8 @@ class HudDemoTest {
         assertNotNull(hudState(lanes).maneuver!!.lanes)
     }
 
-    // The Experiments page plays a demo over the iPhone's session: its made-up route takes the place of the iPhone's
-    // guidance only, so the maneuver shares the HUD with the song as guidance does on a drive, and a call still covers
-    // both.
+    // The Experiments page plays a demo over the iPhone's session, replacing only the iPhone's guidance.
+    // So the maneuver shares the HUD with the song as on a drive, and a call still covers both.
     @Test
     fun `a demo played over a session keeps the iPhone's song, cover and calls`() {
         val song = NowPlaying(title = "Live song", artist = "Live artist", playing = true, appName = "Music", artworkTransferId = 7)
@@ -127,7 +126,7 @@ class HudDemoTest {
         assertEquals("Demo song", hudState(HudDemo(withMedia = true).snapshot(0, live)).media!!.title)
         assertNull(hudState(HudDemo(withMedia = true, cycle = true).snapshot(15_000, live)).media)
 
-        // Without a session the demo is what it was.
+        // Without a session the demo plays alone.
         assertEquals(demo.snapshot(0), demo.snapshot(0, PhoneDataSnapshot()))
     }
 
@@ -177,7 +176,7 @@ class HudDemoTest {
         val events = (0 until demo.laneEvents).map { demo.snapshot(it * HudDemo.LANE_STEP_MILLIS + 100) }
         // The maneuver stays the same, so nothing slides: only the lanes change.
         assertEquals(1, events.map { it.route!!.nextManeuver!!.index to it.route!!.nextManeuver!!.typeCode }.toSet().size)
-        // Far enough that the arrow stays quiet: no fill or blink to watch past the lanes.
+        // Far enough that the arrow stays quiet, with no fill to distract from the lanes.
         val m = hudState(events[0]).maneuver!!
         assertEquals(ArrowProgress.OFF, arrowProgress(m.distanceMeters, m.next!!.distanceBetweenMeters, m.typeCode))
         // Every event is a new one for the bus and the renderer...

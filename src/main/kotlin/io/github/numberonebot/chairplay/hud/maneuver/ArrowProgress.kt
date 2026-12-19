@@ -3,9 +3,10 @@ package io.github.numberonebot.chairplay.hud.maneuver
 import io.github.numberonebot.chairplay.data.ManeuverType
 
 /**
- * How far the arrow has filled toward its maneuver (protocol.h, CMD_PROGRESS): [level] sixteenths still to go,
- * 16 far and 0 at the maneuver, and [state] one of [QUIET], [FILL], [BLINK_LOW] and [BLINK_HIGH]; ChairPlay sends
- * only the first two.
+ * How far the arrow has filled toward its maneuver (protocol.h, CMD_PROGRESS).
+ *
+ * [level] is sixteenths still to go: 16 far away, 0 at the maneuver.
+ * [state] is one of [QUIET], [FILL], [BLINK_LOW] and [BLINK_HIGH]; ChairPlay sends only the first two.
  */
 data class ArrowProgress(val level: Int, val state: Int) {
     companion object {
@@ -19,10 +20,10 @@ data class ArrowProgress(val level: Int, val state: Int) {
     }
 }
 
-// The MHI2Q bridge's distance policy (BAPBridge): the HUD prepares a maneuver 1.5 km ahead in town and 3 km on a
-// highway, and the bar covers the last 15 % of that, or the step to the maneuver when it is shorter. A step over 2 km
-// counts as a highway. Unlike the bridge, nothing blinks: the arrow fills over the whole bar and is all blue at the
-// maneuver, and the next one starts from its white arrow.
+// The MHI2Q bridge's distance policy (BAPBridge).
+// The HUD prepares a maneuver 1.5 km ahead in town and 3 km on a highway; a step over 2 km counts as a highway.
+// The bar covers the last 15 % of that, or the step to the maneuver when shorter.
+// Unlike the bridge, nothing blinks: the arrow fills over the bar, all blue at the maneuver, and the next starts white.
 private const val CITY_PREPARE_METERS = 1_500L
 private const val HIGHWAY_PREPARE_METERS = 3_000L
 private const val HIGHWAY_STEP_METERS = 2_000L
@@ -33,7 +34,7 @@ private val HIGHWAY_TYPES = setOf(
     ManeuverType.CHANGE_HIGHWAY, ManeuverType.CHANGE_HIGHWAY_LEFT, ManeuverType.CHANGE_HIGHWAY_RIGHT,
 ).map { it.code }.toSet()
 
-/** The distance the bar runs over, by the step [stepMeters] to the maneuver of type [typeCode]. */
+/** The distance the bar runs over, for a [stepMeters] step to a maneuver of type [typeCode]. */
 private fun barMeters(stepMeters: Long?, typeCode: Int?): Long {
     val highway = if (stepMeters != null && stepMeters > 0) stepMeters > HIGHWAY_STEP_METERS else typeCode in HIGHWAY_TYPES
     val cap = (if (highway) HIGHWAY_PREPARE_METERS else CITY_PREPARE_METERS) * BAR_PERCENT_OF_PREPARE / 100
@@ -41,7 +42,7 @@ private fun barMeters(stepMeters: Long?, typeCode: Int?): Long {
     return if (stepMeters == null || stepMeters <= 0 || stepMeters > cap) cap else stepMeters
 }
 
-/** The arrow's progress [distanceMeters] before a maneuver [stepMeters] after the previous one: white until the bar. */
+/** The arrow's progress [distanceMeters] before a maneuver; white until the bar starts. */
 fun arrowProgress(distanceMeters: Long?, stepMeters: Long?, typeCode: Int?): ArrowProgress {
     val bar = barMeters(stepMeters, typeCode)
     if (distanceMeters == null || distanceMeters <= 0 || distanceMeters > bar) return ArrowProgress.OFF

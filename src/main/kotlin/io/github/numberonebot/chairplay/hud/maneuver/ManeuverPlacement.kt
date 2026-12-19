@@ -3,13 +3,14 @@ package io.github.numberonebot.chairplay.hud.maneuver
 import kotlin.math.roundToInt
 
 /**
- * Where the renderer's texture goes when the part of its frame the HUD shows should fill a box: the texture's size
- * in pixels, at the box's scale up to [MAX_TEXTURE_WIDTH], and the rectangle its whole frame covers, reaching past the
- * box.
+ * Where the renderer's texture goes so that the part of its frame the HUD shows fills a box.
  *
- * The part shown is the crop the renderer frames a maneuver in, widened by [SIDE] frame pixels left and right, where
- * the HUD fades the roads out into its black (the crop's own edge would cut through them), and up to the frame's top,
- * where the arrival flag stands above the crop.
+ * It holds the texture's size in pixels, at the box's scale up to [MAX_TEXTURE_WIDTH].
+ * It also holds the rectangle the whole frame covers, which reaches past the box.
+ *
+ * The part shown is the renderer's maneuver crop, widened in two ways:
+ *  - by [SIDE] frame pixels left and right, where the HUD fades the roads out instead of cutting them;
+ *  - up to the frame's top, where the arrival flag stands above the crop.
  */
 data class ManeuverPlacement(
     val textureWidth: Int,
@@ -39,17 +40,19 @@ data class ManeuverPlacement(
         const val ASPECT = SHOWN_WIDTH.toFloat() / SHOWN_HEIGHT
 
         /**
-         * The widest texture: the renderer's road masks grow with it (3.5 times its size, twice), so a maximised
-         * window's maneuver is drawn at this size and scaled up.
+         * The widest texture; a maximised window's maneuver is drawn at this size and scaled up.
+         *
+         * The renderer's road masks grow with the texture: two of them, each 3.5 times its size.
          */
         const val MAX_TEXTURE_WIDTH = 800
     }
 }
 
 /**
- * The placement for the shown part at [x], [y], [width] x [height]. The texture is sized for a box [sharpHeight]
- * tall (of the same aspect): a box that grows or shrinks during an animation keeps its texture, since a new size
- * makes the renderer build its road masks again, and NanoVG scales the picture in between.
+ * The placement for the shown part at [x], [y], [width] x [height], with a texture sized for [sharpHeight].
+ *
+ * A box that grows or shrinks during an animation keeps its texture, and NanoVG scales the picture.
+ * A new texture size would make the renderer build its road masks again.
  */
 fun maneuverPlacement(x: Float, y: Float, width: Float, height: Float, sharpHeight: Float = height): ManeuverPlacement {
     val scaleX = width / ManeuverPlacement.SHOWN_WIDTH
@@ -74,9 +77,11 @@ fun maneuverPlacement(x: Float, y: Float, width: Float, height: Float, sharpHeig
 }
 
 /**
- * The share of the shown part's height to fade into black at the bottom, [sinceChangeMillis] after the renderer's lane
- * row began to show ([lanes]) or to go. The row sits on the bottom edge, and the renderer ends the roads above it
- * itself; the fade would only dim its arrows, so it gives way while the row fades in, and comes back as it fades out.
+ * The share of the shown part's height that fades into black at the bottom.
+ *
+ * [sinceChangeMillis] counts from when the renderer's lane row began to show ([lanes]) or to go.
+ * The row sits on the bottom edge, and the renderer ends the roads above it itself.
+ * The fade would only dim the lane arrows, so it gives way as the row fades in and returns as it fades out.
  */
 fun bottomFade(lanes: Boolean, sinceChangeMillis: Long): Float {
     val done = (sinceChangeMillis.toFloat() / ManeuverPlacement.LANE_FADE_MILLIS).coerceIn(0f, 1f)

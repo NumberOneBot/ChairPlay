@@ -3,9 +3,11 @@ package io.github.numberonebot.chairplay.hud
 import io.github.numberonebot.chairplay.data.Artwork
 
 /**
- * The cover the HUD draws for a song: the artwork the iPhone named for it, once in. As playback starts the iPhone
- * names a new cover for the song already on screen and sends it some 100 ms later; the song keeps the cover it had
- * meanwhile, rather than blinking to the empty one. Another song never shows the last one's cover.
+ * The cover the HUD draws for a song: the artwork the iPhone named for it, once it arrives.
+ *
+ * As playback starts, the iPhone names a new cover for the song on screen and sends it about 100 ms later.
+ * Meanwhile the song keeps its old cover rather than blinking to the empty one.
+ * Another song never shows the last one's cover.
  */
 internal class SongCover {
     private var song: Any? = null

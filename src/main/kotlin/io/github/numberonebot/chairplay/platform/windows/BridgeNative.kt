@@ -16,15 +16,16 @@ import java.nio.ByteBuffer
 @Suppress("FunctionName")
 internal interface BridgeLibrary : Library {
     /**
-     * Creates the status file in state 0 when it is not open, and writes the local API's port and the version into it;
-     * the file then stays for the process' life. 0, else negative ([cpb_last_error]).
+     * Writes the local API's port and the version to the status file, creating it in state 0 if needed.
+     *
+     * The file then stays for the process' life. Returns 0, else negative ([cpb_last_error]).
      */
     fun cpb_status_open(uiPort: Int, appVersion: String): Int
 
-    /** Creates the device (WARP when [warp] is 1), and the status file when needed, in state 1; 0, else negative. */
+    /** Creates the device (WARP when [warp] is 1) and, if needed, the status file in state 1; 0 or negative. */
     fun cpb_frame_open(warp: Int): Int
 
-    /** Copies one BGRA picture into the shared texture, a new one (and generation) when the size changes; 0 or negative. */
+    /** Copies one BGRA picture into the shared texture; a new size makes a new texture and generation. 0 or negative. */
     fun cpb_frame_publish(
         bgra: ByteBuffer, width: Int, height: Int, stride: Int, safeX: Int, safeY: Int, safeW: Int, safeH: Int,
     ): Int
@@ -38,12 +39,14 @@ internal interface BridgeLibrary : Library {
     fun cpb_frame_screen(screen: Int)
 
     /**
-     * The look of every picture from now on: darkened to [brightness] percent, the premultiplied BGRA [pill] ([w] x [h],
-     * stride `w * 4`, null for none) blended over at [x], [y]; the last picture is published again under it. 0 or negative.
+     * Sets the look of every later picture, and publishes the last picture again with it. 0 or negative.
+     *
+     * Pictures are darkened to [brightness] percent. The premultiplied BGRA [pill] ([w] x [h], stride `w * 4`,
+     * null for none) is blended over at [x], [y].
      */
     fun cpb_frame_look(brightness: Int, pill: ByteBuffer?, w: Int, h: Int, x: Int, y: Int): Int
 
-    /** Writes the brightness ChairPlay holds, percent, to the status file for an app to keep; nothing when there is none. */
+    /** Writes the brightness ChairPlay holds, in percent, to the status file; nothing when there is none. */
     fun cpb_status_brightness(percent: Int)
 
     /** Creates the 256-byte telemetry file when no game has, else opens it without clearing it; 0, else negative. */
@@ -64,7 +67,9 @@ internal interface BridgeLibrary : Library {
     fun cpb_test_read_status(out256: ByteBuffer): Int
 
     /** For tests: opens [name] on a second device and reads its size and the pixel at 0,0; 0 or negative. */
-    fun cpb_test_open_texture(name: String, width: IntByReference, height: IntByReference, firstPixel: IntByReference): Int
+    fun cpb_test_open_texture(
+        name: String, width: IntByReference, height: IntByReference, firstPixel: IntByReference,
+    ): Int
 
     /** For tests: the next publish finds the device lost; with [failNewDevice] 1 no new one can be made either. */
     fun cpb_test_lose_device(failNewDevice: Int)

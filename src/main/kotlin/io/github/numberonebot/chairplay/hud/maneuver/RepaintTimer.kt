@@ -7,9 +7,10 @@ import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
 
 /**
- * Asks for the HUD's next frame at a time: the window draws only on demand, so an animation asks for each of its
- * frames. Of several requests the earliest wins; one repaint answers them all, and the frame it draws asks again if
- * it still needs to. Nothing runs while nothing asks, so an idle HUD costs no CPU.
+ * Schedules the HUD's next frame; the window draws only on demand, so an animation asks for each frame.
+ *
+ * Of several requests the earliest wins, and one repaint answers them all.
+ * The frame it draws asks again if it still needs to. Nothing runs while nothing asks, so an idle HUD costs no CPU.
  */
 class RepaintTimer(
     private val repaint: () -> Unit,

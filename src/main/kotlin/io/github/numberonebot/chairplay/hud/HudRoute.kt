@@ -8,14 +8,15 @@ import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
 
-// The HUD's route: the maneuver, by the renderer or a simple arrow, and its lines, drawn by HudPainter.
+// The HUD's route: the maneuver picture and its text lines, drawn by HudPainter.
 
 /**
- * Everything about the route in one block, centred in the [box]: the arrow, and beside it the distance to the
- * maneuver, the road, the arrival with the time and distance left, and the destination; [presence] of the way out
- * of the dark. Always in this one layout, in the column beside the song ([routeBox]): the caller moves and scales it,
- * and the renderer draws its picture [sharpHeight] tall, the largest it is scaled to, so it stays sharp and never
- * rebuilds its size.
+ * Draws the route as one block centred in [box], at [presence].
+ *
+ * Beside the arrow go the distance to the maneuver, the road, the arrival time and distance left, and the destination.
+ * The layout is always the one for the column beside the song ([routeBox]); the caller moves and scales it.
+ * The renderer draws its picture [sharpHeight] tall, the largest it gets scaled to.
+ * So the picture stays sharp, and the renderer never rebuilds for a new size.
  */
 internal fun HudPainter.navigation(maneuver: HudManeuver, arrival: HudArrival?, box: HudBox, h: Float, presence: Float, sharpHeight: Float) {
     val block = routeBlock(maneuver, arrival, box, h)
@@ -43,7 +44,7 @@ internal fun HudPainter.navigation(maneuver: HudManeuver, arrival: HudArrival?, 
     }
 }
 
-/** The route's block in a box: the picture, the gap after it, the text column, and the lines in it. */
+/** The route's block layout: picture, gap, text column, and its lines. */
 internal data class RouteBlock(val viewWidth: Float, val viewHeight: Float, val gap: Float, val textWidth: Float, val lines: List<Line>) {
     val width: Float get() = viewWidth + gap + textWidth
     val height: Float get() = maxOf(viewHeight, lines.sumOf { (it.size * it.spacing).toDouble() }.toFloat())
@@ -88,8 +89,9 @@ private fun HudPainter.maneuverSize(left: Float, right: Float, top: Float, botto
 internal class Line(val text: String, val size: Float, val rgb: Int, val font: String, val spacing: Float)
 
 /**
- * A simple arrow for when the MHI2Q project's renderer cannot run or draws nothing for the maneuver: a stem from the bottom,
- * bending toward the turn's angle; a ring with the exit for roundabouts, a dot for arriving.
+ * A simple arrow for when the MHI2Q renderer cannot run or draws nothing for the maneuver.
+ *
+ * A stem from the bottom bends toward the turn's angle; roundabouts get a ring with the exit, arrivals a dot.
  */
 private fun HudPainter.arrow(typeCode: Int?, x: Float, y: Float, size: Float) {
     val type = ManeuverType.entries.firstOrNull { it.code == typeCode }

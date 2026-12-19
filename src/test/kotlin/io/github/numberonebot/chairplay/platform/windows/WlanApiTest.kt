@@ -9,8 +9,8 @@ import org.junit.Test
 class WlanApiTest {
     private val home = WlanConnection("Wi-Fi", "Home", ByteArray(6), 36)
 
-    // Windows 11 24H2 and later hide a connected adapter's network from desktop apps that may not use location: that
-    // is not a PC on no Wi-Fi.
+    // Windows 11 24H2 and later hide a connected adapter's network from desktop apps without location access.
+    // That is not a PC on no Wi-Fi.
     @Test fun `a connected adapter whose network Windows hides is not read as no Wi-Fi`() {
         assertThrows(WifiHiddenException::class.java) { connectionsOf(listOf(AdapterWifi.None, AdapterWifi.Hidden)) }
     }

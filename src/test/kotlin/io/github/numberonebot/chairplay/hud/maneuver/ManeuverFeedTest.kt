@@ -137,8 +137,8 @@ class ManeuverFeedTest {
 
     private val next = left.copy(index = 4, typeCode = ManeuverType.RIGHT_TURN.code, exitAngle = 90, junctionAngles = listOf(0, 90))
 
-    // A filled arrow, part or all of it blue, turns white before the next maneuver, which slides in once the renderer
-    // has eased to the white; nothing blinks.
+    // A filled arrow turns white before the next maneuver, which slides in once the renderer has eased to white.
+    // Nothing blinks.
     @Test
     fun `a filled arrow turns white before the next maneuver`() {
         for (distance in listOf(75L, 1L)) {
@@ -166,7 +166,10 @@ class ManeuverFeedTest {
         val feed = ManeuverFeed()
         feed.update(hud(left, distance = 75), 0)
         assertEquals(listOf(0x06), feed.update(hud(next, lanes = twoLanes), 100).commands())
-        assertEquals(listOf(0x0C, 0x0D, 0x0D, 0x0E, 0x01), feed.update(hud(next, lanes = twoLanes), 100 + ManeuverFeed.WHITE_SETTLE_MILLIS).commands())
+        assertEquals(
+            listOf(0x0C, 0x0D, 0x0D, 0x0E, 0x01),
+            feed.update(hud(next, lanes = twoLanes), 100 + ManeuverFeed.WHITE_SETTLE_MILLIS).commands(),
+        )
     }
 
     @Test

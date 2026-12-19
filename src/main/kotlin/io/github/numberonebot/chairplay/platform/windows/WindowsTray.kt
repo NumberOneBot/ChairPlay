@@ -23,9 +23,11 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
 /**
- * ChairPlay's icon in the system tray, as Windows draws it (Shell_NotifyIcon), and its menu, Windows' own popup menu
- * (TrackPopupMenu), which Windows 11 draws in its style; AWT drew its items itself (owner, 2026-11-29). A window of its
- * own, never shown, takes the icon's messages on a thread of its own. Made once the icon is there; throws if it is not.
+ * ChairPlay's icon in the system tray (Shell_NotifyIcon) with Windows' own popup menu (TrackPopupMenu).
+ *
+ * Windows 11 draws that menu in its own style.
+ * A hidden window on its own thread takes the icon's messages.
+ * The constructor returns once the icon is there, and throws if it cannot be added.
  */
 internal class WindowsTray(
     private val tooltip: String,
@@ -41,7 +43,7 @@ internal class WindowsTray(
     private var icon: HICON? = null
     // Explorer starting again (after a crash) asks every icon back with this message.
     private val taskbarCreated = user.RegisterWindowMessage("TaskbarCreated")
-    // Removes the icon as the app ends, which otherwise stays in the tray until the mouse passes over it.
+    // Removes the icon as the app ends; otherwise it stays in the tray until the mouse passes over it.
     private val atExit = Thread({ notify(NIM_DELETE) }, "tray-icon-exit")
     private val thread = Thread(::run, "tray-icon").apply { isDaemon = true; start() }
 
@@ -107,7 +109,12 @@ internal class WindowsTray(
         try {
             for (line in lines.lines) {
                 if (line == null) raw.AppendMenu(popup, MF_SEPARATOR, null, null)
-                else raw.AppendMenu(popup, if (line.second.available()) MF_STRING else MF_GRAYED, Pointer.createConstant(line.first.toLong()), line.second.text())
+                else raw.AppendMenu(
+                    popup,
+                    if (line.second.available()) MF_STRING else MF_GRAYED,
+                    Pointer.createConstant(line.first.toLong()),
+                    line.second.text(),
+                )
             }
             // Without the foreground the menu would not close on a click elsewhere (TrackPopupMenu's remarks).
             user.SetForegroundWindow(hwnd)
@@ -135,8 +142,8 @@ internal class WindowsTray(
         return ShellTray.instance.Shell_NotifyIconW(message, data)
     }
 
-    // The exe's own icon at the size the tray draws at the display scale, which its file holds (16 to 256 pixels): a
-    // smaller one is blurred up. shortcut: the size is the one at start; a scale changed later takes a restart.
+    // The exe's own icon at the tray's size, from its file's 16 to 256 pixel sizes; a smaller one would blur.
+    // shortcut: the size is the one at start; a scale changed later takes a restart.
     private fun appIcon(): HICON? {
         val exe = ProcessHandle.current().info().command().orElse(null) ?: return null
         val size = trayIconSize()
@@ -200,9 +207,11 @@ internal class WindowsTray(
 }
 
 /**
- * The size the tray draws its icon at the display scale. The tray starts before glfwInit makes the process aware of the
- * scale, and a thread that is not is told 96 dpi (the 16-pixel icon, blurred up at 200 %): the calling thread, the
- * tray's own, is made per-monitor aware first, as GLFW makes the process (its menu then draws at the scale too).
+ * The size the tray draws its icon at the display scale.
+ *
+ * The tray starts before glfwInit makes the process DPI-aware, and an unaware thread is told 96 dpi.
+ * That gives the 16-pixel icon, blurred at 200 %. So the tray's own thread is made per-monitor aware first,
+ * as GLFW makes the process; its menu then draws at the scale too.
  */
 internal fun trayIconSize(): Int {
     val raw = WindowsRawApi.instance

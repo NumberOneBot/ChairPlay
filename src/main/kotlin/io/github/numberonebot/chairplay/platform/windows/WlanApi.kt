@@ -30,9 +30,9 @@ internal fun connectionsOf(answers: List<AdapterWifi>): List<WlanConnection> {
 }
 
 /**
- * The connected Wi-Fi adapters as the Native Wifi API reports them. `netsh wlan` prints localised
- * labels, this API does not. Structure layouts are read by offset (x64, natural alignment) from
- * wlanapi.h and windot11.h:
+ * The connected Wi-Fi adapters as the Native Wifi API reports them; unlike `netsh wlan`, it is not localised.
+ *
+ * Structure layouts are read by offset (x64, natural alignment) from wlanapi.h and windot11.h:
  *
  * - WLAN_INTERFACE_INFO_LIST: DWORD count at 0, DWORD index at 4, then WLAN_INTERFACE_INFO[count].
  * - WLAN_INTERFACE_INFO (532 bytes): GUID at 0, WCHAR[256] description at 16, enum state at 528.

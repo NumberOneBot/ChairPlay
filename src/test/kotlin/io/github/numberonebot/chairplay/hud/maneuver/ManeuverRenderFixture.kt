@@ -18,9 +18,11 @@ import java.nio.ByteOrder
 import javax.imageio.ImageIO
 
 /**
- * What the maneuver renderer tests share: the renderer in a hidden window's OpenGL 3.3 core context, as the HUD runs
- * it. Maneuvers go in as packets, frames come out of its texture. Skipped where no window or GL 3.3 can be had. Each
- * picture is also written to build/maneuver-renders/ for a person to look at.
+ * Shared setup for the maneuver renderer tests: the renderer in a hidden window's OpenGL 3.3 core context.
+ *
+ * Maneuvers go in as packets, and frames come out of its texture, as in the HUD.
+ * Skipped where no window or GL 3.3 is available.
+ * Each picture is also written to build/maneuver-renders/ for a person to look at.
  */
 abstract class ManeuverRenderFixture {
     companion object {
@@ -95,6 +97,18 @@ abstract class ManeuverRenderFixture {
         ImageIO.write(image, "png", File(out, "$name.png"))
     }
 
-    protected fun maneuver(type: ManeuverType, exit: Int? = null, roads: List<Int> = emptyList(), junction: JunctionType = JunctionType.INTERSECTION, index: Int = 0) =
-        Maneuver(index = index, typeCode = type.code, exitAngle = exit, junctionAngles = roads, junctionType = junction, drivingSide = DrivingSide.RIGHT)
+    protected fun maneuver(
+        type: ManeuverType,
+        exit: Int? = null,
+        roads: List<Int> = emptyList(),
+        junction: JunctionType = JunctionType.INTERSECTION,
+        index: Int = 0,
+    ) = Maneuver(
+        index = index,
+        typeCode = type.code,
+        exitAngle = exit,
+        junctionAngles = roads,
+        junctionType = junction,
+        drivingSide = DrivingSide.RIGHT,
+    )
 }

@@ -17,7 +17,9 @@ class LockedFileTest {
         val held = withLockedFile("advfirewall firewall show rule name=none\r\n") { path ->
             assertThrows(IOException::class.java) { FileOutputStream(path.toFile()).close() }
             assertThrows(IOException::class.java) { Files.delete(path) }
-            assertThrows(IOException::class.java) { Files.move(path, path.resolveSibling(path.fileName.toString() + ".moved"), StandardCopyOption.ATOMIC_MOVE) }
+            assertThrows(IOException::class.java) {
+                Files.move(path, path.resolveSibling(path.fileName.toString() + ".moved"), StandardCopyOption.ATOMIC_MOVE)
+            }
             path
         }
 

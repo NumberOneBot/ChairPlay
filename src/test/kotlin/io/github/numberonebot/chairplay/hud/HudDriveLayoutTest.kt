@@ -9,8 +9,8 @@ class HudDriveLayoutTest {
     private val w = 1280f
     private val h = 480f
 
-    // In drive mode the route and the song keep to the room between the wells, the song over the route, as tall as each
-    // other, two margins apart.
+    // In drive mode the route and the song fit between the wells.
+    // The song sits over the route, equally tall, two margins apart.
     @Test
     fun `the song and the route share the room between the wells, the song on top`() {
         val (wellsEnd, wellsStart) = GaugeLayout.between(w, h, 0f, smallWellScale(w, h))
@@ -35,7 +35,7 @@ class HudDriveLayoutTest {
         assertTrue(small.left >= wellsEnd && small.right <= wellsStart)
     }
 
-    // Small wells are as small as leaves the song its own size between them, alone; in wide windows and tall alike.
+    // Small wells shrink until the song keeps its own size between them, in wide and tall windows alike.
     @Test
     fun `small wells leave the song its own size`() {
         for ((width, height) in listOf(1280f to 480f, 1440f to 540f, 1920f to 720f)) {
@@ -63,7 +63,7 @@ class HudDriveLayoutTest {
         assertEquals(song.top, above.top, 0.01f)
     }
 
-    // The song's lines take a column 1.5 covers wide, alone as between the wells, so drive mode only scales the block.
+    // The song's lines take a column 1.5 covers wide, alone and between the wells, so drive mode only scales the block.
     @Test
     fun `the song's lines are 1_5 covers wide, alone or in drive mode`() {
         val alone = mediaBox(w, h)

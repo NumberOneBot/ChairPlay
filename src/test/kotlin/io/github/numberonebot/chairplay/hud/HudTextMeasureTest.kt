@@ -12,8 +12,8 @@ import org.lwjgl.nanovg.NanoVG.nvgScale
 import org.lwjgl.opengl.GL
 
 class HudTextMeasureTest {
-    // The HUD's blocks scale as they make room for the GPS car's wells: a line measured meanwhile must keep its width,
-    // or a title fitted by it jumps in size and cut from frame to frame.
+    // The HUD's blocks scale as they make room for the GPS car's wells, and a line measured meanwhile must keep its width.
+    // Otherwise a title fitted by it jumps in size and cut from frame to frame.
     @Test
     fun `text measures alike at every scale`() {
         assumeTrue("no GLFW", glfwInit())

@@ -5,7 +5,7 @@ import java.nio.file.Path
 /** The system pages the app links to. */
 internal enum class SystemPage { BLUETOOTH, WIFI, FIREWALL, FIREWALL_RULES, LOCATION, APPLE_DEVICES }
 
-/** The desktop's own facts, as the app reads them once or on its theme watch, and what it asks the desktop to show. */
+/** Facts about the desktop, and what the app asks the desktop to show. */
 internal interface DesktopShell {
     /** The system's name and version for the details of a report, such as "Windows 11 24H2 (build 26300)". */
     fun systemName(): String
@@ -16,7 +16,7 @@ internal interface DesktopShell {
     /** The app folder, where the settings, keys and pairings live. */
     fun dataDirectory(): Path
 
-    /** Shows [text] in the system's own message box, where no window of the app is open to show it in. */
+    /** Shows [text] in the system's own message box, for when no app window can show it. */
     fun showError(text: String)
 
     /** Opens [url] in the default browser; throws when nothing opened. */

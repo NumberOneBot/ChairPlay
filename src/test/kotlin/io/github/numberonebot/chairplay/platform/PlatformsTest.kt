@@ -16,8 +16,8 @@ class PlatformsTest {
         assertTrue(Platforms.select("Windows 10") is WindowsPlatform)
     }
 
-    // The page shows a feature only where the platform has it (owner, 2026-11-24): Windows has them all but the iPhone's
-    // notifications, hidden until the iPhone takes the LE pairing again (owner, 2026-12-06); the Mac stub none.
+    // The page shows a feature only where the platform has it.
+    // Windows has all but the iPhone's notifications, hidden while iOS refuses the PC's LE pairing; the Mac stub has none.
     @Test
     fun `each platform names itself and the features it has`() {
         assertEquals("windows", WindowsPlatform().id)
@@ -56,7 +56,7 @@ class PlatformsTest {
         assertTrue(refused.message, refused.message.orEmpty().contains("Linux"))
     }
 
-    // Each adapter loads its DLLs as it is made: made at start, every one would load in every test and crash a Mac.
+    // Each adapter loads its DLLs as it is made; made at start, every one would load in every test and crash a Mac.
     @Test
     fun `the Windows platform loads nothing until asked`() {
         val platform = WindowsPlatform()

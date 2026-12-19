@@ -1,8 +1,10 @@
 package io.github.numberonebot.chairplay.hud.maneuver
 
 /**
- * The maneuver renderer's 48-byte commands (native/maneuver/protocol.h), laid out as the MHI2Q project's
- * RendererServer writes them: the command, its flags, then a 46-byte payload, integers big-endian.
+ * The maneuver renderer's 48-byte commands (native/maneuver/protocol.h).
+ *
+ * Laid out as the MHI2Q project's RendererServer writes them: the command, its flags, then a 46-byte payload.
+ * Integers are big-endian.
  */
 object ManeuverPackets {
     const val SIZE = 48
@@ -65,9 +67,10 @@ object ManeuverPackets {
     fun clear(): ByteArray = ByteArray(SIZE).also { it[0] = CMD_CLEAR.toByte() }
 
     /**
-     * The lane event [lanes] as one batch (RendererServer.lanePacket): a begin, one packet per lane, a commit, all
-     * with [token], which tells this batch from any other. The renderer takes the lanes only at the commit, and only
-     * whole: a batch with a lane missing shows none.
+     * The lane event [lanes] as one batch (RendererServer.lanePacket): a begin, one packet per lane, a commit.
+     *
+     * Every packet carries [token], which tells this batch from any other.
+     * The renderer takes the lanes only at the commit, and only whole: a batch missing a lane shows none.
      */
     fun lanes(lanes: RendererLanes, token: Int): List<ByteArray> {
         val begin = ByteArray(SIZE)

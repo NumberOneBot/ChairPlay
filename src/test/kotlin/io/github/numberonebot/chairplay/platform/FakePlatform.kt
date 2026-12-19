@@ -81,7 +81,7 @@ internal class FakeGlobalKeyboard(val callbacks: GlobalKeyboardCallbacks) : Glob
     }
 }
 
-/** Window hooks that touch no window: each GLFW handle is its own native one, and each hook it is asked for is kept. */
+/** Window hooks that touch no window; each GLFW handle is its own native one, and every hook asked for is kept. */
 internal class FakeWindowHooks(var closedByUser: Boolean = false) : WindowHooks {
     val calls = mutableListOf<String>()
     val flashes = mutableListOf<Pair<Long, Boolean>>()

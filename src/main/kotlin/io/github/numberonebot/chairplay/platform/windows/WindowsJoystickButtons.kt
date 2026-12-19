@@ -39,8 +39,9 @@ private const val CAPS_INPUT_BUTTONS = 46L
 private val JOYSTICK_USAGES = setOf(0x04, 0x05, 0x08)
 
 /**
- * How many of a joystick's buttons are real ([realButtons]), by the descriptor of the HID device its GLFW GUID names;
- * null, every button counting, when it can't be read. Only reads the descriptor, never the device's input.
+ * How many of a joystick's buttons are real ([realButtons]), by its HID descriptor; null, all counting, if unreadable.
+ *
+ * The GLFW [guid] names the HID device. Only the descriptor is read, never the device's input.
  */
 internal fun windowsJoystickButtons(guid: String): Int? = runCatching {
     val (vendor, product) = usbIds(guid) ?: return null
@@ -68,7 +69,7 @@ private fun hidPaths(): List<String> {
     }
 }
 
-/** The input button blocks of the joystick collection at [path]; null when it is another collection or can't be read. */
+/** The joystick collection's input button blocks at [path]; null for another collection or a read failure. */
 private fun joystickBlocks(path: String): List<HidButtons>? {
     val handle = Kernel32.INSTANCE.CreateFile(path, 0, WinNT.FILE_SHARE_READ or WinNT.FILE_SHARE_WRITE, null, WinNT.OPEN_EXISTING, 0, null)
     if (handle == WinNT.INVALID_HANDLE_VALUE) return null

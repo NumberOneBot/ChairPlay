@@ -3,8 +3,9 @@ package io.github.numberonebot.chairplay.platform.windows
 import io.github.numberonebot.chairplay.platform.MenuItem
 
 /**
- * The tray icon's menu as Windows' popup menu takes it: [groups] in order, a separator between two that have items,
- * each item with an id from 1, as TrackPopupMenu returns 0 when nothing was chosen.
+ * The tray icon's menu laid out for Windows' popup menu: [groups] in order, separated where both have items.
+ *
+ * Item ids start at 1, as TrackPopupMenu returns 0 when nothing is chosen.
  */
 internal class TrayMenu(groups: List<List<MenuItem>>) {
     /** Each line: an item with its id, or null for a separator. */
@@ -24,7 +25,7 @@ internal class TrayMenu(groups: List<List<MenuItem>>) {
     }
 }
 
-/** The tray icon's left clicks: one counts, the second of a double click does not, as with one it shows or hides. */
+/** Counts the tray icon's left clicks, skipping a double click's second, so one double click toggles once. */
 internal class TrayClicks {
     private var double = false
 

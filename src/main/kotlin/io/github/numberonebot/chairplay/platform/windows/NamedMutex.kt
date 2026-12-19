@@ -18,8 +18,9 @@ internal class NamedMutex private constructor(private val handle: HANDLE) : Clos
         private const val POLL_MILLIS = 100L
 
         /**
-         * Claims [name], waiting up to [timeoutMillis] for a copy that is going (the same folder's previous run lets
-         * go of its folder lock before it ends); null while another copy still holds it.
+         * Claims [name], waiting up to [timeoutMillis] for a closing copy; null while another copy still holds it.
+         *
+         * The wait covers the same folder's previous run, which lets go of its folder lock before it ends.
          */
         fun claim(name: String, timeoutMillis: Long): NamedMutex? {
             val deadline = System.nanoTime() + timeoutMillis * 1_000_000

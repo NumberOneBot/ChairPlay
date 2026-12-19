@@ -3,10 +3,11 @@ package io.github.numberonebot.chairplay.hud
 import kotlin.math.pow
 
 /**
- * How present one part of the HUD is, from 0 (gone into the dark) to 1 (fully there), moving toward whether it
- * should show at a steady pace: [inMillis] to rise, [outMillis] to fade. It is linear: [HudMotion] eases it and
- * shapes it into its curves. Time counts only from the frame that set a new aim: the window draws nothing while
- * nothing moves, and the gap since its last frame must not count as time already spent rising.
+ * How present one part of the HUD is, from 0 (gone) to 1 (fully there).
+ *
+ * It moves linearly toward its aim: [inMillis] to rise, [outMillis] to fade; [HudMotion] eases it into curves.
+ * Time counts only from the frame that set a new aim.
+ * The window draws nothing while nothing moves, so the gap before that frame must not count as rising.
  */
 class Presence(private val inMillis: Long, private val outMillis: Long) {
     private var linear = 0f
@@ -35,9 +36,12 @@ class Presence(private val inMillis: Long, private val outMillis: Long) {
 }
 
 /**
- * The HUD for one frame: how far out of the dark each part is (0 gone, 1 fully there), where the song sits
- * ([mediaPlace]: 0 the middle, 1 its column) and how wide the route is ([routePlace]: 0 the whole width, 1 the left
- * half), and whether anything still moves, so the next frame is needed.
+ * The HUD's animation state for one frame.
+ *
+ * Each part's presence runs from 0 (gone) to 1 (fully there).
+ * [mediaPlace] runs from the middle (0) to the song's column (1).
+ * [routePlace] runs from the whole width (0) to the left half (1).
+ * While anything still moves, the next frame is needed.
  */
 data class HudMotionFrame(
     val waiting: Float,
@@ -50,13 +54,16 @@ data class HudMotionFrame(
 )
 
 /**
- * The HUD's animations: the waiting line, the song, the route and a call each rise from the dark and fade back into
- * it. Before a session only the waiting line shows; a call covers the song and the route, which come back after it.
+ * The HUD's animations: each part rises from the dark and fades back into it.
  *
- * Guidance and the song share the HUD in turns, so neither is drawn over the other: coming guidance first moves the
- * song from the middle into its column, smaller ([mediaBox]), and rises once the place is free; going guidance first
- * dissolves, and the song then comes back. Both run on the route's one presence, so going is coming played back. A
- * song that comes beside the route likewise first narrows it to its half ([routeBox]).
+ * The parts are the waiting line, the song, the route and a call.
+ * Before a session only the waiting line shows. A call covers the song and the route, which come back after it.
+ *
+ * Guidance and the song make room for each other in turns, so neither is drawn over the other:
+ *  - coming guidance first moves the song from the middle into its smaller column ([mediaBox]), then rises;
+ *  - going guidance first dissolves, then the song comes back;
+ *  - a song joining the route first narrows the route to its half ([routeBox]).
+ * Coming and going run on the route's one presence, so going is coming played backwards.
  */
 class HudMotion {
     private val waiting = Presence(inMillis = 600, outMillis = 300)
@@ -71,7 +78,7 @@ class HudMotion {
         val c = this.call.update(connected && call, nowNanos)
         return HudMotionFrame(
             waiting = ease(waiting),
-            // A part waits for the other to make room only as much as that other one is there.
+            // A part waits for the other to make room only as far as that other part is present.
             media = lerp(ease(m), afterMove(m), ease(r)),
             route = lerp(ease(r), afterMove(r), ease(m)),
             call = ease(c),
@@ -85,7 +92,7 @@ class HudMotion {
         const val MEDIA_MILLIS = 800L
         const val ROUTE_MILLIS = 1_000L
 
-        /** The share of a part's time the other part takes to move aside, and the share it then takes to rise. */
+        /** The share of a part's time spent waiting for the other to move aside; the rest is its rise. */
         private const val MOVE = 0.5f
         private const val RISE_FROM = 0.4f
 
@@ -101,8 +108,9 @@ internal fun ease(t: Float): Float = if (t < 0.5f) 4 * t * t * t else 1 - (-2 * 
 data class HudBox(val left: Float, val right: Float, val cover: Float = 0f)
 
 /**
- * The song's span and cover in a [width] x [height] HUD, as it lays out, alone in the middle; beside the route it is
- * this layout scaled down into its column ([songPlacement]).
+ * The song's span and cover alone in the middle of a [width] x [height] HUD.
+ *
+ * Beside the route, this layout is scaled down into its column ([songPlacement]).
  */
 fun mediaBox(width: Float, height: Float): HudBox {
     val pad = HUD_SIDE * width
@@ -110,8 +118,9 @@ fun mediaBox(width: Float, height: Float): HudBox {
 }
 
 /**
- * The route's span in a [width] x [height] HUD: the whole width alone, the left half beside the song. The route lays
- * out in the whole width; beside the song it is that layout scaled down into the half ([routePlacement]).
+ * The route's span in a [width] x [height] HUD: the whole width alone, the left half beside the song.
+ *
+ * The route lays out in the whole width; beside the song that layout is scaled down into the half ([routePlacement]).
  */
 fun routeBox(width: Float, height: Float, media: Float): HudBox {
     val pad = HUD_SIDE * width
@@ -123,7 +132,7 @@ internal fun lerp(from: Float, to: Float, t: Float) = from + (to - from) * t
 /** The margin above and below the HUD, in its height. */
 internal const val HUD_PAD = 0.06f
 
-/** The margin at each side of the HUD, and between the route and the song, in its width. */
+/** The margin at each side and between the route and the song, as a share of the HUD's width. */
 internal const val HUD_SIDE = 0.06f
 // 260 px on the 540 px AltScreen.
 private const val MEDIA_COVER_ALONE = 0.48f

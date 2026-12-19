@@ -7,9 +7,10 @@ import com.sun.jna.ptr.IntByReference
 import io.github.numberonebot.chairplay.log
 
 /**
- * The iPhone's pairing over Bluetooth LE, through the desktop UI DLL (le_pairing.cc, ancs.cc). Windows Settings pairs it
- * over classic Bluetooth only, with no LE key, which its notifications need; ChairPlay pairs it as Just Works, which
- * makes the classic pairing too (found live, 2026-12-05).
+ * The iPhone's pairing over Bluetooth LE, through the desktop UI DLL (le_pairing.cc, ancs.cc).
+ *
+ * Windows Settings pairs it over classic Bluetooth only, without the LE key its notifications need.
+ * ChairPlay pairs it as Just Works, which makes the classic pairing too.
  */
 internal object WindowsIphonePairing {
     private interface Api : Library {
@@ -24,8 +25,9 @@ internal object WindowsIphonePairing {
     }
 
     /**
-     * Pairs the iPhone that shows Settings › Bluetooth; Windows' DevicePairingResultStatus, 0 paired, -1 none found, -2
-     * several named so (none paired: any device may take the name).
+     * Pairs the iPhone that shows Settings › Bluetooth; returns Windows' DevicePairingResultStatus, 0 when paired.
+     *
+     * -1 means none was found. -2 means several devices have that name; none is paired, as any device may take it.
      */
     fun pair(): Int {
         val status = IntByReference()
@@ -34,7 +36,7 @@ internal object WindowsIphonePairing {
         return if (result < 0) result else status.value
     }
 
-    /** Removes the iPhone's pairings on this PC: the classic one by its [name], and every LE one that has ANCS. */
+    /** Removes the iPhone's pairings: the classic one by its [name], and every LE one with ANCS. */
     fun unpair(name: String?) {
         val classic = IntByReference()
         val low = IntByReference()

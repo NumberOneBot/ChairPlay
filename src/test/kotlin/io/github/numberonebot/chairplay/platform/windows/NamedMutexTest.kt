@@ -8,8 +8,8 @@ import java.util.UUID
 class NamedMutexTest {
     private val name = "Local\\ChairPlay-test-${UUID.randomUUID()}"
 
-    // The installed copy and a portable one lock their own folders: the system-wide name keeps the second from
-    // running while the first does, and lets it once the first is gone.
+    // The installed copy and a portable one lock their own folders.
+    // The system-wide name keeps the second from running while the first does, and lets it run once the first is gone.
     @Test fun `a second copy cannot claim the name while the first holds it`() {
         val first = NamedMutex.claim(name, timeoutMillis = 0)
         assertTrue(first != null)

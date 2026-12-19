@@ -12,7 +12,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-/** What the HUD shows, as ready text, from a snapshot of the CarPlay data bus; see desktop-docs/hud-spec.md. */
+/** What the HUD shows, as ready text, from a snapshot of the CarPlay data bus. */
 data class HudState(
     val media: HudMedia? = null,
     val maneuver: HudManeuver? = null,
@@ -53,9 +53,11 @@ data class HudArrival(val time: String?, val remaining: String?, val destination
 private fun String?.clip(): String? = this?.ifBlank { null }?.take(MAX_TEXT)
 
 /**
- * The HUD for [snapshot], times in [zone]: the song alone without guidance, the route and the song side by side
- * while the iPhone guides (RouteGuidanceUpdate's state), and a call on top. Which app is on the CarPlay screen the
- * iPhone does not say; visibleInApp stayed true with the music app in front.
+ * The HUD for [snapshot], with times in [zone].
+ *
+ * Without guidance the song shows alone. While the iPhone guides (RouteGuidanceUpdate's state), route and song
+ * share the HUD. A call goes on top.
+ * The HUD ignores which app is on the CarPlay screen: visibleInApp stays true with the music app in front.
  */
 fun hudState(snapshot: PhoneDataSnapshot, zone: ZoneId = ZoneId.systemDefault()): HudState {
     val route = snapshot.route?.takeIf { it.state in GUIDING }
@@ -137,8 +139,10 @@ private fun duration(seconds: Long): String {
 private val TIME = DateTimeFormatter.ofPattern("HH:mm")
 
 /**
- * The states in which the iPhone guides: Apple Maps starts a route away from it with PROCEED_TO_ROUTE where Google
- * Maps sends ROUTE_SET, and LOCATING comes mid-route while the position is found again.
+ * The states in which the iPhone guides.
+ *
+ * Starting away from the route, Apple Maps sends PROCEED_TO_ROUTE and Google Maps ROUTE_SET.
+ * LOCATING comes mid-route while the position is found again.
  */
 private val GUIDING = setOf(
     RouteGuidanceState.ROUTE_SET, RouteGuidanceState.REROUTING, RouteGuidanceState.PROCEED_TO_ROUTE, RouteGuidanceState.LOCATING,

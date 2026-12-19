@@ -11,12 +11,14 @@ import org.lwjgl.nanovg.NanoVGGL3.nvglCreateImageFromHandle
 import kotlin.math.abs
 
 /**
- * The animated maneuver in the HUD: the MHI2Q project's renderer ([ManeuverNative]) fed from the HUD's maneuver,
- * drawn into its texture and shown with NanoVG. Every call runs on the HUD window's GL thread, inside its paint.
+ * The HUD's animated maneuver: the MHI2Q renderer ([ManeuverNative]) drawing into a texture shown with NanoVG.
  *
- * The window draws only when asked, so while a transition or a fill runs this asks [frames] for the next frame: at
- * [ACTIVE_FRAME_MILLIS] while something moves, at [FLAG_FRAME_MILLIS] while only the arrival flag waves, and when a
- * next maneuver's wait for the white arrow ends. When nothing moves it asks for nothing.
+ * Every call runs on the HUD window's GL thread, inside its paint.
+ * The window draws only when asked, so this asks [frames] for the next frame:
+ *  - every [ACTIVE_FRAME_MILLIS] while something moves;
+ *  - every [FLAG_FRAME_MILLIS] while only the arrival flag waves;
+ *  - when the next maneuver's wait for the white arrow ends.
+ * When nothing moves it asks for nothing.
  */
 class ManeuverView(
     private val frames: RepaintTimer?,
@@ -37,8 +39,9 @@ class ManeuverView(
     private val clear = nvgRGBAf(0f, 0f, 0f, 0f, NVGColor.create())
 
     /**
-     * Brings the renderer to [maneuver] (null without guidance). Called on every paint, also while the maneuver is
-     * hidden, so that a route that ended and a new one do not animate from a stale maneuver.
+     * Brings the renderer to [maneuver] (null without guidance).
+     *
+     * Called on every paint, also while the maneuver is hidden, so a new route never animates from a stale maneuver.
      */
     fun update(maneuver: HudManeuver?) {
         if (unavailable || texture == 0) return
@@ -47,12 +50,14 @@ class ManeuverView(
     }
 
     /**
-     * Draws the maneuver with [vg] so that the part of the renderer's frame the HUD shows ([ManeuverPlacement], of
-     * [ManeuverPlacement.ASPECT]) fills the box at [x], [y], [width] x [height], rendered for a box [sharpHeight] tall
-     * (see [maneuverPlacement]); returns false when there is nothing to draw (no renderer, or a maneuver it does not
-     * draw), and the caller draws its own arrow instead.
+     * Draws the maneuver so the shown part of the frame fills the box at [x], [y].
+     *
+     * The box should keep [ManeuverPlacement.ASPECT]; [sharpHeight] sizes the texture (see [maneuverPlacement]).
+     * Returns false when there is no renderer or it does not draw this maneuver; the caller then draws its own arrow.
      */
-    fun draw(vg: Long, maneuver: HudManeuver?, x: Float, y: Float, width: Float, height: Float, sharpHeight: Float = height): Boolean {
+    fun draw(
+        vg: Long, maneuver: HudManeuver?, x: Float, y: Float, width: Float, height: Float, sharpHeight: Float = height,
+    ): Boolean {
         val place = maneuverPlacement(x, y, width, height, sharpHeight)
         if (!ready(place)) return false
         update(maneuver)
@@ -73,7 +78,9 @@ class ManeuverView(
         if (image < 0 || imageContext != vg) {
             if (image >= 0 && imageContext == vg) nvgDeleteImage(vg, image)
             // The texture stays ours: NanoVG must not delete it with the image.
-            image = nvglCreateImageFromHandle(vg, texture, textureWidth, textureHeight, NVG_IMAGE_FLIPY or NVG_IMAGE_PREMULTIPLIED or NVG_IMAGE_NODELETE)
+            image = nvglCreateImageFromHandle(
+                vg, texture, textureWidth, textureHeight, NVG_IMAGE_FLIPY or NVG_IMAGE_PREMULTIPLIED or NVG_IMAGE_NODELETE,
+            )
             imageContext = vg
         }
         nvgImagePattern(vg, place.frameX, place.frameY, place.frameWidth, place.frameHeight, 0f, image, 1f, paint)
@@ -86,9 +93,10 @@ class ManeuverView(
     }
 
     /**
-     * Fades the shown part's edges into the HUD's black: the sides over the margin around the crop, where the roads
-     * would otherwise end in a hard cut, and a little of the top and of the bottom ([bottomShare] of the height), where
-     * they leave the frame. The bands reach past the box over NanoVG's antialiased fringe of the picture.
+     * Fades the shown part's edges into the HUD's black, so the roads never end in a hard cut.
+     *
+     * The sides fade over the margin around the crop; the top and the bottom ([bottomShare]) fade a little.
+     * The bands reach past the box to cover NanoVG's antialiased fringe of the picture.
      */
     private fun feather(vg: Long, x: Float, y: Float, width: Float, height: Float, bottomShare: Float) {
         val side = width * ManeuverPlacement.SIDE / ManeuverPlacement.SHOWN_WIDTH
@@ -102,7 +110,9 @@ class ManeuverView(
     }
 
     /** Fills the rectangle with black at (fromX, fromY) fading to clear at (toX, toY), and beyond them likewise. */
-    private fun fade(vg: Long, x: Float, y: Float, width: Float, height: Float, fromX: Float, fromY: Float, toX: Float, toY: Float) {
+    private fun fade(
+        vg: Long, x: Float, y: Float, width: Float, height: Float, fromX: Float, fromY: Float, toX: Float, toY: Float,
+    ) {
         nvgLinearGradient(vg, fromX, fromY, toX, toY, black, clear, paint)
         nvgBeginPath(vg)
         nvgRect(vg, x, y, width, height)
@@ -128,14 +138,16 @@ class ManeuverView(
             }
             textureWidth = place.textureWidth
             textureHeight = place.textureHeight
-            if (!ManeuverNative.loadFlagAtlas()) log("HUD: the destination flag's pictures are missing; the renderer draws a placeholder square for it")
+            if (!ManeuverNative.loadFlagAtlas()) {
+                log("HUD: the destination flag's pictures are missing; the renderer draws a placeholder square for it")
+            }
             drainManeuverLog(nativeLog)
         } else if (abs(place.textureWidth - textureWidth) > RESIZE_SLACK || abs(place.textureHeight - textureHeight) > RESIZE_SLACK) {
             ManeuverNative.resize(place.textureWidth, place.textureHeight)
             drainManeuverLog(nativeLog)
             textureWidth = place.textureWidth
             textureHeight = place.textureHeight
-            // NanoVG keeps the image's size: a new one for the new size.
+            // NanoVG keeps the image's size, so the new size needs a new image.
             if (image >= 0 && imageContext != 0L) nvgDeleteImage(imageContext, image)
             image = -1
         }

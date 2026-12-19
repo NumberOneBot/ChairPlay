@@ -3,16 +3,19 @@ package io.github.numberonebot.chairplay.hud.maneuver
 import io.github.numberonebot.chairplay.hud.HudManeuver
 
 /**
- * Turns the HUD's maneuver into the renderer's commands, sending only what changed, by the rules of the MHI2Q
- * bridge (BAPBridge.updateRendererIfChanged): a new maneuver is pushed with a transition, new roads for the same one
- * only refresh it, a repeated arrival with the same picture is left alone so its flag keeps waving, and between
- * maneuvers only the progress goes out. The lanes go before the maneuver, as an event of their own, whenever they
- * change (BAPBridge.update): they never restart the arrow. Not thread-safe: the HUD calls it on its GL thread.
+ * Turns the HUD's maneuver into renderer commands, sending only what changed. Not thread-safe: GL thread only.
  *
- * Unlike the bridge, nothing blinks, and the next maneuver waits for the shown arrow to be white, so its blue never
- * cuts off: a filled arrow, part or all of it blue, is turned white, and the transition follows once the renderer has
- * eased to it ([WHITE_SETTLE_MILLIS]). The next maneuver's lanes wait with it. The destination's flag never turns white:
- * reached, its arrow stays all blue, and what follows it comes at once.
+ * It follows the MHI2Q bridge (BAPBridge.updateRendererIfChanged):
+ *  - a new maneuver goes with a transition;
+ *  - new roads for the same maneuver only refresh it;
+ *  - a repeated arrival with the same picture is left alone, so its flag keeps waving;
+ *  - between maneuvers only the progress goes out.
+ * Changed lanes go before the maneuver as an event of their own (BAPBridge.update), so they never restart the arrow.
+ *
+ * Unlike the bridge, nothing blinks, and the next maneuver waits for the shown arrow to turn white.
+ * So the blue never cuts off: a filled arrow turns white, and the transition follows once the renderer has eased to it
+ * ([WHITE_SETTLE_MILLIS]). The next maneuver's lanes wait with it.
+ * A reached destination's arrow stays all blue, and what follows comes at once.
  */
 class ManeuverFeed {
     private var shownIndex: Int? = null
@@ -76,8 +79,9 @@ class ManeuverFeed {
     }
 
     /**
-     * Brings the shown arrow to white before the next maneuver: the commands meanwhile while the next one must wait,
-     * or null once it may go.
+     * Turns the shown arrow white before the next maneuver.
+     *
+     * Returns the commands to send while the next one waits, or null once it may go.
      */
     private fun whitened(nowMillis: Long): List<ByteArray>? {
         if (readyAt == null) {
@@ -93,7 +97,7 @@ class ManeuverFeed {
         return null
     }
 
-    /** When the commands change next without new data (a maneuver waiting on the white), or null. */
+    /** When the commands change next without new data, as a maneuver waits for the white arrow; or null. */
     fun nextChange(): Long? = readyAt
 
     companion object {

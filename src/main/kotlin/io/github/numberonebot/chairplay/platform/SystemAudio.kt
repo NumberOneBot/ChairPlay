@@ -14,7 +14,11 @@ internal interface SpatialOutputs {
     /** The output the system plays through by default; throws when it has none. */
     fun defaultDevice(): OutputDevice
 
-    /** Opens [deviceId] (the default for null) for [channels] channels: 0 chooses verified 5.1 or stereo, 6 never falls back. */
+    /**
+     * Opens [deviceId], or the default for null.
+     *
+     * [channels] 0 picks 5.1 where the speakers verifiably have it, else stereo; 6 never falls back.
+     */
     fun open(deviceId: String?, channels: Int): SpatialDevice
 }
 

@@ -82,8 +82,10 @@ internal class WasapiOutput private constructor(
         }
 
         /**
-         * channels=0 chooses 5.1 when the device's speakers hold it ([surroundSlots]), else stereo; channels=6 must
-         * never fall back. Surround opens in the device's own format, stereo as Windows converts it.
+         * Opens the device for 5.1 or stereo.
+         *
+         * [channels] 0 picks 5.1 where the speakers have it ([surroundSlots]), else stereo; 6 never falls back.
+         * Surround opens in the device's own format; stereo lets Windows convert.
          */
         fun open(deviceId: String?, channels: Int): WasapiOutput {
             require(channels in listOf(0, 2, 6))

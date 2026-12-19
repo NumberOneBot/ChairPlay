@@ -9,10 +9,12 @@ import java.nio.file.Path
 import java.util.UUID
 
 /**
- * Writes [text] as UTF-8 to a new file in the temp folder and runs [use] with its path while this process holds the
- * file open, sharing it for reading only: a program started as the administrator on it (netsh -f) reads exactly what
- * was written, as no other program of the user's can change, replace, delete, or rename it meanwhile. The file is
- * created here, never opened if it already exists, and deleted after.
+ * Runs [use] on a new temp file holding [text], locked against changes while it runs.
+ *
+ * The file is written as UTF-8 and shared for reading only.
+ * No other program of the user's can change, replace, delete or rename it meanwhile.
+ * So a program run as the administrator on it (netsh -f) reads exactly what was written.
+ * The file is always created new, never opened if it exists, and deleted after.
  */
 internal fun <T> withLockedFile(text: String, use: (Path) -> T): T {
     val path = Path.of(System.getProperty("java.io.tmpdir"), "chairplay-${UUID.randomUUID()}.txt")
