@@ -210,7 +210,7 @@ internal class FrameOutput(
     /** Publishes the splash drawn for the display's size as a still picture; the sink's error, or null. */
     private fun splash(): String? {
         val (size, picture) = lock.withLock { splashPicture } ?: return null
-        val area = scaledSafe(safe(), size, size.width, size.height)
+        val area = safe()
         sink.publish(picture, size.width, size.height, area)?.let { return it }
         sink.state(FROZEN)
         frozen = true

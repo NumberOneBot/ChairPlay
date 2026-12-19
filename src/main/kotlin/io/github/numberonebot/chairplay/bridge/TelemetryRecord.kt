@@ -113,6 +113,7 @@ data class TelemetryRecord(
         private const val BRIGHTNESS_SEQ = 196
         /** The record's size from which the brightness to take is given. */
         private const val SIZE_WITH_BRIGHTNESS = 200
+        private const val SIZE_WITH_HEIGHT_MM = 256  // the record's size from which DISPLAY_HEIGHT_MM is given
         private const val FLAG_RPM = 1
         private const val FLAG_GEAR = 2
         private const val FLAG_PAUSED = 4
@@ -182,17 +183,17 @@ data class TelemetryRecord(
                 position = position,
                 controls = if (flags and FLAG_CONTROLS == 0) null else
                     GameControls(b.getInt(BUTTONS), b.getInt(KNOB_STEPS), b.getInt(ZOOM_STEPS), b.getInt(VOLUME_STEPS),
-                        if (b.getShort(SIZE).toInt() and 0xFFFF >= SIZE_WITH_WHEEL) b.getInt(WHEEL_NOTCHES) else 0),
-                display = if (flags and FLAG_DISPLAY == 0) null else display(b),
+                        if (size >= SIZE_WITH_WHEEL) b.getInt(WHEEL_NOTCHES) else 0),
+                display = if (flags and FLAG_DISPLAY == 0) null else display(b, size),
                 dark = if (flags and FLAG_THEME == 0) null else flags and FLAG_DARK != 0,
-                touch = if (flags and FLAG_TOUCH == 0) null else touch(b),
+                touch = if (flags and FLAG_TOUCH == 0) null else touch(b, size),
                 gauges = gauges,
                 profile = BridgeLayout.readText(b, PROFILE, PROFILE_MAX)
-                    .takeIf { flags and FLAG_PROFILE != 0 && b.getShort(SIZE).toInt() and 0xFFFF >= SIZE_WITH_PROFILE && it.isNotEmpty() },
+                    .takeIf { flags and FLAG_PROFILE != 0 && size >= SIZE_WITH_PROFILE && it.isNotEmpty() },
                 profileOver = BridgeLayout.readText(b, PROFILE_OVER, PROFILE_MAX)
-                    .takeIf { flags and FLAG_PROFILE != 0 && b.getShort(SIZE).toInt() and 0xFFFF >= SIZE_WITH_OVER && it.isNotEmpty() },
+                    .takeIf { flags and FLAG_PROFILE != 0 && size >= SIZE_WITH_OVER && it.isNotEmpty() },
                 brightness = GameBrightnessSet(b.getInt(BRIGHTNESS), b.getInt(BRIGHTNESS_SEQ))
-                    .takeIf { b.getShort(SIZE).toInt() and 0xFFFF >= SIZE_WITH_BRIGHTNESS && it.percent in GameBrightnessSet.RANGE },
+                    .takeIf { size >= SIZE_WITH_BRIGHTNESS && it.percent in GameBrightnessSet.RANGE },
                 head = if (flags and FLAG_HEAD == 0) null else HeadPose.read(b, size),
                 cab = if (flags and FLAG_CAB == 0) null else CabBox.read(b, size),
                 screenOff = flags and FLAG_SCREEN_OFF != 0,
@@ -200,24 +201,25 @@ data class TelemetryRecord(
         }
 
         /** On the picture (x and y finite, in 0..1) and in a record of [SIZE_WITH_TOUCH] bytes or more; else none. */
-        private fun touch(b: ByteBuffer): GameTouch? {
-            if (b.getShort(SIZE).toInt() and 0xFFFF < SIZE_WITH_TOUCH) return null
+        private fun touch(b: ByteBuffer, size: Int): GameTouch? {
+            if (size < SIZE_WITH_TOUCH) return null
             val touch = GameTouch(b.getFloat(TOUCH_X).toDouble(), b.getFloat(TOUCH_Y).toDouble(), b.getInt(TOUCH_DOWN) != 0)
             return touch.takeIf { it.x in 0.0..1.0 && it.y in 0.0..1.0 }  // NaN is in no range
         }
 
         /**
          * As display.width and display.height take them: even pixels above 0; millimetres above 0; a known dock. A
-         * record shorter than [SIZE_WITH_OPTIONS] (an older writer) leaves the driving side and the dock to the settings.
+         * record shorter than [SIZE_WITH_OPTIONS] (an older writer) leaves the driving side and the dock to the settings,
+         * one shorter than [SIZE_WITH_HEIGHT_MM] the height in millimetres to the pixels.
          */
-        private fun display(b: ByteBuffer): CarDisplay? {
-            val heightMm = b.getShort(DISPLAY_HEIGHT_MM).toInt() and 0xFFFF
-            val size = CarDisplay(b.getInt(DISPLAY_WIDTH), b.getInt(DISPLAY_HEIGHT), b.getInt(DISPLAY_WIDTH_MM), heightMmGiven = heightMm)
-            if (size.width <= 0 || size.width % 2 != 0 || size.height <= 0 || size.height % 2 != 0 || size.widthMm <= 0) return null
-            if (b.getShort(SIZE).toInt() and 0xFFFF < SIZE_WITH_OPTIONS) return size
+        private fun display(b: ByteBuffer, size: Int): CarDisplay? {
+            val heightMm = if (size >= SIZE_WITH_HEIGHT_MM) b.getShort(DISPLAY_HEIGHT_MM).toInt() and 0xFFFF else 0
+            val shape = CarDisplay(b.getInt(DISPLAY_WIDTH), b.getInt(DISPLAY_HEIGHT), b.getInt(DISPLAY_WIDTH_MM), heightMmGiven = heightMm)
+            if (shape.width <= 0 || shape.width % 2 != 0 || shape.height <= 0 || shape.height % 2 != 0 || shape.widthMm <= 0) return null
+            if (size < SIZE_WITH_OPTIONS) return shape
             val options = b.getInt(DISPLAY_OPTIONS)
             val dock = DOCKS.getOrNull((options shr DOCK_SHIFT) and DOCK_MASK) ?: return null
-            return size.copy(
+            return shape.copy(
                 rightHandDrive = options and OPTION_RIGHT_HAND_DRIVE != 0,
                 dock = dock,
                 roundedCorners = (options and OPTION_ROUNDED != 0).takeIf { it },
