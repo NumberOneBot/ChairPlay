@@ -91,13 +91,6 @@ class UiServer(
 
     private fun api(exchange: HttpExchange, route: String) {
         val method = exchange.requestMethod
-        val posts = setOf(
-            "settings", "controls", "connect", "reconnect", "disconnect", "screen", "window", "control", "key",
-            "keyboard-focus", "altscreen", "open", "window-size", "firewall-rule", "setup-check", "forget", "pair-iphone",
-            "altscreen-frame", "demo", "volume", "windows-location", "gps-drive", "screenshot", "drive-mode",
-            "check-updates", "open-in-browser", "gps-method", "gps-enabled", "usb-setup", "track", "support",
-            "input/capture", "input/capture/cancel", "tray-host",
-        )
         val gets = setOf("state", "settings", "passphrase", "controls", "folder-sizes", "events")
         when {
             method == "GET" && route in gets -> when (route) {
@@ -108,8 +101,8 @@ class UiServer(
                 "controls" -> api.controls()?.let { json(exchange, 200, it) } ?: json(exchange, 404, mapOf("error" to "no key bindings"))
                 else -> events(exchange)
             }
-            method == "POST" && route in posts -> post(exchange, route)
-            route in posts || route in gets -> json(exchange, 405, mapOf("error" to "method not allowed"))
+            method == "POST" && route in POST_ROUTES -> post(exchange, route)
+            route in POST_ROUTES || route in gets -> json(exchange, 405, mapOf("error" to "method not allowed"))
             else -> json(exchange, 404, mapOf("error" to "no such API"))
         }
     }

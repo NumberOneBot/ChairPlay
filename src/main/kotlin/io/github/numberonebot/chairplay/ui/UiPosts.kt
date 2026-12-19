@@ -1,174 +1,170 @@
 package io.github.numberonebot.chairplay.ui
 
+/** The routes UiServer takes posts on; postRoute answers them, except those noted. */
+internal val POST_ROUTES = setOf(
+    "settings",
+    "controls",
+    "connect",
+    "reconnect",
+    "disconnect",
+    "screen",
+    "window",
+    "control",
+    "keyboard-focus",
+    "tray-host",
+    "key",
+    "altscreen",
+    "open",
+    "altscreen-frame",
+    "forget",
+    "pair-iphone",
+    "demo",
+    "volume",
+    "input/capture",
+    "input/capture/cancel",
+    "windows-location",
+    "check-updates",
+    "gps-drive",
+    "drive-mode",
+    "track",
+    "support",
+    "screenshot",
+    "firewall-rule",
+    "setup-check",
+    "window-size",
+    // Answered by gpsPost.
+    "gps-method",
+    "gps-enabled",
+    "usb-setup",
+    // Answered by UiServer, which knows its own addresses.
+    "open-in-browser",
+)
+
 /**
  * What a POST to /api/[route] with the JSON object [body] asks of [api], and the answer: its status and its JSON.
- * [route] is one UiServer takes posts on.
+ * [route] is one of [POST_ROUTES].
  */
 internal fun postRoute(api: UiApi, route: String, body: Map<*, *>): Pair<Int, Map<String, Any?>> {
     gpsPost(api, route, body)?.let { return it }
-    var answer: Pair<Int, Map<String, Any?>> = 404 to mapOf("error" to "no such API")
-    fun json(status: Int, reply: Map<String, Any?>) {
-        answer = status to reply
-    }
+    val ok = 200 to mapOf<String, Any?>("ok" to true)
+    fun fail(status: Int, error: String) = status to mapOf<String, Any?>("error" to error)
+    fun done(success: Boolean, status: Int, error: String) = if (success) ok else fail(status, error)
     // A client's lease (ClientLease): its name, 1 to 80 characters, and whether it holds it ([held]'s field).
-    fun lease(held: String, error: String, renew: (String, Boolean) -> Unit) {
+    fun lease(held: String, error: String, renew: (String, Boolean) -> Unit): Pair<Int, Map<String, Any?>> {
         val client = body["client"] as? String
         val holds = body[held] as? Boolean
-        if (client == null || client.length !in 1..80 || holds == null) json(400, mapOf("error" to error))
-        else { renew(client, holds); json(200, mapOf("ok" to true)) }
+        if (client == null || client.length !in 1..80 || holds == null) return fail(400, error)
+        renew(client, holds)
+        return ok
     }
-    when (route) {
+    // A pedal or the wheel: a number, at rest when missing, null when it is something else.
+    fun axis(key: String): Double? = when (val value = body[key]) {
+        null -> 0.0
+        is Number -> value.toDouble()
+        else -> null
+    }
+    return when (route) {
         "settings", "controls" -> {
             val changes = body["changes"] as? Map<*, *>
             if (changes == null || changes.any { (key, value) -> key !is String || value !is String }) {
-                json(400, mapOf("error" to "changes must be an object of strings"))
-                return answer
+                return fail(400, "changes must be an object of strings")
             }
             @Suppress("UNCHECKED_CAST")
             val strings = changes as Map<String, String>
             val result = if (route == "settings") api.saveSettings(strings) else api.saveControls(strings)
-            if (result.errors.isNotEmpty()) json(400, mapOf("errors" to result.errors))
-            else json(200, mapOf("saved" to result.applies.keys.toList().ifEmpty { strings.keys.toList() }, "applies" to result.applies))
+            if (result.errors.isNotEmpty()) 400 to mapOf("errors" to result.errors)
+            else 200 to mapOf("saved" to result.applies.keys.toList().ifEmpty { strings.keys.toList() }, "applies" to result.applies)
         }
-        "connect" -> {
-            val error = api.connect()
-            if (error == null) json(200, mapOf("ok" to true)) else json(409, mapOf("error" to error))
+        "connect" -> when (val error = api.connect()) {
+            null -> ok
+            else -> fail(409, error)
         }
         "reconnect" -> {
             api.reconnect()
-            json(200, mapOf("ok" to true))
+            ok
         }
         "disconnect" -> {
             api.disconnect()
-            json(200, mapOf("ok" to true))
+            ok
         }
         "screen" -> {
-            val screen = body["screen"] as? String
-            when {
-                screen == null -> json(400, mapOf("error" to "screen missing"))
-                api.show(screen) -> json(200, mapOf("ok" to true))
-                else -> json(409, mapOf("error" to "cannot show $screen now"))
-            }
+            val screen = body["screen"] as? String ?: return fail(400, "screen missing")
+            done(api.show(screen), 409, "cannot show $screen now")
         }
         "window" -> {
             val name = body["name"] as? String
             val visible = body["visible"] as? Boolean
-            when {
-                name == null || visible == null -> json(400, mapOf("error" to "name and visible missing"))
-                api.window(name, visible) -> json(200, mapOf("ok" to true))
-                else -> json(404, mapOf("error" to "no window $name"))
-            }
+            if (name == null || visible == null) return fail(400, "name and visible missing")
+            done(api.window(name, visible), 404, "no window $name")
         }
         "control" -> {
             val action = body["action"] as? String
             val down = body["down"] as? Boolean
-            when {
-                action == null || down == null -> json(400, mapOf("error" to "action and down missing"))
-                api.control(action, down) -> json(200, mapOf("ok" to true))
-                else -> json(404, mapOf("error" to "no button $action"))
-            }
+            if (action == null || down == null) return fail(400, "action and down missing")
+            done(api.control(action, down), 404, "no button $action")
         }
         "keyboard-focus" -> lease("focused", "invalid focus lease", api::keyboardFocus)
         "tray-host" -> lease("held", "invalid tray lease", api::trayHost)
         "key" -> {
             val name = body["name"] as? String
             val phase = body["phase"] as? String
-            when {
-                name == null || phase == null -> json(400, mapOf("error" to "name and phase missing"))
-                api.key(name, phase, body["everything"] == true) -> json(200, mapOf("ok" to true))
-                else -> json(404, mapOf("error" to "$name does nothing here"))
-            }
+            if (name == null || phase == null) return fail(400, "name and phase missing")
+            done(api.key(name, phase, body["everything"] == true), 404, "$name does nothing here")
         }
         "altscreen" -> {
-            val content = body["content"] as? String
-            when {
-                content == null -> json(400, mapOf("error" to "content missing"))
-                api.altscreenContent(content) -> json(200, mapOf("ok" to true))
-                else -> json(409, mapOf("error" to "cannot show $content on the AltScreen now"))
-            }
+            val content = body["content"] as? String ?: return fail(400, "content missing")
+            done(api.altscreenContent(content), 409, "cannot show $content on the AltScreen now")
         }
         "open" -> {
-            val place = body["place"] as? String
-            when {
-                place == null -> json(400, mapOf("error" to "place missing"))
-                api.open(place, body["from"] as? String) -> json(200, mapOf("ok" to true))
-                else -> json(404, mapOf("error" to "cannot open $place"))
-            }
+            val place = body["place"] as? String ?: return fail(400, "place missing")
+            done(api.open(place, body["from"] as? String), 404, "cannot open $place")
         }
-        "altscreen-frame" ->
-            if (api.showAltscreenFrame(body["view"] as? String)) json(200, mapOf("ok" to true))
-            else json(404, mapOf("error" to "no AltScreen"))
-        "forget" ->
-            if (api.forget()) json(200, mapOf("ok" to true))
-            else json(409, mapOf("error" to "Nothing to forget"))
-        "pair-iphone" ->
-            if (api.pairIphone()) json(200, mapOf("ok" to true))
-            else json(409, mapOf("error" to "The iPhone is asking already"))
-        "demo" ->
-            if (api.demo(body["kind"] as? String)) json(200, mapOf("ok" to true))
-            else json(409, mapOf("error" to "No such demo, or the AltScreen is off"))
+        "altscreen-frame" -> done(api.showAltscreenFrame(body["view"] as? String), 404, "no AltScreen")
+        "forget" -> done(api.forget(), 409, "Nothing to forget")
+        "pair-iphone" -> done(api.pairIphone(), 409, "The iPhone is asking already")
+        "demo" -> done(api.demo(body["kind"] as? String), 409, "No such demo, or the AltScreen is off")
         "volume" -> {
-            val level = (body["level"] as? Number)?.toInt()
-            when {
-                level == null -> json(400, mapOf("error" to "send the level as a number"))
-                api.volume(level) -> json(200, mapOf("ok" to true))
-                else -> json(404, mapOf("error" to "no volume"))
-            }
+            val level = (body["level"] as? Number)?.toInt() ?: return fail(400, "send the level as a number")
+            done(api.volume(level), 404, "no volume")
         }
-        "input/capture" -> json(200, mapOf("name" to api.captureInput()))
+        "input/capture" -> 200 to mapOf("name" to api.captureInput())
         "input/capture/cancel" -> {
             api.cancelCapture()
-            json(200, mapOf("ok" to true))
+            ok
         }
-        "windows-location" -> json(200, api.windowsLocation())
-        "check-updates" ->
-            if (api.checkUpdates()) json(200, mapOf("ok" to true))
-            else json(409, mapOf("error" to "Could not start the update check. Try again after closing any update dialog."))
+        "windows-location" -> 200 to api.windowsLocation()
+        "check-updates" -> done(
+            api.checkUpdates(), 409, "Could not start the update check. Try again after closing any update dialog.",
+        )
         "gps-drive" -> {
-            // Each pedal and the wheel as a number, a missing one at rest.
-            val values = listOf("throttle", "brake", "steer").map { key -> body[key]?.let { it as? Number ?: return@map null }?.toDouble() ?: 0.0 }
-            when {
-                values.any { it == null } -> json(400, mapOf("error" to "throttle, brake and steer must be numbers"))
-                api.gpsDrive(values[0]!!, values[1]!!, values[2]!!) -> json(200, mapOf("ok" to true))
-                else -> json(409, mapOf("error" to "no GPS car"))
+            val throttle = axis("throttle")
+            val brake = axis("brake")
+            val steer = axis("steer")
+            if (throttle == null || brake == null || steer == null) {
+                return fail(400, "throttle, brake and steer must be numbers")
             }
+            done(api.gpsDrive(throttle, brake, steer), 409, "no GPS car")
         }
         "drive-mode" -> {
-            val on = body["on"] as? Boolean
-            when {
-                on == null -> json(400, mapOf("error" to "on missing"))
-                api.driveMode(on) -> json(200, mapOf("ok" to true))
-                else -> json(409, mapOf("error" to "the GPS is off"))
-            }
+            val on = body["on"] as? Boolean ?: return fail(400, "on missing")
+            done(api.driveMode(on), 409, "the GPS is off")
         }
         "track" -> {
-            val action = body["action"] as? String
-            when {
-                action == null -> json(400, mapOf("error" to "action missing"))
-                api.track(action) -> json(200, mapOf("ok" to true))
-                else -> json(409, mapOf("error" to "no such action, or no recording loaded"))
-            }
+            val action = body["action"] as? String ?: return fail(400, "action missing")
+            done(api.track(action), 409, "no such action, or no recording loaded")
         }
-        "support" ->
-            if (api.support(body["action"] as? String ?: "")) json(200, mapOf("ok" to true))
-            else json(400, mapOf("error" to "action must be done or later"))
-        "screenshot" ->
-            if (api.screenshot()) json(200, mapOf("ok" to true)) else json(409, mapOf("error" to "no screens"))
-        "firewall-rule" ->
-            if (api.addFirewallRule()) json(200, mapOf("ok" to true))
-            else json(409, mapOf("error" to "The rule was not added"))
+        "support" -> done(api.support(body["action"] as? String ?: ""), 400, "action must be done or later")
+        "screenshot" -> done(api.screenshot(), 409, "no screens")
+        "firewall-rule" -> done(api.addFirewallRule(), 409, "The rule was not added")
         "setup-check" -> {
             api.checkSetup()
-            json(200, mapOf("ok" to true))
+            ok
         }
         "window-size" -> {
             val window = body["window"] as? String ?: "main"
-            when {
-                body["actual"] != true -> json(400, mapOf("error" to "actual missing"))
-                api.actualSize(window) -> json(200, mapOf("ok" to true))
-                else -> json(404, mapOf("error" to "no $window window"))
-            }
+            if (body["actual"] != true) return fail(400, "actual missing")
+            done(api.actualSize(window), 404, "no $window window")
         }
+        else -> fail(404, "no such API")
     }
-    return answer
 }
