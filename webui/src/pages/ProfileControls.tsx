@@ -31,7 +31,8 @@ export function ProfileControls({ data, save, error, notice, keysLocked }: {
 
   const changed = Object.entries(data.actions).filter(([, action]) => action.keys.join() !== action.defaults.join())
   const bound = Object.entries(data.actions).filter(([, action]) => action.keys.join() !== action.fixed.join())
-  const locked = held ? 'Another app uses this profile' : null
+  // A disabled control's tooltip says what enables it (owner, 2026-12-19, review item M1)
+  const locked = (action: string) => (held ? `${action} it when the other app gives it back` : null)
   const key = (testId: string, icon: ReactNode, label: string, title: string, disabled: boolean, onClick: () => void) => (
     <button type="button" className="key" data-testid={testId} title={title} disabled={disabled} onClick={onClick}>
       {icon}
@@ -43,7 +44,7 @@ export function ProfileControls({ data, save, error, notice, keysLocked }: {
     <>
       <Group title="Bindings" />
       {notice}
-      <Row label="Profile" title={held ? 'Another app chose this profile' : undefined}>
+      <Row label="Profile" title={held ? 'Change this when the other app gives the profile back' : undefined}>
         {renaming ? (
           // Esc leaves the name as it was; a name left as it was ends the renaming, as one saved does.
           <span
@@ -95,13 +96,13 @@ export function ProfileControls({ data, save, error, notice, keysLocked }: {
       <Row className="track-keys-row">
         <span className="track-keys profile-keys" role="group" aria-label="Profile actions">
           {key('profile-copy', <CopyIcon />, 'Copy', `Copy the ${profile} profile`, false, () => void save({ 'profile.copy': profile }))}
-          {key('profile-rename', <PencilIcon />, 'Rename', fixed ? 'The Default profile keeps its name' : (locked ?? `Rename the ${profile} profile`),
+          {key('profile-rename', <PencilIcon />, 'Rename', fixed ? 'The Default profile keeps its name' : (locked('Rename') ?? `Rename the ${profile} profile`),
             fixed || held || renaming, () => setRenaming(true))}
-          {key('profile-delete', <TrashIcon />, 'Delete', fixed ? 'The Default profile stays' : (locked ?? `Delete the ${profile} profile`),
+          {key('profile-delete', <TrashIcon />, 'Delete', fixed ? 'The Default profile stays' : (locked('Delete') ?? `Delete the ${profile} profile`),
             fixed || held, () => void save({ 'profile.delete': profile }))}
           {/* Every action's keys back to the defaults in one save, as each row's Reset does for its own (owner); on
               Default alone: another profile keeps its own, its rows' Reset still taking one back (owner, 2026-12-11) */}
-          {key('keys-reset-all', <ReconnectIcon />, 'Defaults', !fixed ? 'Only the Default profile has defaults'
+          {key('keys-reset-all', <ReconnectIcon />, 'Defaults', !fixed ? 'Choose the Default profile first'
             : changed.length === 0 ? 'All controls are the defaults' : 'Use the defaults for every action',
             !fixed || changed.length === 0, () => void save(Object.fromEntries(changed.map(([name, action]) => [name, action.defaults.join(', ')]))))}
           {/* Every binding off but the pinned keys, for a profile with none of the defaults (owner, 2026-12-11) */}
