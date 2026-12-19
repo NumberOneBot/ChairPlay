@@ -25,4 +25,11 @@ class TelemetryDisplayShapeTest {
         b.putShort(254, 0)
         assertEquals(76, TelemetryRecord.parse(b)!!.display!!.heightMm)  // 196 x 396 / 1024
     }
+
+    @Test
+    fun `a record shorter than 256 bytes gives no height in millimetres, whatever lies at 254`() {
+        val b = buffer().also { TelemetryRecord.write(record(CarDisplay(1024, 396, 196, heightMmGiven = 85)), it) }
+        b.putShort(6, 253)
+        assertEquals(0, TelemetryRecord.parse(b)!!.display!!.heightMmGiven)
+    }
 }
