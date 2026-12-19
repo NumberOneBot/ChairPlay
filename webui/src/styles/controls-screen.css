@@ -91,13 +91,11 @@
   color: var(--red);
 }
 
-/* Siri listening: the icon lights, and a ring in its blue and its line (1.6 px) runs inside the key's edge, 1.5 px in,
-   following its corners (owner, 2026-12-19). Not while the key is pressed: its blue fill would hide a blue icon */
-.controls-screen .key[data-listening]:not(.down):not([aria-pressed='true']) svg {
-  color: var(--blue);
-}
-
+/* Siri listening: the icon and the name light, and a ring in their blue and the icon's line (1.6 px) runs inside the
+   key's edge, 1.5 px in, following its corners (owner, 2026-12-19). Not while the key is pressed: its blue fill would
+   hide them */
 .controls-screen .key[data-listening]:not(.down):not([aria-pressed='true']) {
+  color: var(--blue);
   outline: 1.6px solid var(--blue);
   outline-offset: -3.1px;
 }
