@@ -87,24 +87,23 @@ class WindowsWindowHooksTest {
         assertEquals(1, glfw.size)
     }
 
-    // Windows draws a dark title bar for a window in dark mode; one of a fixed size (the controls) can still be
-    // minimized, not maximized (owner, 2026-12-19).
+    // Windows draws a dark title bar for a window in dark mode; a dialog's keeps only its close button.
     @Test
-    fun `a painted title bar is dark and a fixed size window keeps its minimize button`() = withWindow(resizable = false) { window ->
-        hooks.paintTitleBar(window)
+    fun `a painted title bar is dark and a dialog's has no size buttons`() = withWindow { window ->
+        hooks.paintTitleBar(window, dialog = true)
 
         val hwnd = HWND(Pointer(hooks.nativeHandle(window)))
         val dark = IntByReference()
         assertEquals(0, Dwm.INSTANCE.DwmGetWindowAttribute(Pointer(hooks.nativeHandle(window)), DWMWA_USE_IMMERSIVE_DARK_MODE, dark, Int.SIZE_BYTES))
         assertEquals(1, dark.value)
-        assertEquals(WS_MINIMIZEBOX, User32.INSTANCE.GetWindowLong(hwnd, WinUser.GWL_STYLE) and (WS_MINIMIZEBOX or WS_MAXIMIZEBOX))
+        assertEquals(0, User32.INSTANCE.GetWindowLong(hwnd, WinUser.GWL_STYLE) and (WS_MINIMIZEBOX or WS_MAXIMIZEBOX))
     }
 
     // Under a light settings page the title bar leaves dark mode, before or after the window is painted, and comes back.
     @Test
     fun `a light title bar leaves dark mode and a dark one takes it again`() = withWindow { window ->
         hooks.titleBarLook(window, TitleBarLook(ground = 0xF2F2F7))
-        hooks.paintTitleBar(window)
+        hooks.paintTitleBar(window, dialog = false)
         assertEquals(0, darkMode(window))
         send(window, WM_NCPAINT, 1, 0)
 
@@ -115,7 +114,7 @@ class WindowsWindowHooksTest {
     // The window's ground before its page draws is the title bar's: light with a light bar, none (black) with a dark one.
     @Test
     fun `the title bar's ground is the light look's while it shows`() = withWindow { window ->
-        hooks.paintTitleBar(window)
+        hooks.paintTitleBar(window, dialog = false)
         assertEquals(null, hooks.titleBarGround(window))
         hooks.titleBarLook(window, TitleBarLook(ground = 0xF2F2F7))
         assertEquals(0xF2F2F7, hooks.titleBarGround(window))
@@ -126,7 +125,7 @@ class WindowsWindowHooksTest {
     // The frame's ground is blackened after the window's own WM_NCPAINT; every message still reaches GLFW's procedure.
     @Test
     fun `a painted window paints its frame and still answers its messages`() = withWindow { window ->
-        hooks.paintTitleBar(window)
+        hooks.paintTitleBar(window, dialog = false)
 
         val hwnd = HWND(Pointer(hooks.nativeHandle(window)))
         val frame = RECT().also { User32.INSTANCE.GetWindowRect(hwnd, it) }
@@ -152,12 +151,11 @@ class WindowsWindowHooksTest {
     private fun send(window: Long, message: Int, wParam: Long, lParam: Long): Long =
         User32.INSTANCE.SendMessage(HWND(Pointer(hooks.nativeHandle(window))), message, WPARAM(wParam), LPARAM(lParam)).toLong()
 
-    private fun withWindow(resizable: Boolean = true, test: (Long) -> Unit) {
+    private fun withWindow(test: (Long) -> Unit) {
         assertTrue(glfwInit())
         glfwDefaultWindowHints()
         glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API)
         glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE)
-        glfwWindowHint(GLFW_RESIZABLE, if (resizable) GLFW_TRUE else GLFW_FALSE)
         val window = glfwCreateWindow(400, 240, "Window hooks test", 0, 0)
         try {
             assertNotEquals(0L, window)

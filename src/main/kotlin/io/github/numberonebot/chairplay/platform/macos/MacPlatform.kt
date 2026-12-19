@@ -75,7 +75,7 @@ internal class MacPlatform : Platform {
 private object MacWindows : WindowHooks {
     override fun nativeHandle(window: Long): Long = notReady()
 
-    override fun paintTitleBar(window: Long) = notReady()
+    override fun paintTitleBar(window: Long, dialog: Boolean) = notReady()
     override fun titleBarLook(window: Long, look: TitleBarLook) = notReady()
     override fun titleBarGround(window: Long): Int? = notReady()
 

@@ -20,6 +20,7 @@ import io.github.numberonebot.chairplay.platform.TitleBarLook
  * ground with black text, one that follows Windows' apps taking their mode again as Windows announces a change
  * (WM_SETTINGCHANGE). Windows 11 takes the caption and text colours; Windows 10 from 20H1 knows only dark mode, near
  * black, and the default light bar. An attribute the system does not know fails on its own and leaves the default bar.
+ * A [dialog] window, one of a fixed size, keeps only its close button, as a dialog's title bar does.
  *
  * The frame's ground takes the bar's colour too: the part of the window's own surface under its borders and title bar,
  * which DWM covers with the frame it draws. It stayed white where the window was first shown (black where it grew
@@ -58,9 +59,10 @@ internal object TitleBar {
     private val looks = mutableMapOf<Long, TitleBarLook>()
     private val lightGrounds = mutableMapOf<Long, Int>()
 
-    fun paint(hwnd: Long) {
+    fun paint(hwnd: Long, dialog: Boolean = false) {
         if (hwnd == 0L) return
         runCatching { groundFrame(HWND(Pointer(hwnd))) }
+        if (dialog) runCatching { dropSizeButtons(HWND(Pointer(hwnd))) }
         colour(hwnd)
     }
 
@@ -128,6 +130,14 @@ internal object TitleBar {
     // COLORREF is 0x00BBGGRR; a look's ground is 0xRRGGBB.
     private fun colorRef(rgb: Int) = (rgb and 0xFF shl 16) or (rgb and 0xFF00) or (rgb shr 16 and 0xFF)
 
+    // Without the minimize and maximize boxes in its style, and the frame drawn again to show it.
+    private fun dropSizeButtons(window: HWND) {
+        val user32 = User32.INSTANCE
+        val style = user32.GetWindowLong(window, WinUser.GWL_STYLE)
+        user32.SetWindowLong(window, WinUser.GWL_STYLE, style and (WS_MINIMIZEBOX or WS_MAXIMIZEBOX).inv())
+        user32.SetWindowPos(window, null, 0, 0, 0, 0, SWP_NOMOVE or SWP_NOSIZE or SWP_NOZORDER or SWP_NOACTIVATE or SWP_FRAMECHANGED)
+    }
+
     private const val DWMWA_USE_IMMERSIVE_DARK_MODE = 20
     private const val DWMWA_CAPTION_COLOR = 35
     private const val DWMWA_TEXT_COLOR = 36
@@ -137,6 +147,13 @@ internal object TitleBar {
     private const val WM_SETTINGCHANGE = 0x001A
     private const val RDW_INVALIDATE = 0x0001
     private const val RDW_FRAME = 0x0400
+    private const val WS_MINIMIZEBOX = 0x00020000
+    private const val WS_MAXIMIZEBOX = 0x00010000
+    private const val SWP_NOSIZE = 0x0001
+    private const val SWP_NOMOVE = 0x0002
+    private const val SWP_NOZORDER = 0x0004
+    private const val SWP_NOACTIVATE = 0x0010
+    private const val SWP_FRAMECHANGED = 0x0020
 
     // wingdi.h
     private const val BLACK_BRUSH = 4
