@@ -14,6 +14,7 @@ New features and fixed bugs in ChairPlay.
 
 ### Changed
 
+- Drive mode is on F5 by default, and F2 shows or hides the controls window. Bindings of your own stay as they are.
 - The car button's icon on the CarPlay home screen is a light armchair on dark, which reads in CarPlay's light and dark themes alike. It comes with the app, and each update puts it over `carplay-icon.png`: an image of your own keeps under another name, set in `car.icon`.
 - With **Minimize to the system tray** on, each window goes to the tray alone as it is minimized: minimizing CarPlay's window no longer takes the AltScreen and the controls there with it.
 

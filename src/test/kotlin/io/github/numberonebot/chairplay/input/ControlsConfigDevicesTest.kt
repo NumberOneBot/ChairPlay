@@ -28,7 +28,13 @@ class ControlsConfigDevicesTest {
 
         assertEquals(ControlAction.KNOB_UP, ControlsConfig.DEFAULT.bindings[up])
         assertEquals(ControlAction.THROTTLE, ControlsConfig.DEFAULT.driveBindings[up])
-        assertEquals(ControlAction.DRIVE, ControlsConfig.DEFAULT.bindings[KeyBinding(GLFW_KEY_F2, 0)])
+        assertEquals(ControlAction.DRIVE, ControlsConfig.DEFAULT.bindings[KeyBinding(GLFW_KEY_F5, 0)])
+    }
+
+    // Drive mode on F5, the controls window on F2 (owner, 2026-12-19)
+    @Test
+    fun `the controls window shows or hides on F2`() {
+        assertEquals(ControlAction.CONTROLS, ControlsConfig.DEFAULT.bindings[KeyBinding(GLFW_KEY_F2, 0)])
     }
 
     @Test
