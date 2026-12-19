@@ -40,9 +40,9 @@ class GameOsdTest {
     }
 
     @Test
-    fun `the brightness held is applied without a pill, and kept under the next one`() {
+    fun `a redraw applies the brightness without a pill, and it stays under the next one`() {
         percent = 80
-        osd.held()
+        osd.redraw()
         assertEquals(80 to null, looks.last())
         osd.volume(50, muted = true)
         assertEquals(80, looks.last().first)

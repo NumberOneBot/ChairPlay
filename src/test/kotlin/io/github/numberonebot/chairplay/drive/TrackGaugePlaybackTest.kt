@@ -108,7 +108,7 @@ class TrackGaugePlaybackTest {
         pass(5_000_000_000L)
         assertReadings(0.0, 11000.0, "D8")
 
-        driving.held = { true }
+        driving.inputPaused = { true }
         pass(5_000_000_000L)
 
         assertEquals(TrackPhase.STOPPED, driving.track!!.phase)

@@ -91,7 +91,7 @@ class Driving(
      */
     private fun carPass(settings: GpsSettings, said: External): Double? {
         val on = settings.enabled && live()
-        if (on && held()) return hold()
+        if (on && inputPaused()) return pause()
         tracks.driver(on)?.let { control.takeKeyboardRequest(); return tracks.pass(it) }
         if (on && settings.external) return external(said)
         // With the GPS off, a game still drives the car for the gauges. Nothing is sent or saved,
@@ -110,11 +110,11 @@ class Driving(
     @Volatile var live: () -> Boolean = { true }
 
     /** True while a GPS operation runs: the car stops and ignores input; drive mode stays on. */
-    @Volatile var held: () -> Boolean = { false }
+    @Volatile var inputPaused: () -> Boolean = { false }
 
-    // While held, input is dropped, a track pauses and a game's position waits. Held time is not caught up later.
-    private fun hold(): Double {
-        tracks.hold()
+    // While paused, input is dropped, a track pauses and a game's position waits. Paused time is not caught up later.
+    private fun pause(): Double {
+        tracks.pause()
         control.scripted = CarInput()
         if (drive.moving || drive.input != CarInput()) drive.stop()
         drive.input = CarInput()

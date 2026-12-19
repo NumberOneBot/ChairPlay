@@ -112,7 +112,7 @@ internal class RealtimeAudioOutput(
             val bufferBytes = jitterBytes + format.sampleRate * frameBytes * LINE_HEADROOM_MS / 1000
             val opened = lineFactory.open(format.sampleRate, format.channels, bufferBytes)
             line = opened
-            val held = java.io.ByteArrayOutputStream()
+            val pending = java.io.ByteArrayOutputStream()
             var playing = false
             // When the audio already written has all been played, by the clock rather than the line.
             var playedUntil = 0L
@@ -140,8 +140,8 @@ internal class RealtimeAudioOutput(
                 writtenFrames += length / frameBytes
                 // AndroidMediaSink's call renderer: the block and how much is still queued ahead of the speaker.
                 echoReference?.let { reference ->
-                    val pending = opened.playedFrames()?.let { writtenFrames - it }
-                    reference.append(pcm, 0, length, format.channels, pending, clock())
+                    val unplayed = opened.playedFrames()?.let { writtenFrames - it }
+                    reference.append(pcm, 0, length, format.channels, unplayed, clock())
                 }
                 playedUntil = maxOf(playedUntil, clock()) + nanosOf(length)
                 playing = true
@@ -159,9 +159,9 @@ internal class RealtimeAudioOutput(
                 }
                 if (packet == null) {
                     // A short final burst may never reach the threshold; play it after a bounded wait.
-                    if (!playing && held.size() > 0 && now - lastPacketAt >= BUFFER_TAIL_WAIT_NS) {
-                        play(held.toByteArray(), held.size())
-                        held.reset()
+                    if (!playing && pending.size() > 0 && now - lastPacketAt >= BUFFER_TAIL_WAIT_NS) {
+                        play(pending.toByteArray(), pending.size())
+                        pending.reset()
                     }
                     continue
                 }
@@ -178,10 +178,10 @@ internal class RealtimeAudioOutput(
                     play(pcm, pcm.size)
                     continue
                 }
-                held.write(pcm)
-                if (held.size() >= jitterBytes) {
-                    play(held.toByteArray(), held.size())
-                    held.reset()
+                pending.write(pcm)
+                if (pending.size() >= jitterBytes) {
+                    play(pending.toByteArray(), pending.size())
+                    pending.reset()
                 }
             }
         } catch (_: InterruptedException) {

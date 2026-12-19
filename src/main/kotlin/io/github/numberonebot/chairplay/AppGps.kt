@@ -84,7 +84,7 @@ internal class AppGps(
 
     init {
         driving.live = coordinator::carLive
-        driving.held = { coordinator.holding }
+        driving.inputPaused = { coordinator.holding }
         driving.tracks.live = coordinator::trackLive
     }
 
