@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { Backend, ControlsData } from '../api'
+import type { ActionKeys, Backend, ControlsData } from '../api'
 import { isAxis, wholeAxis } from './inputNames'
 import { bindingName, isModifier } from './keyNames'
 
@@ -10,6 +10,43 @@ const MOUSE_BUTTONS: Record<number, string> = { 1: 'Mouse Middle', 2: 'Mouse Rig
 export interface Wait {
   action: string
   index: number | null
+}
+
+/** What an input does to the waiting chip. */
+export type InputPick =
+  /** End the wait and save these names; null saves nothing, as the action is gone or already has the input. */
+  | { save: string[] | null }
+  /** Keep waiting, ask the app for the next input again, and say why this one does not fit. */
+  | { refuse: string }
+  /** Keep waiting and say why: another action keeps this input. */
+  | { notice: string | null }
+
+/** Decides what [input] does to the chip [wait] holds, from the Input page's [actions]. */
+export function pickInput(input: string, wait: Wait, actions: Record<string, ActionKeys> | undefined): InputPick {
+  const action = actions?.[wait.action]
+  if (!actions || !action) return { save: null }
+  // The cursor's Move takes a gamepad's stick whole, whichever way it moved.
+  const stick = wait.action === 'key.cursor.move'
+  let name = action.analog ? wholeAxis(input) : input
+  if (stick) {
+    const side = /^Pad (Left|Right)[XY][+-]?$/.exec(input)?.[1]
+    if (!side) return { refuse: 'Move a gamepad stick' }
+    name = `Pad ${side}Stick`
+  }
+  const lower = name.toLowerCase()
+  const owner = Object.values(actions).find(
+    (other) => other !== action && other.fixed.some((fixed) => fixed.toLowerCase() === lower),
+  )
+  if (owner) return { notice: owner.fixedReason ?? null }
+  if (action.analog && !stick && !isAxis(name)) return { refuse: "Keys and buttons don't steer" }
+  const names = [...action.keys]
+  if (wait.index === null) names.push(name)
+  else names[wait.index] = name
+  // An input the action has already is not a second one.
+  const unique = names.filter(
+    (key, index) => names.findIndex((other) => other.toLowerCase() === key.toLowerCase()) === index,
+  )
+  return { save: unique.join() === action.keys.join() ? null : unique }
 }
 
 /**
@@ -42,40 +79,20 @@ export function useInputWait(
       setWait(null)
       setNotice(null)
     }
-    // The name [name] in place of the waiting chip, or after the last.
+    // Puts the input in the waiting chip, or says why not.
     const take = (input: string) => {
       const { data: current, saveKeys: save } = latest.current
-      const action = current?.actions[wait.action]
-      if (!current || !action) return stop()
-      // The app would refuse it in input.properties' words; a new wait asks the app for the next input again.
-      const refuse = (notice: string) => {
+      const pick = pickInput(input, wait, current?.actions)
+      if ('refuse' in pick) {
+        // A new wait asks the app for the next input again.
         setWait({ ...wait })
-        setNotice(notice)
+        setNotice(pick.refuse)
+      } else if ('notice' in pick) {
+        setNotice(pick.notice)
+      } else {
+        stop()
+        if (pick.save) void save(wait.action, pick.save)
       }
-      // The cursor's Move takes a gamepad's stick whole, whichever way it moved.
-      const stick = wait.action === 'key.cursor.move'
-      let name = action.analog ? wholeAxis(input) : input
-      if (stick) {
-        const side = /^Pad (Left|Right)[XY][+-]?$/.exec(input)?.[1]
-        if (!side) return refuse('Move a gamepad stick')
-        name = `Pad ${side}Stick`
-      }
-      const lower = name.toLowerCase()
-      const owner = Object.values(current.actions).find(
-        (other) => other !== action && other.fixed.some((fixed) => fixed.toLowerCase() === lower),
-      )
-      if (owner) return setNotice(owner.fixedReason ?? null)
-      if (action.analog && !stick && !isAxis(name)) return refuse("Keys and buttons don't steer")
-      const before = action.keys
-      const names = [...before]
-      if (wait.index === null) names.push(name)
-      else names[wait.index] = name
-      // An input the action has already is not a second one.
-      const unique = names.filter(
-        (key, index) => names.findIndex((other) => other.toLowerCase() === key.toLowerCase()) === index,
-      )
-      stop()
-      if (unique.join() !== before.join()) void save(wait.action, unique)
     }
     // While a chip waits, every key press is the page's: none reaches CarPlay, the shell, or the window's menu.
     const onKey = (event: KeyboardEvent) => {
