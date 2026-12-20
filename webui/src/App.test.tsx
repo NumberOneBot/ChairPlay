@@ -67,6 +67,48 @@ it('takes the system and its features from the state', () => {
   expect(supports('usbGps')).toBe(false)
 })
 
+// Before any state: an app that answers with an error offers its logs folder; one that is gone, nothing.
+describe('no state yet', () => {
+  /** Opens the page with its event stream failing and /api/state answered by [stateAnswer]; returns the posts' bodies. */
+  async function failing(stateAnswer: () => Promise<Response>) {
+    vi.useFakeTimers()
+    const posts: unknown[] = []
+    vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+      if (url === '/api/state') return stateAnswer()
+      posts.push(JSON.parse(String(init.body)))
+      return new Response('{}', { status: 200 })
+    })
+    let source: { onerror: (() => void) | null } | undefined
+    vi.stubGlobal('EventSource', class {
+      onmessage = null
+      onerror: (() => void) | null = null
+      constructor() {
+        source = this
+      }
+      close() {}
+    })
+    render(<App />)
+    act(() => source!.onerror!())
+    await act(() => vi.advanceTimersByTimeAsync(2000))
+    vi.useRealTimers()
+    return posts
+  }
+
+  it('an app answering with an error offers its logs folder', async () => {
+    const posts = await failing(async () => new Response('{"error":"internal error"}', { status: 500 }))
+
+    fireEvent.click(control('failed-logs', 'button'))
+
+    expect(posts).toEqual([{ place: 'logs' }])
+  })
+
+  it('an app that is gone offers nothing', async () => {
+    await failing(() => Promise.reject(new TypeError('Failed to fetch')))
+
+    expect(absent('failed-logs')).toBe(true)
+  })
+})
+
 // ChairPlay's window opens the page at ?window; a browser tab opens it without.
 describe('the window and a browser tab', () => {
   const live = { phase: 'active', canShowCarPlay: true, embedded: true } as const

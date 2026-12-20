@@ -119,6 +119,8 @@ code {
 /* Shown before the app's state arrives, or when the address lacks the key */
 .app-message {
   display: flex;
+  flex-direction: column;
+  gap: 12px;
   align-items: center;
   justify-content: center;
   min-height: 100vh;

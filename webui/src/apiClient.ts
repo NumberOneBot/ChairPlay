@@ -21,6 +21,9 @@ import type { SupportAction } from './supportApi'
 
 export class ApiError extends Error {}
 
+/** No contact lost, the app gone (closed or restarting), or the app answering its state with an error. */
+export type Lost = false | 'gone' | 'failing'
+
 export class Api implements Backend {
   private async request(method: 'GET' | 'POST', path: string, body?: unknown): Promise<{ status: number; data: any }> {
     const response = await fetch(`/api/${path}`, {
@@ -33,7 +36,9 @@ export class Api implements Backend {
   }
 
   async state(): Promise<AppState> {
-    return (await this.request('GET', 'state')).data as AppState
+    const { status, data } = await this.request('GET', 'state')
+    if (status !== 200) throw new ApiError(data.error ?? `state failed (${status})`)
+    return data as AppState
   }
 
   async settings(): Promise<SettingsData> {
@@ -195,9 +200,10 @@ export class Api implements Backend {
 
   /**
    * Calls [onState] with the state now and on every change, over server-sent events.
-   * While the stream fails (the app is gone or restarting) it polls instead. Returns a function that stops it.
+   * While the stream fails it polls instead, and tells [onLost] whether the app is gone or answers with an error.
+   * Returns a function that stops it.
    */
-  subscribe(onState: (state: AppState) => void, onLost: (lost: boolean) => void): () => void {
+  subscribe(onState: (state: AppState) => void, onLost: (lost: Lost) => void): () => void {
     let source: EventSource | null = null
     let poll: number | undefined
     let stopped = false
@@ -208,7 +214,7 @@ export class Api implements Backend {
         onState(JSON.parse(event.data) as AppState)
       }
       source.onerror = () => {
-        onLost(true)
+        onLost('gone')
         source?.close()
         if (!stopped) poll = window.setTimeout(retry, 2000)
       }
@@ -218,7 +224,8 @@ export class Api implements Backend {
         onState(await this.state())
         onLost(false)
         open()
-      } catch {
+      } catch (error) {
+        onLost(error instanceof ApiError ? 'failing' : 'gone')
         if (!stopped) poll = window.setTimeout(retry, 2000)
       }
     }
