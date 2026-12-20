@@ -11,7 +11,7 @@ This is interface version 1. It is experimental: the names and layouts stay as d
 
 ## Turn them on
 
-Both switches are in the settings, on the **Experiments** page under **Integrations**. Both are off by default; off, ChairPlay creates no device, texture, or thread for them. The picture's [status file](#status-file) is there whenever ChairPlay runs.
+Both switches are in the settings, on the **Application** page under **Integrations**. Both are off by default; off, ChairPlay creates no device, texture, or thread for them. The picture's [status file](#status-file) is there whenever ChairPlay runs.
 
 | Row | Switch | Setting | Needs |
 |---|---|---|---|
