@@ -183,7 +183,8 @@ class ChairPlayUi(
         System.getenv("CHAIRPLAY_UI_PORT")?.toIntOrNull() ?: config.uiServer.port,
         network = config.uiServer.network,
         openBrowser = Platforms.current.shell::openInBrowser,
-        log = log,
+        // Warnings, as a release logs by default: a failed request's stack is what a report of a broken page needs.
+        log = { appLog.log(LogLevel.WARNING, it) },
     )
 
     /** The page in the main window; give it to the window before it opens. */

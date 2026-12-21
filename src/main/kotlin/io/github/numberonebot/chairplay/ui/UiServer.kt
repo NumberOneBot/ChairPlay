@@ -39,6 +39,7 @@ class UiServer(
     private val server: HttpServer = openHttpServer(requestedPort, bind, log)
     private val hostCheck = HostCheck(server.address.port, if (network) addresses else ({ emptyList() }))
     @Volatile private var closing = false
+    private val refusedHosts: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
 
     /** The port in use: [configuredPort], or a free one when that was taken. */
     val port: Int get() = server.address.port
@@ -81,7 +82,13 @@ class UiServer(
             add("X-Content-Type-Options", "nosniff")
             add("Referrer-Policy", "no-referrer")
         }
-        if (!hostCheck.allowed(exchange.requestHeaders.getFirst("Host"))) {
+        val host = exchange.requestHeaders.getFirst("Host")
+        if (!hostCheck.allowed(host)) {
+            // Once per Host, as the page asks again and again; a few kept, as any site may send its own.
+            val shown = host?.take(100)
+            if (refusedHosts.size < 20 && refusedHosts.add(shown.toString())) {
+                log("UI request for host $shown refused: open the settings at $browserUrl")
+            }
             json(exchange, 403, mapOf("error" to "wrong host"))
             return
         }
