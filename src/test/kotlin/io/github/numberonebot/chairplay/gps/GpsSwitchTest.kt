@@ -109,6 +109,31 @@ class GpsSwitchTest {
     }
 
     // While USB stops only the switch waits; the hold lasts as long as the operation.
+    // USB's simulation carries no course; CarPlay sends the same place beside it, so the map's arrow turns.
+    @Test
+    fun `with USB in force CarPlay sends beside it, and both stop when the GPS goes off`() {
+        val h = runningUsb()
+        assertTrue(h.carplay.running)
+
+        h.gps.setEnabled(false)
+        h.idle()
+        h.reconcile()
+
+        assertFalse(h.usb.running)
+        assertFalse(h.carplay.running)
+    }
+
+    @Test
+    fun `CarPlay sends beside USB only in a session that identified with the GPS`() {
+        val h = GpsHarness(usbOn)
+        h.carplay.state = ChannelState(GpsReason.CARPLAY_RECONNECT_NEEDED, sessionGps = false)
+        h.usb.state = attached
+        h.reconcile()
+
+        assertTrue(h.usb.running)
+        assertFalse(h.carplay.running)
+    }
+
     @Test
     fun `turning off while an operation runs is busy, and the car is held meanwhile`() {
         val h = runningUsb()

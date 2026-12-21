@@ -12,7 +12,7 @@ class GpsLifecycleTest {
     private val usbOn = GpsSettings(enabled = true, method = GpsMethod.USB, usbDevice = "UDID-1")
     private val attached = ChannelState(null, device = UsbDeviceView("r", "iPhone"))
 
-    // Started without the iPhone, USB stays chosen and on, sending nothing, with the warning.
+    // Started without the iPhone, USB stays chosen and on, sending nothing, with the warning; CarPlay sends beside it.
     @Test
     fun `a start without the iPhone keeps USB chosen and on, with the warning`() {
         val h = GpsHarness(usbOn)
@@ -26,7 +26,7 @@ class GpsLifecycleTest {
         assertFalse(out.running)
         assertEquals(GpsReason.USB_NOT_CONNECTED, out.reason)
         assertTrue(out.notices.any { it.code == NoticeCode.USB_UNAVAILABLE })
-        assertFalse(h.carplay.running)
+        assertTrue(h.carplay.running)
     }
 
     // usbmux silent (Apple Devices closed): the cable may be in, so the warning asks for Apple Devices, not the cable.
@@ -198,7 +198,7 @@ class GpsLifecycleTest {
         h.gps.setEnabled(false)
         h.idle()
 
-        assertEquals(listOf("save gps.enabled=false", "usb.quiesce", "usb.release"), h.calls)
+        assertEquals(listOf("save gps.enabled=false", "usb.quiesce", "usb.release", "carplay.quiesce"), h.calls)
         assertFalse(h.output().enabledIntent)
         assertEquals(emptyList<GpsNotice>(), h.output().notices)
     }

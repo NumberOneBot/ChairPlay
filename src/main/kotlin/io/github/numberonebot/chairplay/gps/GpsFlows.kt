@@ -119,6 +119,12 @@ internal class GpsFlows(
         }
     }
 
+    /** With USB in force, CarPlay sends the same place beside it: its course turns the map's arrow, USB has none. */
+    fun startCarPlayBeside() {
+        if (carplay.state().reason != null) return
+        car.position()?.let { carplay.start(it, null) }
+    }
+
     private fun startUsb(seed: GeoPoint, device: UsbDevice) {
         val why = usb.start(seed, device)
         synchronized(lock) { reason = why }

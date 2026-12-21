@@ -27,7 +27,7 @@ import kotlin.math.abs
  * at the same moment, for the iPhone to reckon between the fixes. A car not [placed] anywhere yet sends no position,
  * only its wheel speed.
  *
- * [attach]ed to the tunnel, it sends on its own at gps.carplay.rate updates a second, each with its own time; the
+ * [attach]ed to the tunnel, it sends on its own at gps.carplay.rate updates a second (gps.usb.rate beside USB), each with its own time; the
  * iPhone asks for one every 250 ms. DiPlay's once-a-second update then sends nothing; unattached, it answers that update.
  */
 class CarPlayLocation(
@@ -81,11 +81,11 @@ class CarPlayLocation(
         listening = true
         val now = settings()
         log("GPS: the iPhone asks for ${components(requested)}; sending ${now.nmea.key} sentences " +
-            if (send != null) "at ${now.rate} a second, ${now.framing.key}" else "once a second")
+            if (send != null) "at ${now.carPlayRate} a second, ${now.framing.key}" else "once a second")
         val link = send ?: return true
         synchronized(lock) {
             sender?.close()
-            sender = schedule({ 1000L / settings().rate.coerceAtLeast(1) }) { tick(link) }
+            sender = schedule({ 1000L / settings().carPlayRate.coerceAtLeast(1) }) { tick(link) }
         }
         return true
     }
@@ -146,7 +146,7 @@ class CarPlayLocation(
     }
 
     // One sample, the car's speed in the same snapshot as the position: everything the iPhone gets goes at one rate,
-    // gps.carplay.rate.
+    // gps.carplay.rate (gps.usb.rate beside USB).
     private fun wheelSpeed(car: DriveSnapshot): VehicleSpeedReading {
         val samples = listOf(VehicleSpeedSample(nanoTime() / 1_000_000, abs(car.car.speed)))
         val gear = when {
@@ -165,7 +165,7 @@ class CarPlayLocation(
         windowSamples += samples
         if (millis - windowStart < SUMMARY_MILLIS) return
         log("GPS: last ${(millis - windowStart) / 1000} s updates=$windowSent withPosition=$windowPositions " +
-            "wheelSpeedSamples=$windowSamples rate=${if (send != null) now.rate else 1} nmea=${now.nmea.key} " +
+            "wheelSpeedSamples=$windowSamples rate=${if (send != null) now.carPlayRate else 1} nmea=${now.nmea.key} " +
             "speed=${String.format(Locale.US, "%.1f", drive.snapshot().car.speedKmh)} km/h")
         windowStart = millis
         windowSent = 0

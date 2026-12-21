@@ -192,8 +192,10 @@ class GpsCoordinator(
             log("GPS: ${selected.key} in force at once, the simulation being off")
             return reconcile()
         }
-        // One writer: the method not in force never sends.
-        flows.channel(if (applied == GpsMethod.USB) GpsMethod.CARPLAY else GpsMethod.USB).takeIf { it.running }?.quiesce()
+        // USB never sends with CarPlay in force; CarPlay sends beside USB.
+        if (applied == GpsMethod.CARPLAY && flows.usb.running) flows.usb.quiesce()
+        if (applied == GpsMethod.USB && enabled && !flows.carplay.running) flows.startCarPlayBeside()
+        if (!enabled && flows.carplay.running) flows.carplay.quiesce()
         val usbState = flows.usb.state()
         val wizardOpen = flows.setup.view().open
         // A wizard closed without its final Enable does not start USB on the next tick; the next arrival may.

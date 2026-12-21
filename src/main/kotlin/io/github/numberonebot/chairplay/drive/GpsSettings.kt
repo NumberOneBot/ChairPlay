@@ -50,8 +50,11 @@ data class GpsSettings(
         redlineRpm = design.redlineRpm ?: car.redlineRpm,
     )
 
-    /** True when CarPlay connections identify with the GPS: on, with CarPlay's method. */
-    val carPlayGps: Boolean get() = enabled && method == GpsMethod.CARPLAY
+    /** True when CarPlay connections identify with the GPS: on, with either method, as CarPlay also sends beside USB. */
+    val carPlayGps: Boolean get() = enabled
+
+    /** CarPlay's fixes a second: beside USB, USB's rate. */
+    val carPlayRate: Int get() = if (method == GpsMethod.USB) usbRate else rate
 
     companion object {
         /** Allowed fixes a second: the iPhone asks for 4; 20 is one every 50 ms. */

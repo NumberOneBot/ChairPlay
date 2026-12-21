@@ -21,13 +21,13 @@ class CarPlayGpsChannelTest {
     private var session = false
     private val channel = CarPlayGpsChannel({ session }, { driving.location })
 
-    // The iPhone hears of the GPS only with it on and CarPlay chosen.
+    // The iPhone hears of the GPS with it on, either method: CarPlay also sends beside USB.
     @Test
-    fun `a connection identifies with the GPS only for CarPlay's method`() {
+    fun `a connection identifies with the GPS whenever it is on`() {
         assertTrue(desktopIdentification("10:5A:95:75:B2:AA", gps = GpsSettings(enabled = true)).locationInformationEnabled)
         val usb = desktopIdentification("10:5A:95:75:B2:AA", gps = GpsSettings(enabled = true, method = GpsMethod.USB))
-        assertFalse(usb.locationInformationEnabled)
-        assertFalse(usb.vehicleSpeedEnabled)
+        assertTrue(usb.locationInformationEnabled)
+        assertFalse(desktopIdentification("10:5A:95:75:B2:AA", gps = GpsSettings(enabled = false)).locationInformationEnabled)
     }
 
     @Test
