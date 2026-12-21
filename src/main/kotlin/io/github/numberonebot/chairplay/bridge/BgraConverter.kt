@@ -50,35 +50,72 @@ internal class BgraConverter : PictureConverter {
     /** Fills [out] (from [buffer]) with the picture and returns it; stride is `width * 4`. */
     override fun convert(frame: DecodedFrame, out: ByteBuffer): ByteBuffer {
         require(out.isDirect && out.capacity() >= frame.width * frame.height * 4) { "output buffer too small" }
-        val context = sws_getCachedContext(scaler, frame.width, frame.height, AV_PIX_FMT_YUV420P,
-            frame.width, frame.height, AV_PIX_FMT_BGRA, FLAGS, null, null, null as DoublePointer?)
+        if (frame.width % 8 == 0) {
+            scale(frame.width, frame.height, frame.y, frame.u, frame.v, frame.strides, out)
+            return out
+        }
+        // swscale's fast path converts whole blocks of 8 px and leaves the last columns of other widths unwritten,
+        // so the picture goes through it widened to a multiple of 8 with black.
+        val w = frame.width
+        val h = frame.height
+        val wide = (w + 7) and 7.inv()
+        val cw = (w + 1) / 2
+        val ch = (h + 1) / 2
+        val y = padded(0, frame.y, w, h, wide, 16)
+        val u = padded(1, frame.u, cw, ch, wide / 2, 128)
+        val v = padded(2, frame.v, cw, ch, wide / 2, 128)
+        val bgra = pad(3, wide * h * 4)
+        scale(wide, h, y, u, v, intArrayOf(wide, wide / 2, wide / 2), bgra)
+        for (row in 0 until h) out.put(row * w * 4, bgra, row * wide * 4, w * 4)
+        return out
+    }
+
+    // Planes widened to a multiple of 8 for pictures of other widths: Y, U, V, and the BGRA they convert to.
+    private val pads = arrayOfNulls<ByteBuffer>(4)
+
+    private fun pad(i: Int, size: Int): ByteBuffer =
+        pads[i]?.takeIf { it.capacity() == size } ?: ByteBuffer.allocateDirect(size).also { pads[i] = it }
+
+    /** [plane] ([width] x [height], packed) in pad [i], each row widened to [wide] with [fill]. */
+    private fun padded(i: Int, plane: ByteBuffer, width: Int, height: Int, wide: Int, fill: Int): ByteBuffer {
+        val to = pad(i, wide * height)
+        for (row in 0 until height) {
+            to.put(row * wide, plane, row * width, width)
+            for (x in width until wide) to.put(row * wide + x, fill.toByte())
+        }
+        return to
+    }
+
+    /** Converts YUV420P planes of [width] x [height] into packed BGRA in [out]. */
+    private fun scale(width: Int, height: Int, y: ByteBuffer, u: ByteBuffer, v: ByteBuffer, strides: IntArray, out: ByteBuffer) {
+        val context = sws_getCachedContext(scaler, width, height, AV_PIX_FMT_YUV420P,
+            width, height, AV_PIX_FMT_BGRA, FLAGS, null, null, null as DoublePointer?)
         // A changed size frees the previous native context inside the call, so never keep a pointer to it.
         if (context == null || context.isNull) {
             scaler = null
             error("cannot convert video to BGRA")
         }
         // JavaCPP wraps the result anew each call, so compare the native address, and the size, as addresses get reused.
-        if (context.address() != address || frame.width != width || frame.height != height) {
+        if (context.address() != address || width != this.width || height != this.height) {
             val table = sws_getCoefficients(SWS_CS_ITU709)
             scaler = context
             check(sws_setColorspaceDetails(context, table, 0, table, 1, 0, 1 shl 16, 1 shl 16) >= 0) {
                 "cannot set the BT.709 colour space"
             }
-            address = context.address(); width = frame.width; height = frame.height
+            address = context.address(); this.width = width; this.height = height
             setups++
         }
-        val planes = swsPlanes(BytePointer(frame.y), BytePointer(frame.u), BytePointer(frame.v))
-        val sourceStrides = swsStrides(*frame.strides)
+        val planes = swsPlanes(BytePointer(y), BytePointer(u), BytePointer(v))
+        val sourceStrides = swsStrides(*strides)
         val target = swsPlanes(BytePointer(out))
-        val targetStride = swsStrides(frame.width * 4)
+        val targetStride = swsStrides(width * 4)
         try {
-            check(sws_scale(context, planes, sourceStrides, 0, frame.height, target, targetStride) == frame.height) {
+            check(sws_scale(context, planes, sourceStrides, 0, height, target, targetStride) == height) {
                 "incomplete BGRA frame"
             }
         } finally {
             planes.close(); sourceStrides.close(); target.close(); targetStride.close()
         }
-        return out
     }
 
     override fun close() {

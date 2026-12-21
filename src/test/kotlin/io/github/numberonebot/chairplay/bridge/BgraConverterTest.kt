@@ -65,6 +65,41 @@ class BgraConverterTest {
     }
 
     @Test
+    fun `every column converts at a width that is no multiple of 8`() {
+        BgraConverter().use { converter ->
+            val w = 788
+            val h = 578
+            val out = converter.convert(solid(w, h, 235, 128, 128), converter.buffer(w, h))
+            for (y in listOf(0, h / 2, h - 1)) for (x in w - 12 until w) {
+                val green = out.get((y * w + x) * 4 + 1).toInt() and 0xFF
+                assertTrue("pixel $x,$y green was $green", green >= 253)
+            }
+            // Black with a white last column: each column lands where it was.
+            val edge = solid(w, h, 16, 128, 128)
+            for (y in 0 until h) edge.y.put(y * w + w - 1, 235.toByte())
+            val lit = converter.convert(edge, converter.buffer(w, h))
+            fun green(x: Int, y: Int) = lit.get((y * w + x) * 4 + 1).toInt() and 0xFF
+            for (y in listOf(0, h / 2, h - 1)) {
+                assertTrue("last column was ${green(w - 1, y)}", green(w - 1, y) >= 200)
+                assertTrue("column ${w - 3} was ${green(w - 3, y)}", green(w - 3, y) <= 5)
+            }
+        }
+    }
+
+    @Test
+    fun `the first and last rows convert at a height that is no multiple of 16`() {
+        BgraConverter().use { converter ->
+            val w = 784
+            val h = 570
+            val out = converter.convert(solid(w, h, 16, 128, 128), converter.buffer(w, h))
+            for (y in listOf(0, 1, h - 2, h - 1)) for (x in listOf(0, w / 2, w - 1)) {
+                val px = (0..3).map { out.get((y * w + x) * 4 + it).toInt() and 0xFF }
+                assertEquals("pixel $x,$y", listOf(0, 0, 0, 255), px)
+            }
+        }
+    }
+
+    @Test
     fun `colour space is set up once per size and survives a size change`() {
         BgraConverter().use { converter ->
             repeat(5) { first(converter, solid(64, 64, 16, 128, 128)) }
