@@ -11,14 +11,23 @@ New features and fixed bugs in ChairPlay.
 - The Siri key in the controls window lights blue while Siri listens.
 - Another app can keep ChairPlay's windows in its own system tray icon through the local API (`POST tray-host`). While it does, ChairPlay shows no icon of its own; see [Integrations](docs/INTEGRATIONS.md#connection-and-screens).
 - An app whose screen's pixels aren't square sends the screen's height in millimetres in its telemetry (`display_height_mm`). The iPhone then draws CarPlay for that shape, and the volume and brightness bars and the splash are drawn to match; see [Integrations](docs/INTEGRATIONS.md#the-cars-display).
+- The local API's `GET state` gives the screen brightness ChairPlay last set, in `controls.brightness`, so an app's own slider can follow it; see [Integrations](docs/INTEGRATIONS.md#screen-brightness).
 
 ### Changed
 
 - Drive mode is on F5 by default, and F2 shows or hides the controls window. Bindings of your own stay as they are.
 - The car button's icon on the CarPlay home screen is a light armchair on dark, which reads in CarPlay's light and dark themes alike. It comes with the app, and each update puts it over `carplay-icon.png`: an image of your own keeps under another name, set in `car.icon`.
 - With **Minimize to the system tray** on, each window goes to the tray alone as it is minimized: minimizing CarPlay's window no longer takes the AltScreen and the controls there with it.
+- The first time ChairPlay shows a new version, it tells chairplay.app its own version and the new one, and the update's download links go through chairplay.app, which counts the click. No IP address or cookie is kept; see the [privacy page](https://chairplay.app/privacy/).
+- A release's log keeps Windows' and WebView2's versions, the settings window's start, and each CarPlay session's start and end, so a log attached to a problem report says more.
 
 ### Fixed
+
+- With USB GPS, the map's arrow in CarPlay turns with the car's course instead of the iPhone's compass.
+- With Binaural 3D on, music no longer skips as a track starts, after a pause, or after a seek.
+- The Controls and AltScreen keys, and their buttons in the settings window, bring back a minimized window at the first press instead of hiding it.
+- Saving, copying, renaming, or deleting a profile on the Input page no longer drops another app's profile while its cursor is on.
+- When ChairPlay answers the settings window with an error, the waiting screen offers the logs folder instead of breaking.
 
 - Turning the app's volume no longer clicks on loud music: the level now glides to the new one over a few milliseconds.
 - Play, pause, a seek, and a new track no longer click: music rises from silence over its first 10 ms and fades out over 20 ms where it stops.

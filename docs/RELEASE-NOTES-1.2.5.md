@@ -15,6 +15,9 @@ This update adds a car's NAV, MEDIA, and PHONE keys, keeps another app's input p
 - **Music stays paused in menus.** A track or station chosen just before another app pauses no longer starts playing in its menu.
 - **The car's own screen stays through a reconnect.** While another app's car display shows the car's own screen, a reconnect no longer brings CarPlay back onto it.
 - **Another app's tray icon.** Through the local API, another app can keep ChairPlay's windows in its own system tray icon, and ChairPlay then shows no icon of its own.
+- **Map arrow with USB GPS.** With USB GPS, the map's arrow in CarPlay turns with the car's course instead of the iPhone's compass.
+- **Update counts.** The first time ChairPlay shows a new version, it tells chairplay.app its own version and the new one, and the update's download links count the click there. No IP address or cookie is kept.
+- **Fixes.** With Binaural 3D on, music no longer skips as a track starts, after a pause, or after a seek. The Controls and AltScreen keys bring back a minimized window at the first press. Changing profiles on the Input page no longer drops another app's profile while its cursor is on. A release's log says more about Windows and each session.
 
 ## Install or update
 
