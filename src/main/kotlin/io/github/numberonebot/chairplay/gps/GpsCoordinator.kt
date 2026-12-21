@@ -39,6 +39,7 @@ class GpsCoordinator(
     // Until this time a CarPlay bring-up calls the iPhone over Bluetooth, so USB stays closed ([connected]).
     @Volatile private var callEnds = 0L
     private var wizardWasOpen = false
+    private var usbWasRunning = false
     private var lastOutput: GpsOutput? = null
 
     init {
@@ -202,6 +203,10 @@ class GpsCoordinator(
         if (wizardWasOpen && !wizardOpen) flows.resumeArmed = false
         wizardWasOpen = wizardOpen
         if (usbState.device == null) flows.resumeArmed = true
+        // A session lost by itself (its link dropped, the cable still in) starts again once, as an arrival would.
+        val usbRunning = flows.usb.running
+        if (usbWasRunning && !usbRunning && applied == GpsMethod.USB && enabled) flows.resumeArmed = true
+        usbWasRunning = usbRunning
         when {
             applied == GpsMethod.USB && enabled && !flows.usb.running && !wizardOpen -> resumeUsb(usbState)
             applied == GpsMethod.CARPLAY && enabled && !flows.carplay.running -> flows.startSelected(wizardBounds = true)

@@ -73,6 +73,25 @@ class GpsLifecycleTest {
         assertTrue(h.output().notices.none { it.code == NoticeCode.USB_UNAVAILABLE })
     }
 
+    // A session lost by itself, its link dropped with the cable still in, starts again once, as a cable's arrival would.
+    @Test
+    fun `a USB session lost with the iPhone still attached starts again once`() {
+        val h = GpsHarness(usbOn)
+        h.usb.state = attached
+        h.reconcile()
+        h.reconcile()
+        assertTrue(h.usb.running)
+        h.calls.clear()
+
+        h.usb.lose()
+        h.reconcile()
+        h.reconcile()
+
+        assertEquals(listOf("setup.readiness", "usb.start 40.7,-74.0 UDID-1"),
+            h.calls.filter { it.startsWith("usb.") || it.startsWith("setup") })
+        assertTrue(h.usb.running)
+    }
+
     // With CarPlay in force, the iPhone's return starts no USB and tries nothing on it.
     @Test
     fun `the iPhone back with CarPlay in force starts no USB`() {
