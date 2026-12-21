@@ -56,6 +56,7 @@ Learned the hard way (2026-11-11, the USB GPS helper): the owner's VS Code froze
 
 - Never put a script or file content longer than one line into a Bash command: no heredoc (`<<'EOF'`), no multi-line `python -c`, no `echo … >`. Quotes, backticks, `${…}` and backslashes in it break the shell or are rewritten by the tool layer (`\n` turns into a real line break), and this has wasted time about 20 times. Write the script with the Write tool into the scratchpad and run it by path (`python <scratchpad>/edit.py <args>`), or change the file with Edit or Write. This holds for every language and for "simple" content too.
 - Avoid `sed` on lines with backslashes or Windows paths; use the Edit tool.
+- **HARD, Lua (the AC app, `bridge/ac/app/src/`): a `local` is visible only below its declaration. Before copying an edited Lua file into the game, find every `local` and `local function` the change adds or moves and check that it sits above every function that uses it. A local used above its declaration is a nil global there: the feature dies with an error the owner only sees in the game.**
 - Kotlin initialises properties top to bottom. A property (or companion `val`) that calls code using a property declared further down gets null: declare in order, or make it `by lazy`.
 
 ## Comments in code
