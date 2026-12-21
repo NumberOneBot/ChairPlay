@@ -24,7 +24,9 @@ class GameBrightness(private val status: (Int) -> Unit, private val look: (Boole
     @Volatile var percent = FULL
         private set
     private var seq: Int? = null
-    private var app = false
+    /** Whether an app sends a brightness now. */
+    @Volatile var app = false
+        private set
 
     /** The latest fresh record's brightness; [sending] false (no app) goes back to full. */
     @Synchronized fun given(set: GameBrightnessSet?, sending: Boolean = set != null) {

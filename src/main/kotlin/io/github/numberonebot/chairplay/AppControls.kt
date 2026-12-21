@@ -212,6 +212,8 @@ internal class AppControls(
         override fun state(): Map<String, Any?> = linkedMapOf(
             "keys" to ControlAction.entries.associate { it.key.removePrefix("key.") to bindings.get().firstKey(it) },
             "volume" to mapOf("level" to volume.level, "muted" to volume.muted),
+            // The game screens' brightness in percent, so a game's own window follows the bindings at once; null with no app
+            "brightness" to brightness.percent.takeIf { brightness.app },
             "altscreen" to altView.content?.key,
             "altHeld" to altPressed.get(),
             "held" to pressSources.flatMap { it.pressedActions }.map { it.key.removePrefix("key.") }.distinct(),
