@@ -10,6 +10,9 @@ internal interface DesktopShell {
     /** The system's name and version for the details of a report, such as "Windows 11 24H2 (build 26300)". */
     fun systemName(): String
 
+    /** The installed WebView2 runtime's version, which shows the settings page, or null when none is found. */
+    fun webViewVersion(): String? = null
+
     /** Whether the system's apps use the dark theme, or null if it cannot be read. */
     fun appsDark(): Boolean?
 

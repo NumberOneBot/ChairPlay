@@ -15,6 +15,7 @@ import io.github.numberonebot.chairplay.input.ControlsFile
 import io.github.numberonebot.chairplay.phone.LinkStatus
 import io.github.numberonebot.chairplay.platform.Platforms
 import io.github.numberonebot.chairplay.appLog
+import io.github.numberonebot.chairplay.warn
 import io.github.numberonebot.chairplay.log.LogLevel
 import io.github.numberonebot.chairplay.update.UpdateAnnouncement
 import io.github.numberonebot.chairplay.update.UpdateChecks
@@ -184,7 +185,7 @@ class ChairPlayUi(
         network = config.uiServer.network,
         openBrowser = Platforms.current.shell::openInBrowser,
         // Warnings, as a release logs by default: a failed request's stack is what a report of a broken page needs.
-        log = { appLog.log(LogLevel.WARNING, it) },
+        log = ::warn,
     )
 
     /** The page in the main window; give it to the window before it opens. */
@@ -198,7 +199,7 @@ class ChairPlayUi(
 
     init {
         server.start()
-        log("UI at ${server.browserUrl}")
+        warn("UI at ${server.browserUrl}")
         // From now on the bridge's status file tells a launcher that ChairPlay runs, its version and this port.
         runCatching { Platforms.current.bridge.frames.announce(server.port, BuildInfo.load().version.orEmpty()) }
             .getOrElse { it.toString() }?.let { log("bridge status file not made: $it") }
@@ -211,10 +212,11 @@ class ChairPlayUi(
             showsUi = { model.state.showsUi },
             backend = { Platforms.current.webView(userData, debug) },
             openBrowser = Platforms.current.shell::openInBrowser,
-            log = log,
+            // Only failures: WebView2 not showing the page, which a report of settings that do not open needs.
+            log = ::warn,
             onEmbedded = { embedded ->
                 controller.embedded = embedded
-                if (embedded) log("UI in the main window (WebView2)")
+                if (embedded) warn("UI in the main window (WebView2)")
             },
         )
         controlsView = controls?.let {
@@ -223,7 +225,7 @@ class ChairPlayUi(
                 showsUi = { true },
                 backend = { Platforms.current.webView(userData, debug) },
                 openBrowser = null,
-                log = { message -> log("controls window: $message") },
+                log = { message -> warn("controls window: $message") },
                 onEmbedded = {},
                 takesKeyboard = false,
             )

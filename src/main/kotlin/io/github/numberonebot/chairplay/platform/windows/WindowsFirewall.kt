@@ -25,7 +25,7 @@ internal class WindowsFirewall(
             return FirewallStatus.UNKNOWN
         }
         if (state.off) {
-            log.info("Windows Firewall is off for the networks this PC is on; ChairPlay needs no rule")
+            warn("Windows Firewall is off for the networks this PC is on; ChairPlay needs no rule")
             return FirewallStatus.OFF
         }
         if (state.uiPortMissing) {

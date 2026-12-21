@@ -46,6 +46,9 @@ fun main(args: Array<String>) {
 internal val appLog = AppLog()
 internal fun log(message: String) = appLog.info(message)
 
+/** A line a release's log keeps, which logs warnings by default: a problem, or a fact a report needs. */
+internal fun warn(message: String) = appLog.log(LogLevel.WARNING, message)
+
 /** The app folder, where the settings, keys and pairings live. */
 internal fun dataDirectory(): Path = Platforms.current.shell.dataDirectory().also { log("settings and keys: $it") }
 
@@ -58,7 +61,8 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     routeAllOutput(appLog)
     val dir = dataDirectory()
     appLog.open(dir.resolve("logs"))
-    appLog.log(LogLevel.WARNING, BuildInfo.load().startLine())
+    warn(BuildInfo.load().startLine())
+    Platforms.current.shell.let { warn("${it.systemName()}, WebView2 ${it.webViewVersion() ?: "not found"}") }
     routeFfmpegLog(appLog)
     val config = DesktopConfig(dir)
     DesktopMfi(config.mfiDirectory().toPath()).checkUserAtStartup()

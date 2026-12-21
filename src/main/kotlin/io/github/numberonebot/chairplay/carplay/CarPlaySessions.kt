@@ -5,6 +5,7 @@ import com.shilapi.xcertplay.airplay.AirPlaySessionListener
 import io.github.numberonebot.chairplay.appLog
 import io.github.numberonebot.chairplay.log
 import io.github.numberonebot.chairplay.log.LogLevel
+import io.github.numberonebot.chairplay.warn
 
 /**
  * What the app hears of CarPlay's sessions besides the link (WirelessBootstrap.onLink).
@@ -22,9 +23,9 @@ internal fun carPlaySessions(
 ) = object : AirPlaySessionListener {
     override val wantsTrace: Boolean get() = appLog.level == LogLevel.TRACE
 
-    override fun onSessionActive(session: AirPlaySession) = log("AirPlay session active")
+    override fun onSessionActive(session: AirPlaySession) = warn("AirPlay session active")
 
-    override fun onSessionEnded(session: AirPlaySession) = log("AirPlay session ended")
+    override fun onSessionEnded(session: AirPlaySession) = warn("AirPlay session ended")
 
     override fun onHostUiRequested(session: AirPlaySession) {
         log("CarPlay asked for ChairPlay's screen")

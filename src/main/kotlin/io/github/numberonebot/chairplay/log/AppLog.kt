@@ -80,14 +80,18 @@ class AppLog(
 
     fun info(message: String) = log(LogLevel.INFO, message)
 
-    /** AirPlaySessionListener.onDebugLog: DiPlay's trace() lines start with TRACE, its debugLog() ones are info. */
+    /**
+     * AirPlaySessionListener.onDebugLog: DiPlay's trace() lines start with TRACE, its debugLog() ones are info.
+     *
+     * A session's milestones are warnings, so a release's log shows the iPhone, its first picture, and why it closed.
+     */
     fun fromDiPlay(message: String) {
         if (message.startsWith(TRACE_MARK)) return log(LogLevel.TRACE, message.removePrefix(TRACE_MARK))
         if (lastJavaLine.get() == message) {
             lastJavaLine.remove()
             return
         }
-        info(message)
+        log(if (SESSION_MILESTONES.any(message::startsWith)) LogLevel.WARNING else LogLevel.INFO, message)
     }
 
     /** Writes java.util.logging's records here, each at its level and with its error's stack. */
@@ -166,6 +170,7 @@ class AppLog(
 
     private companion object {
         const val TRACE_MARK = "TRACE "
+        val SESSION_MILESTONES = listOf("Phone display peer ", "Video: first frame rendered", "airplay control closing reason=")
         val JMDNS_LOGGERS = listOf("javax.jmdns", "org.jmdns")
         const val KEPT = 10
         const val EARLY_MAX = 1000

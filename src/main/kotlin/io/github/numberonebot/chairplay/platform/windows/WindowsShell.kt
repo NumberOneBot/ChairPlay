@@ -28,6 +28,22 @@ internal class WindowsShell : DesktopShell {
         return listOfNotNull(name, value("DisplayVersion")).joinToString(" ") + " (build $build)"
     }
 
+    /**
+     * The WebView2 runtime's version from EdgeUpdate's key, installed for the PC or for this user.
+     *
+     * A key without a runtime holds no version or "0.0.0.0".
+     */
+    override fun webViewVersion(): String? {
+        val client = "Microsoft\\EdgeUpdate\\Clients\\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
+        return listOf(
+            WinReg.HKEY_LOCAL_MACHINE to "SOFTWARE\\WOW6432Node\\$client",
+            WinReg.HKEY_LOCAL_MACHINE to "SOFTWARE\\$client",
+            WinReg.HKEY_CURRENT_USER to "Software\\$client",
+        ).firstNotNullOfOrNull { (root, key) ->
+            runCatching { Advapi32Util.registryGetStringValue(root, key, "pv") }.getOrNull()?.takeIf { it.isNotBlank() && it != "0.0.0.0" }
+        }
+    }
+
     /** Whether Windows apps use the dark theme (Settings > Personalization > Colors), or null if it cannot be read. */
     override fun appsDark(): Boolean? = runCatching {
         Advapi32Util.registryGetIntValue(

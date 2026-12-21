@@ -65,7 +65,7 @@ internal class AppAudio(
         val output = AudioDevices.output(config.audioOutput) { appLog.log(LogLevel.WARNING, it) }
         val input = AudioDevices.input(config.audioInput) { appLog.log(LogLevel.WARNING, it) }
         microphone = input
-        log("audio output: ${output?.name ?: "Windows default"}; microphone: ${input?.name ?: "Windows default"}")
+        warn("audio output: ${output?.name ?: "Windows default"}; microphone: ${input?.name ?: "Windows default"}")
         val volumeStore = VolumeStore(dir)
         volume = runCatching { volumeStore.load() }.getOrDefault(Volume.MAX to false).let { (level, muted) -> Volume(level, muted) }
         log("volume ${volume.level}%${if (volume.muted) ", muted" else ""}")

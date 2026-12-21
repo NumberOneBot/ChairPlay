@@ -76,6 +76,22 @@ class AppLogTest {
         assertEquals(listOf("20:35:36.228 INFO  airplay session active", "20:35:36.228 TRACE airplay event rx"), fileLines())
     }
 
+    // A release logs warnings only; a session's milestones from DiPlay still show who connected and why it ended.
+    @Test
+    fun `DiPlay's session milestones are kept at the warning level`() {
+        log.open(dir)
+        log.level = LogLevel.WARNING
+        val kept = listOf(
+            "Phone display peer model=iPhone15,2 ios=18.1 airplay=860.7.1",
+            "Video: first frame rendered",
+            "airplay control closing reason=peer EOF activeStreams=[110]",
+        )
+        kept.forEach(log::fromDiPlay)
+        log.fromDiPlay("airplay rx GET /info cseq=1 body=0")
+
+        assertEquals(kept.map { "20:35:36.228 WARN  $it" }, fileLines())
+    }
+
     // DiPlay's android.util.Log calls reach java.util.logging through the shim, at their own level and with the error's stack.
     // A line DiPlay also tells the session listener is written once.
     @Test
