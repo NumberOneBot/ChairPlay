@@ -80,7 +80,7 @@ class UiControllerPlacesTest : UiControllerFixture() {
             "author" to "https://github.com/NumberOneBot",
             "source" to "https://github.com/NumberOneBot/ChairPlay",
             "releases" to "https://github.com/NumberOneBot/ChairPlay/releases",
-            "latest-release" to "https://github.com/NumberOneBot/ChairPlay/releases/latest",
+            "latest-release" to "https://chairplay.app/api/go/chairplay-release",
             "discussions" to "https://github.com/NumberOneBot/ChairPlay/discussions",
             "pull-requests" to "https://github.com/NumberOneBot/ChairPlay/pulls",
             "diplay" to "https://github.com/shihabal3amri/DiPlay",
@@ -114,6 +114,12 @@ class UiControllerPlacesTest : UiControllerFixture() {
         launched.clear()
         assertTrue(ui.open("releases", "<script>"))
         assertTrue("an odd place is not passed on", launched.single().last().endsWith("utm_campaign=app&utm_content=1.2.0"))
+
+        // The latest release's link names the release the last check found, for the site to count by it.
+        launched.clear()
+        assertTrue(controller("updates.latest=1.2.5\n", about = BuildInfo(null, null, "1.2.0")).open("latest-release", "about"))
+        assertEquals("https://chairplay.app/api/go/chairplay-release?${tags.replace("support-card", "about")}&utm_term=1.2.5",
+            launched.single().last())
 
         launched.clear()
         assertTrue(controller().open("diplay", "about"))

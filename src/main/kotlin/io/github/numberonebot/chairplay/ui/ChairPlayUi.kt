@@ -82,7 +82,8 @@ class ChairPlayUi(
     // A build without a version compares by its commit's day.
     private val updates = BuildInfo.load().let { build ->
         UpdateChecks(build.version, built = build.app?.date?.let { runCatching { java.time.LocalDate.parse(it) }.getOrNull() },
-            remember = { controller.updateFound(it.version.toString(), it.published) }, log = log)
+            remember = { controller.updateFound(it.version.toString(), it.published) },
+            known = { settingsFile.read()[LATEST_RELEASE] }, log = log)
     }
 
     // The toast of an update just installed, from this build's version and its release's highlight.

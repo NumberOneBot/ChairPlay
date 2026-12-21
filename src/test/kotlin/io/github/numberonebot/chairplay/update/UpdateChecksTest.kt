@@ -93,6 +93,36 @@ class UpdateChecksTest {
         assertEquals(UpdateResult.Development, notices.single())
     }
 
+    // The site counts each install once per release it showed: not again while that release stays the one found.
+    @Test fun `a newer release is told to the site once, before its dialog, with how it was found`() {
+        val told = mutableListOf<Pair<String, Boolean>>()
+        var known: String? = null
+        fun checks(current: String? = "1.0.5") = UpdateChecks(current, built = LocalDate.of(2026, 11, 1),
+            lookup = { found() }, show = { notices += it; false }, openReleases = {},
+            known = { known }, seen = { release, manual -> told += release to manual; assertTrue(notices.isEmpty()) }, log = {})
+        checks().use { it.check(manual = false) }
+        assertEquals(listOf("1.0.6" to false), told)
+        known = "1.0.6"
+        notices.clear()
+        checks().use { it.check(manual = false); it.check() }
+        latest = "1.0.7"
+        notices.clear()
+        checks().use { it.check() }
+        assertEquals(listOf("1.0.6" to false, "1.0.7" to true), told)
+        notices.clear()
+        latest = "1.0.5"
+        checks().use { it.check() }
+        // A development build shows a release by its day but has no version to count from.
+        latest = "1.0.8"
+        checks(null).use { it.check() }
+        assertEquals(2, told.size)
+    }
+
+    @Test fun `the download link names the release it offers`() {
+        assertEquals("https://x.org/a?utm_source=chairplay&utm_medium=app&utm_campaign=about&utm_content=1.0.5&utm_term=1.0.6",
+            tagged("https://x.org/a", "about", "1.0.5", release = "1.0.6"))
+    }
+
     @Test fun `a remembered release is offered only while it is newer than this build`() {
         assertEquals("1.0.6", newerRelease("1.0.6", "1.0.5"))
         assertEquals("1.1.0", newerRelease("1.1.0", "1.1.0-rc1"))

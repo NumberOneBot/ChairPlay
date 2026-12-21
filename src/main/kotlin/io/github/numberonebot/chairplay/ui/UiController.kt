@@ -63,7 +63,7 @@ class UiController(
     devices: () -> Map<String, String> = { emptyMap() },
     private val platform: UiPlatform = Platforms.current.forPage(),
 ) : UiApi {
-    private val places = UiPlaces(setup, launch, log, about, systemVersion)
+    private val places = UiPlaces(setup, launch, log, about, systemVersion, latest = { settingsApi.values[LATEST_RELEASE] })
     private val pageWindows = UiPageWindows(setup, windows, mainWindow, altscreenWindow)
     private val settingsApi = UiSettings(
         settings, model, setup, log, audioDevices, bindings, onBindings, onSaved,

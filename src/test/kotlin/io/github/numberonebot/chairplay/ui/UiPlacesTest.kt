@@ -37,7 +37,7 @@ class UiPlacesTest {
             "source" to listOf("rundll32.exe", "url.dll,FileProtocolHandler", project),
             "website" to listOf("rundll32.exe", "url.dll,FileProtocolHandler", "https://chairplay.app/"),
             "releases" to listOf("rundll32.exe", "url.dll,FileProtocolHandler", "$project/releases"),
-            "latest-release" to listOf("rundll32.exe", "url.dll,FileProtocolHandler", "$project/releases/latest"),
+            "latest-release" to listOf("rundll32.exe", "url.dll,FileProtocolHandler", "https://chairplay.app/api/go/chairplay-release"),
             "notices" to listOf("notepad.exe", dir.resolve("THIRD_PARTY_NOTICES").toString()),
             "diplay" to listOf("rundll32.exe", "url.dll,FileProtocolHandler", "https://github.com/shihabal3amri/DiPlay"),
             "xcertplay" to listOf("rundll32.exe", "url.dll,FileProtocolHandler", "https://github.com/shilapi/xcertplay"),

@@ -28,6 +28,8 @@ internal class UiPlaces(
     private val about: BuildInfo,
     private val systemVersion: () -> String,
     private val shell: DesktopShell = Platforms.current.shell,
+    /** The release the last update check found (updates.latest), which the latest release's link names. */
+    private val latest: () -> String? = { null },
 ) {
     /**
      * Opens [place]; false for a name the app does not know, or when the system did not start it.
@@ -41,7 +43,10 @@ internal class UiPlaces(
         val campaign = from?.takeIf { it.matches(Regex("[a-z-]{1,40}")) } ?: "app"
         return runCatching {
             if (place == "notices") launch(shell.textFileCommand(setup.settingsFile.resolveSibling("THIRD_PARTY_NOTICES")))
-            else launch(shell.openCommand(target(place).let { if (place in OURS) tagged(it, campaign, about.version) else it }))
+            else launch(shell.openCommand(target(place).let {
+                if (place !in OURS) it
+                else tagged(it, campaign, about.version, latest().takeIf { place == "latest-release" }?.trim()?.ifEmpty { null })
+            }))
         }
             .onFailure { log("could not open $place: $it") }
             .isSuccess

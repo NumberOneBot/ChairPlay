@@ -78,4 +78,10 @@ internal class ReleaseClient(
             ?.let { runCatching { Instant.parse(it).atZone(ZoneOffset.UTC).toLocalDate() }.getOrNull() }
         return Release(version, published)
     }
+
+    /** GETs [url] and drops the answer: the site counts the request itself. */
+    fun tell(url: String) {
+        val request = HttpRequest.newBuilder(URI(url)).timeout(timeout).header("User-Agent", "ChairPlay-update-check").GET().build()
+        http.send(request, HttpResponse.BodyHandlers.discarding())
+    }
 }

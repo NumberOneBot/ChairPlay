@@ -30,8 +30,11 @@ internal fun newerRelease(stored: String?, installed: String?, published: String
     }.getOrNull()
 }
 
-/** The latest stable release's page: GitHub sends it on to the release itself. */
-internal const val LATEST_RELEASE_PAGE = "https://github.com/NumberOneBot/ChairPlay/releases/latest"
+/** The latest stable release's page, through the site, which counts the click and sends the browser on to GitHub. */
+internal const val LATEST_RELEASE_PAGE = "https://chairplay.app/api/go/chairplay-release"
+
+/** The site's count of installs that saw a release in the app: once per release, told by its tags. */
+internal const val RELEASE_SEEN = "https://chairplay.app/api/go/chairplay-seen"
 
 /** One release's page, by its tag. */
 internal fun releasePage(version: String) = "https://github.com/NumberOneBot/ChairPlay/releases/tag/v$version"
@@ -40,11 +43,12 @@ internal fun releasePage(version: String) = "https://github.com/NumberOneBot/Cha
 internal const val BUY_ME_A_COFFEE_PAGE = "https://chairplay.app/api/go/bmc"
 
 /**
- * One of the project's own pages, [url], tagged with where in the app it opened ([campaign]) and the build
- * ([version], "dev" without one). GitHub ignores the tags; the site's /api/go/ counts them.
+ * One of the project's own pages, [url], tagged with where in the app it opened ([campaign]), the build
+ * ([version], "dev" without one), and the [release] it offers, if any. GitHub ignores the tags; the site's /api/go/ counts them.
  */
-internal fun tagged(url: String, campaign: String, version: String?): String =
-    url + (if ('?' in url) "&" else "?") + "utm_source=chairplay&utm_medium=app&utm_campaign=$campaign&utm_content=${version ?: "dev"}"
+internal fun tagged(url: String, campaign: String, version: String?, release: String? = null): String =
+    url + (if ('?' in url) "&" else "?") + "utm_source=chairplay&utm_medium=app&utm_campaign=$campaign&utm_content=${version ?: "dev"}" +
+        (release?.let { "&utm_term=$it" } ?: "")
 
 /**
  * Runs one update check or dialog at a time.
@@ -53,18 +57,29 @@ internal fun tagged(url: String, campaign: String, version: String?): String =
  * The start check is quiet unless an update exists; Check now always reports its result.
  * A build without a version ([current] null) counts a release published after its commit's day, [built], as newer.
  * Without that day it has nothing to compare, and asks nothing.
+ *
+ * A versioned build tells [seen] of a newer release once: while it differs from the one found before, [known].
  */
 internal class UpdateChecks(
     private val current: String?,
     private val built: LocalDate? = null,
     private val lookup: () -> Release? = ReleaseClient()::latest,
     private val show: (UpdateResult) -> Boolean = Platforms.current::updateDialog,
-    private val openReleases: () -> Unit = {
-        ProcessBuilder(Platforms.current.shell.openCommand(tagged(LATEST_RELEASE_PAGE, "update-dialog", current))).start()
+    private val openReleases: (String?) -> Unit = { release ->
+        ProcessBuilder(Platforms.current.shell.openCommand(tagged(LATEST_RELEASE_PAGE, "update-dialog", current, release))).start()
     },
     private val remember: (Release) -> Unit = {},
+    private val known: () -> String? = { null },
+    /** Called with the release and whether Check now found it; null tells the site on a thread of its own. */
+    seen: ((String, Boolean) -> Unit)? = null,
     private val log: (String) -> Unit,
 ) : Closeable {
+    private val seen: (String, Boolean) -> Unit = seen ?: { release, manual ->
+        thread(name = "update-seen", isDaemon = true) {
+            runCatching { ReleaseClient().tell(tagged(RELEASE_SEEN, if (manual) "check-now" else "startup", current, release)) }
+                .onFailure { log("Could not count the release seen: $it") }
+        }
+    }
     private val busy = AtomicBoolean()
     private val started = AtomicBoolean()
     private val closed = AtomicBoolean()
@@ -80,6 +95,8 @@ internal class UpdateChecks(
     fun check(manual: Boolean = true): Boolean {
         if (closed.get() || !busy.compareAndSet(false, true)) return false
         try {
+            // Read before the lookup, which remembers what it finds.
+            val before = runCatching(known).getOrNull()
             val result = try {
                 if (current == null && built == null) UpdateResult.Development else outcome(lookup())
             } catch (error: Exception) {
@@ -87,8 +104,11 @@ internal class UpdateChecks(
                 log("Update check failed: $error")
                 UpdateResult.Failed
             }
+            if (result is UpdateResult.Available && current != null && result.latest != before) {
+                runCatching { seen(result.latest, manual) }.onFailure { log("Could not count the release seen: $it") }
+            }
             if (!closed.get() && (manual || result is UpdateResult.Available)) {
-                if (show(result) && !closed.get()) openReleases()
+                if (show(result) && !closed.get()) openReleases((result as? UpdateResult.Available)?.latest)
             }
             return true
         } catch (error: Exception) {
