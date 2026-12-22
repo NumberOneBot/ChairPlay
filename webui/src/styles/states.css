@@ -32,22 +32,6 @@
   opacity: 0.45;
 }
 
-/*
- * A disabled group shows nothing chosen (Segmented).
- * On a held page its choices stay enabled, so here the chosen one drops its plate and gets its separators back.
- */
-.shell .held .seg button.on {
-  background: transparent;
-  color: var(--muted);
-  font-weight: inherit;
-  box-shadow: none;
-}
-
-.shell .held .seg button.on::before,
-.shell .held .seg button.on + button::before {
-  display: block;
-}
-
 .shell input.t:disabled,
 .shell select:disabled {
   /* No well, only its edge; the text at a segmented group's 0.45 opacity (above) */

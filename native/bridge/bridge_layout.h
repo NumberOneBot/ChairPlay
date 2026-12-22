@@ -8,6 +8,8 @@
 #include <stdint.h>
 
 #define CPB_FILE_SIZE 256u
+/* The telemetry file: the first 256 bytes as in every version, then the displays' safe areas and the AltScreen's. */
+#define CPB_TELEMETRY_SIZE 512u
 #define CPB_STATUS_MAGIC 0x52425043u
 #define CPB_TELEMETRY_MAGIC 0x54435043u
 #define CPB_VERSION 1u
@@ -59,12 +61,15 @@
 #define CPB_BUTTON_CAR 32768u
 
 /* cpb_telemetry.display_options, read in a record of 144 bytes or more: bit 0 the driver side, bits 1-2 the dock,
-   bit 3 rounded corners (without it the game says nothing of them). */
+   bit 3 rounded corners (without it the game says nothing of them), bit 4 black outside the safe area (without it
+   CarPlay's wallpaper and map). */
 #define CPB_DISPLAY_RIGHT_HAND_DRIVE 1u
 #define CPB_DISPLAY_DOCK_AUTO 0u
 #define CPB_DISPLAY_DOCK_DRIVER 2u
 #define CPB_DISPLAY_DOCK_BOTTOM 4u
 #define CPB_DISPLAY_ROUNDED 8u
+#define CPB_DISPLAY_SAFE_BLACK 16u
+#define CPB_DISPLAY_SAFES_MAX 4u
 
 /* cpb_status.screen */
 #define CPB_SCREEN_CARPLAY 0u
@@ -123,7 +128,7 @@ struct cpb_telemetry {
     uint32_t display_width;     /* 128: the car's display: CarPlay's picture width, px, even */
     uint32_t display_height;    /* 132: its height, px, even */
     uint32_t display_width_mm;  /* 136: the display's width, mm, for CarPlay's scale */
-    uint32_t display_options;   /* 140: CPB_DISPLAY_RIGHT_HAND_DRIVE, one CPB_DISPLAY_DOCK_*, CPB_DISPLAY_ROUNDED */
+    uint32_t display_options;   /* 140: CPB_DISPLAY_RIGHT_HAND_DRIVE, one CPB_DISPLAY_DOCK_*, CPB_DISPLAY_ROUNDED, CPB_DISPLAY_SAFE_BLACK */
     float touch_x;              /* 144: the finger, 0 to 1 of CarPlay's picture from its left */
     float touch_y;              /* 148: 0 to 1 from its top */
     uint32_t touch_down;        /* 152: 1 while the finger is on the screen, 0 lifted */
@@ -163,6 +168,33 @@ struct cpb_telemetry {
     /* The display's height, mm, with display_width_mm: their shape is the pixels' on it, which need not be square (a
        game's screen texels, owner 2026-12-16); 0, or a record shorter than 256 bytes: as the pixels. */
     uint16_t display_height_mm; /* 254 */
+    /* The display's safe area, read in a record of 264 bytes or more: px of CarPlay's picture at each edge that CarPlay
+       keeps its controls out of, drawn as CPB_DISPLAY_SAFE_BLACK says; all 0: none. */
+    uint16_t display_safe_left;   /* 256 */
+    uint16_t display_safe_top;    /* 258 */
+    uint16_t display_safe_right;  /* 260 */
+    uint16_t display_safe_bottom; /* 262 */
+    /* The car's second display, for ChairPlay's AltScreen, as the first's fields above; none while alt_width is 0.
+       Laid out for a later version: no writer gives it and ChairPlay does not read it yet. */
+    uint32_t alt_width;           /* 264 */
+    uint32_t alt_height;          /* 268 */
+    uint32_t alt_width_mm;        /* 272 */
+    uint16_t alt_height_mm;       /* 276 */
+    uint16_t alt_options;         /* 278: CPB_DISPLAY_* */
+    uint16_t alt_safe_left;       /* 280 */
+    uint16_t alt_safe_top;        /* 282 */
+    uint16_t alt_safe_right;      /* 284 */
+    uint16_t alt_safe_bottom;     /* 286 */
+    /* The safe areas of the display's layouts of this same size, the shown one's among them, each as display_safe_left
+       to display_safe_bottom: ChairPlay tells the iPhone of them all, and moves between them without a reconnect. */
+    uint16_t display_safes_count; /* 288: 0 to CPB_DISPLAY_SAFES_MAX */
+    uint16_t display_safes[CPB_DISPLAY_SAFES_MAX][4]; /* 290 */
+    /* The second display's, the same way; laid out with the other alt_ fields. */
+    uint16_t alt_safes_count;     /* 322 */
+    uint16_t alt_safes[CPB_DISPLAY_SAFES_MAX][4]; /* 324 */
+    /* Where the dock goes in each of display_safes: CPB_DISPLAY_DOCK_*. */
+    uint8_t display_docks[CPB_DISPLAY_SAFES_MAX]; /* 356 */
+    uint8_t reserved_tail[152];   /* 360 */
 };
 
 static_assert(sizeof(struct cpb_status) == 256, "status size");
@@ -191,7 +223,7 @@ static_assert(offsetof(struct cpb_status, app_version) == 144, "app_version");
 static_assert(offsetof(struct cpb_status, brightness) == 160, "status brightness");
 static_assert(offsetof(struct cpb_status, reserved) == 164, "status reserved");
 
-static_assert(sizeof(struct cpb_telemetry) == 256, "telemetry size");
+static_assert(sizeof(struct cpb_telemetry) == CPB_TELEMETRY_SIZE, "telemetry size");
 static_assert(offsetof(struct cpb_telemetry, magic) == 0, "magic");
 static_assert(offsetof(struct cpb_telemetry, version) == 4, "version");
 static_assert(offsetof(struct cpb_telemetry, size) == 6, "size");
@@ -235,5 +267,16 @@ static_assert(offsetof(struct cpb_telemetry, cab_low_db) == 248, "cab_low_db");
 static_assert(offsetof(struct cpb_telemetry, cab_high_step) == 252, "cab_high_step");
 static_assert(offsetof(struct cpb_telemetry, reserved) == 253, "telemetry reserved");
 static_assert(offsetof(struct cpb_telemetry, display_height_mm) == 254, "display_height_mm");
+static_assert(offsetof(struct cpb_telemetry, display_safe_left) == 256, "display_safe_left");
+static_assert(offsetof(struct cpb_telemetry, display_safe_bottom) == 262, "display_safe_bottom");
+static_assert(offsetof(struct cpb_telemetry, alt_width) == 264, "alt_width");
+static_assert(offsetof(struct cpb_telemetry, alt_options) == 278, "alt_options");
+static_assert(offsetof(struct cpb_telemetry, alt_safe_bottom) == 286, "alt_safe_bottom");
+static_assert(offsetof(struct cpb_telemetry, display_safes_count) == 288, "display_safes_count");
+static_assert(offsetof(struct cpb_telemetry, display_safes) == 290, "display_safes");
+static_assert(offsetof(struct cpb_telemetry, alt_safes_count) == 322, "alt_safes_count");
+static_assert(offsetof(struct cpb_telemetry, alt_safes) == 324, "alt_safes");
+static_assert(offsetof(struct cpb_telemetry, display_docks) == 356, "display_docks");
+static_assert(offsetof(struct cpb_telemetry, reserved_tail) == 360, "telemetry reserved_tail");
 
 #endif

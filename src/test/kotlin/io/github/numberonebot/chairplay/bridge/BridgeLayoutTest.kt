@@ -8,7 +8,7 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
 class BridgeLayoutTest {
-    private fun buffer(): ByteBuffer = ByteBuffer.allocate(BridgeLayout.SIZE).order(ByteOrder.LITTLE_ENDIAN)
+    private fun buffer(): ByteBuffer = ByteBuffer.allocate(BridgeLayout.TELEMETRY_SIZE).order(ByteOrder.LITTLE_ENDIAN)
 
     private fun text(b: ByteBuffer, at: Int, s: String) {
         val bytes = s.toByteArray(Charsets.UTF_8)

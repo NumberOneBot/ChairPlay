@@ -1,7 +1,6 @@
 package io.github.numberonebot.chairplay
 
-import io.github.numberonebot.chairplay.bridge.BridgeScreen
-import io.github.numberonebot.chairplay.bridge.GameBrightness
+import io.github.numberonebot.chairplay.carplay.CarPlayLink
 import io.github.numberonebot.chairplay.config.DesktopConfig
 import io.github.numberonebot.chairplay.drive.GameTelemetry
 import io.github.numberonebot.chairplay.input.Control
@@ -19,8 +18,7 @@ internal fun wireGame(
     game: GameTelemetry,
     controls: AppControls,
     config: DesktopConfig,
-    screen: BridgeScreen,
-    brightness: GameBrightness,
+    screens: GameScreens,
     touchSender: ExecutorService,
     active: () -> PhoneLink?,
     changed: () -> Unit,
@@ -41,20 +39,30 @@ internal fun wireGame(
         }
     }
     // A game's car display holds until the app restarts or a Display page value replaces it.
-    // A running session reconnects to take it at once. After the game quits, it stays but is no longer held.
+    // A running session moves to a safe area it declared, and reconnects to take anything else.
+    // After the game quits, the display stays but is no longer held.
     game.display = { display ->
+        val before = config.gameDisplay()
         if (display == null) config.leaveGameDisplay() else if (config.takeGameDisplay(display)) {
             val side = display.rightHandDrive?.let { if (it) "right" else "left" } ?: "as set"
             val dock = display.dock?.name?.lowercase() ?: "as set"
             log("CarPlay display from the game: ${display.width}x${display.height} px, ${display.widthMm} mm wide, " +
                 "driver side $side, dock $dock")
-            if (active() != null) controls.send(Control.Reconnect)
+            touchSender.execute {
+                val link = active() ?: return@execute
+                val now = config.now()
+                val moved = before?.copy(safe = display.safe, dock = display.dock) == display && (link as? CarPlayLink)?.showSafeArea(now.screen) == true
+                if (moved) {
+                    log("CarPlay moved to the safe area ${display.safe}, dock $dock")
+                    screens.connected(now)
+                } else controls.send(Control.Reconnect)
+            }
         }
         changed()  // the Display page locks or unlocks its fields at once
     }
     // A game's input profile holds while the game sends it; the user's choice returns after.
     game.profile = { name, over -> GameProfile.select(name, over, config.dir, controls.gate::set, ::log).also { changed() } }
-    game.screenOff = { off -> if (controls.gate.screen(off, screen.carShown)) changed() }
+    game.screenOff = { off -> if (controls.gate.screen(off, screens.screen.carShown)) changed() }
     // The brightness a game app asks for its screens, taken once per change.
-    game.brightness = brightness::given
+    game.brightness = screens.brightness::given
 }

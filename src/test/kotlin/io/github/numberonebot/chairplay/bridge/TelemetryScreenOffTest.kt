@@ -7,7 +7,7 @@ import java.nio.ByteOrder
 
 /** The cab's screen off (flag bit 19): the car switched off, its screen dark (ScreenGate). */
 class TelemetryScreenOffTest {
-    private fun buffer(): ByteBuffer = ByteBuffer.allocate(BridgeLayout.SIZE).order(ByteOrder.LITTLE_ENDIAN)
+    private fun buffer(): ByteBuffer = ByteBuffer.allocate(BridgeLayout.TELEMETRY_SIZE).order(ByteOrder.LITTLE_ENDIAN)
 
     private fun record(off: Boolean) = TelemetryRecord(1, false, null, 0.0, 0.0, 0.0, 0.0, null, "Bridge test", position = false, screenOff = off)
 

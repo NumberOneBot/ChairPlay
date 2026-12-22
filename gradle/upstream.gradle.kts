@@ -108,6 +108,8 @@ val upstreamCore by tasks.registering(Sync::class) {
         "com/shilapi/xcertplay/airplay/AirPlaySession.kt" to listOf(
             "    fun sendCommand(command: Map<String, Any?>): Boolean" to
                 "    val keyboardInputEnabled: Boolean get() = config.keyboardInput\n\n" +
+                "    /** ChairPlay: the main screen as this session declared it. */\n" +
+                "    val mainDisplay: AirPlayDisplayConfig get() = config.main\n\n" +
                 "    fun sendCommand(command: Map<String, Any?>): Boolean",
             "    fun onCommand(session: AirPlaySession, type: String, params: Map<String, Any?>) {}" to
                 "    fun onCommand(session: AirPlaySession, type: String, params: Map<String, Any?>) {}\n" +

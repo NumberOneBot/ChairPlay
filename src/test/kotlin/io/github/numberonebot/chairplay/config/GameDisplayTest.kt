@@ -2,6 +2,8 @@ package io.github.numberonebot.chairplay.config
 
 import com.shilapi.xcertplay.airplay.AirPlayInfoPlist
 import io.github.numberonebot.chairplay.phone.Dock
+import io.github.numberonebot.chairplay.phone.Insets
+import io.github.numberonebot.chairplay.phone.SafeArea
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -65,6 +67,32 @@ class GameDisplayTest {
         val rounded = configWith("display.width=800", "display.height=480", "display.physical.width.mm=180", "display.corners=rounded")
         assertTrue(rounded.takeGameDisplay(CarDisplay(640, 480, 180)))
         assertEquals(null, rounded.airPlayNow().main.mainDisplayCornerMasks)
+    }
+
+    // A game without a safe area has none, whatever the file says: its margins are for another screen.
+    @Test
+    fun `a game's safe area and what is drawn outside it are in force over the file's`() {
+        val config = configWith("display.width=800", "display.height=480", "display.physical.width.mm=180", "display.safe.top=20")
+        val display = CarDisplay(800, 480, 180, safe = Insets(left = 40), drawOutsideSafe = false)
+
+        assertTrue(config.takeGameDisplay(display))
+        assertEquals(Insets(left = 40) to false, config.now().screen.let { it.safe to it.drawOutsideSafe })
+        assertFalse(config.takeGameDisplay(display))
+        assertTrue(config.takeGameDisplay(display.copy(drawOutsideSafe = true)))
+        assertTrue(config.takeGameDisplay(CarDisplay(800, 480, 180)))
+        assertEquals(Insets(), config.now().screen.safe)
+    }
+
+    @Test
+    fun `a game's layouts keep their own docks, and a dock set in the file is every layout's`() {
+        val left = SafeArea(Insets(left = 40), Dock.BOTTOM)
+        val right = SafeArea(Insets(right = 40), Dock.DRIVER)
+        val display = CarDisplay(800, 480, 180, dock = right.dock, safe = right.insets, safes = listOf(left, right))
+        val auto = configWith("display.dock=auto").apply { takeGameDisplay(display) }
+        val set = configWith("display.dock=bottom").apply { takeGameDisplay(display) }
+
+        assertEquals(listOf(left, right), auto.now().screen.safes)
+        assertEquals(listOf(left, right.copy(dock = Dock.BOTTOM)), set.now().screen.safes)
     }
 
     // Held while the game sends it. When the game quits it stays in force, no longer held,

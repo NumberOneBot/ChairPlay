@@ -22,9 +22,9 @@ airPlay AirPlayConfig(deviceName=ChairPlay, deviceId=9E:72:EA:0C:F4:95, btMac=9E
     cornerMasks: Boolean true
 airPlayNow as airPlay
 ## 800x480, safe insets, dock driver
-airPlay AirPlayConfig(deviceName=ChairPlay, deviceId=9E:72:EA:0C:F4:95, btMac=9E:72:EA:0C:F4:95, sourceVersion=950.7.1, main=AirPlayDisplayConfig(widthPixels=800, heightPixels=480, widthPhysicalMm=200, heightPhysicalMm=120, fps=60, primaryInputDevice=3, viewArea=null, safeArea=AirPlayInsets(top=10, bottom=20, left=40, right=0), safeAreaDrawOutside=true, initialUrl=null, features=2, viewAreas=[AirPlayViewArea(width=800, height=480, originX=0, originY=0, dockEdge=2, safeArea=null)], initialViewArea=0, mainDisplayCornerMasks=true, useIphoneCornerMask=false, mainDisplayDisableSafeArea=false), cluster=null, rightHandDrive=false, port=7000, entertainmentSampleRate=48000, hevc=true, disableAudioOutput=false, microphone=true, microphoneOpus=true, manufacturer=xcertplay, model=xcertplay, oemLabel=ChairPlay, icons=[], videoInCar=false, mainBufferedAudio=true, spatialAudio=false, speechWithout8And16Khz=false, callAtCallRate=false, keyboardInput=true)
+airPlay AirPlayConfig(deviceName=ChairPlay, deviceId=9E:72:EA:0C:F4:95, btMac=9E:72:EA:0C:F4:95, sourceVersion=950.7.1, main=AirPlayDisplayConfig(widthPixels=800, heightPixels=480, widthPhysicalMm=200, heightPhysicalMm=120, fps=60, primaryInputDevice=3, viewArea=null, safeArea=AirPlayInsets(top=10, bottom=20, left=40, right=0), safeAreaDrawOutside=true, initialUrl=null, features=2, viewAreas=[AirPlayViewArea(width=800, height=480, originX=0, originY=0, dockEdge=2, safeArea=null)], initialViewArea=0, mainDisplayCornerMasks=null, useIphoneCornerMask=false, mainDisplayDisableSafeArea=false), cluster=null, rightHandDrive=false, port=7000, entertainmentSampleRate=48000, hevc=true, disableAudioOutput=false, microphone=true, microphoneOpus=true, manufacturer=xcertplay, model=xcertplay, oemLabel=ChairPlay, icons=[], videoInCar=false, mainBufferedAudio=true, spatialAudio=false, speechWithout8And16Khz=false, callAtCallRate=false, keyboardInput=true)
   icon 192x192 6d83e576167673be
-  /info 35f3df28ab5587f3
+  /info b784b0fbf9383a24
   display
     uuid: "b7e6c5a0-1111-4000-8000-000000000001"
     type: Int 110
@@ -42,7 +42,6 @@ airPlay AirPlayConfig(deviceName=ChairPlay, deviceId=9E:72:EA:0C:F4:95, btMac=9E
     viewAreas:
       {widthPixels=Int 800, heightPixels=Int 480, originXPixels=Int 0, originYPixels=Int 0, viewAreaStatusBarEdge=Int 2, safeArea={widthPixels=Int 760, heightPixels=Int 450, originXPixels=Int 40, originYPixels=Int 10, drawUIOutsideSafeArea=Boolean true}}
     initialViewArea: Int 0
-    cornerMasks: Boolean true
 airPlayNow as airPlay
 ## rounded corners
 airPlay AirPlayConfig(deviceName=ChairPlay, deviceId=9E:72:EA:0C:F4:95, btMac=9E:72:EA:0C:F4:95, sourceVersion=950.7.1, main=AirPlayDisplayConfig(widthPixels=1280, heightPixels=720, widthPhysicalMm=200, heightPhysicalMm=113, fps=60, primaryInputDevice=3, viewArea=null, safeArea=null, safeAreaDrawOutside=true, initialUrl=null, features=2, viewAreas=null, initialViewArea=0, mainDisplayCornerMasks=null, useIphoneCornerMask=false, mainDisplayDisableSafeArea=false), cluster=null, rightHandDrive=false, port=7000, entertainmentSampleRate=48000, hevc=true, disableAudioOutput=false, microphone=true, microphoneOpus=true, manufacturer=xcertplay, model=xcertplay, oemLabel=ChairPlay, icons=[], videoInCar=false, mainBufferedAudio=true, spatialAudio=false, speechWithout8And16Khz=false, callAtCallRate=false, keyboardInput=true)
@@ -89,9 +88,9 @@ airPlay AirPlayConfig(deviceName=ChairPlay, deviceId=9E:72:EA:0C:F4:95, btMac=9E
     initialViewArea: Int 0
 airPlayNow as airPlay
 ## square corners with a safe area
-airPlay AirPlayConfig(deviceName=ChairPlay, deviceId=9E:72:EA:0C:F4:95, btMac=9E:72:EA:0C:F4:95, sourceVersion=950.7.1, main=AirPlayDisplayConfig(widthPixels=1280, heightPixels=720, widthPhysicalMm=200, heightPhysicalMm=113, fps=60, primaryInputDevice=3, viewArea=null, safeArea=AirPlayInsets(top=30, bottom=0, left=0, right=12), safeAreaDrawOutside=true, initialUrl=null, features=2, viewAreas=null, initialViewArea=0, mainDisplayCornerMasks=true, useIphoneCornerMask=false, mainDisplayDisableSafeArea=false), cluster=null, rightHandDrive=false, port=7000, entertainmentSampleRate=48000, hevc=true, disableAudioOutput=false, microphone=true, microphoneOpus=true, manufacturer=xcertplay, model=xcertplay, oemLabel=ChairPlay, icons=[], videoInCar=false, mainBufferedAudio=true, spatialAudio=false, speechWithout8And16Khz=false, callAtCallRate=false, keyboardInput=true)
+airPlay AirPlayConfig(deviceName=ChairPlay, deviceId=9E:72:EA:0C:F4:95, btMac=9E:72:EA:0C:F4:95, sourceVersion=950.7.1, main=AirPlayDisplayConfig(widthPixels=1280, heightPixels=720, widthPhysicalMm=200, heightPhysicalMm=113, fps=60, primaryInputDevice=3, viewArea=null, safeArea=AirPlayInsets(top=30, bottom=0, left=0, right=12), safeAreaDrawOutside=true, initialUrl=null, features=2, viewAreas=null, initialViewArea=0, mainDisplayCornerMasks=null, useIphoneCornerMask=false, mainDisplayDisableSafeArea=false), cluster=null, rightHandDrive=false, port=7000, entertainmentSampleRate=48000, hevc=true, disableAudioOutput=false, microphone=true, microphoneOpus=true, manufacturer=xcertplay, model=xcertplay, oemLabel=ChairPlay, icons=[], videoInCar=false, mainBufferedAudio=true, spatialAudio=false, speechWithout8And16Khz=false, callAtCallRate=false, keyboardInput=true)
   icon 192x192 6d83e576167673be
-  /info 4d4def256f55dac4
+  /info f017ce09818dac1e
   display
     uuid: "b7e6c5a0-1111-4000-8000-000000000001"
     type: Int 110
@@ -109,7 +108,6 @@ airPlay AirPlayConfig(deviceName=ChairPlay, deviceId=9E:72:EA:0C:F4:95, btMac=9E
     viewAreas:
       {widthPixels=Int 1280, heightPixels=Int 720, originXPixels=Int 0, originYPixels=Int 0, safeArea={widthPixels=Int 1268, heightPixels=Int 690, originXPixels=Int 0, originYPixels=Int 30, drawUIOutsideSafeArea=Boolean true}}
     initialViewArea: Int 0
-    cornerMasks: Boolean true
 airPlayNow as airPlay
 ## dock bottom, swipe, right-hand drive
 airPlay AirPlayConfig(deviceName=ChairPlay, deviceId=9E:72:EA:0C:F4:95, btMac=9E:72:EA:0C:F4:95, sourceVersion=950.7.1, main=AirPlayDisplayConfig(widthPixels=1280, heightPixels=720, widthPhysicalMm=200, heightPhysicalMm=113, fps=60, primaryInputDevice=1, viewArea=null, safeArea=null, safeAreaDrawOutside=true, initialUrl=null, features=10, viewAreas=[AirPlayViewArea(width=1280, height=720, originX=0, originY=0, dockEdge=1, safeArea=null)], initialViewArea=0, mainDisplayCornerMasks=true, useIphoneCornerMask=false, mainDisplayDisableSafeArea=true), cluster=null, rightHandDrive=true, port=7000, entertainmentSampleRate=48000, hevc=true, disableAudioOutput=false, microphone=true, microphoneOpus=true, manufacturer=xcertplay, model=xcertplay, oemLabel=ChairPlay, icons=[], videoInCar=false, mainBufferedAudio=true, spatialAudio=false, speechWithout8And16Khz=false, callAtCallRate=false, keyboardInput=true)

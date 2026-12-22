@@ -106,7 +106,7 @@ describe('Segmented', () => {
     expect(onChange.mock.calls).toEqual([['dark']])
   })
 
-  it('chooses nothing while disabled', () => {
+  it('keeps its choice while disabled', () => {
     const onChange = vi.fn()
     render(
       <Segmented
@@ -123,7 +123,7 @@ describe('Segmented', () => {
 
     fireEvent.click(screen.getByRole('radio', { name: 'Off' }))
 
-    expect(screen.getByRole('radio', { name: 'Knob' }).getAttribute('aria-checked')).toBe('false')
+    expect(screen.getByRole('radio', { name: 'Knob' }).getAttribute('aria-checked')).toBe('true')
     expect(onChange).not.toHaveBeenCalled()
   })
 })

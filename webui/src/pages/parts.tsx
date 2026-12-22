@@ -56,20 +56,20 @@ export function parts(settings: Settings, pending: Pending = NOTHING_PENDING) {
     ),
     /**
      * A segmented choice for [key], [fallback] chosen while it is blank, as the app then takes it; its [unit] after it,
-     * and the mark of a change waiting last, as a field's.
+     * and the mark of a change waiting last, as a field's. [shown] replaces the setting's value, as a field's does.
      */
     choice: (
       key: string,
       label: string,
       fallback: string,
       choices: readonly Choice[],
-      { className, unit, disabled }: { className?: string; unit?: string; disabled?: boolean } = {},
+      { className, unit, shown, disabled }: { className?: string; unit?: string; shown?: string; disabled?: boolean } = {},
     ) => (
       <>
         <Segmented
           label={label}
           testId={key}
-          value={value(key) || fallback}
+          value={shown ?? (value(key) || fallback)}
           options={choices}
           className={className}
           disabled={disabled}
@@ -193,6 +193,8 @@ export function SafeArea(props: {
   label: string
   pending?: Pending
   after?: ReactNode
+  /** A game's safe area, shown instead of the settings. */
+  shown?: Record<(typeof EDGES)[number][0], number>
   /** The row's tooltip; off, it says what turns the fields on. */
   title?: string
   disabled?: boolean
@@ -208,8 +210,8 @@ export function SafeArea(props: {
         title={name}
         className="short c"
         // A blank edge is no margin: it reads 0 as a saved 0 does, and stays blank in the file until it is changed.
-        value={settings.value(key) || '0'}
-        error={settings.error(key)}
+        value={props.shown ? String(props.shown[edge]) : settings.value(key) || '0'}
+        error={props.shown ? undefined : settings.error(key)}
         testId={key}
         showReason={false}
         disabled={props.disabled}

@@ -101,7 +101,7 @@ export function AltScreenPage({ state, backend, settings }: { state: AppState; b
           <Segmented
             label="View"
             testId="altscreen-view"
-            value={state.controls?.altscreen ?? ''}
+            value={(viewOn && state.controls?.altscreen) || ''}
             options={VIEWS}
             disabled={!viewOn}
             onChange={(content) => void backend.altscreen(content as AltscreenContent)}

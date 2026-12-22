@@ -10,6 +10,10 @@ export interface GameDisplay {
   dock: 'auto' | 'driver' | 'bottom' | null
   /** Whether the car's CarPlay has rounded corners, overriding display.corners; null or absent when the game doesn't say. */
   roundedCorners?: boolean | null
+  /** CarPlay's safe area on it, px at each edge, overriding display.safe.*; all 0 without one. */
+  safe: { top: number; left: number; right: number; bottom: number }
+  /** Whether CarPlay draws its wallpaper outside that area, overriding display.safe.draw.outside; else black. */
+  drawOutsideSafe: boolean
   /**
    * True while the game still sends it: the page's display fields are disabled.
    * Once the game is gone the fields open, and saving a value drops the game's display.

@@ -4,6 +4,7 @@ import io.github.numberonebot.chairplay.bridge.GameBrightness
 import io.github.numberonebot.chairplay.bridge.PillPainter
 import io.github.numberonebot.chairplay.phone.Dock
 import io.github.numberonebot.chairplay.phone.Insets
+import io.github.numberonebot.chairplay.phone.SafeArea
 import io.github.numberonebot.chairplay.phone.ScreenSpec
 import io.github.numberonebot.chairplay.phone.TouchMode
 import java.util.Properties
@@ -26,6 +27,12 @@ data class CarDisplay(
     val roundedCorners: Boolean? = null,
     /** Its height in millimetres when its pixels are not square on it (a game's screen texels); 0: as the pixels. */
     val heightMmGiven: Int = 0,
+    /** CarPlay's safe area on it, over display.safe.*; none when all zero. */
+    val safe: Insets = Insets(),
+    /** Whether CarPlay draws its wallpaper and map outside that area, over display.safe.draw.outside; else black. */
+    val drawOutsideSafe: Boolean = true,
+    /** The car's layouts of this size, [safe] with [dock] among them; CarPlay moves between them without a reconnect. */
+    val safes: List<SafeArea> = emptyList(),
 ) {
     /** Its height in millimetres: as given, else from the width and the picture's aspect ratio, as /info computes it. */
     val heightMm: Int get() = heightMmGiven.takeIf { it > 0 } ?: Math.round(widthMm * height.toDouble() / width).toInt()
@@ -108,13 +115,15 @@ internal class DisplaySettings(settings: Properties, game: CarDisplay? = null) {
     val rightHandDrive = sideFor(game)
     private val dock: Dock = dockFor(game)
 
-    /** Pixels at each edge CarPlay keeps its controls out of; all zero declares none. */
-    private val safe: Insets = Insets(
-        top = settings.nonNegativeSetting("display.safe.top"),
-        bottom = settings.nonNegativeSetting("display.safe.bottom"),
-        left = settings.nonNegativeSetting("display.safe.left"),
-        right = settings.nonNegativeSetting("display.safe.right"),
-    ).also { insets ->
+    /** Pixels at each edge CarPlay keeps its controls out of, a game's over the file's; all zero declares none. */
+    private val safe: Insets = (
+        game?.safe ?: Insets(
+            top = settings.nonNegativeSetting("display.safe.top"),
+            bottom = settings.nonNegativeSetting("display.safe.bottom"),
+            left = settings.nonNegativeSetting("display.safe.left"),
+            right = settings.nonNegativeSetting("display.safe.right"),
+        )
+        ).also { insets ->
         require(insets.left + insets.right < width) {
             "display.safe.left and display.safe.right leave no width on a $width-pixel screen"
         }
@@ -122,6 +131,11 @@ internal class DisplaySettings(settings: Properties, game: CarDisplay? = null) {
             "display.safe.top and display.safe.bottom leave no height on a $height-pixel screen"
         }
     }
+
+    /** Every safe area CarPlay may move to: a game's layouts', or the one in force alone. A dock set in the file is theirs too. */
+    private fun safesFor(g: CarDisplay?, own: Insets): List<SafeArea> =
+        (g?.safes.orEmpty().map { if (setDock == Dock.AUTO) it else it.copy(dock = setDock) } + SafeArea(own, dockFor(g))).distinct()
+    private val safes: List<SafeArea> = safesFor(game, safe)
 
     /** The screen less its insets, where CarPlay keeps its controls; the whole screen without insets. */
     val safeRect: AreaRect = AreaRect(safe.left, safe.top, width - safe.left - safe.right, height - safe.top - safe.bottom)
@@ -137,8 +151,8 @@ internal class DisplaySettings(settings: Properties, game: CarDisplay? = null) {
     /** The darkest the game screens' brightness goes, percent (bridge.brightness.min). */
     val brightnessMin = settings.wholeSetting("bridge.brightness.min", GameBrightness.MIN, 0..95)
 
-    /** display.safe.draw.outside; /info's default is true too, so a file without it declares the same. */
-    private val safeAreaDrawOutside: Boolean = settings.booleanSetting("display.safe.draw.outside", true)
+    /** A game's over display.safe.draw.outside; /info's default is true too, so a file without it declares the same. */
+    private val drawOutsideSafe: Boolean = game?.drawOutsideSafe ?: settings.booleanSetting("display.safe.draw.outside", true)
 
     /**
      * square (the default, as a window is rectangular): the picture fills the screen with right-angled corners
@@ -162,13 +176,18 @@ internal class DisplaySettings(settings: Properties, game: CarDisplay? = null) {
         "display.touch", TouchMode.NONE, mapOf("swipe" to TouchMode.SWIPE, "tap" to TouchMode.TAP, "none" to TouchMode.NONE),
     )
 
-    /** Whether [display] would leave this screen unchanged: size, width in millimetres, driving side, dock and corners. */
+    /** Whether [display] would leave this screen unchanged: size, width in millimetres, driving side, dock, corners, and safe area. */
     fun shows(display: CarDisplay) =
-        CarDisplay(display.width, display.height, display.widthMm, sideFor(display), dockFor(display), cornersFor(display)) ==
-            CarDisplay(width, height, physicalMm.first, rightHandDrive, dock, roundedCorners)
+        CarDisplay(
+            display.width, display.height, display.widthMm, sideFor(display), dockFor(display), cornersFor(display),
+            safe = display.safe, drawOutsideSafe = display.drawOutsideSafe, safes = safesFor(display, display.safe),
+        ) == CarDisplay(
+            width, height, physicalMm.first, rightHandDrive, dock, roundedCorners,
+            safe = safe, drawOutsideSafe = drawOutsideSafe, safes = safes,
+        )
 
     /** The main screen as the iPhone is told of it. */
-    val screen = ScreenSpec(width, height, fps, physicalMm, safe, roundedCorners, dock, touch, safeAreaDrawOutside)
+    val screen = ScreenSpec(width, height, fps, physicalMm, safe, roundedCorners, dock, touch, drawOutsideSafe, safes)
 
     /** What the iPhone is told about its screen, for the start-up log. */
     fun summary(): String {

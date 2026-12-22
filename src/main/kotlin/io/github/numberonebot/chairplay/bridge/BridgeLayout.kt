@@ -4,7 +4,7 @@ import io.github.numberonebot.chairplay.config.AreaRect
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
-/** Byte layouts of the two 256-byte game bridge files. All values are little-endian. */
+/** Byte layouts of the game bridge files: status, [SIZE] bytes, and telemetry, [TELEMETRY_SIZE]. Little-endian. */
 object BridgeLayout {
     const val SIZE = 256
     const val STATUS_MAGIC = 0x52425043
@@ -15,7 +15,8 @@ object BridgeLayout {
     val STATUS_FILE = "ChairPlay.Bridge.v1$NAMESPACE"
     val TELEMETRY_FILE = "ChairPlay.Telemetry.v1$NAMESPACE"
     const val STATUS_SIZE = 164
-    const val TELEMETRY_SIZE = 256
+    /** The telemetry file and the record's size as this version writes it: the safe areas past the first 256 bytes. */
+    const val TELEMETRY_SIZE = 512
 
     fun textureName(generation: Int): String = "ChairPlay.Main.v1.$generation$NAMESPACE"
 

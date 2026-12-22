@@ -192,12 +192,12 @@ class BridgeNativeTest {
 
     @Test fun `a telemetry record written by a game is read back whole`() {
         val sent = TelemetryRecord(7, false, 3, 12.5, 270.0, 48.85, 2.29, 3000.0, "Test", redline = 7500.0)
-        val bytes = ByteBuffer.allocateDirect(BridgeLayout.SIZE)
+        val bytes = ByteBuffer.allocateDirect(BridgeLayout.TELEMETRY_SIZE)
         TelemetryRecord.write(sent, bytes)
         assertEquals(lib.cpb_last_error(), 0, lib.cpb_telemetry_open())
         try {
             assertEquals(lib.cpb_last_error(), 0, lib.cpb_test_write_telemetry(bytes))
-            val out = ByteBuffer.allocateDirect(BridgeLayout.SIZE)
+            val out = ByteBuffer.allocateDirect(BridgeLayout.TELEMETRY_SIZE)
             assertEquals(1, lib.cpb_telemetry_read(out))
             assertEquals(sent, TelemetryRecord.parse(out))
             // Opening again must not clear what a game wrote.
@@ -207,7 +207,7 @@ class BridgeNativeTest {
         } finally {
             lib.cpb_telemetry_close()
         }
-        assertEquals(0, lib.cpb_telemetry_read(ByteBuffer.allocateDirect(BridgeLayout.SIZE)))
+        assertEquals(0, lib.cpb_telemetry_read(ByteBuffer.allocateDirect(BridgeLayout.TELEMETRY_SIZE)))
     }
 
     // The window loop reads telemetry each pass, while the frame side may wait long on the GPU's driver.
@@ -217,7 +217,7 @@ class BridgeNativeTest {
             var readInTime = false
             var reader: Thread? = null
             val during = BridgeLibrary.Held {
-                reader = thread { lib.cpb_telemetry_read(ByteBuffer.allocateDirect(BridgeLayout.SIZE)) }
+                reader = thread { lib.cpb_telemetry_read(ByteBuffer.allocateDirect(BridgeLayout.TELEMETRY_SIZE)) }
                 reader!!.join(5_000)
                 readInTime = !reader!!.isAlive
             }

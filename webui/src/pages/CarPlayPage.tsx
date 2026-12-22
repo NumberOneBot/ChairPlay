@@ -179,14 +179,17 @@ export function CarPlayPage({ state, backend, settings }: { state: AppState; bac
             ['false', 'Left'],
             ['true', 'Right'],
           ],
-          { disabled: sideFromGame },
+          { shown: sideFromGame ? String(game?.rightHandDrive) : undefined, disabled: sideFromGame },
         )}
       </Row>
-      <Row label="Outside safe area" title="What CarPlay draws outside the safe area (drawUIOutsideSafeArea)">
+      <Row
+        label="Outside safe area"
+        title={gameHoldsTip ?? 'What CarPlay draws outside the safe area (drawUIOutsideSafeArea)'}
+      >
         {choice('display.safe.draw.outside', 'Outside safe area', 'true', [
           ['false', 'Black'],
           ['true', 'Wallpaper'],
-        ])}
+        ], { shown: gameHolds ? String(game?.drawOutsideSafe) : undefined, disabled: gameHolds })}
       </Row>
       <Row label="Corners" title={cornersFromGame ? gameHoldsTip : undefined}>
         {choice(
@@ -197,7 +200,7 @@ export function CarPlayPage({ state, backend, settings }: { state: AppState; bac
             ['square', 'Square'],
             ['rounded', 'Rounded'],
           ],
-          { disabled: cornersFromGame },
+          { shown: cornersFromGame ? 'rounded' : undefined, disabled: cornersFromGame },
         )}
       </Row>
       {/* What leaves CarPlay for the settings or a game's car screen: the button, and Back on the home screen. */}
@@ -229,7 +232,15 @@ export function CarPlayPage({ state, backend, settings }: { state: AppState; bac
         />
       </Row>
       <Group title="Safe area" note="Pixels at each edge" />
-      <SafeArea settings={settings} prefix="display.safe" label="Insets" pending={pending} />
+      <SafeArea
+        settings={settings}
+        prefix="display.safe"
+        label="Insets"
+        pending={pending}
+        shown={gameHolds ? game?.safe : undefined}
+        disabled={gameHolds}
+        title={gameHoldsTip}
+      />
     </>
   )
 }

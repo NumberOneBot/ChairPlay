@@ -11,7 +11,7 @@ import java.nio.ByteOrder
  * The iPhone draws for the millimetres' shape; 0, as older writers leave those bytes, follows the pixels.
  */
 class TelemetryDisplayShapeTest {
-    private fun buffer(): ByteBuffer = ByteBuffer.allocate(BridgeLayout.SIZE).order(ByteOrder.LITTLE_ENDIAN)
+    private fun buffer(): ByteBuffer = ByteBuffer.allocate(BridgeLayout.TELEMETRY_SIZE).order(ByteOrder.LITTLE_ENDIAN)
 
     private fun record(display: CarDisplay) =
         TelemetryRecord(1, false, null, 0.0, 0.0, 0.0, 0.0, null, "Bridge test", position = false, display = display)

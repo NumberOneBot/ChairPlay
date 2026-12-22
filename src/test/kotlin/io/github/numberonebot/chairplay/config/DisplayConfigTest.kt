@@ -110,9 +110,9 @@ class DisplayConfigTest {
         assertNull(rounded.mainDisplayCornerMasks)
         assertEquals(false, rounded.mainDisplayDisableSafeArea)
 
-        // Square corners leave the safe area out of /info, as upstream does, unless one is set.
+        // The iPhone ends a session that declares both square corners and a safe area.
         val inset = configWith("display.safe.top=20").airPlay.main
-        assertEquals(true, inset.mainDisplayCornerMasks)
+        assertNull(inset.mainDisplayCornerMasks)
         assertEquals(false, inset.mainDisplayDisableSafeArea)
     }
 
@@ -130,7 +130,7 @@ class DisplayConfigTest {
         assertEquals(listOf(AirPlayViewArea(1280, 720, dockEdge = AirPlayInfoPlist.DOCK_EDGE_BOTTOM)), main.viewAreas)
         assertEquals(AirPlayInsets(top = 10, left = 40), main.safeArea)
         assertEquals(false, main.safeAreaDrawOutside)
-        assertEquals(true, main.mainDisplayCornerMasks)
+        assertNull(main.mainDisplayCornerMasks)
         assertEquals(AirPlayInfoPlist.DOCK_EDGE_DRIVER_SIDE, configWith("display.dock=driver").airPlay.main.viewAreas!!.single().dockEdge)
         for ((value, theme) in listOf("light" to Theme.LIGHT, "phone" to Theme.PHONE, "system" to Theme.SYSTEM)) {
             assertEquals(theme, configWith("display.theme=$value").theme)

@@ -4,8 +4,18 @@ New features and fixed bugs in ChairPlay.
 
 ## Unreleased
 
+### Added
+
+- Another app can give its screen's safe area in its telemetry, and whether CarPlay draws its wallpaper or black outside it. The CarPlay page shows them in **Insets** and **Outside safe area**, which are off while that app sends them.
+- An app whose screen has several layouts of one size gives the safe area and the dock of each, and CarPlay moves between them at once, without a reconnect.
+
+### Changed
+
+- A choice that is off shows its value, dimmed. **Driver side** and **Corners** show what another app set while it controls them.
+
 ### Fixed
 
+- With a safe area set and **Corners** on **Square**, the iPhone connects again instead of ending every connection at once. CarPlay keeps its rounded corners while a safe area is set.
 - With USB GPS, a session lost while the iPhone stays plugged in starts again by itself: the iPhone's own apps, such as Compass, no longer stop getting the car's place until the cable comes out and back in.
 - The picture shared with another app no longer shows a light line along its right edge when its width isn't a multiple of 8 px.
 

@@ -7,7 +7,7 @@ import java.nio.ByteOrder
 
 /** The app's play flag (bit 16), like a car's ignition, for its music (BridgePause). */
 class TelemetryPlayTest {
-    private fun buffer(): ByteBuffer = ByteBuffer.allocate(BridgeLayout.SIZE).order(ByteOrder.LITTLE_ENDIAN)
+    private fun buffer(): ByteBuffer = ByteBuffer.allocate(BridgeLayout.TELEMETRY_SIZE).order(ByteOrder.LITTLE_ENDIAN)
 
     private fun record(play: Boolean) = TelemetryRecord(1, false, null, 0.0, 0.0, 0.0, 0.0, null, "Bridge test", position = false, play = play)
 

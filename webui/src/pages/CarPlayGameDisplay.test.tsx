@@ -15,6 +15,8 @@ async function carplay(state = appState({ phase: 'active', canShowCarPlay: true 
   fireEvent.click(screen.getByTestId('tab-carplay'))
 }
 
+const NO_SAFE = { safe: { top: 0, left: 0, right: 0, bottom: 0 }, drawOutsideSafe: true }
+
 const field = (key: string) => control(key, 'textbox') as HTMLInputElement
 const presets = () =>
   ['1280x720', '1920x720', '800x480'].map((size) => control(`display-size-${size}`, 'radio').getAttribute('aria-checked'))
@@ -25,7 +27,7 @@ describe('CarPlay page, a game\'s car display', () => {
       appState({
         phase: 'active',
         canShowCarPlay: true,
-        gameDisplay: { width: 2160, height: 1182, widthMm: 355, heightMm: 194, rightHandDrive: null, dock: null, held: true },
+        gameDisplay: { ...NO_SAFE, width: 2160, height: 1182, widthMm: 355, heightMm: 194, rightHandDrive: null, dock: null, held: true },
       }),
     )
 
@@ -41,7 +43,7 @@ describe('CarPlay page, a game\'s car display', () => {
     appState({
       phase: 'active',
       canShowCarPlay: true,
-      gameDisplay: { width: 2160, height: 1182, widthMm: 355, heightMm: 194, rightHandDrive: true, dock, held },
+      gameDisplay: { ...NO_SAFE, width: 2160, height: 1182, widthMm: 355, heightMm: 194, rightHandDrive: true, dock, held },
     })
 
   // The page says the game holds some of its controls, not only each control's tooltip.
@@ -88,7 +90,7 @@ describe('CarPlay page, a game\'s car display', () => {
         phase: 'active',
         canShowCarPlay: true,
         gameDisplay: {
-          width: 1168, height: 560, widthMm: 223, heightMm: 107, rightHandDrive: false, dock: 'driver', roundedCorners: true, held: true,
+          ...NO_SAFE, width: 1168, height: 560, widthMm: 223, heightMm: 107, rightHandDrive: false, dock: 'driver', roundedCorners: true, held: true,
         },
       }),
       { 'display.corners': 'square' },

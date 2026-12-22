@@ -182,7 +182,7 @@ data class TelemetryRecord(
         /** Writes the record over the first bytes of [into], clearing the rest; for tests and tools. */
         fun write(record: TelemetryRecord, into: ByteBuffer) {
             val b = BridgeLayout.view(into)
-            for (i in 0 until BridgeLayout.SIZE) b.put(i, 0)
+            for (i in 0 until BridgeLayout.TELEMETRY_SIZE) b.put(i, 0)
             b.putInt(MAGIC, BridgeLayout.TELEMETRY_MAGIC)
             b.putShort(VERSION, BridgeLayout.VERSION.toShort())
             b.putShort(SIZE, BridgeLayout.TELEMETRY_SIZE.toShort())

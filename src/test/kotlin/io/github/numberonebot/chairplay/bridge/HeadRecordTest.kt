@@ -13,7 +13,7 @@ class HeadRecordTest {
     private val cab = CabBox(-0.48, 1.9, -1.2, 0.8, -1.5, 1.0, CabinEq(-4.0, -8.0, -23.0, 640.0, 5120.0))
 
     private fun record(head: HeadPose? = pose, box: CabBox? = cab): ByteBuffer {
-        val b = ByteBuffer.allocate(BridgeLayout.SIZE).order(ByteOrder.LITTLE_ENDIAN)
+        val b = ByteBuffer.allocate(BridgeLayout.TELEMETRY_SIZE).order(ByteOrder.LITTLE_ENDIAN)
         TelemetryRecord.write(TelemetryRecord(1, false, null, 0.0, 0.0, 0.0, 0.0, null, "ETS2", position = false, head = head, cab = box), b)
         return b
     }

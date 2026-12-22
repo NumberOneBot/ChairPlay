@@ -12,13 +12,16 @@ import io.github.numberonebot.chairplay.config.GameDisplays
  */
 fun CarDisplay.state(held: Boolean) = mapOf(
     "width" to width, "height" to height, "widthMm" to widthMm, "heightMm" to heightMm,
-    "rightHandDrive" to rightHandDrive, "dock" to dock?.name?.lowercase(), "roundedCorners" to roundedCorners, "held" to held,
+    "rightHandDrive" to rightHandDrive, "dock" to dock?.name?.lowercase(), "roundedCorners" to roundedCorners,
+    "safe" to mapOf("top" to safe.top, "left" to safe.left, "right" to safe.right, "bottom" to safe.bottom),
+    "drawOutsideSafe" to drawOutsideSafe, "held" to held,
 )
 
 /** The settings a game's car display stands in for. */
 private val GAME_DISPLAY_KEYS = setOf(
     "display.width", "display.height", "display.physical.width.mm", "display.physical.height.mm", "display.ppi",
-    "display.dock", "display.right.hand.drive", "display.corners",
+    "display.dock", "display.right.hand.drive", "display.corners", "display.safe.draw.outside",
+    "display.safe.top", "display.safe.left", "display.safe.right", "display.safe.bottom",
 )
 
 /**

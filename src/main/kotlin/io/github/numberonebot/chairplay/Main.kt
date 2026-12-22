@@ -139,7 +139,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
         controlsPass = { controlsWindow.repaint() },
         changed = { controlsChanged.get()() },
     )
-    wireGame(driving.game, appControls, config, game.screen, game.brightness, touchSender, active::get) { controlsChanged.get()() }
+    wireGame(driving.game, appControls, config, game, touchSender, active::get) { controlsChanged.get()() }
     val lockReady = CountDownLatch(1)
     // Connect reads it only after lockReady opens, and lockReady opens only after it is set.
     lateinit var connection: PhoneConnection

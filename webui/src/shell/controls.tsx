@@ -32,7 +32,7 @@ export function Row(props: {
 export type Choice = readonly [value: string, text: string, title?: string, icon?: ReactNode]
 
 /**
- * A row of choice plates with the chosen one lit; a disabled group shows none lit.
+ * A row of choice plates with the chosen one lit, faded in a disabled group.
  *
  * The width follows the count, so every group on every page sizes by one rule:
  *  - 2–3 choices: equal plates;
@@ -62,7 +62,7 @@ export function Segmented(props: {
       aria-label={props.label}
     >
       {props.options.map(([value, text, title, icon]) => {
-        const chosen = !props.disabled && value === props.value
+        const chosen = value === props.value
         return (
           <button
             key={value}

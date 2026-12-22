@@ -5,7 +5,7 @@ import java.nio.ByteOrder
 
 /** What the telemetry record tests share: a buffer as big as the record, text in it, a record with given flags, and the flags. */
 abstract class TelemetryRecordFixture {
-    protected fun buffer(): ByteBuffer = ByteBuffer.allocate(BridgeLayout.SIZE).order(ByteOrder.LITTLE_ENDIAN)
+    protected fun buffer(): ByteBuffer = ByteBuffer.allocate(BridgeLayout.TELEMETRY_SIZE).order(ByteOrder.LITTLE_ENDIAN)
 
     protected fun text(b: ByteBuffer, at: Int, s: String) {
         val bytes = s.toByteArray(Charsets.UTF_8)

@@ -35,7 +35,7 @@ class TelemetryInput(
     private val log: (String) -> Unit,
     private val nanoTime: () -> Long = System::nanoTime,
 ) : Closeable {
-    private val buffer = ByteBuffer.allocateDirect(BridgeLayout.SIZE)
+    private val buffer = ByteBuffer.allocateDirect(BridgeLayout.TELEMETRY_SIZE)
     private var opened = false
     // A failed open is logged once, and again only after an open succeeds.
     private var openFailed = false

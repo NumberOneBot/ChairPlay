@@ -26,7 +26,7 @@ Both apply at once. The iPhone learns of the spoofed GPS when it connects, so af
 
 - All objects are in the user's session namespace (`Local\`). The other app runs in the same Windows session as ChairPlay, and at the same privilege level: a file created by an elevated (administrator) process may not open from a normal one.
 - Only one ChairPlay runs at a time, so the names are fixed.
-- Both files are 256 bytes. All numbers are little-endian. Every field sits at an offset that is a multiple of its size, so a plain C struct (or a LuaJIT FFI struct) matches the layout without packing.
+- The status file is 256 bytes, the telemetry file 512. All numbers are little-endian. Every field sits at an offset that is a multiple of its size, so a plain C struct (or a LuaJIT FFI struct) matches the layout without packing.
 - Text is UTF-8 in a fixed-size field, ended by a zero byte.
 - Each file has one writer and protects its records with a seqlock in `seq` (offset 8): the writer makes `seq` odd, writes the fields, then makes `seq` even again. A reader copies the record and keeps the copy only if `seq` was even before the copy and did not change during it; otherwise it tries again or skips this read.
 - A reader checks `magic` and `version` first and ignores a record whose values differ.
@@ -134,7 +134,7 @@ If the device is lost, the status says state 1 with an empty name until the new 
 |---|---|
 | Telemetry file (file mapping) | `Local\ChairPlay.Telemetry.v1` |
 
-Whoever opens it first creates it: ChairPlay when **Receive from other apps** is on, or the other app. ChairPlay creates it zeroed and never writes to it. Create or open it with `CreateFileMappingW(INVALID_HANDLE_VALUE, NULL, PAGE_READWRITE, 0, 256, L"Local\\ChairPlay.Telemetry.v1")` and map it with `FILE_MAP_WRITE`. The file lasts while either side holds it.
+Whoever opens it first creates it: ChairPlay when **Receive from other apps** is on, or the other app. ChairPlay creates it zeroed and never writes to it. Create or open it with `CreateFileMappingW(INVALID_HANDLE_VALUE, NULL, PAGE_READWRITE, 0, 512, L"Local\\ChairPlay.Telemetry.v1")` and map it with `FILE_MAP_WRITE`. The file lasts while either side holds it.
 
 One app writes at a time. Two writers at once are not supported.
 
@@ -144,7 +144,7 @@ One app writes at a time. Two writers at once are not supported.
 |---:|---|---|---|
 | 0 | u32 | `magic` | `0x54435043` ("CPCT" in memory); 0 while no app has written |
 | 4 | u16 | `version` | 1 |
-| 6 | u16 | `size` | Bytes of defined fields: 256 in version 1 (96 before the pedals and the wheel, 108 before the top speed, 112 before the controls, 128 before the car's display, 140 before the display's options, 144 before the touch, 156 before the input profile, 172 before the mouse wheel, 176 before the profile over it, 192 before the brightness, 200 before the head, 236 before the cab's box, 253 before the display's height) |
+| 6 | u16 | `size` | Bytes of defined fields: 512 in version 1 (96 before the pedals and the wheel, 108 before the top speed, 112 before the controls, 128 before the car's display, 140 before the display's options, 144 before the touch, 156 before the input profile, 172 before the mouse wheel, 176 before the profile over it, 192 before the brightness, 200 before the head, 236 before the cab's box, 253 before the display's height, 256 before the safe areas) |
 | 8 | u32 | `seq` | Seqlock: odd while the app writes |
 | 12 | u32 | `counter` | The app adds one with each update; ChairPlay judges freshness by its changes, not by a clock |
 | 16 | u32 | `flags` | Bit 0 (1): `rpm` is given. Bit 1 (2): `gear` is given. Bit 2 (4): paused, for example in a menu or a replay. Bit 3 (8): `redline` is given. Bit 4 (16): `throttle` is given. Bit 5 (32): `brake` is given. Bit 6 (64): `steer_degrees` is given. Bit 7 (128): `top_speed` is given. Bit 8 (256): the position is given: `speed`, `heading`, `latitude`, and `longitude`. Bit 9 (512): the controls are given: `buttons` and the three steps. Bit 10 (1024): the car's display is given: `display_width`, `display_height`, `display_width_mm`, and `display_options`. Bit 11 (2048): the car's theme is given. Bit 12 (4096): the theme is dark, light without it; read only with bit 11. Bit 13 (8192): the touch is given: `touch_x`, `touch_y`, and `touch_down`. Bit 14 (16384): `speed` is given without a place, for the gauges; see [Gauges](#gauges). Bit 15 (32768): `profile` is given; see [Input profile](#input-profile). Bit 16 (65536): the car is switched on, for its music; see [Pause](#pause). Bit 17 (131072): the player's head is given: `head_x` to `head_up_z`; see [The player's head](#the-players-head). Bit 18 (262144): the cab's box is given: `cab_left` to `cab_high_step`. Bit 19 (524288): the car's screen is off, the car switched off, or your app's window is not in front; see [Input profile](#input-profile) |
@@ -167,7 +167,7 @@ One app writes at a time. Two writers at once are not supported.
 | 128 | u32 | `display_width` | The car's display: CarPlay's picture width, px, even; see [The car's display](#the-cars-display) |
 | 132 | u32 | `display_height` | CarPlay's picture height, px, even |
 | 136 | u32 | `display_width_mm` | The display's physical width, mm, from which the iPhone picks CarPlay's scale |
-| 140 | u32 | `display_options` | Bit 0 (1): the driver sits on the right. Bits 1–2: the dock, 0 (0) auto, 1 (2) driver side, 2 (4) bottom. Bit 3 (8): the car's CarPlay has rounded corners |
+| 140 | u32 | `display_options` | Bit 0 (1): the driver sits on the right. Bits 1–2: the dock, 0 (0) auto, 1 (2) driver side, 2 (4) bottom. Bit 3 (8): the car's CarPlay has rounded corners. Bit 4 (16): CarPlay draws black outside the safe area, its wallpaper and map without it |
 | 144 | f32 | `touch_x` | The finger's place across CarPlay's picture, 0 at its left edge to 1 at its right; see [Touch](#touch) |
 | 148 | f32 | `touch_y` | The finger's place down the picture, 0 at its top edge to 1 at its bottom |
 | 152 | u32 | `touch_down` | 1 while the finger is on the screen, 0 when it is lifted |
@@ -198,6 +198,13 @@ One app writes at a time. Two writers at once are not supported.
 | 252 | u8 | `cab_high_step` | The high crossover, above the low one |
 | 253 | — | reserved | Write zero |
 | 254 | u16 | `display_height_mm` | The display's physical height, mm, when its pixels are not square on it; 0 when they are |
+| 256 | u16[4] | `display_safe_left`, `_top`, `_right`, `_bottom` | The safe area: px of CarPlay's picture at each edge that CarPlay keeps its controls out of; all 0 for none. See [Safe areas](#safe-areas) |
+| 264 | — | reserved | For a second display; write zero |
+| 288 | u16 | `display_safes_count` | How many safe areas the display's layouts have, 0 to 4 |
+| 290 | u16[4][4] | `display_safes` | Each layout's safe area, as the four fields at 256 |
+| 322 | — | reserved | For a second display; write zero |
+| 356 | u8[4] | `display_docks` | The dock in each of `display_safes`: 0 auto, 2 driver side, 4 bottom |
+| 360 | — | reserved | Write zero, up to byte 512 |
 
 ### Writing
 
@@ -261,8 +268,19 @@ With bit 10, the app sets the display CarPlay draws for: its picture's size, the
 - Keep writing it with every update: ChairPlay acts only on a change.
 - The picture's width and height must be even and above 0, the width in millimetres above 0, and the dock 0, 1, or 2; otherwise the display is ignored.
 - ChairPlay reads `display_options` only in a record whose `size` is 144 or more. In an older record of 140 bytes, the driver side and the dock stay ChairPlay's own settings.
-- Set bit 3 of `display_options` when the car's own CarPlay has rounded corners: the iPhone then rounds them, black beyond. Without it the app says nothing of the corners, and ChairPlay's **Corners** setting applies.
+- Set bit 3 of `display_options` when the car's own CarPlay has rounded corners: the iPhone then rounds them, black beyond. Without it the app says nothing of the corners, and ChairPlay's **Corners** setting applies. On a screen with a safe area, CarPlay's corners are rounded either way: the iPhone ends a session offered both square corners and a safe area.
 - Set `display_height_mm` when the picture's pixels are not square on the car's screen, for example a game that stretches its texture over a screen of another shape. The iPhone draws for the millimetres' shape, so CarPlay looks right on that screen, and ChairPlay draws its own overlays and splash the same way. With 0, the height follows the picture's shape. Records from before this field left those bytes zero.
+
+#### Safe areas
+
+A safe area keeps CarPlay's controls out of the parts of the picture the car's screen covers, such as behind a round dial. ChairPlay takes it over its own **Insets** and **Outside safe area** settings while the app gives the display; all zero means none.
+
+An app whose screen has several layouts of one picture size, such as the left and the right of a dial, gives them all, and CarPlay moves between them at once:
+
+- Write every layout's safe area in `display_safes` and its dock in `display_docks`, the shown one among them, and their number in `display_safes_count`.
+- To show another layout, change only `display_safe_left` to `display_safe_bottom` and the dock in `display_options`. Any other change of the display, or of the list, reconnects CarPlay.
+- The driver side is one for the whole list. A dock at the left in one layout and at the right in another needs a reconnect.
+- A **Dock** set in ChairPlay is every layout's.
 
 ### The car's theme
 
@@ -352,7 +370,8 @@ An app with no place to give sets bit 14 instead of bit 8: the gauges then show 
 These snippets use [`bridge_layout.h`](../native/bridge/bridge_layout.h), whose struct definitions are:
 
 ```c
-#define CPB_FILE_SIZE 256u
+#define CPB_FILE_SIZE 256u       /* the status file */
+#define CPB_TELEMETRY_SIZE 512u  /* the telemetry file */
 #define CPB_STATUS_MAGIC 0x52425043u
 #define CPB_TELEMETRY_MAGIC 0x54435043u
 #define CPB_VERSION 1u
@@ -397,6 +416,7 @@ These snippets use [`bridge_layout.h`](../native/bridge/bridge_layout.h), whose 
 #define CPB_DISPLAY_DOCK_DRIVER 2u
 #define CPB_DISPLAY_DOCK_BOTTOM 4u
 #define CPB_DISPLAY_ROUNDED 8u
+#define CPB_DISPLAY_SAFE_BLACK 16u
 
 #define CPB_SCREEN_CARPLAY 0u
 #define CPB_SCREEN_CAR 1u
@@ -431,7 +451,7 @@ struct cpb_status {
 struct cpb_telemetry {
     uint32_t magic;             /*   0 */
     uint16_t version;           /*   4 */
-    uint16_t size;              /*   6: 253 */
+    uint16_t size;              /*   6: 512 */
     uint32_t seq;               /*   8 */
     uint32_t counter;           /*  12 */
     uint32_t flags;             /*  16 */
@@ -454,7 +474,7 @@ struct cpb_telemetry {
     uint32_t display_width;     /* 128: the car's display: CarPlay's picture width, px, even */
     uint32_t display_height;    /* 132: its height, px, even */
     uint32_t display_width_mm;  /* 136: the display's width, mm, for CarPlay's scale */
-    uint32_t display_options;   /* 140: CPB_DISPLAY_RIGHT_HAND_DRIVE, one CPB_DISPLAY_DOCK_*, CPB_DISPLAY_ROUNDED */
+    uint32_t display_options;   /* 140: CPB_DISPLAY_RIGHT_HAND_DRIVE, one CPB_DISPLAY_DOCK_*, CPB_DISPLAY_ROUNDED, CPB_DISPLAY_SAFE_BLACK */
     float touch_x;              /* 144: the finger, 0 to 1 of CarPlay's picture from its left */
     float touch_y;              /* 148: 0 to 1 from its top */
     uint32_t touch_down;        /* 152: 1 while the finger is on the screen, 0 lifted */
@@ -485,6 +505,16 @@ struct cpb_telemetry {
     uint8_t cab_high_step;      /* 252 */
     uint8_t reserved;           /* 253 */
     uint16_t display_height_mm; /* 254 */
+    uint16_t display_safe_left; /* 256: px at each edge CarPlay keeps its controls out of */
+    uint16_t display_safe_top;  /* 258 */
+    uint16_t display_safe_right;  /* 260 */
+    uint16_t display_safe_bottom; /* 262 */
+    uint8_t reserved_display[24]; /* 264 */
+    uint16_t display_safes_count; /* 288: 0 to 4 */
+    uint16_t display_safes[4][4]; /* 290: each layout's safe area */
+    uint16_t reserved_safes[17];  /* 322 */
+    uint8_t display_docks[4];     /* 356: each layout's CPB_DISPLAY_DOCK_* */
+    uint8_t reserved_tail[152];   /* 360 */
 };
 ```
 
@@ -579,10 +609,10 @@ static volatile struct cpb_telemetry* telemetry;
 
 /* Creates the file, or opens the one ChairPlay made. 1 when open. */
 int telemetry_open(const char* source) {
-    HANDLE mapping = CreateFileMappingW(INVALID_HANDLE_VALUE, NULL, PAGE_READWRITE, 0, CPB_FILE_SIZE,
+    HANDLE mapping = CreateFileMappingW(INVALID_HANDLE_VALUE, NULL, PAGE_READWRITE, 0, CPB_TELEMETRY_SIZE,
                                         L"Local\\ChairPlay.Telemetry.v1");
     if (!mapping) return 0;
-    telemetry = (volatile struct cpb_telemetry*)MapViewOfFile(mapping, FILE_MAP_WRITE, 0, 0, CPB_FILE_SIZE);
+    telemetry = (volatile struct cpb_telemetry*)MapViewOfFile(mapping, FILE_MAP_WRITE, 0, 0, CPB_TELEMETRY_SIZE);
     if (!telemetry) {
         CloseHandle(mapping);
         return 0;
@@ -592,10 +622,9 @@ int telemetry_open(const char* source) {
     MemoryBarrier();
     telemetry->magic = CPB_TELEMETRY_MAGIC;
     telemetry->version = CPB_VERSION;
-    telemetry->size = offsetof(struct cpb_telemetry, reserved);
+    telemetry->size = sizeof *telemetry;
     memset((char*)telemetry->source, 0, sizeof telemetry->source);
     strncpy((char*)telemetry->source, source, sizeof telemetry->source - 1);
-    memset((char*)telemetry->reserved, 0, sizeof telemetry->reserved);
     MemoryBarrier();
     InterlockedIncrement((volatile LONG*)&telemetry->seq);
     return 1;
@@ -699,5 +728,5 @@ ChairPlay's main window first shows the way its starter asks in the process' sta
 ## Compatibility
 
 - While the interface is compatible, `version` stays 1 and the names keep `.v1`. A change that breaks readers or writers comes with a new version and new names.
-- New fields are only appended, within the 256 bytes, and `size` grows to cover them. Existing fields keep their offsets, types, and meaning.
+- New fields are only appended, within the file's bytes, and `size` grows to cover them. Existing fields keep their offsets, types, and meaning.
 - Readers ignore fields past what they know, and writers leave bytes they do not know as zero.

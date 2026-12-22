@@ -35,7 +35,8 @@ class UiGameDisplayTest : UiControllerFixture() {
         assertEquals(
             mapOf(
                 "width" to 2160, "height" to 1182, "widthMm" to 355, "heightMm" to 194, "rightHandDrive" to true,
-                "dock" to "driver", "roundedCorners" to true, "held" to true,
+                "dock" to "driver", "roundedCorners" to true,
+                "safe" to mapOf("top" to 0, "left" to 0, "right" to 0, "bottom" to 0), "drawOutsideSafe" to true, "held" to true,
             ),
             ui.state()["gameDisplay"],
         )

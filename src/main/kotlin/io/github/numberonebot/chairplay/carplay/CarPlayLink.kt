@@ -6,6 +6,7 @@ import io.github.numberonebot.chairplay.phone.ClusterControl
 import io.github.numberonebot.chairplay.phone.PhoneLink
 import io.github.numberonebot.chairplay.phone.Protocol
 import io.github.numberonebot.chairplay.phone.ScreenKind
+import io.github.numberonebot.chairplay.phone.ScreenSpec
 
 /**
  * A live CarPlay [session]: its keys and touches (CarPlayControl), its AltScreen commands, and its night mode; a
@@ -27,6 +28,9 @@ class CarPlayLink(
     override fun nightMode(on: Boolean) = session.setNightMode(on)
 
     override fun keyframe(screen: ScreenKind) = keyframes(screen)
+
+    /** Moves CarPlay to [screen]'s safe area and dock without a reconnect; false when it needs one. */
+    fun showSafeArea(screen: ScreenSpec): Boolean = screen.areaIn(session.mainDisplay)?.let(session::showViewArea) ?: false
 
     @Volatile
     override var heardNanos: Long = nanoTime()

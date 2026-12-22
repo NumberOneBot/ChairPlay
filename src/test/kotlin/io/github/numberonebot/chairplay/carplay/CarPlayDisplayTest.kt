@@ -8,6 +8,7 @@ import io.github.numberonebot.chairplay.phone.AltscreenContent
 import io.github.numberonebot.chairplay.phone.ClusterSpec
 import io.github.numberonebot.chairplay.phone.Dock
 import io.github.numberonebot.chairplay.phone.Insets
+import io.github.numberonebot.chairplay.phone.SafeArea
 import io.github.numberonebot.chairplay.phone.ScreenArea
 import io.github.numberonebot.chairplay.phone.ScreenSpec
 import io.github.numberonebot.chairplay.phone.TouchMode
@@ -57,15 +58,46 @@ class CarPlayDisplayTest {
         assertEquals(false, inset.safeAreaDrawOutside)
     }
 
-    // Square corners leave the safe area out of /info, as upstream does, unless one is set.
+    // The iPhone ends a session that declares both square corners and a safe area.
     @Test
-    fun `square corners mask them, and leave out a safe area that is not set`() {
+    fun `square corners are declared only without a safe area`() {
         val square = screen.toAirPlay()
         assertEquals(true to true, square.mainDisplayCornerMasks to square.mainDisplayDisableSafeArea)
         val inset = screen.copy(safe = Insets(top = 20)).toAirPlay()
-        assertEquals(true to false, inset.mainDisplayCornerMasks to inset.mainDisplayDisableSafeArea)
+        assertEquals(null to false, inset.mainDisplayCornerMasks to inset.mainDisplayDisableSafeArea)
         val rounded = screen.copy(roundedCorners = true).toAirPlay()
         assertEquals(null to false, rounded.mainDisplayCornerMasks to rounded.mainDisplayDisableSafeArea)
+    }
+
+    private val left = SafeArea(Insets(left = 40, right = 240), Dock.BOTTOM)
+    private val right = SafeArea(Insets(left = 136, right = 40), Dock.DRIVER)
+
+    private fun shows(area: SafeArea) = screen.copy(safe = area.insets, dock = area.dock, safes = listOf(left, right))
+
+    @Test
+    fun `several safe areas are one view area each with its own dock, starting in the one in force`() {
+        val main = shows(right).toAirPlay()
+
+        assertEquals(listOf(
+            AirPlayViewArea(1280, 720, dockEdge = AirPlayInfoPlist.DOCK_EDGE_BOTTOM, safeArea = AirPlayInsets(left = 40, right = 240)),
+            AirPlayViewArea(1280, 720, dockEdge = AirPlayInfoPlist.DOCK_EDGE_DRIVER_SIDE, safeArea = AirPlayInsets(left = 136, right = 40)),
+        ), main.viewAreas)
+        assertEquals(1, main.initialViewArea)
+        assertNull(main.safeArea)
+        assertEquals(null to false, main.mainDisplayCornerMasks to main.mainDisplayDisableSafeArea)
+    }
+
+    @Test
+    fun `CarPlay moves to an area the session declared, and to none when anything else of the screen differs`() {
+        val declared = shows(left).toAirPlay()
+
+        assertEquals(1, shows(right).areaIn(declared))
+        assertEquals(0, shows(left).areaIn(declared))
+        assertNull(shows(right).copy(width = 1920).areaIn(declared))
+        assertNull(shows(right).copy(drawOutsideSafe = false).areaIn(declared))
+        val other = SafeArea(Insets(left = 200), Dock.BOTTOM)
+        assertNull(screen.copy(safe = other.insets, dock = other.dock, safes = listOf(left, other)).areaIn(declared))
+        assertNull(screen.areaIn(screen.toAirPlay()))
     }
 
     @Test

@@ -2,6 +2,8 @@ package io.github.numberonebot.chairplay.bridge
 
 import io.github.numberonebot.chairplay.config.CarDisplay
 import io.github.numberonebot.chairplay.phone.Dock
+import io.github.numberonebot.chairplay.phone.Insets
+import io.github.numberonebot.chairplay.phone.SafeArea
 import java.nio.ByteBuffer
 
 /** The car's display in the telemetry record (flag bit 10), for CarPlay's picture. */
@@ -19,8 +21,19 @@ internal object TelemetryDisplay {
     private const val DOCK_MASK = 3
     /** Bit 3 of the options: the car's CarPlay has rounded corners; without it the record says nothing of them. */
     private const val OPTION_ROUNDED = 8
+    /** Bit 4 of the options: black outside the safe area; without it CarPlay's wallpaper and map. */
+    private const val OPTION_SAFE_BLACK = 16
     private val DOCKS = listOf(Dock.AUTO, Dock.DRIVER, Dock.BOTTOM)
     private const val SIZE_WITH_HEIGHT_MM = 256  // the record's size from which DISPLAY_HEIGHT_MM is given
+    /** CarPlay's safe area, px at the left, top, right and bottom edges, each a u16. */
+    private const val DISPLAY_SAFE = 256
+    /** How many safe areas the display's layouts have, a u16, then each as [DISPLAY_SAFE]. */
+    private const val DISPLAY_SAFES_COUNT = 288
+    private const val DISPLAY_SAFES = 290
+    private const val DISPLAY_SAFES_MAX = 4
+    private const val INSETS_BYTES = 8
+    /** The dock in each of those, a byte as the options' bits 1-2. */
+    private const val DISPLAY_DOCKS = 356
 
     /**
      * The display if valid for display.width and display.height: even pixels above 0, mm above 0, a known dock.
@@ -29,15 +42,20 @@ internal object TelemetryDisplay {
      */
     fun read(b: ByteBuffer, size: Int): CarDisplay? {
         val heightMm = if (size >= SIZE_WITH_HEIGHT_MM) b.getShort(DISPLAY_HEIGHT_MM).toInt() and 0xFFFF else 0
-        val shape = CarDisplay(b.getInt(DISPLAY_WIDTH), b.getInt(DISPLAY_HEIGHT), b.getInt(DISPLAY_WIDTH_MM), heightMmGiven = heightMm)
+        val safes = List(b.u16(DISPLAY_SAFES_COUNT).coerceAtMost(DISPLAY_SAFES_MAX)) {
+            SafeArea(b.insets(DISPLAY_SAFES + it * INSETS_BYTES), dockOf(b.get(DISPLAY_DOCKS + it).toInt()) ?: Dock.AUTO)
+        }
+        val shape = CarDisplay(b.getInt(DISPLAY_WIDTH), b.getInt(DISPLAY_HEIGHT), b.getInt(DISPLAY_WIDTH_MM), heightMmGiven = heightMm,
+            safe = b.insets(DISPLAY_SAFE), safes = safes)
         if (shape.width <= 0 || shape.width % 2 != 0 || shape.height <= 0 || shape.height % 2 != 0 || shape.widthMm <= 0) return null
         if (size < SIZE_WITH_OPTIONS) return shape
         val options = b.getInt(DISPLAY_OPTIONS)
-        val dock = DOCKS.getOrNull((options shr DOCK_SHIFT) and DOCK_MASK) ?: return null
+        val dock = dockOf(options) ?: return null
         return shape.copy(
             rightHandDrive = options and OPTION_RIGHT_HAND_DRIVE != 0,
             dock = dock,
             roundedCorners = (options and OPTION_ROUNDED != 0).takeIf { it },
+            drawOutsideSafe = options and OPTION_SAFE_BLACK == 0,
         )
     }
 
@@ -46,8 +64,31 @@ internal object TelemetryDisplay {
         b.putInt(DISPLAY_HEIGHT, d.height)
         b.putInt(DISPLAY_WIDTH_MM, d.widthMm)
         b.putShort(DISPLAY_HEIGHT_MM, d.heightMmGiven.toShort())
+        b.putInsets(DISPLAY_SAFE, d.safe)
+        val safes = d.safes.take(DISPLAY_SAFES_MAX)
+        b.putShort(DISPLAY_SAFES_COUNT, safes.size.toShort())
+        safes.forEachIndexed { i, area ->
+            b.putInsets(DISPLAY_SAFES + i * INSETS_BYTES, area.insets)
+            b.put(DISPLAY_DOCKS + i, dockBits(area.dock).toByte())
+        }
         val side = if (d.rightHandDrive == true) OPTION_RIGHT_HAND_DRIVE else 0
         val rounded = if (d.roundedCorners == true) OPTION_ROUNDED else 0
-        b.putInt(DISPLAY_OPTIONS, side or rounded or (DOCKS.indexOf(d.dock ?: Dock.AUTO) shl DOCK_SHIFT))
+        val black = if (d.drawOutsideSafe) 0 else OPTION_SAFE_BLACK
+        b.putInt(DISPLAY_OPTIONS, side or rounded or black or dockBits(d.dock ?: Dock.AUTO))
+    }
+
+    private fun dockOf(bits: Int): Dock? = DOCKS.getOrNull((bits shr DOCK_SHIFT) and DOCK_MASK)
+
+    private fun dockBits(dock: Dock): Int = DOCKS.indexOf(dock) shl DOCK_SHIFT
+
+    private fun ByteBuffer.u16(at: Int) = getShort(at).toInt() and 0xFFFF
+
+    private fun ByteBuffer.insets(at: Int) = Insets(left = u16(at), top = u16(at + 2), right = u16(at + 4), bottom = u16(at + 6))
+
+    private fun ByteBuffer.putInsets(at: Int, insets: Insets) {
+        putShort(at, insets.left.toShort())
+        putShort(at + 2, insets.top.toShort())
+        putShort(at + 4, insets.right.toShort())
+        putShort(at + 6, insets.bottom.toShort())
     }
 }

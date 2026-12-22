@@ -10,6 +10,7 @@ import io.github.numberonebot.chairplay.phone.AltscreenContent
 import io.github.numberonebot.chairplay.phone.ClusterSpec
 import io.github.numberonebot.chairplay.phone.Dock
 import io.github.numberonebot.chairplay.phone.Insets
+import io.github.numberonebot.chairplay.phone.SafeArea
 import io.github.numberonebot.chairplay.phone.ScreenArea
 import io.github.numberonebot.chairplay.phone.ScreenSpec
 import io.github.numberonebot.chairplay.phone.TouchMode
@@ -25,14 +26,26 @@ private const val INPUT_KNOB = 3
 private const val ALTSCREEN_WIDTH_MM = 292
 
 /** The insets as /info takes them; none for all zero. */
-private fun Insets.toAirPlay(): AirPlayInsets? = if (isNone) null else AirPlayInsets(top, bottom, left, right)
+private fun Insets.toAirPlay(): AirPlayInsets? = if (isNone) null else given()
+
+private fun Insets.given() = AirPlayInsets(top, bottom, left, right)
+
+/** The dock's edge of a view area; auto declares none. */
+private val Dock.edge: Int?
+    get() = when (this) {
+        Dock.AUTO -> null
+        Dock.DRIVER -> AirPlayInfoPlist.DOCK_EDGE_DRIVER_SIDE
+        Dock.BOTTOM -> AirPlayInfoPlist.DOCK_EDGE_BOTTOM
+    }
 
 /**
  * The main screen as /info declares it:
  *  - [ScreenSpec.touch] as its features and primary input, the knob always declared;
  *  - the dock edge as one view area over the whole screen, auto declaring none;
- *  - insets all zero as no safe area.
- * Square corners fill the screen (mainDisplayCornerMasks) and, as upstream, leave out a safe area that is not set.
+ *  - insets all zero as no safe area;
+ *  - several [ScreenSpec.safes] as one view area each over the whole screen, with its own dock, CarPlay starting in the one in force.
+ * Square corners fill the screen (mainDisplayCornerMasks), and only without a safe area: the iPhone ends a session that
+ * declares both.
  */
 fun ScreenSpec.toAirPlay(): AirPlayDisplayConfig {
     val (features, input) = when (touch) {
@@ -40,12 +53,8 @@ fun ScreenSpec.toAirPlay(): AirPlayDisplayConfig {
         TouchMode.TAP -> FEATURE_KNOB or FEATURE_TAP_TOUCH to INPUT_TOUCH
         TouchMode.NONE -> FEATURE_KNOB to INPUT_KNOB
     }
-    val edge = when (dock) {
-        Dock.AUTO -> null
-        Dock.DRIVER -> AirPlayInfoPlist.DOCK_EDGE_DRIVER_SIDE
-        Dock.BOTTOM -> AirPlayInfoPlist.DOCK_EDGE_BOTTOM
-    }
-    val safeArea = safe.toAirPlay()
+    val moves = safes.size > 1
+    val safeArea = if (moves) null else safe.toAirPlay()
     return AirPlayDisplayConfig(
         widthPixels = width,
         heightPixels = height,
@@ -54,12 +63,24 @@ fun ScreenSpec.toAirPlay(): AirPlayDisplayConfig {
         fps = fps,
         features = features,
         primaryInputDevice = input,
-        viewAreas = edge?.let { listOf(AirPlayViewArea(width, height, dockEdge = it)) },
+        viewAreas = if (moves) safes.map { AirPlayViewArea(width, height, dockEdge = it.dock.edge, safeArea = it.insets.given()) }
+        else dock.edge?.let { listOf(AirPlayViewArea(width, height, dockEdge = it)) },
+        initialViewArea = if (moves) safes.indexOf(SafeArea(safe, dock)) else 0,
         safeArea = safeArea,
         safeAreaDrawOutside = drawOutsideSafe,
-        mainDisplayCornerMasks = if (roundedCorners) null else true,
-        mainDisplayDisableSafeArea = !roundedCorners && safeArea == null,
+        mainDisplayCornerMasks = if (roundedCorners || moves || safeArea != null) null else true,
+        mainDisplayDisableSafeArea = !roundedCorners && !moves && safeArea == null,
     )
+}
+
+/**
+ * The view area of [declared], a session's screen, with this screen's safe area and dock; null when there is none.
+ *
+ * The iPhone moves only between the areas the session declared, so the rest of the screen must be the same.
+ */
+fun ScreenSpec.areaIn(declared: AirPlayDisplayConfig): Int? {
+    val wanted = toAirPlay()
+    return wanted.initialViewArea.takeIf { safes.size > 1 && wanted.copy(initialViewArea = declared.initialViewArea) == declared }
 }
 
 /** The area as /info declares it, its insets given from the whole frame. */

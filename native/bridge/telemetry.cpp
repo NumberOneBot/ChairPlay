@@ -35,10 +35,10 @@ void close_locked() {
 CPB_API int cpb_telemetry_open(void) {
     TelemetryLock lock;
     if (view) return 0;
-    mapping = CreateFileMappingW(INVALID_HANDLE_VALUE, nullptr, PAGE_READWRITE, 0, CPB_FILE_SIZE,
+    mapping = CreateFileMappingW(INVALID_HANDLE_VALUE, nullptr, PAGE_READWRITE, 0, CPB_TELEMETRY_SIZE,
                                  cpb_telemetry_mapping());
     if (!mapping) return cpb_fail("CreateFileMappingW (telemetry)", HRESULT_FROM_WIN32(GetLastError()));
-    view = MapViewOfFile(mapping, FILE_MAP_READ, 0, 0, CPB_FILE_SIZE);
+    view = MapViewOfFile(mapping, FILE_MAP_READ, 0, 0, CPB_TELEMETRY_SIZE);
     if (!view) {
         HRESULT hr = HRESULT_FROM_WIN32(GetLastError());
         close_locked();
@@ -47,10 +47,10 @@ CPB_API int cpb_telemetry_open(void) {
     return 0;
 }
 
-CPB_API int cpb_telemetry_read(void* out256) {
+CPB_API int cpb_telemetry_read(void* out512) {
     TelemetryLock lock;
-    if (!view || !out256) return 0;
-    return cpb_seq_read(view, out256, CPB_FILE_SIZE);
+    if (!view || !out512) return 0;
+    return cpb_seq_read(view, out512, CPB_TELEMETRY_SIZE);
 }
 
 CPB_API void cpb_telemetry_close(void) {
@@ -59,20 +59,20 @@ CPB_API void cpb_telemetry_close(void) {
 }
 
 // Test hook: writes a record as a game's source does (the seqlock around everything but seq itself).
-CPB_API int cpb_test_write_telemetry(const void* in256) {
-    if (!in256) return cpb_fail("cpb_test_write_telemetry without a record", E_POINTER);
-    HANDLE file = CreateFileMappingW(INVALID_HANDLE_VALUE, nullptr, PAGE_READWRITE, 0, CPB_FILE_SIZE,
+CPB_API int cpb_test_write_telemetry(const void* in512) {
+    if (!in512) return cpb_fail("cpb_test_write_telemetry without a record", E_POINTER);
+    HANDLE file = CreateFileMappingW(INVALID_HANDLE_VALUE, nullptr, PAGE_READWRITE, 0, CPB_TELEMETRY_SIZE,
                                      cpb_telemetry_mapping());
     if (!file) return cpb_fail("CreateFileMappingW (telemetry writer)", HRESULT_FROM_WIN32(GetLastError()));
-    char* record = (char*)MapViewOfFile(file, FILE_MAP_WRITE, 0, 0, CPB_FILE_SIZE);
+    char* record = (char*)MapViewOfFile(file, FILE_MAP_WRITE, 0, 0, CPB_TELEMETRY_SIZE);
     if (!record) {
         HRESULT hr = HRESULT_FROM_WIN32(GetLastError());
         CloseHandle(file);
         return cpb_fail("MapViewOfFile (telemetry writer)", hr);
     }
-    const char* from = (const char*)in256;
+    const char* from = (const char*)in512;
     cpb_seq_begin(record);
-    for (size_t i = 0; i < CPB_FILE_SIZE; i++) {
+    for (size_t i = 0; i < CPB_TELEMETRY_SIZE; i++) {
         if (i < CPB_SEQ_OFFSET || i >= CPB_SEQ_OFFSET + sizeof(LONG)) record[i] = from[i];
     }
     cpb_seq_end(record);

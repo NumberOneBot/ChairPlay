@@ -246,7 +246,8 @@ private val SETTING_BLOCKS = listOf(
             "car instead of the gamepad and keys while they come.",
         "bridge.telemetry" to "false",
     ),
-    SettingBlock("'square' (the picture fills the window to its corners) or 'rounded' (CarPlay rounds them).",
+    SettingBlock("'square' (the picture fills the window to its corners) or 'rounded' (CarPlay rounds them).\n" +
+            "With a safe area set, CarPlay always rounds them.",
         "display.corners" to "square"),
     SettingBlock(
         "The touchscreen CarPlay is told of: 'none' (CarPlay leaves out its scroll buttons; clicks and drags still\n" +
