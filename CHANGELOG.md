@@ -4,6 +4,13 @@ New features and fixed bugs in ChairPlay.
 
 ## Unreleased
 
+### Fixed
+
+- With USB GPS, a session lost while the iPhone stays plugged in starts again by itself: the iPhone's own apps, such as Compass, no longer stop getting the car's place until the cable comes out and back in.
+- The picture shared with another app no longer shows a light line along its right edge when its width isn't a multiple of 8 px.
+
+## 1.2.5 - 2026-12-21
+
 ### Added
 
 - **Maps**, **Media**, and **Phone** in the controls window's first row and on the Input page, as a car's NAV, MEDIA, and PHONE keys: CarPlay opens its navigation app, Now Playing, and the Phone app.
