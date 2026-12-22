@@ -12,6 +12,7 @@ import io.github.numberonebot.chairplay.input.ScreenGate
 import io.github.numberonebot.chairplay.input.CarPlayTextInput
 import io.github.numberonebot.chairplay.media.Volume
 import io.github.numberonebot.chairplay.media.VideoWindow
+import io.github.numberonebot.chairplay.media.titleFeedback
 import io.github.numberonebot.chairplay.phone.AltscreenContent
 import io.github.numberonebot.chairplay.phone.PhoneLink
 import io.github.numberonebot.chairplay.ui.UiControls
@@ -161,11 +162,9 @@ internal class AppControls(
     /** Whether [window] has the focus or its settings page has the keyboard; safe from any thread. */
     fun inFront(window: VideoWindow): Boolean = window in focused || window.child?.hasKeyboard == true
 
-    fun bindWindows(main: VideoWindow, alt: VideoWindow, controls: VideoWindow, mainVolumeTitle: (String?) -> Unit, appInFront: () -> Boolean, covered: () -> Boolean) {
+    fun bindWindows(main: VideoWindow, alt: VideoWindow, controls: VideoWindow, appInFront: () -> Boolean, covered: () -> Boolean) {
         global.wake = main::repaint
-        volumeTitle = VolumeTitle({ notice ->
-            controls.setTitle(notice?.let { "Controls · $it" } ?: "Controls")
-        }, mainVolumeTitle)
+        volumeTitle = VolumeTitle(controls::titleFeedback, main::titleFeedback)
         main.keyHandler = windowKeys(text = true, covered = covered)
         main.characterHandler = { if (!covered()) textInput.character(it) }
         fun track(window: VideoWindow, lost: () -> Unit = {}) {

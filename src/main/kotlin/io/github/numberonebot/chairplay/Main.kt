@@ -199,7 +199,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     audio.screens.onClusterStream = altView::newStream
     windows.showUi(ui, altView)
     val appInFront = Platforms.current.windowHooks::appInFront
-    appControls.bindWindows(window, altscreen, controlsWindow, title::volumeFeedback, appInFront) { ui.coversWindow }
+    appControls.bindWindows(window, altscreen, controlsWindow, appInFront) { ui.coversWindow }
     screenshotAfterPicture({ window.pictureSize.width != 0 }, ::screenshots)
     window.scrollHandler = { dy -> if (!ui.coversWindow) appControls.send(appControls.keys.scroll(dy)) }
     altscreen.scrollHandler = { dy -> appControls.send(appControls.keys.altscreenScroll(dy)) }

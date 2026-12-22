@@ -22,7 +22,7 @@ internal class WindowTitle {
 
     fun codec(codec: VideoCodecKind?) = selectedCodec.set(codec)
 
-    /** A notice after all the title says, as the phone gone quiet, until null clears it; safe from any thread. */
+    /** A notice, as the phone gone quiet, after the title and the mode until null clears it; safe from any thread. */
     fun notice(text: String?) = notice.set(text)
 
     private val notice = AtomicReference<String?>()
@@ -32,6 +32,11 @@ internal class WindowTitle {
 
     private val mode = AtomicReference<String?>()
 
+    /** Brief feedback, as the volume just set: always the title's last part; null clears it. Safe from any thread. */
+    fun feedback(text: String?) = feedback.set(text)
+
+    private val feedback = AtomicReference<String?>()
+
     fun next(framebuffer: Size, picture: Size): String? {
         val base = wanted.get() ?: return null
         val codec = selectedCodec.get()?.let { if (it == VideoCodecKind.H265) "H.265" else "H.264" }
@@ -40,7 +45,7 @@ internal class WindowTitle {
             // Right after the resolution ("1280×720"), or last when the title has none.
             RESOLUTION.find(base)?.let { base.replaceRange(it.range, "${it.value} · $scale") } ?: "$base · $scale"
         } ?: base
-        val title = listOfNotNull(scaled, mode.get(), notice.get()).joinToString(" · ")
+        val title = listOfNotNull(scaled, mode.get(), notice.get(), feedback.get()).joinToString(" · ")
         if (title == shown) return null
         shown = title
         return title
@@ -61,6 +66,12 @@ internal class WindowTitle {
 /** A [WindowTitle.notice] on this window's title, or null to clear it; safe from any thread. */
 internal fun VideoWindow.titleNotice(text: String?) {
     titles.notice(text)
+    repaint()
+}
+
+/** A [WindowTitle.feedback] on this window's title, or null to clear it; safe from any thread. */
+internal fun VideoWindow.titleFeedback(text: String?) {
+    titles.feedback(text)
     repaint()
 }
 

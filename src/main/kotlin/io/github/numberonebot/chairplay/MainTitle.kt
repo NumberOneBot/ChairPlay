@@ -17,7 +17,6 @@ private const val CLOSING_PREVIOUS = "Closing previous run…"
 /** The main [window]'s title: the picture's size, and the connection's state while no session shows. */
 internal class MainTitle(private val window: VideoWindow, private val config: DesktopConfig) {
     private var base = opening(config)
-    private var volume: String? = null
     private var battery: String? = null
 
     /** The iPhone's battery after the size ([batteryNotice]), null for none; told only when it changes. */
@@ -34,14 +33,7 @@ internal class MainTitle(private val window: VideoWindow, private val config: De
         render()
     }
 
-    /** Updates only the transient suffix, preserving connection and resolution changes made while it shows. */
-    @Synchronized
-    fun volumeFeedback(notice: String?) {
-        volume = notice
-        render()
-    }
-
-    private fun render() = window.setTitle(listOfNotNull(base, battery, volume).joinToString(" · "))
+    private fun render() = window.setTitle(listOfNotNull(base, battery).joinToString(" · "))
 
     /** Set while Reconnect is under way: the title says it reconnects rather than connects until a session is up. */
     val reconnecting = AtomicBoolean()
