@@ -5,6 +5,7 @@ import io.github.numberonebot.chairplay.phone.Dock
 import io.github.numberonebot.chairplay.phone.Insets
 import io.github.numberonebot.chairplay.phone.SafeArea
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 /** The display's safe areas in the telemetry record: the shown one, its layouts', and what is drawn outside. */
@@ -30,6 +31,24 @@ class TelemetryDisplaySafeTest : TelemetryRecordFixture() {
         assertEquals(listOf(4, 2), listOf(b.get(356).toInt(), b.get(357).toInt()))
         assertEquals(2 or 16, b.getInt(140))
         assertEquals(display, TelemetryRecord.parse(b)!!.display)
+    }
+
+    @Test
+    fun `a safe area that leaves nothing of the picture, the shown one's or a layout's, drops the display`() {
+        val wide = Insets(left = 1000, right = 64)
+        val high = Insets(top = 752)
+
+        for (bad in listOf(wide, high)) {
+            assertNull(TelemetryRecord.parse(written(display.copy(safe = bad)))!!.display)
+            assertNull(TelemetryRecord.parse(written(display.copy(safes = listOf(right, SafeArea(bad, Dock.BOTTOM)))))!!.display)
+        }
+    }
+
+    @Test
+    fun `a record shorter than the safe areas gives none, whatever lies there`() {
+        val b = written(display).also { it.putShort(6, 256) }
+
+        assertEquals(Insets() to emptyList<SafeArea>(), TelemetryRecord.parse(b)!!.display!!.let { it.safe to it.safes })
     }
 
     @Test

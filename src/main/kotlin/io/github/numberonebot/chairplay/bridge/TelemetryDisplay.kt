@@ -34,6 +34,7 @@ internal object TelemetryDisplay {
     private const val INSETS_BYTES = 8
     /** The dock in each of those, a byte as the options' bits 1-2. */
     private const val DISPLAY_DOCKS = 356
+    private const val SIZE_WITH_SAFES = DISPLAY_DOCKS + DISPLAY_SAFES_MAX  // the record's size from which the safe areas are given
 
     /**
      * The display if valid for display.width and display.height: even pixels above 0, mm above 0, a known dock.
@@ -42,12 +43,14 @@ internal object TelemetryDisplay {
      */
     fun read(b: ByteBuffer, size: Int): CarDisplay? {
         val heightMm = if (size >= SIZE_WITH_HEIGHT_MM) b.getShort(DISPLAY_HEIGHT_MM).toInt() and 0xFFFF else 0
-        val safes = List(b.u16(DISPLAY_SAFES_COUNT).coerceAtMost(DISPLAY_SAFES_MAX)) {
+        val hasSafes = size >= SIZE_WITH_SAFES
+        val safes = List(if (hasSafes) b.u16(DISPLAY_SAFES_COUNT).coerceAtMost(DISPLAY_SAFES_MAX) else 0) {
             SafeArea(b.insets(DISPLAY_SAFES + it * INSETS_BYTES), dockOf(b.get(DISPLAY_DOCKS + it).toInt()) ?: Dock.AUTO)
         }
         val shape = CarDisplay(b.getInt(DISPLAY_WIDTH), b.getInt(DISPLAY_HEIGHT), b.getInt(DISPLAY_WIDTH_MM), heightMmGiven = heightMm,
-            safe = b.insets(DISPLAY_SAFE), safes = safes)
+            safe = if (hasSafes) b.insets(DISPLAY_SAFE) else Insets(), safes = safes)
         if (shape.width <= 0 || shape.width % 2 != 0 || shape.height <= 0 || shape.height % 2 != 0 || shape.widthMm <= 0) return null
+        if ((safes.map { it.insets } + shape.safe).any { it.left + it.right >= shape.width || it.top + it.bottom >= shape.height }) return null
         if (size < SIZE_WITH_OPTIONS) return shape
         val options = b.getInt(DISPLAY_OPTIONS)
         val dock = dockOf(options) ?: return null

@@ -266,7 +266,7 @@ With bit 10, the app sets the display CarPlay draws for: its picture's size, the
 
 - Write the car's display as driving starts, not in menus or while the player looks through cars: each change reconnects CarPlay, a change of the driver side or the dock alone too.
 - Keep writing it with every update: ChairPlay acts only on a change.
-- The picture's width and height must be even and above 0, the width in millimetres above 0, and the dock 0, 1, or 2; otherwise the display is ignored.
+- The picture's width and height must be even and above 0, the width in millimetres above 0, the dock 0, 1, or 2, and every safe area must leave some of the picture; otherwise the display is ignored.
 - ChairPlay reads `display_options` only in a record whose `size` is 144 or more. In an older record of 140 bytes, the driver side and the dock stay ChairPlay's own settings.
 - Set bit 3 of `display_options` when the car's own CarPlay has rounded corners: the iPhone then rounds them, black beyond. Without it the app says nothing of the corners, and ChairPlay's **Corners** setting applies. On a screen with a safe area, CarPlay's corners are rounded either way: the iPhone ends a session offered both square corners and a safe area.
 - Set `display_height_mm` when the picture's pixels are not square on the car's screen, for example a game that stretches its texture over a screen of another shape. The iPhone draws for the millimetres' shape, so CarPlay looks right on that screen, and ChairPlay draws its own overlays and splash the same way. With 0, the height follows the picture's shape. Records from before this field left those bytes zero.
