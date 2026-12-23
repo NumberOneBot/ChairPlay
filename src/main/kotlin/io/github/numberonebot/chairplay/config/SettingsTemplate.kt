@@ -182,8 +182,8 @@ private val SETTING_BLOCKS = listOf(
         "window.tray.on.close" to "false",
     ),
     SettingBlock(
-        "'true' resizes the windows only with the picture's shape (a maximized one still fills the screen),\n" +
-            "'false' lets them take any shape.",
+        "'true' resizes the CarPlay window only with the picture's shape (maximized, it still fills the screen),\n" +
+            "'false' lets it take any shape, with black around the picture. Changes apply immediately.",
         "window.keep.aspect" to "true",
     ),
     SettingBlock(

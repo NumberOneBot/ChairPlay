@@ -67,6 +67,7 @@ class VideoWindow(
     internal val titles = WindowTitle()
     internal val shownRequest = AtomicReference<Boolean?>()
     internal val resizeRequest = AtomicReference<WindowSize?>()
+    internal val keepsShapeRequest = AtomicReference<Boolean?>()
     internal val clearRequest = AtomicBoolean()
 
     /** Safe from any thread: drops the picture shown, the window black until the next one, as a session ends. */
@@ -216,6 +217,12 @@ class VideoWindow(
     @Volatile var keyHandler: (key: Int, action: Int, mods: Int) -> Unit = { _, _, _ -> }
     @Volatile var characterHandler: (Int) -> Unit = {}
     @Volatile var focusChanged: (Boolean) -> Unit = {}
+
+    /** Safe from any thread: the window resizes only with its picture's shape, taking it at once, or freely. */
+    fun setKeepsShape(keeps: Boolean) {
+        keepsShapeRequest.set(keeps)
+        wake()
+    }
 
     /** Receives the vertical scroll offset GLFW reports, on the GL thread. */
     @Volatile

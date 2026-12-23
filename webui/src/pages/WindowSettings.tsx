@@ -41,6 +41,13 @@ export function WindowSettings({ settings, notifications, messages }: {
       <Row label="AltScreen">{toggle('altscreen.always.on.top', 'Always on top', 'app-altscreen-on-top')}</Row>
       <Row label="Controls">{toggle('controls.always.on.top', 'Always on top', 'app-controls-on-top')}</Row>
       <Row label="CarPlay">{toggle('window.always.on.top', 'Always on top', 'app-carplay-on-top')}</Row>
+      {/* On unless turned off. */}
+      <Row title="Resize the CarPlay window only with the picture's shape. When off, each side resizes on its own, with black around the picture.">
+        {toggle('window.keep.aspect', "Keep the picture's shape", 'app-carplay-keep-shape', false, settings.value('window.keep.aspect') !== 'false')}
+      </Row>
+      <Row title="Show the iPhone's battery in the CarPlay window's title while CarPlay runs, with a bolt while it charges">
+        {toggle('window.title.battery', 'Show iPhone battery in the title', 'app-carplay-title-battery')}
+      </Row>
       <Row title="Keep ChairPlay's icon in the system tray. Each window minimized goes there alone, off the taskbar. Click the icon to show or hide the windows.">
         {toggle('window.tray', 'Minimize to the system tray', 'app-tray')}
       </Row>
@@ -48,9 +55,6 @@ export function WindowSettings({ settings, notifications, messages }: {
         ? "Closing the CarPlay window takes all windows to the system tray, and CarPlay keeps running. To close ChairPlay, choose Exit in the icon's menu."
         : 'Turn on Minimize to the system tray first'}>
         {toggle('window.tray.on.close', 'Close to the system tray', 'app-tray-on-close', !tray)}
-      </Row>
-      <Row title="Show the iPhone's battery in the CarPlay window's title while CarPlay runs, with a bolt while it charges">
-        {toggle('window.title.battery', 'Show iPhone battery in the title', 'app-carplay-title-battery')}
       </Row>
       {/* What the iPhone's calls and notifications do on the PC. */}
       <Group title="Calls and notifications" />

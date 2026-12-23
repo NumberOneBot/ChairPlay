@@ -140,6 +140,7 @@ internal class WindowLoop(private val owner: VideoWindow) {
             minRequest.getAndSet(null)?.let { minSize = it }
             applyStream(window, size)
         }
+        keepsShapeRequest.getAndSet(null)?.let { applyKeepsShape(window, it) }
         resizeRequest.getAndSet(null)?.let { size ->
             if (glfwGetWindowMonitor(window) != 0L) return@let
             // A maximized window keeps filling the screen whatever size it is given.

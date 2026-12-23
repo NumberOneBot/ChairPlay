@@ -186,7 +186,7 @@ class DesktopConfig private constructor(val dir: Path, startedWith: DesktopConfi
     /** gps.*: the spoofed GPS and the car that drives it; the iPhone learns of the GPS when it connects. */
     val gps = settings.gpsSettings()
 
-    /** window.keep.aspect: the windows resize only with the picture's shape; a maximized one fills the screen. */
+    /** window.keep.aspect: the CarPlay window resizes only with the picture's shape; maximized, it fills the screen. */
     val keepAspect: Boolean = settings.booleanSetting("window.keep.aspect", true)
 
     /** window.controls: a window of on-screen car controls beside CarPlay's. */

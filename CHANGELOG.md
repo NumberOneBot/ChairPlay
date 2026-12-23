@@ -8,6 +8,7 @@ New features and fixed bugs in ChairPlay.
 
 - Another app can give its screen's safe area in its telemetry, and whether CarPlay draws its wallpaper or black outside it. The CarPlay page shows them in **Insets** and **Outside safe area**, which are off while that app sends them.
 - An app whose screen has several layouts of one size gives the safe area and the dock of each, and CarPlay moves between them at once, without a reconnect.
+- **Keep the picture's shape** on the Application page, on by default. When off, each side of the CarPlay window resizes on its own, with black around the picture. The setting (`window.keep.aspect`) no longer changes the AltScreen, which always keeps its picture's shape.
 - **Close to the system tray** on the Application page, off by default: the CarPlay window's close button takes all windows to the system tray, and CarPlay keeps running. **Exit** in the icon's menu closes ChairPlay. It needs **Minimize to the system tray**.
 
 ### Changed

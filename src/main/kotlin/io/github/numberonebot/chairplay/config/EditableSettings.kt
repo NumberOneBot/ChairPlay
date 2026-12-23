@@ -91,6 +91,7 @@ object EditableSettings {
         "display.safe.right" to Setting(Applies.RECONNECT, check = ::checkNonNegative),
         "window.width" to Setting(Applies.RESTART) { checkOptionalSize(it, MAIN_WINDOW_MIN_SIZE.width) },
         "window.height" to Setting(Applies.RESTART) { checkOptionalSize(it, MAIN_WINDOW_MIN_SIZE.height) },
+        "window.keep.aspect" to switch(Applies.NOW),
         "window.always.on.top" to switch(Applies.NOW),
         "altscreen.always.on.top" to switch(Applies.NOW),
         "controls.always.on.top" to switch(Applies.NOW),

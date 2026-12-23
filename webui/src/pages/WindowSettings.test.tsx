@@ -10,7 +10,7 @@ afterEach(() => {
   setPlatform(WINDOWS)
 })
 
-const MOVED = ['window.always.on.top', 'window.title.battery', 'window.iphone.notifications', 'window.front.on.call', 'window.front.on.notification',
+const MOVED = ['window.keep.aspect', 'window.always.on.top', 'window.title.battery', 'window.iphone.notifications', 'window.front.on.call', 'window.front.on.notification',
   'window.flash.on.notification', 'window.tray', 'window.tray.on.close', 'altscreen.always.on.top', 'controls.always.on.top']
 
 /** The shell on the page of tab [tab], once the settings are in. */
@@ -41,6 +41,17 @@ describe('Windows', () => {
     await waitFor(() => expect(backend.saved).toEqual([{ [key]: 'true' }]))
     fireEvent.click(toggle)
     await waitFor(() => expect(backend.saved).toEqual([{ [key]: 'true' }, { [key]: 'false' }]))
+    expect(backend.reconnects).toBe(0)
+  })
+
+  it('lets the CarPlay window keep its shape by default, and saves it off', async () => {
+    const backend = new FakeBackend()
+    await page('application', backend)
+    const keep = control('app-carplay-keep-shape', 'switch') as HTMLInputElement
+    expect(keep.checked).toBe(true)
+
+    fireEvent.click(keep)
+    await waitFor(() => expect(backend.saved).toEqual([{ 'window.keep.aspect': 'false' }]))
     expect(backend.reconnects).toBe(0)
   })
 

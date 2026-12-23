@@ -81,7 +81,7 @@ internal class AppWindows(dir: Path, config: DesktopConfig, mainTitle: String) {
             VideoWindow(
                 size.width, size.height, altPlacements.load(size),
                 altscreenTitle(size, alt?.content ?: AltscreenContent.MAP_CARD, alt?.cards ?: AltscreenCards.TOP),
-                aspect = size.takeIf { config.keepAspect }, hideOnClose = true, shown = alt != null,
+                aspect = size, hideOnClose = true, shown = alt != null,
                 minSize = WindowSize(ALTSCREEN_MIN_WIDTH, 1).fittedTo(size), minScales = false,
                 stream = size, dragAnywhere = true,
             ).also {
@@ -132,6 +132,7 @@ internal class AppWindows(dir: Path, config: DesktopConfig, mainTitle: String) {
         }
         changes["window.tray"]?.let { tray.enabled(it == "true") }
         changes["window.tray.on.close"]?.let { tray.closes = it == "true" }
+        changes["window.keep.aspect"]?.let { main.setKeepsShape(it == "true") }
         changes["window.always.on.top"]?.let { main.commands.setAlwaysOnTop(it == "true") }
         changes["altscreen.always.on.top"]?.let { altscreen.commands.setAlwaysOnTop(it == "true") }
         changes["controls.always.on.top"]?.let { controls.commands.setAlwaysOnTop(it == "true") }

@@ -37,7 +37,7 @@ class WindowBehaviorTest {
     }
 
     @Test fun `each window accepts only a boolean and applies it immediately`() {
-        for (key in listOf("window.always.on.top", "altscreen.always.on.top", "controls.always.on.top", "window.front.on.call", "window.tray", "window.tray.on.close")) {
+        for (key in listOf("window.keep.aspect", "window.always.on.top", "altscreen.always.on.top", "controls.always.on.top", "window.front.on.call", "window.tray", "window.tray.on.close")) {
             for (value in listOf("true", "false")) {
                 assertTrue(EditableSettings.validate(mapOf(key to value), emptyMap()).isEmpty())
             }

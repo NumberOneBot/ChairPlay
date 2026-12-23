@@ -25,10 +25,7 @@ internal fun VideoWindow.applyStream(window: Long, size: WindowSize) {
     val h = IntArray(1)
     glfwGetWindowSize(window, w, h)
     val wasActual = old != null && w[0] == old.width && h[0] == old.height
-    if (aspect != null) {
-        aspect = size
-        glfwSetWindowAspectRatio(window, size.width, size.height)
-    }
+    if (aspect != null) takeShape(window, size)
     limitSize(window)
     // A maximized window keeps filling the screen.
     if (glfwGetWindowMonitor(window) != 0L || glfwGetWindowAttrib(window, GLFW_MAXIMIZED) == GLFW_TRUE) return
@@ -36,6 +33,25 @@ internal fun VideoWindow.applyStream(window: Long, size: WindowSize) {
         wasActual -> glfwSetWindowSize(window, size.width, size.height)
         aspect != null -> WindowSize(w[0], h[0]).fittedTo(size).let { glfwSetWindowSize(window, it.width, it.height) }
     }
+}
+
+/** [VideoWindow.setKeepsShape] on the GL thread: the window takes the picture's shape at once, or lets go of it. */
+internal fun VideoWindow.applyKeepsShape(window: Long, keeps: Boolean) {
+    val shape = (stream ?: WindowSize(width, height)).takeIf { keeps }
+    if (shape == aspect) return
+    takeShape(window, shape)
+    limitSize(window)
+}
+
+/** Resizes the window with [shape] only, or freely without one. GLFW fits the window to it at once, by its width. */
+private fun VideoWindow.takeShape(window: Long, shape: WindowSize?) {
+    aspect = shape
+    val w = IntArray(1)
+    val h = IntArray(1)
+    glfwGetWindowSize(window, w, h)
+    glfwSetWindowAspectRatio(window, shape?.width ?: GLFW_DONT_CARE, shape?.height ?: GLFW_DONT_CARE)
+    // GLFW fits a maximized window too: it gets its size back and keeps filling the screen.
+    if (glfwGetWindowAttrib(window, GLFW_MAXIMIZED) == GLFW_TRUE) glfwSetWindowSize(window, w[0], h[0])
 }
 
 internal fun VideoWindow.applyShown(window: Long, shown: Boolean) {

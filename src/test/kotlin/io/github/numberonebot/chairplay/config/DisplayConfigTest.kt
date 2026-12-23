@@ -162,7 +162,7 @@ class DisplayConfigTest {
     }
 
     @Test
-    fun `windows keep the picture's aspect unless told not to`() {
+    fun `the CarPlay window keeps the picture's aspect unless told not to`() {
         assertTrue(configWith().keepAspect)
         assertFalse(configWith("window.keep.aspect=false").keepAspect)
     }
