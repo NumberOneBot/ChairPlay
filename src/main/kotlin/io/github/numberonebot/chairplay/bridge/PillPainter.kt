@@ -10,7 +10,7 @@ import kotlin.math.roundToInt
  *  - pill: 220 x 46, 16 px from the top;
  *  - notch (a MacBook's): 220 x 40 on the top edge, bottom corners 12, fillets 12 into the edge each side.
  * In both the icon is 23 px, 16 px in. A 9 px bar starts 13 px after it and runs to 20 px from the end,
- * white over white at 28 %. Each shape sprite carries its Lucide icon; sprites are sized once per picture height.
+ * white over white at 28 %. Each shape sprite carries its Lucide icon; sprites are sized once per [Sprite.linesFor].
  */
 object PillPainter {
     /** The sprite's icon; [bar] false: a whole sprite with its own text and switch instead of the bar (Binaural 3D). */
@@ -37,11 +37,12 @@ object PillPainter {
      * whose pixels are [aspect] times taller than wide on the screen.
      */
     fun paint(icon: Icon, fraction: Double, frameWidth: Int, frameHeight: Int, style: Style = Style.PILL, aspect: Double = 1.0): GamePill {
-        val s = frameHeight / 480.0
-        val base = sprite("${style.key}-${icon.key}", frameHeight, aspect)
+        val lines = Sprite.linesFor(frameWidth, frameHeight, aspect)
+        val s = lines / 480.0
+        val base = sprite("${style.key}-${icon.key}", lines, aspect)
         val pixels = base.argb.copyOf()
         if (icon.bar) {
-            val bar = sprite("bar", frameHeight, aspect)
+            val bar = sprite("bar", lines, aspect)
             val x = (((if (style == Style.NOTCH) 12 else 0) + 52) * s * aspect).roundToInt()
             val y = (base.height - bar.height) / 2
             bar.over(pixels, base.width, base.height, x, y, alpha = TRACK_ALPHA)

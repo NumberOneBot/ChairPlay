@@ -124,6 +124,14 @@ internal class Sprite(val width: Int, val height: Int, val argb: IntArray) {
         const val LINES = 1280.0
 
         /**
+         * The lines to size a sprite by on a [width] x [height] picture; [aspect] as in [forLines].
+         *
+         * That is the picture's height, but no more than a 4:3 picture of its width has.
+         * By its height alone, an upright picture's sprites would take most of its width.
+         */
+        fun linesFor(width: Int, height: Int, aspect: Double): Int = min(height, (width / aspect * 3 / 4).roundToInt())
+
+        /**
          * The sprite in resource [path]: width and height as little-endian u32, then premultiplied B, G, R, A.
          * Raw, because ImageIO takes most of half a second for its first PNG.
          */

@@ -6,12 +6,13 @@ import java.util.Arrays
 /**
  * ChairPlay's picture on a game's car screen while CarPlay reconnects or ChairPlay closes.
  *
- * A ready [Sprite] (the chair and its text in Segoe UI Variable) centred on black, sized by the picture's height.
+ * A ready [Sprite] (the chair and its text in Segoe UI Variable) centred on black, sized by [Sprite.linesFor].
  */
 internal object Splash {
     /** The splash of sprite [name] as opaque [width]x[height] BGRA for FrameSink.publish; [aspect] as Sprite.forLines. */
     fun picture(width: Int, height: Int, name: String = CONNECTING, aspect: Double = 1.0): ByteBuffer {
-        val sprite = checkNotNull(sprites()["/splash/$name.bgra"]) { "no splash $name" }.forLines(height, aspect)
+        val sprite = checkNotNull(sprites()["/splash/$name.bgra"]) { "no splash $name" }
+            .forLines(Sprite.linesFor(width, height, aspect), aspect)
         val frame = IntArray(width * height)
         Arrays.fill(frame, BLACK)
         sprite.over(frame, width, height, (width - sprite.width) / 2, (height - sprite.height) / 2)

@@ -17,6 +17,7 @@ New features and fixed bugs in ChairPlay.
 
 - With a safe area set and **Corners** on **Square**, the iPhone connects again instead of ending every connection at once. CarPlay keeps its rounded corners while a safe area is set.
 - With USB GPS, a session lost while the iPhone stays plugged in starts again by itself: the iPhone's own apps, such as Compass, no longer stop getting the car's place until the cable comes out and back in.
+- On another app's upright screen, the volume and brightness bars and the splash are sized by its width and no longer take most of it.
 - The picture shared with another app no longer shows a light line along its right edge when its width isn't a multiple of 8 px.
 
 ## 1.2.5 - 2026-12-21
