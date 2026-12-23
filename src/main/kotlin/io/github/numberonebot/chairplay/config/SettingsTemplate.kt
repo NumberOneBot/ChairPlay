@@ -90,6 +90,13 @@ private val SETTING_BLOCKS = listOf(
         "audio.music.mode" to "buffered", "audio.head" to "true",
     ),
     SettingBlock(
+        "audio.loudness 'true' boosts the music's bass at volumes below 80 %, the more the quieter, and with\n" +
+            "audio.loudness.treble 'true' its treble too.\n" +
+            "audio.speed.volume raises CarPlay's volume with the speed of a game's car, up to the full volume:\n" +
+            "from 0 (off) to 7, each level 2 dB more at 180 km/h.",
+        "audio.loudness" to "false", "audio.loudness.treble" to "true", "audio.speed.volume" to "0",
+    ),
+    SettingBlock(
         "How standard CarPlay music starts, since the iPhone's first audio comes in bursts: silent for this many\n" +
             "milliseconds, then rising to full over this many (both 0 play it at once). The sound fades out over\n" +
             "the second as CarPlay disconnects or reconnects and as the app closes.",

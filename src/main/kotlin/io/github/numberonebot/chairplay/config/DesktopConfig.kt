@@ -4,9 +4,7 @@ import com.shilapi.xcertplay.airplay.AirPlayIdentity
 import com.shilapi.xcertplay.airplay.PairingStore
 import io.github.numberonebot.chairplay.log.LogLevel
 import io.github.numberonebot.chairplay.media.DuckSetting
-import io.github.numberonebot.chairplay.media.MediaDucking
-import io.github.numberonebot.chairplay.media.Volume
-import io.github.numberonebot.chairplay.media.decibelGain
+import io.github.numberonebot.chairplay.media.LoudnessSetting
 import io.github.numberonebot.chairplay.network.SavedWifi
 import io.github.numberonebot.chairplay.phone.AltscreenCards
 import io.github.numberonebot.chairplay.phone.AltscreenContent
@@ -121,23 +119,13 @@ class DesktopConfig private constructor(val dir: Path, startedWith: DesktopConfi
     val musicStartSilenceMillis: Long = settings.nonNegativeOr("audio.start.silence.ms", 2000).toLong()
     val musicStartFadeMillis: Long = settings.nonNegativeOr("audio.start.fade.ms", 800).toLong()
 
-    /**
-     * audio.duck.db and audio.duck.iphone: the music's level under a navigation prompt.
-     * By default it takes the iPhone's level, as a car's head unit does. Otherwise it uses audio.duck.db, -30 to 0 dB
-     * (Apple's own -14 by default).
-     */
-    val duckSetting: DuckSetting = DuckSetting(
-        decibelGain(settings.wholeSetting("audio.duck.db", MediaDucking.DEFAULT_DECIBELS, DUCK_DECIBELS).toDouble()),
-        settings.booleanSetting("audio.duck.iphone", true),
-    )
+    val duckSetting: DuckSetting = settings.duckSetting()
     /** audio.head: Binaural 3D, the music placed in the cab around a game's head while the game sends one. */
     val head: Boolean = settings.booleanSetting("audio.head", true)
 
-    /**
-     * audio.alt.volume: the alternate stream's sounds (notifications, prompts, taps) at this percent of the app's
-     * volume, on its curve ([Volume.gain]): the level squared.
-     */
-    val altVolume: Float = (settings.wholeSetting("audio.alt.volume", Volume.MAX, 0..Volume.MAX).toFloat() / Volume.MAX).let { it * it }
+    val loudness: LoudnessSetting = settings.loudness()
+    val speedVolume: Int = settings.speedVolume()
+    val altVolume: Float = settings.altVolume()
 
     /** altscreen.width and altscreen.height, on or off: the AltScreen's window waits at this size while it is off. */
     val altscreenSize = WindowSize(
@@ -272,8 +260,6 @@ class DesktopConfig private constructor(val dir: Path, startedWith: DesktopConfi
         internal const val SETTINGS_REMEDY = "delete it to get the defaults back (the Wi-Fi too)"
         /** The blue the HUD's animated maneuvers fill with (native/maneuver/render.c, ice). */
         const val DEFAULT_ACCENT = "#52c4ff"
-        /** audio.duck.db: from about a thirtieth of the volume to the full volume. */
-        val DUCK_DECIBELS = -30..0
         internal const val DEFAULT_ALTSCREEN_WIDTH = 1440
         internal const val DEFAULT_ALTSCREEN_HEIGHT = 540
 

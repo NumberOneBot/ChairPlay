@@ -22,6 +22,7 @@ internal class BufferedMusicOutput(
     private val changed: () -> Unit,
     /** The music as the player's head hears it, the last step before the device. */
     private val head: HeadStage? = null,
+    private val loudness: Loudness? = null,
 ) : AudioOutput {
     @Volatile override var active = true
         private set
@@ -74,10 +75,11 @@ internal class BufferedMusicOutput(
                 if (!active) break
                 val now = clock()
                 val end = now + pcm.size * 1_000_000_000L / (format.sampleRate * frameBytes)
-                val (fromVolume, toVolume) = volumeRamp.next()
-                val from = fromVolume * ducking.gain(now) * fadeGain(fadeStartNs, now, fadeNs)
-                val to = toVolume * ducking.gain(end) * fadeGain(fadeStartNs, end, fadeNs)
-                if (from < 1f || to < 1f) rampSamples(pcm, pcm.size, format.channels, from, to)
+                val turn = volumeRamp.next()
+                val from = ducking.gain(now) * fadeGain(fadeStartNs, now, fadeNs)
+                val to = ducking.gain(end) * fadeGain(fadeStartNs, end, fadeNs)
+                if (loudness?.apply(pcm, pcm.size, turn, from to to) != true)
+                    rampSamples(pcm, pcm.size, format.channels, from * turn.first, to * turn.second)
                 head?.process(pcm, pcm.size)
                 if (!started) fadeInStart(pcm, pcm.size, format.channels, format.sampleRate)
                 synchronized(lineLock) {

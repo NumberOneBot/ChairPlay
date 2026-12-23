@@ -47,12 +47,15 @@ class AudioRenderer internal constructor(
     @Volatile var head: () -> HeadScene? = { null }
     // Each music stream's own head stage, made as it starts.
     private val music = { format: AudioFormat -> HeadStage(format.sampleRate, format.channels) { head() } }
+    /** Whether the music's bass and treble rise as the volume goes down ([Loudness]), read for every block. */
+    @Volatile var loudness: () -> LoudnessSetting = { LoudnessSetting.OFF }
+    private val lifted = { format: AudioFormat -> Loudness(format.sampleRate, format.channels) { loudness() } }
     var spatialAudio: io.github.numberonebot.chairplay.media.apac.SpatialAudioBridge? = null
         private set
 
     internal fun configureSpatial(plan: () -> io.github.numberonebot.chairplay.media.apac.SpatialPlan) {
         spatialAudio = io.github.numberonebot.chairplay.media.apac.SpatialAudioBridge(
-            plan, volume, ducking::gain, { ducking.reset() }, log, head = { head() })
+            plan, volume, ducking::gain, { ducking.reset() }, log, head = { head() }, loudness = { loudness() })
     }
 
     /** [echoReference], for a call, receives what this stream plays, for the microphone's echo canceller. */
@@ -65,11 +68,12 @@ class AudioRenderer internal constructor(
             return
         }
         val output = if (id.type == BufferedAudioStream.STREAM_TYPE) {
-            BufferedMusicOutput(format, lineFactory, clock, volume, ducking, log, changed, music(format))
+            BufferedMusicOutput(format, lineFactory, clock, volume, ducking, log, changed, music(format), lifted(format))
         } else {
             val gain = if (id.type == ALT_AUDIO) { { volume() * altVolume() } } else volume
-            val stage = if (id.audioType == MEDIA_AUDIO_TYPE && id.type != ALT_AUDIO) music(format) else null
-            RealtimeAudioOutput(id, format, echoReference, log, lineFactory, clock, pollMillis, gain, startFade, ducking, changed, stage)
+            val isMusic = id.audioType == MEDIA_AUDIO_TYPE && id.type != ALT_AUDIO
+            RealtimeAudioOutput(id, format, echoReference, log, lineFactory, clock, pollMillis, gain, startFade, ducking, changed,
+                if (isMusic) music(format) else null, if (isMusic) lifted(format) else null)
         }
         streams[id] = output
         output.start()

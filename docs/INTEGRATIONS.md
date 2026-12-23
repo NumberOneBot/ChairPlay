@@ -365,6 +365,10 @@ With `throttle` and `brake` given, the gauges' pedal bars show them; with `steer
 
 An app with no place to give sets bit 14 instead of bit 8: the gauges then show its `speed`, and its rpm, gear, pedals, wheel, and scales as above, with GPS spoofing on or off, while the GPS car stays where it is. With GPS spoofing on, the car stands and the gamepad and keys do not drive it while the app sends. Paused, stale, or gone, the gauges show the GPS car again. With bit 8 set, bit 14 changes nothing.
 
+### Volume with speed
+
+With `audio.speed.volume` from 1 to 7 (0, off, by default), CarPlay's volume rises with the app's `speed`, sent with bit 8 or bit 14: evenly in decibels from standing to 180 km/h, by 2 dB there for each level, and never past the full volume. It follows the speed over 2 to 4 s, and goes back to the volume as set when the app stops sending. The volume ChairPlay shows does not move. An app can set it through the local API (`POST settings`).
+
 ## Examples
 
 These snippets use [`bridge_layout.h`](../native/bridge/bridge_layout.h), whose struct definitions are:

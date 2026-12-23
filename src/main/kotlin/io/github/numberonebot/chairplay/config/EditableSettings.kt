@@ -2,6 +2,7 @@ package io.github.numberonebot.chairplay.config
 
 import com.shilapi.xcertplay.transport.Iap2WirelessSecurity
 import io.github.numberonebot.chairplay.drive.GpsSettings
+import io.github.numberonebot.chairplay.media.SpeedVolume
 
 /** When a changed setting takes effect. */
 enum class Applies {
@@ -132,6 +133,9 @@ object EditableSettings {
         "audio.duck.db" to Setting(Applies.NOW, check = ::checkDuckDecibels),
         "audio.duck.iphone" to switch(Applies.NOW),
         "audio.head" to switch(Applies.NOW),
+        "audio.loudness" to switch(Applies.NOW),
+        "audio.loudness.treble" to switch(Applies.NOW),
+        "audio.speed.volume" to Setting(Applies.NOW) { checkWhole(it, SpeedVolume.LEVELS, "a level", "") },
         // Applies from the next block of an alternate-stream sound.
         "audio.alt.volume" to Setting(Applies.NOW) { checkWhole(it, 0..100, "a volume", "%") },
         // The data log opens as the app starts.

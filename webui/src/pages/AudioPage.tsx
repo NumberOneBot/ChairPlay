@@ -48,6 +48,7 @@ export function AudioPage({ state, backend, settings }: { state: AppState; backe
   )
   const volume = state.controls?.volume
   const iPhoneDuck = value('audio.duck.iphone') !== 'false'
+  const boostTitle = value('audio.loudness') === 'true' ? undefined : 'Turn on Loudness first'
   return (
     <>
       <Group title="Devices" note={note(['audio.output', 'audio.input', 'audio.echo.cancellation'])} />
@@ -140,6 +141,26 @@ export function AudioPage({ state, backend, settings }: { state: AppState; backe
       >
         {field('audio.start.fade.ms', 'Volume fade', '800')}
         <span className="unit">ms</span>
+      </Row>
+      <Row title="The quieter the music, the stronger the boost">
+        <Switch
+          label="Loudness"
+          testId="audio-loudness"
+          checked={value('audio.loudness') === 'true'}
+          onChange={(checked) => save({ 'audio.loudness': String(checked) })}
+        />
+        <Segmented
+          label="Loudness boosts"
+          testId="audio-loudness-treble"
+          disabled={value('audio.loudness') !== 'true'}
+          value={value('audio.loudness.treble') === 'false' ? 'false' : 'true'}
+          options={[
+            ['true', 'Bass + treble', boostTitle],
+            ['false', 'Bass', boostTitle],
+          ]}
+          onChange={(treble) => save({ 'audio.loudness.treble': treble })}
+        />
+        <Changed keys={['audio.loudness', 'audio.loudness.treble']} pending={pending} />
       </Row>
       <Group title="Navigation prompts" note="From the next prompt" />
       <Row title="Use the level the iPhone sends with a prompt; Music at applies when it sends none">

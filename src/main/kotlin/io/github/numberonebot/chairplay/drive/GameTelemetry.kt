@@ -9,6 +9,7 @@ import io.github.numberonebot.chairplay.bridge.HeadScene
 import io.github.numberonebot.chairplay.bridge.TelemetryInput
 import io.github.numberonebot.chairplay.bridge.TelemetryRecord
 import io.github.numberonebot.chairplay.config.CarDisplay
+import kotlin.math.abs
 
 /**
  * Reads a game's telemetry file while bridge.telemetry is on, whatever the GPS does.
@@ -31,6 +32,9 @@ internal class GameTelemetry(private val open: () -> TelemetryInput, private val
     @Volatile var theme: (Boolean?) -> Unit = {}
     /** The player's head from a fresh record, for the music's head stage on its own thread; else null. */
     @Volatile var head: HeadScene? = null
+        private set
+    /** The car's speed from a fresh record, in m/s whichever way it drives; else null. */
+    @Volatile var speed: Double? = null
         private set
     /**
      * Hears the game's input profile and the one over it (its cockpit cursor's), once per change, on the window loop.
@@ -83,6 +87,7 @@ internal class GameTelemetry(private val open: () -> TelemetryInput, private val
         pause.update(fresh?.paused, fresh?.play)
         touch.update(fresh?.touch)
         head = fresh?.head?.let { HeadScene(it, fresh.cab) }
+        speed = fresh?.takeIf { it.position || it.gauges }?.speed?.let(::abs)
         brightness(fresh?.brightness, fresh != null)
         dark(fresh?.dark)
         screenOff(fresh?.screenOff == true)

@@ -9,6 +9,7 @@ import io.github.numberonebot.chairplay.media.AudioRenderer
 import io.github.numberonebot.chairplay.media.BufferedAudioMonitor
 import io.github.numberonebot.chairplay.media.DuckSetting
 import io.github.numberonebot.chairplay.media.ScreenDecoders
+import io.github.numberonebot.chairplay.media.SpeedVolume
 import io.github.numberonebot.chairplay.media.StartFade
 import io.github.numberonebot.chairplay.media.VideoWindow
 import io.github.numberonebot.chairplay.media.Volume
@@ -23,11 +24,11 @@ import javax.sound.sampled.Mixer
  *
  * It holds the output and microphone, the app's volume, the music's start fade and prompt ducking, and the screens
  * decoded into [window], [altscreen] and the [game] screens. Volume and Binaural 3D show pills on the [game] screens.
- * In headphones the music follows a game's [head]. [changed] tells the controls window's page the volume changed.
+ * In headphones the music follows a game's [head], and the volume its car's [speed]. [changed] tells the controls window's page the volume changed.
  */
 internal class AppAudio(
     dir: Path, config: DesktopConfig, window: VideoWindow, altscreen: VideoWindow, private val game: GameScreens, head: () -> HeadScene?,
-    private val changed: () -> Unit,
+    speed: () -> Double?, private val changed: () -> Unit,
 ) {
     /** The app's own volume (Ctrl+Up, Ctrl+Down, Ctrl+M), kept from the last run. */
     val volume: Volume
@@ -38,6 +39,9 @@ internal class AppAudio(
     private val duck = AtomicReference(config.duckSetting)
     private val altVolume = AtomicReference(config.altVolume)
     private val headOnNow = AtomicReference(config.head)
+    @Volatile private var loudness = config.loudness
+    // What every stream plays at: the volume, raised with the car's speed.
+    private val speedVolume: SpeedVolume
 
     /** Binaural 3D (audio.head) as last saved. */
     val headOn: Boolean get() = headOnNow.get()
@@ -75,9 +79,11 @@ internal class AppAudio(
             game.volume(volume.level, volume.muted)
             changed()
         }
-        renderer = AudioRenderer(::log, output, volume::gain, musicStart::get, changed, altVolume::get)
+        speedVolume = SpeedVolume(volume::gain, speed).apply { level = config.speedVolume }
+        renderer = AudioRenderer(::log, output, speedVolume::gain, musicStart::get, changed, altVolume::get)
         // The game's head pose for the music's head stage; none while Binaural 3D is off.
         renderer.head = { head()?.takeIf { headOnNow.get() } }
+        renderer.loudness = { loudness }
         if (config.head) HeadRenderer.warm()
         renderer.configureSpatial {
             io.github.numberonebot.chairplay.media.apac.SpatialRuntime.requirePlan(dir, config.audioOutput)
@@ -112,6 +118,14 @@ internal class AppAudio(
             if (headOnNow.getAndSet(it.head) != it.head) game.head(it.head)
             if (it.head) HeadRenderer.warm()
             log("Binaural 3D ${if (it.head) "on" else "off"}")
+        }
+        if ("audio.loudness" in saved || "audio.loudness.treble" in saved) runCatching { config.now() }.onSuccess {
+            loudness = it.loudness
+            log("loudness ${if (!it.loudness.on) "off" else if (it.loudness.treble) "on" else "on, bass only"}")
+        }
+        if ("audio.speed.volume" in saved) runCatching { config.now() }.onSuccess {
+            speedVolume.level = it.speedVolume
+            log("volume with speed: ${it.speedVolume}")
         }
     }
 }

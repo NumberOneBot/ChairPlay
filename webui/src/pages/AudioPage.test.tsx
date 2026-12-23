@@ -224,4 +224,15 @@ describe('Audio page', () => {
 
     await waitFor(() => expect(backend.saved).toEqual([{ 'audio.echo.cancellation': 'true' }]))
   })
+
+  it('saves loudness and what it boosts, held while loudness is off', async () => {
+    const backend = await audio()
+    expect(control('audio-loudness-treble-false', 'radio')).toHaveProperty('disabled', true)
+
+    fireEvent.click(control('audio-loudness', 'switch'))
+    await waitFor(() => expect(control('audio-loudness-treble-false', 'radio')).toHaveProperty('disabled', false))
+    fireEvent.click(control('audio-loudness-treble-false', 'radio'))
+
+    await waitFor(() => expect(backend.saved).toEqual([{ 'audio.loudness': 'true' }, { 'audio.loudness.treble': 'false' }]))
+  })
 })

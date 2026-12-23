@@ -108,7 +108,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     // The spoofed GPS car: the drive bindings move it in drive mode (F5); gps.enabled sends it to the iPhone.
     val driving = Driving(config.gps, ::log, controls = bindings::get)
     val game = GameScreens(config)
-    val audio = AppAudio(dir, config, window, altscreen, game, { driving.game.head }) { controlsChanged.get()() }
+    val audio = AppAudio(dir, config, window, altscreen, game, { driving.game.head }, { driving.game.speed }) { controlsChanged.get()() }
     // Ctrl+R's restart, set once the bootstrap exists. It runs off the GL thread: closing a session talks to the network.
     // An AtomicReference: the UI server's thread may ask for it before the connection exists.
     val restartBootstrap = AtomicReference<() -> Unit> {}

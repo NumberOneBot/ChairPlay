@@ -46,7 +46,7 @@ internal fun checkOptionalNonNegative(value: String): String? =
     if (value.isBlank() || (value.trim().toIntOrNull() ?: -1) >= 0) null else "Enter zero or more pixels, or leave it blank"
 
 internal fun checkDuckDecibels(value: String): String? =
-    if (value.trim().toIntOrNull() in DesktopConfig.DUCK_DECIBELS) null else "Enter a level from -30 to 0 dB"
+    if (value.trim().toIntOrNull() in DUCK_DECIBELS) null else "Enter a level from -30 to 0 dB"
 
 internal fun checkStart(value: String): String? =
     if (value.isBlank() || Coordinates.parse(value) != null) null

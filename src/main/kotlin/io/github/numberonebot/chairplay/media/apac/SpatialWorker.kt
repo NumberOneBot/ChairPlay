@@ -1,6 +1,8 @@
 package io.github.numberonebot.chairplay.media.apac
 
 import io.github.numberonebot.chairplay.bridge.HeadScene
+import io.github.numberonebot.chairplay.media.Loudness
+import io.github.numberonebot.chairplay.media.LoudnessSetting
 import io.github.numberonebot.chairplay.media.NO_FADE
 import io.github.numberonebot.chairplay.media.VolumeRamp
 import io.github.numberonebot.chairplay.media.fadeGain
@@ -36,6 +38,8 @@ internal class SpatialWorker(
     private val startDelayNs: Long = 400_000_000L,
     /** The player's head a game sends; stereo output passes a head stage last. */
     private val head: () -> HeadScene? = { null },
+    /** Whether the music's bass and treble rise as the volume goes down. */
+    private val loudness: () -> LoudnessSetting = { LoudnessSetting.OFF },
 ) : Closeable {
     private val stage = HeadStage(48_000, 2, head)
     private data class Delivery(val generation: Long, val unit: ApapAccessUnit)
@@ -97,6 +101,7 @@ internal class SpatialWorker(
     private fun run() {
         var decoder: SpatialPacketDecoder? = null
         var opened: SpatialDevice? = null
+        var lift: Loudness? = null
         // How far a device's sound has risen from silence since it opened.
         var risen = SPATIAL_FADE_FRAMES
         var epoch = 0L
@@ -146,6 +151,7 @@ internal class SpatialWorker(
                     val candidate = open()
                     synchronized(lock) { device = candidate }
                     opened = candidate
+                    lift = Loudness(48_000, candidate.channels, loudness)
                     risen = 0
                     if (decoder == null) decoder = decoderFactory(candidate.channels)
                 }
@@ -177,9 +183,12 @@ internal class SpatialWorker(
                 val metadataGain = spatialSoundCheck(targets[unit.metadata.mediaKind], unit.metadata.loudness).toFloat()
                 val fromGain = lastGain ?: metadataGain
                 lastGain = metadataGain
-                val (fromVolume, toVolume) = volumeRamp.next()
+                val turn = volumeRamp.next()
                 fun gain(at: Long) = duck(at) * fadeGain(fadeAt, at, fadeDuration)
-                spatialGain(pcm, output.channels, fromGain * fromVolume * gain(now), metadataGain * toVolume * gain(end))
+                val from = fromGain * gain(now)
+                val to = metadataGain * gain(end)
+                if (lift?.apply(pcm, turn, from to to) != true)
+                    spatialGain(pcm, output.channels, from * turn.first, to * turn.second)
                 if (output.channels == 2) stage.process(pcm)
                 if (risen < SPATIAL_FADE_FRAMES) risen = spatialFadeIn(pcm, output.channels, risen)
                 try { output.write(pcm) } catch (error: IOException) {

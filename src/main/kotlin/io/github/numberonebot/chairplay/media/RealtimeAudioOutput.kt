@@ -37,6 +37,8 @@ internal class RealtimeAudioOutput(
     private val changed: () -> Unit,
     /** The music as the player's head hears it, the last step before the device; null for every other stream. */
     private val head: HeadStage? = null,
+    /** The music's loudness; null for every other stream. */
+    private val loudness: Loudness? = null,
 ) : AudioOutput {
     override val dropped = AtomicInteger()
     private val counts = HashMap<String, Int>()
@@ -128,12 +130,13 @@ internal class RealtimeAudioOutput(
                     startedAt = it
                     if (media) start = startFade()
                 }
-                val (fromVolume, toVolume) = volumeRamp.next()
+                val turn = volumeRamp.next()
                 // The volume, duck, fade-out and start ramps run through the block: their gains now and at its end.
                 val end = now + nanosOf(length)
-                val startGain = fadeGain(fadeStartNs, now, fadeNs) * fromVolume * (if (media) ducking.gain(now) else 1f) * start.gain(now - began)
-                val endGain = fadeGain(fadeStartNs, end, fadeNs) * toVolume * (if (media) ducking.gain(end) else 1f) * start.gain(end - began)
-                if (startGain < 1f || endGain < 1f) rampSamples(pcm, length, format.channels, startGain, endGain)
+                val startGain = fadeGain(fadeStartNs, now, fadeNs) * (if (media) ducking.gain(now) else 1f) * start.gain(now - began)
+                val endGain = fadeGain(fadeStartNs, end, fadeNs) * (if (media) ducking.gain(end) else 1f) * start.gain(end - began)
+                if (loudness?.apply(pcm, length, turn, startGain to endGain) != true)
+                    rampSamples(pcm, length, format.channels, startGain * turn.first, endGain * turn.second)
                 head?.process(pcm, length)
                 opened.start()
                 opened.write(pcm, length)
