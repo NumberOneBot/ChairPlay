@@ -198,12 +198,13 @@ class ChairPlayUi(
      */
     val controlsView: EmbeddedUi?
 
+    // Whether no other copy of ChairPlay runs. Two copies' pages share one WebView2 process, which joins their windows'
+    // input: GLFW in one then takes the other's window for its own and crashes on it.
+    @Volatile private var alone = false
+
     init {
         server.start()
         warn("UI at ${server.browserUrl}")
-        // From now on the bridge's status file tells a launcher that ChairPlay runs, its version and this port.
-        runCatching { Platforms.current.bridge.frames.announce(server.port, BuildInfo.load().version.orEmpty()) }
-            .getOrElse { it.toString() }?.let { log("bridge status file not made: $it") }
         // WebView2's profile (its cache) stays with the app's other data, so a copied or moved folder takes it along.
         val userData = dir.resolve("webview2")
         val debug = System.getenv("CHAIRPLAY_UI_DEBUG") == "1"
@@ -219,6 +220,7 @@ class ChairPlayUi(
                 controller.embedded = embedded
                 if (embedded) warn("UI in the main window (WebView2)")
             },
+            ready = { alone },
         )
         controlsView = controls?.let {
             EmbeddedUi(
@@ -229,9 +231,21 @@ class ChairPlayUi(
                 log = { message -> warn("controls window: $message") },
                 onEmbedded = {},
                 takesKeyboard = false,
+                ready = { alone },
             )
         }
         model.addListener { wake() }
+    }
+
+    /**
+     * Opens the pages, and tells other apps, through the bridge's status file, the version and the server's port.
+     *
+     * Called once no other copy runs: the file is one for the whole PC, and a second copy would take it over.
+     */
+    fun announce() {
+        alone = true
+        runCatching { Platforms.current.bridge.frames.announce(server.port, BuildInfo.load().version.orEmpty()) }
+            .getOrElse { it.toString() }?.let { log("bridge status file not made: $it") }
     }
 
     /** The page covers the window, so keys and the wheel are its, not CarPlay's. */

@@ -44,7 +44,7 @@ class WebViewUnavailable(message: String) : Exception(message)
  * The web UI as a window's [WindowChild]: it covers the window while [showsUi] says so, else CarPlay shows.
  *
  * While it covers the window ([covers]) it has the keyboard; hidden, CarPlay's picture takes the keys.
- * [backend] is made in [attach], on the window's thread. Without one (no WebView2 runtime, no DLL), [url] opens
+ * [backend] is made in [attach], or in the first layout once [ready], on the window's thread. Without one (no WebView2 runtime, no DLL), [url] opens
  * in the default browser and the log says why. [onEmbedded] hears which of the two it is.
  *
  * Without [takesKeyboard] (the controls window) the window keeps the keyboard, so its keys stay CarPlay's.
@@ -60,6 +60,7 @@ class EmbeddedUi(
     private val log: (String) -> Unit,
     private val onEmbedded: (Boolean) -> Unit,
     private val takesKeyboard: Boolean = true,
+    private val ready: () -> Boolean = { true },
     private val now: () -> Long = System::nanoTime,
 ) : WindowChild {
     private var web: WebViewBackend? = null
@@ -70,12 +71,19 @@ class EmbeddedUi(
     private var visible = false
     private var rendering = false
     private var hiddenAt = 0L
+    private var opened = false
 
     override fun attach(nativeWindow: Long) {
         parent = nativeWindow
+        open()
+    }
+
+    private fun open() {
+        if (opened || !ready()) return
+        opened = true
         try {
             val made = backend()
-            view = made.create(nativeWindow)
+            view = made.create(parent)
             made.navigate(view, url)
             web = made
         } catch (error: Throwable) {
@@ -100,6 +108,7 @@ class EmbeddedUi(
     override val hasKeyboard: Boolean get() = web?.let { it.pageHasFocus(parent) && it.parentInFront(parent) } == true
 
     override fun layout(width: Int, height: Int) {
+        open()
         val made = web ?: return
         if (width != this.width || height != this.height) {
             this.width = width

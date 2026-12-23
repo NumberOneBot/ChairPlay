@@ -54,8 +54,13 @@ internal class GameScreens(
     /** Whether a game shows CarPlay or its car's own screen, as a car decides. */
     val screen = BridgeScreen(frameOutput::screen)
 
-    init {
-        frameOutput.enabled = config.display.share
+    // Whether this copy may share: another one's picture goes through the same status file (share).
+    @Volatile private var alone = false
+
+    /** Shares the picture from now on, as bridge.picture says; called once no other copy of ChairPlay runs. */
+    fun share() {
+        alone = true
+        frameOutput.enabled = display.get().share
     }
 
     /** Shows the volume pill. */
@@ -87,7 +92,7 @@ internal class GameScreens(
         if (saved.keys.none { it.startsWith("display.") || it.startsWith("bridge.") }) return
         runCatching { config.now() }.onSuccess { now ->
             display.set(now.display)
-            frameOutput.enabled = now.display.share
+            if (alone) frameOutput.enabled = now.display.share
         }
     }
 }

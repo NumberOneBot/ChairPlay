@@ -20,4 +20,21 @@ class GameScreensTest {
         game.brightness.step(-1)
         assertEquals(listOf("brightness 75", "look 75"), sink.events)
     }
+
+    // Another copy may still share its picture: the status file is one for the whole PC.
+    @Test
+    fun `the picture is shared only once this copy is the only one, whatever is saved before`() {
+        val game = GameScreens(configWith("bridge.picture=true"), sink) { _, _ -> }
+        game.saved(mapOf("bridge.picture" to "true"))
+        assertEquals(emptyList<String>(), sink.events)
+        game.share()
+        assertEquals(listOf("open"), sink.events)
+        game.frameOutput.close()
+    }
+
+    @Test
+    fun `the only copy shares nothing while bridge_picture is off`() {
+        game.share()
+        assertEquals(emptyList<String>(), sink.events)
+    }
 }

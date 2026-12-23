@@ -63,9 +63,28 @@ class EmbeddedUiTest {
     }
 
     private var clock = 0L
+    private var ready = true
 
     private fun ui(make: () -> WebViewBackend = { backend }) =
-        EmbeddedUi("http://127.0.0.1:1/", { shows }, make, { opened += it }, { logged += it }, { embedded = it }, now = { clock })
+        EmbeddedUi("http://127.0.0.1:1/", { shows }, make, { opened += it }, { logged += it }, { embedded = it }, ready = { ready }, now = { clock })
+
+    @Test
+    fun `the page opens only once no other copy runs`() {
+        ready = false
+        val ui = ui()
+
+        ui.attach(42)
+        ui.layout(1280, 720)
+        assertEquals(emptyList<String>(), calls)
+        assertEquals(null, embedded)
+
+        ready = true
+        ui.layout(1280, 720)
+        ui.layout(1280, 720)
+        assertEquals(1, calls.count { it == "create 42" })
+        assertTrue("show" in calls)
+        assertEquals(true, embedded)
+    }
 
     @Test
     fun `the page opens hidden in the window and shows on the first layout`() {

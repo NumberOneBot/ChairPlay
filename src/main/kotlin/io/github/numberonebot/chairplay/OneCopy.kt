@@ -22,7 +22,7 @@ internal object OneCopy {
 private var held: Closeable? = null
 
 /**
- * Holds the claim for this run. If a copy from another folder runs, says so ([show]) and ends before a session starts.
+ * Holds the claim for this run. If another copy runs, from this folder or another, says so ([show]) and ends before a session starts.
  */
 internal fun claimOneCopy(
     waitMillis: Long,
@@ -31,8 +31,8 @@ internal fun claimOneCopy(
     claim: OneCopyClaim = Platforms.current.oneCopy,
 ) {
     held = claim.claim(OneCopy.NAME, waitMillis) ?: run {
-        log("another ChairPlay is running from another folder; this one ends")
-        runCatching { show("ChairPlay is already running from another folder. Close it, then start this one again.") }
+        log("another ChairPlay is running; this one ends")
+        runCatching { show("ChairPlay is already running. To use this copy, close the other one first.") }
         exit(1)
         return
     }

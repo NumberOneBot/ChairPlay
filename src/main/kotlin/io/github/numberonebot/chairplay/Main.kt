@@ -270,7 +270,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     carPlay.onConnection = connectionApplies(ui, window, title, altView, appGps, audio)
     carPlay.onScreens = screenApplies(ui, window, title, audio)
     closeAtExit(appControls, appGps, driving, ui, themeWatch, carPlay, touchSender)
-    connectAfterPreviousRun(dir, config, title, ui, lockReady, start = connection::start)
+    connectAfterPreviousRun(dir, config, title, ui, game, lockReady, start = connection::start)
     val modeTitle = ModeTitle(window::titleMode, altscreen::titleMode)
     // The GPS page's switch follows drive mode, whatever turned it on or off.
     var driveTold = false

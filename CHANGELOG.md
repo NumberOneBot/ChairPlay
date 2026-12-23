@@ -22,6 +22,7 @@ New features and fixed bugs in ChairPlay.
 
 - With a safe area set and **Corners** on **Square**, the iPhone connects again instead of ending every connection at once. CarPlay keeps its rounded corners while a safe area is set.
 - On an AltScreen more than about 3.3 times as wide as high, such as 1920 × 480, the virtual car's gauges show, and small gauges no longer leave the controls window gray with "The app is not answering".
+- ChairPlay started a second time while it runs no longer makes the first one close with an error, and no longer takes over the picture shared with another app, which then stayed without it until ChairPlay restarted. The message no longer says that the running copy is in another folder.
 - With USB GPS, a session lost while the iPhone stays plugged in starts again by itself: the iPhone's own apps, such as Compass, no longer stop getting the car's place until the cable comes out and back in.
 - On another app's upright screen, the volume and brightness bars and the splash are sized by its width and no longer take most of it.
 - The picture shared with another app no longer shows a light line along its right edge when its width isn't a multiple of 8 px.

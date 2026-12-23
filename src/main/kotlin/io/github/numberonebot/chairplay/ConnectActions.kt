@@ -44,6 +44,7 @@ internal fun uiActions(
 
 /**
  * Takes the app folder's lock and the one-copy claim, then opens [lockReady] and connects if the UI says so.
+ * Only then do other apps get this copy's port and picture ([game]).
  *
  * A previous run that is still ending its session holds the iPhone's Bluetooth channel, so this waits for it first.
  * It runs on its own thread, so the windows open meanwhile.
@@ -53,6 +54,7 @@ internal fun connectAfterPreviousRun(
     config: DesktopConfig,
     title: MainTitle,
     ui: ChairPlayUi,
+    game: GameScreens,
     lockReady: CountDownLatch,
     start: () -> Unit,
 ) = Thread({
@@ -62,6 +64,8 @@ internal fun connectAfterPreviousRun(
     })
     // Then only one copy runs, installed or portable, whatever its folder.
     claimOneCopy(OneCopy.GOING_WAIT_MILLIS)
+    ui.announce()
+    game.share()
     lockReady.countDown()
     if (ui.connectsAtStart) {
         title.connecting()
