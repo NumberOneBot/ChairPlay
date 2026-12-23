@@ -36,6 +36,7 @@ const APPLICATION_KEYS = new Set([
   'window.flash.on.notification',
   'window.front.on.notification',
   'window.tray',
+  'window.tray.on.close',
   'altscreen.always.on.top',
   'controls.always.on.top',
 ])

@@ -34,6 +34,7 @@ export function WindowSettings({ settings, notifications, messages }: {
   const frontWaits = noLe ?? (!shown
     ? 'Turn on Show iPhone notifications first'
     : notifications === 'unpaired' ? 'Pair the iPhone again on the Connection page first' : null)
+  const tray = settings.value('window.tray') === 'true'
   return (
     <>
       <Group title="Windows" />
@@ -42,6 +43,11 @@ export function WindowSettings({ settings, notifications, messages }: {
       <Row label="CarPlay">{toggle('window.always.on.top', 'Always on top', 'app-carplay-on-top')}</Row>
       <Row title="Keep ChairPlay's icon in the system tray. Each window minimized goes there alone, off the taskbar. Click the icon to show or hide the windows.">
         {toggle('window.tray', 'Minimize to the system tray', 'app-tray')}
+      </Row>
+      <Row title={tray
+        ? "Closing the CarPlay window takes all windows to the system tray, and CarPlay keeps running. To close ChairPlay, choose Exit in the icon's menu."
+        : 'Turn on Minimize to the system tray first'}>
+        {toggle('window.tray.on.close', 'Close to the system tray', 'app-tray-on-close', !tray)}
       </Row>
       <Row title="Show the iPhone's battery in the CarPlay window's title while CarPlay runs, with a bolt while it charges">
         {toggle('window.title.battery', 'Show iPhone battery in the title', 'app-carplay-title-battery')}

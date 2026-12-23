@@ -30,6 +30,10 @@ internal class AppTray(
     // window.tray as last set.
     private var wanted = false
 
+    /** window.tray.on.close: the main window's close button takes the windows to the tray. */
+    @Volatile
+    var closes = false
+
     /** The menu's items before Exit (WindowMenus), read each time the menu opens. */
     @Volatile
     var menu: List<MenuItem> = emptyList()
@@ -49,6 +53,12 @@ internal class AppTray(
         Executors.newSingleThreadScheduledExecutor { Thread(it, "tray host").apply { isDaemon = true } }
             .scheduleWithFixedDelay(::sync, 1, 1, TimeUnit.SECONDS)
     }
+
+    /**
+     * The user closes the main window: true once all windows went to the tray instead, where Exit ends the app.
+     * False while no icon is there to bring them back, so the close ends the app.
+     */
+    fun takesClose(): Boolean = closes && windows.hideAll()
 
     /** Brings back what waits in the tray, as a menu item does before it shows its window. */
     fun restore() = windows.restore()
@@ -77,7 +87,7 @@ internal class AppTray(
 
     private fun add() {
         icon = trayIcon("ChairPlay", windows::clicked) {
-            // Each item first restores what waits in the tray; Exit closes as the close button does.
+            // Each item first restores what waits in the tray; Exit ends the app.
             listOf(menu.map { item -> item.copy(picked = { windows.restore(); item.picked() }) }, listOf(MenuItem("Exit") { main.close() }))
         }
     }

@@ -6,6 +6,7 @@ This update lets another app give its screen's safe area, fixes connecting with 
 
 - **Safe area from another app.** Another app can give its screen's safe area, and whether CarPlay draws its wallpaper or black outside it. The CarPlay page shows both while that app controls them.
 - **Layouts switch without a reconnect.** When an app has several layouts of one size with their own safe areas and docks, CarPlay moves between them at once.
+- **Close to the system tray.** Turn on **Close to the system tray** on the Application page, under **Minimize to the system tray**, and the CarPlay window's close button takes all windows to the system tray while CarPlay keeps running. **Exit** in the icon's menu closes ChairPlay.
 - **Connecting with a safe area.** With a safe area set and **Corners** on **Square**, the iPhone connects again instead of ending every connection at once. CarPlay keeps its rounded corners while a safe area is set.
 - **Values of settings that are off.** A choice that is off shows its value, dimmed, so the CarPlay page says what another app set.
 - **USB GPS starts again.** When the USB GPS session is lost while the iPhone stays plugged in, ChairPlay starts it again, so the iPhone's own apps, such as Compass, keep getting the car's place without unplugging the cable.

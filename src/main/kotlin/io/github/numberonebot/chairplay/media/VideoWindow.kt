@@ -182,6 +182,10 @@ class VideoWindow(
     @Volatile
     var onOutsideClose: () -> Unit = {}
 
+    /** Asked on the GL thread when the user closes a window without [hideOnClose]: true keeps it open. */
+    @Volatile
+    var staysOnClose: () -> Boolean = { false }
+
     /** Runs on the GL thread as the window closes, with its last place and restored size. */
     @Volatile
     var onPlacement: (WindowPlacement) -> Unit = {}

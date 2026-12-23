@@ -30,4 +30,7 @@ class WindowBehavior(settings: Properties) {
 
     /** window.tray: ChairPlay's icon in the system tray, where minimized windows go (AppTray). */
     val tray = settings.booleanSetting("window.tray", false)
+
+    /** window.tray.on.close: with [tray], the CarPlay window's close button takes the windows there too. */
+    val trayOnClose = settings.booleanSetting("window.tray.on.close", false)
 }

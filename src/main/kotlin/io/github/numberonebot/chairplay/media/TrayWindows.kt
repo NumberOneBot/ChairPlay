@@ -42,7 +42,15 @@ internal class TrayWindows<W>(
     @Synchronized
     fun clicked() {
         if (!enabled) return
-        if (waiting.isEmpty()) (listOf(main) + others.filter(shown)).forEach(::minimized) else restore()
+        if (waiting.isEmpty()) hideAll() else restore()
+    }
+
+    /** Takes every window [shown] into the tray; false, moving none, while not [enabled]. */
+    @Synchronized
+    fun hideAll(): Boolean {
+        if (!enabled) return false
+        (listOf(main) + others.filter(shown)).forEach(::minimized)
+        return true
     }
 
     /**

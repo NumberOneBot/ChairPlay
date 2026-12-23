@@ -100,6 +100,7 @@ object EditableSettings {
         "window.flash.on.notification" to switch(Applies.NOW),
         "window.front.on.notification" to switch(Applies.NOW),
         "window.tray" to switch(Applies.NOW),
+        "window.tray.on.close" to switch(Applies.NOW),
         // The iPhone learns of the AltScreen as it connects; the turn card moves live, as Shift+F11 does.
         "altscreen.enabled" to switch(Applies.RECONNECT),
         "altscreen.width" to Setting(Applies.RECONNECT, check = ::checkPositiveEven),

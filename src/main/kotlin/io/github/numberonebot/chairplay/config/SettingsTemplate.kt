@@ -177,6 +177,11 @@ private val SETTING_BLOCKS = listOf(
         "window.tray" to "false",
     ),
     SettingBlock(
+        "'true' takes all windows to the system tray when the CarPlay window is closed, with CarPlay still\n" +
+            "running; Exit in the icon's menu closes ChairPlay. Needs 'window.tray'. Changes apply immediately.",
+        "window.tray.on.close" to "false",
+    ),
+    SettingBlock(
         "'true' resizes the windows only with the picture's shape (a maximized one still fills the screen),\n" +
             "'false' lets them take any shape.",
         "window.keep.aspect" to "true",

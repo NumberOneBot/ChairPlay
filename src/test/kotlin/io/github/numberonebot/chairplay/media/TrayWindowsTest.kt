@@ -52,6 +52,25 @@ class TrayWindowsTest {
         assertEquals(listOf("main in"), moves)
     }
 
+    // The app's close takes every open window along; one that waits there already is not moved again.
+    @Test
+    fun `hiding all takes every shown window there, and a click brings them back`() {
+        tray.enabled = true
+        tray.minimized("alt")
+
+        val hidden = tray.hideAll()
+        tray.clicked()
+
+        assertEquals(true, hidden)
+        assertEquals(listOf("alt in", "main in", "alt out", "main out"), moves)
+    }
+
+    @Test
+    fun `off, hiding all moves nothing and says so`() {
+        assertEquals(false, tray.hideAll())
+        assertEquals(emptyList<String>(), moves)
+    }
+
     // A call or the AltScreen's trigger can bring a window back without the tray: minimized again, it goes there again.
     @Test
     fun `a window restored another way leaves the tray`() {

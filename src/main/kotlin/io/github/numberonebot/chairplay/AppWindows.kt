@@ -92,7 +92,11 @@ internal class AppWindows(dir: Path, config: DesktopConfig, mainTitle: String) {
                 }
             }
         }
-        tray = AppTray(main, listOf(altscreen, controls)).also { it.enabled(config.windowBehavior.tray) }
+        tray = AppTray(main, listOf(altscreen, controls)).also {
+            it.enabled(config.windowBehavior.tray)
+            it.closes = config.windowBehavior.trayOnClose
+        }
+        main.staysOnClose = tray::takesClose
         main.commands.titleBar(titleBarLook(look))
     }
 
@@ -127,6 +131,7 @@ internal class AppWindows(dir: Path, config: DesktopConfig, mainTitle: String) {
             main.commands.titleBar(titleBarLook(look))
         }
         changes["window.tray"]?.let { tray.enabled(it == "true") }
+        changes["window.tray.on.close"]?.let { tray.closes = it == "true" }
         changes["window.always.on.top"]?.let { main.commands.setAlwaysOnTop(it == "true") }
         changes["altscreen.always.on.top"]?.let { altscreen.commands.setAlwaysOnTop(it == "true") }
         changes["controls.always.on.top"]?.let { controls.commands.setAlwaysOnTop(it == "true") }

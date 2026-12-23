@@ -67,6 +67,28 @@ class AppTrayTest {
         assertEquals(true, controls.shownRequest.get())
     }
 
+    @Test
+    fun `the main window's close goes to the tray only while both settings are on`() {
+        tray.enabled(true)
+        assertFalse(tray.takesClose())
+
+        tray.closes = true
+        assertTrue(tray.takesClose())
+
+        tray.enabled(false)
+        assertFalse(tray.takesClose())
+    }
+
+    // With no icon to exit from, the close button has to end the app.
+    @Test
+    fun `the close ends the app while the system refuses the icon`() {
+        val refused = AppTray(main, listOf(controls), hosts) { _, _, _ -> error("no tray") }
+        refused.enabled(true)
+        refused.closes = true
+
+        assertFalse(refused.takesClose())
+    }
+
     // A window minimized or waiting in the tray is not on screen: its key and the toolbar's trigger show it, not hide it.
     @Test
     fun `a minimized window counts as hidden for its trigger`() {

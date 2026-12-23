@@ -11,7 +11,7 @@ afterEach(() => {
 })
 
 const MOVED = ['window.always.on.top', 'window.title.battery', 'window.iphone.notifications', 'window.front.on.call', 'window.front.on.notification',
-  'window.flash.on.notification', 'window.tray', 'altscreen.always.on.top', 'controls.always.on.top']
+  'window.flash.on.notification', 'window.tray', 'window.tray.on.close', 'altscreen.always.on.top', 'controls.always.on.top']
 
 /** The shell on the page of tab [tab], once the settings are in. */
 async function page(tab: string, backend: FakeBackend) {
@@ -42,6 +42,19 @@ describe('Windows', () => {
     fireEvent.click(toggle)
     await waitFor(() => expect(backend.saved).toEqual([{ [key]: 'true' }, { [key]: 'false' }]))
     expect(backend.reconnects).toBe(0)
+  })
+
+  // The tray's icon is the way back and out, so closing goes there only while the icon is kept.
+  it('holds closing to the tray until minimizing to it is on, then saves it', async () => {
+    const backend = new FakeBackend()
+    await page('application', backend)
+    const close = control('app-tray-on-close', 'switch') as HTMLInputElement
+    expect(close.disabled).toBe(true)
+
+    fireEvent.click(control('app-tray', 'switch'))
+    await waitFor(() => expect(close.disabled).toBe(false))
+    fireEvent.click(close)
+    await waitFor(() => expect(backend.saved).toEqual([{ 'window.tray': 'true' }, { 'window.tray.on.close': 'true' }]))
   })
 
   // On unless turned off; when off, no notification brings the window forward.
