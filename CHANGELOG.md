@@ -15,6 +15,7 @@ New features and fixed bugs in ChairPlay.
 
 ### Changed
 
+- **Binaural 3D** (`audio.head`) is off by default.
 - A choice that is off shows its value, dimmed. **Driver side** and **Corners** show what another app set while it controls them.
 
 ### Fixed

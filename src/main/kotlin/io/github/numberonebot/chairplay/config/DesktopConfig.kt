@@ -121,7 +121,7 @@ class DesktopConfig private constructor(val dir: Path, startedWith: DesktopConfi
 
     val duckSetting: DuckSetting = settings.duckSetting()
     /** audio.head: Binaural 3D, the music placed in the cab around a game's head while the game sends one. */
-    val head: Boolean = settings.booleanSetting("audio.head", true)
+    val head: Boolean = settings.booleanSetting("audio.head", false)
 
     val loudness: LoudnessSetting = settings.loudness()
     val speedVolume: Int = settings.speedVolume()

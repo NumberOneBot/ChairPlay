@@ -87,7 +87,7 @@ private val SETTING_BLOCKS = listOf(
     SettingBlock(
         "Music playback: 'buffered' (AAC and APAC when available) or 'standard'. Reconnect to apply.\n" +
             "audio.head: Binaural 3D, the music in the cab around a game's head while it sends one.",
-        "audio.music.mode" to "buffered", "audio.head" to "true",
+        "audio.music.mode" to "buffered", "audio.head" to "false",
     ),
     SettingBlock(
         "audio.loudness 'true' boosts the music's bass at volumes below 80 %, the more the quieter, and with\n" +
