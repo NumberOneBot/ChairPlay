@@ -9,6 +9,8 @@ This update lets another app give its screen's safe area, fixes connecting with 
 - **CarPlay window of any shape.** Turn off **Keep the picture's shape** on the Application page, and each side of the CarPlay window resizes on its own, with black around the picture.
 - **Close to the system tray.** Turn on **Close to the system tray** on the Application page, under **Minimize to the system tray**, and the CarPlay window's close button takes all windows to the system tray while CarPlay keeps running. **Exit** in the icon's menu closes ChairPlay.
 - **Connecting with a safe area.** With a safe area set and **Corners** on **Square**, the iPhone connects again instead of ending every connection at once. CarPlay keeps its rounded corners while a safe area is set.
+- **Very wide AltScreen.** On an AltScreen more than about 3.3 times as wide as high, such as 1920 × 480, the virtual car's gauges show, and small gauges no longer leave the controls window gray with "The app is not answering".
+- **Upright screens.** On another app's upright screen, the volume and brightness bars and the splash are sized by its width and no longer take most of it.
 - **Values of settings that are off.** A choice that is off shows its value, dimmed, so the CarPlay page says what another app set.
 - **USB GPS starts again.** When the USB GPS session is lost while the iPhone stays plugged in, ChairPlay starts it again, so the iPhone's own apps, such as Compass, keep getting the car's place without unplugging the cable.
 - **Shared picture's right edge.** The picture shared with another app no longer shows a light line along its right edge when its width isn't a multiple of 8 px.

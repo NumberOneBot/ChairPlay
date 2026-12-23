@@ -36,4 +36,17 @@ class GaugeWellsTest {
             assertEquals(height - GaugeLayout.margin(height), left.y + left.radius, 0.01f)
         }
     }
+
+    // The song fits between the large wells there, so the small ones have nothing to shrink for.
+    @Test
+    fun `small wells are the large ones in a frame wide enough for the song between them`() {
+        for ((w, h) in listOf(1920 to 540, 1920 to 480, 3840 to 720)) {
+            assertEquals(1f, smallWellScale(w.toFloat(), h.toFloat()), 0f)
+            for ((large, small) in gaugeWells(w, h, small = false) zip gaugeWells(w, h, small = true)) {
+                assertEquals(large.x, small.x, 0.01f)
+                assertEquals(large.y, small.y, 0.01f)
+                assertEquals(large.radius, small.radius, 0f)
+            }
+        }
+    }
 }

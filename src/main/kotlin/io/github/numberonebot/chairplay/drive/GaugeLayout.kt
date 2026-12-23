@@ -22,6 +22,8 @@ object GaugeLayout {
     /** The point the left well scales about: one margin from the side, and low enough that a small well sits a margin up. */
     fun corner(width: Float, height: Float, small: Float): Pair<Float, Float> {
         val margin = margin(height)
+        // Wells that keep their size move about no point, and the division below has no answer for them.
+        if (small == 1f) return margin to height - margin
         // The scaled well's bottom, py + small * (height / 2 + radius - py), at height - margin.
         val y = (height - margin - small * (height / 2 + radius(width, height))) / (1 - small)
         return margin to y
