@@ -48,6 +48,14 @@ export class FakeBackend extends FakeInputBackend implements Backend {
     return true
   }
 
+  /** The speeds the demo's slider set. */
+  demoSpeeds: number[] = []
+
+  async demoSpeed(kmh: number) {
+    this.demoSpeeds.push(kmh)
+    return true
+  }
+
   /** The volume levels the Audio page set. */
   volumes: number[] = []
 

@@ -52,7 +52,7 @@ class UiController(
     private val altscreenFrame: UiSafeAreaFrame? = null,
     /** Hears each save that changed settings, with the changed ones, for those that apply at once. */
     private val onSaved: (Map<String, String>) -> Unit = {},
-    /** The HUD's demos on the AltScreen, for the Experiments page; null without them. */
+    /** The Application page's demos; null without them. */
     private val demo: UiDemo? = null,
     /** The GPS car as the GPS page shows it; null without one. */
     private val gps: (() -> Map<String, Any?>)? = null,
@@ -155,6 +155,8 @@ class UiController(
         return true
     }
 
+    override fun demoSpeed(kmh: Int): Boolean = (demo?.drive(kmh) ?: false).also { if (it) changed() }
+
     /** The commands the page offers to copy, run as they are, so the two ways add the same rules. */
     override fun addFirewallRule(): Boolean {
         val added = runCatching { elevate(setup.firewallCommands) }.getOrDefault(false)
@@ -208,7 +210,7 @@ class UiController(
             "error" to state.error?.let { mapOf("message" to it.message, "at" to it.at.format(TIME)) },
             "knownIphone" to state.knownIphone, "canShowCarPlay" to state.canShowCarPlay,
             "autoshow" to state.autoshow, "waiting" to state.waiting,
-            "demo" to demo?.let { mapOf("playing" to it.playing, "available" to it.available) },
+            "demo" to demo?.let { mapOf("playing" to it.playing, "available" to it.available, "speed" to it.speed) },
             "gps" to gps?.invoke(),
             "bufferedAudio" to bufferedAudio(),
             "embedded" to embedded, "gameDisplay" to setup.game.gameDisplay()?.state(setup.game.gameDisplayHeld()),

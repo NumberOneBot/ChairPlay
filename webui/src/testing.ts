@@ -32,7 +32,7 @@ export function appState(overrides: Partial<AppState> = {}): AppState {
     canShowCarPlay: false,
     autoshow: true,
     waiting: false,
-    demo: { playing: null, available: true },
+    demo: { playing: null, available: true, speed: 0 },
     gps: null,
     bufferedAudio: null,
     embedded: true,

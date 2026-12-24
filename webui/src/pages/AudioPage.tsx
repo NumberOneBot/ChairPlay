@@ -142,13 +142,19 @@ export function AudioPage({ state, backend, settings }: { state: AppState; backe
         {field('audio.start.fade.ms', 'Volume fade', '800')}
         <span className="unit">ms</span>
       </Row>
-      <Row title="The quieter the music, the stronger the boost">
+      <Row label="Loudness" htmlFor="audio-loudness" title="The quieter the music, the stronger the boost">
         <Switch
-          label="Loudness"
+          id="audio-loudness"
           testId="audio-loudness"
           checked={value('audio.loudness') === 'true'}
           onChange={(checked) => save({ 'audio.loudness': String(checked) })}
         />
+        <Changed keys={['audio.loudness']} pending={pending} />
+      </Row>
+      <Row className="hint-row">
+        <span className="hint">Brings back the bass and treble the ear loses at low volume</span>
+      </Row>
+      <Row>
         <Segmented
           label="Loudness boosts"
           testId="audio-loudness-treble"
@@ -160,7 +166,7 @@ export function AudioPage({ state, backend, settings }: { state: AppState; backe
           ]}
           onChange={(treble) => save({ 'audio.loudness.treble': treble })}
         />
-        <Changed keys={['audio.loudness', 'audio.loudness.treble']} pending={pending} />
+        <Changed keys={['audio.loudness.treble']} pending={pending} />
       </Row>
       <Group title="Navigation prompts" note="From the next prompt" />
       <Row title="Use the level the iPhone sends with a prompt; Music at applies when it sends none">

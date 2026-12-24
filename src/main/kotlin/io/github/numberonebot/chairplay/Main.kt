@@ -173,7 +173,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
             altscreen.showFrame(top, bottom, left, right, of = Size(width, height))
         },
         onSaved = settingsApplies(config, theme, audio, game, windows, altView, driving),
-        demo = altView.demos,
+        demo = audio.demos(altView.demos),
         gps = { gps.get()?.state() ?: driving.state() },
         driving = uiDriving(driving, window, ::screenshots, ::log),
         bufferedAudio = audio::bufferedAudio,

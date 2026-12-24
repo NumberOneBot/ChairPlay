@@ -94,6 +94,12 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* A level with its unit after it: three digits, next to the unit */
+.shell .level:has(+ .unit) {
+  min-width: 26px;
+  text-align: right;
+}
+
 .shell .level.idle {
   color: var(--dim);
 }

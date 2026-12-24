@@ -55,7 +55,7 @@ class ChairPlayUi(
     readFirewall: () -> FirewallStatus = checkFirewall,
     /** Hears the settings each save changed, for those that apply at once. */
     onSaved: (Map<String, String>) -> Unit = {},
-    /** The HUD's demos on the AltScreen, for the Experiments page. */
+    /** The Application page's demos. */
     demo: UiDemo? = null,
     /** The GPS car as the GPS page shows it. */
     gps: (() -> Map<String, Any?>)? = null,

@@ -136,6 +136,9 @@ interface UiApi {
     /** Plays a HUD demo on the AltScreen ("maneuvers" or "lanes"), or stops it (null); false when none can play. */
     fun demo(kind: String?): Boolean = false
 
+    /** Lets the volume follow a car at [kmh] (audio.speed.volume); false while a game sends its car's speed. */
+    fun demoSpeed(kmh: Int): Boolean = false
+
     /** Sets the app's volume to [level] percent, from the Audio page's slider; false without a volume to set. */
     fun volume(level: Int): Boolean = false
 

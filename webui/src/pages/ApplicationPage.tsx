@@ -6,7 +6,7 @@ import { ExperimentsPage } from './ExperimentsPage'
 import { WindowSettings } from './WindowSettings'
 
 /**
- * The app's own settings: windows, look, settings browser, logs, integrations, and the HUD demo.
+ * The app's own settings: windows, look, settings browser, logs, integrations, and the demos.
  * The build and help are on About.
  */
 export function ApplicationPage({ state, backend, settings }: { state: AppState; backend: Backend; settings: Settings }) {

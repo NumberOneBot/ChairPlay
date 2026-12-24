@@ -3,7 +3,7 @@ import type { AppState, Backend, DemoKind, FolderSizes } from '../api'
 import { keyLabel } from '../ControlsScreen'
 import { PhoneIcon, PlayIcon, StopIcon } from '../gps/icons'
 import { WhenSupported } from '../i18n/platform'
-import { Group, Row, Segmented, Switch, type Choice } from '../shell/controls'
+import { Group, Row, Segmented, Slider, Switch, type Choice } from '../shell/controls'
 import { LogsIcon, ScreenshotsIcon } from '../shell/icons'
 import type { Settings } from '../shell/useSettings'
 import { byteSize } from './byteSize'
@@ -34,15 +34,15 @@ const LEVELS: readonly Choice[] = [
 ]
 
 const DEMOS: readonly (readonly [kind: DemoKind, label: string, title: string])[] = [
-  ['maneuvers', 'Maneuvers', "Play a made-up route on the AltScreen's HUD"],
-  ['lanes', 'Lane changes', "Switch the lanes under one maneuver on the AltScreen's HUD"],
+  ['maneuvers', 'HUD maneuvers', "Play a made-up route on the AltScreen's HUD"],
+  ['lanes', 'HUD lane changes', "Switch the lanes under one maneuver on the AltScreen's HUD"],
   ['gauges', 'Gauges', "Run the gauges up and down on the AltScreen, large, in the style set on the AltScreen page"],
 ]
 
 /**
- * Experiments and diagnostics: HUD demos, the log level, the CarPlay data log, and the log folders.
+ * Experiments and diagnostics: the log level, the CarPlay data log, the log folders, and the demos.
  *
- * The HUD's demos play on the AltScreen without an iPhone.
+ * The AltScreen's demos play without an iPhone, and the volume follows the speed slider without a game.
  */
 export function ExperimentsPage({
   state,
@@ -59,6 +59,8 @@ export function ExperimentsPage({
   const sizes = useFolderSizes(backend)
   // No AltScreen in this connection, or one turned off on its page since: no demo starts; one playing can stop.
   const off = !demo?.available || settings.value('altscreen.enabled') !== 'true'
+  const speedLevel = Number(settings.value('audio.speed.volume') || '0')
+  const imperial = settings.value('gps.units') === 'imperial'
   return (
     <>
       <Group title="Logs" note={note(['log.carplay.data'])} />
@@ -178,10 +180,10 @@ export function ExperimentsPage({
           />
         </Row>
       </WhenSupported>
-      <Group title="HUD demo" note="On the AltScreen's HUD" />
+      <Group title="Demos" />
       {/* Keys like Track playback's, one per demo; the playing one stops it. */}
-      <Row label="Demo" className="track-keys-row">
-        <span className="track-keys demos" role="group" aria-label="HUD demos">
+      <Row label="AltScreen" className="track-keys-row">
+        <span className="track-keys demos" role="group" aria-label="AltScreen demos">
           {DEMOS.map(([kind, label, title]) => {
             const playing = demo?.playing === kind
             return (
@@ -201,6 +203,50 @@ export function ExperimentsPage({
             )
           })}
         </span>
+      </Row>
+      <Row label="Volume with speed" title="How much CarPlay's volume rises with a car's speed">
+        <Slider
+          label="Volume with speed"
+          testId="speed-volume-level"
+          max={7}
+          marks={7}
+          value={speedLevel}
+          format={(level) => (level === 0 ? 'Off' : String(level))}
+          onRelease={(level) => settings.save({ 'audio.speed.volume': String(level) })}
+        />
+      </Row>
+      <Row className="hint-row">
+        {/* The numbers are SpeedVolume.kt's */}
+        <span className="hint">
+          Carmakers use GALA to cover engine and wind noise.
+          <br />
+          1 is the gentlest, 7 the strongest.
+          <br />
+          Each level adds 2 dB at {imperial ? '112 mph' : '180 km/h'}, 2 s up, 4 s down.
+        </span>
+      </Row>
+      <Row
+        label="Car speed"
+        title={
+          demo?.speed == null
+            ? "Close the app that sends its car's speed first"
+            : speedLevel === 0
+              ? 'Set Volume with speed first'
+              : "Hear CarPlay's volume as a car at this speed raises it"
+        }
+      >
+        <Slider
+          label="Car speed"
+          testId="demo-speed"
+          disabled={demo?.speed == null || speedLevel === 0}
+          max={200}
+          step={5}
+          marks={20}
+          value={demo?.speed ?? 0}
+          format={(kmh) => String(imperial ? Math.round(kmh / 1.609344) : kmh)}
+          onChange={(kmh) => backend.demoSpeed(kmh)}
+        />
+        <span className="unit">{imperial ? 'mph' : 'km/h'}</span>
       </Row>
     </>
   )

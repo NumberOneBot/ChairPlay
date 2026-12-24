@@ -45,7 +45,7 @@ describe('Experiments page', () => {
   })
 
   it('stops the demo playing', async () => {
-    const backend = await experiments(appState({ ...live, demo: { playing: 'lanes', available: true } }), altscreenOn())
+    const backend = await experiments(appState({ ...live, demo: { playing: 'lanes', available: true, speed: 0 } }), altscreenOn())
 
     fireEvent.click(button('lanes'))
 
@@ -55,7 +55,7 @@ describe('Experiments page', () => {
   // With the AltScreen turned off on its page, though this connection still has it, no demo starts.
   // A playing one can still be stopped.
   it('starts no demo while the AltScreen is turned off', async () => {
-    const backend = await experiments(appState({ ...live, demo: { playing: 'lanes', available: true } }))
+    const backend = await experiments(appState({ ...live, demo: { playing: 'lanes', available: true, speed: 0 } }))
 
     expect(button('maneuvers').disabled).toBe(true)
     expect(button('lanes').disabled).toBe(false)
@@ -175,7 +175,7 @@ describe('Experiments page', () => {
   })
 
   it('waits for the AltScreen', async () => {
-    await experiments(appState({ ...live, demo: { playing: null, available: false } }))
+    await experiments(appState({ ...live, demo: { playing: null, available: false, speed: 0 } }))
 
     expect(button('maneuvers').disabled).toBe(true)
   })

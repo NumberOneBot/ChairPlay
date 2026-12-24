@@ -10,7 +10,7 @@ New features and fixed bugs in ChairPlay.
 - An app whose screen has several layouts of one size gives the safe area and the dock of each, and CarPlay moves between them at once, without a reconnect.
 - **Keep the picture's shape** on the Application page, on by default. When off, each side of the CarPlay window resizes on its own, with black around the picture. The setting (`window.keep.aspect`) no longer changes the AltScreen, which always keeps its picture's shape.
 - **Loudness** on the Audio page, off by default: boosts the music's bass, or its bass and treble, as the volume goes down below 80%, by up to 12 dB.
-- CarPlay's volume can rise with the car's speed while another app sends its telemetry, for music, prompts, calls, and Siri alike. `audio.speed.volume` sets it from 0 (off, the default) to 7, each level 2 dB more at 180 km/h.
+- CarPlay's volume can rise with the car's speed while another app sends its telemetry, for music, prompts, calls, and Siri alike. **Volume with speed** under **Demos** on the Application page (`audio.speed.volume`) sets it from off, the default, to 7, each level 2 dB more at 180 km/h, and **Car speed** there tries it without another app.
 - **Close to the system tray** on the Application page, off by default: the CarPlay window's close button takes all windows to the system tray, and CarPlay keeps running. **Exit** in the icon's menu closes ChairPlay. It needs **Minimize to the system tray**.
 
 ### Changed

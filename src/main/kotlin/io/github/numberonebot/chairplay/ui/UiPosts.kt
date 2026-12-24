@@ -19,6 +19,7 @@ internal val POST_ROUTES = setOf(
     "forget",
     "pair-iphone",
     "demo",
+    "demo-speed",
     "volume",
     "input/capture",
     "input/capture/cancel",
@@ -123,6 +124,10 @@ internal fun postRoute(api: UiApi, route: String, body: Map<*, *>): Pair<Int, Ma
         "forget" -> done(api.forget(), 409, "Nothing to forget")
         "pair-iphone" -> done(api.pairIphone(), 409, "The iPhone is asking already")
         "demo" -> done(api.demo(body["kind"] as? String), 409, "No such demo, or the AltScreen is off")
+        "demo-speed" -> {
+            val kmh = (body["kmh"] as? Number)?.toInt() ?: return fail(400, "send kmh as a number")
+            done(api.demoSpeed(kmh), 409, "Another app sends its car's speed")
+        }
         "volume" -> {
             val level = (body["level"] as? Number)?.toInt() ?: return fail(400, "send the level as a number")
             done(api.volume(level), 404, "no volume")

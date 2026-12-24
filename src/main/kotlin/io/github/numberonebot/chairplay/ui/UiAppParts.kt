@@ -60,7 +60,12 @@ internal fun UiMainWindow.sizes(display: WindowSize): Map<String, Int> {
     )
 }
 
-/** The demos on the AltScreen, for the Experiments page: the HUD's "maneuvers" or "lanes", or "gauges", one at a time. Safe from any thread. */
+/**
+ * The Application page's demos. Safe from any thread.
+ *
+ *  - On the AltScreen, one at a time: the HUD's "maneuvers" or "lanes", or "gauges".
+ *  - A car's speed for the volume to follow (audio.speed.volume), without a game.
+ */
 interface UiDemo {
     /** The demo playing, or null. */
     val playing: String?
@@ -70,6 +75,12 @@ interface UiDemo {
 
     /** Plays [kind], in place of one playing, or stops it (null); false when the AltScreen is off. */
     fun play(kind: String?): Boolean
+
+    /** The speed the volume follows, in km/h, 0 for none; null while a game sends its car's. */
+    val speed: Int? get() = null
+
+    /** Lets the volume follow a car at [kmh]; false while a game sends its car's speed. */
+    fun drive(kmh: Int): Boolean = false
 }
 
 /**

@@ -15,6 +15,7 @@ import io.github.numberonebot.chairplay.media.VideoWindow
 import io.github.numberonebot.chairplay.media.Volume
 import io.github.numberonebot.chairplay.media.head.HeadRenderer
 import io.github.numberonebot.chairplay.phone.ScreenKind
+import io.github.numberonebot.chairplay.ui.UiDemo
 import java.nio.file.Path
 import java.util.concurrent.atomic.AtomicReference
 import javax.sound.sampled.Mixer
@@ -28,7 +29,7 @@ import javax.sound.sampled.Mixer
  */
 internal class AppAudio(
     dir: Path, config: DesktopConfig, window: VideoWindow, altscreen: VideoWindow, private val game: GameScreens, head: () -> HeadScene?,
-    speed: () -> Double?, private val changed: () -> Unit,
+    private val speed: () -> Double?, private val changed: () -> Unit,
 ) {
     /** The app's own volume (Ctrl+Up, Ctrl+Down, Ctrl+M), kept from the last run. */
     val volume: Volume
@@ -42,6 +43,8 @@ internal class AppAudio(
     @Volatile private var loudness = config.loudness
     // What every stream plays at: the volume, raised with the car's speed.
     private val speedVolume: SpeedVolume
+    // The speed demo's, in km/h; not saved.
+    @Volatile private var demoSpeed = 0
 
     /** Binaural 3D (audio.head) as last saved. */
     val headOn: Boolean get() = headOnNow.get()
@@ -79,7 +82,7 @@ internal class AppAudio(
             game.volume(volume.level, volume.muted)
             changed()
         }
-        speedVolume = SpeedVolume(volume::gain, speed).apply { level = config.speedVolume }
+        speedVolume = SpeedVolume(volume::gain, ::carSpeed).apply { level = config.speedVolume }
         renderer = AudioRenderer(::log, output, speedVolume::gain, musicStart::get, changed, altVolume::get)
         // The game's head pose for the music's head stage; none while Binaural 3D is off.
         renderer.head = { head()?.takeIf { headOnNow.get() } }
@@ -90,6 +93,20 @@ internal class AppAudio(
         }
         screens = ScreenDecoders(mapOf(ScreenKind.MAIN to window, ScreenKind.CLUSTER to altscreen), game.frameOutput, ::log) {
             config.now().hardwareVideo
+        }
+    }
+
+    /** The game's car's speed in m/s, else the speed demo's, which a game ends for good. */
+    private fun carSpeed(): Double = speed()?.also { demoSpeed = 0 } ?: (demoSpeed / 3.6)
+
+    /** The Application page's demos: [altscreen]'s, and the speed the volume follows. */
+    fun demos(altscreen: UiDemo): UiDemo = object : UiDemo by altscreen {
+        override val speed get() = if (this@AppAudio.speed() == null) demoSpeed else null
+
+        override fun drive(kmh: Int): Boolean {
+            if (speed == null) return false
+            demoSpeed = kmh.coerceAtLeast(0)
+            return true
         }
     }
 

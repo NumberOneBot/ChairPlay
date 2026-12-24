@@ -80,6 +80,13 @@ abstract class UiControllerFixture {
             playing = kind
             return true
         }
+
+        override var speed: Int? = 0
+        override fun drive(kmh: Int): Boolean {
+            if (speed == null) return false
+            speed = kmh
+            return true
+        }
     }
 
     /** The commands run with the administrator's consent, and whether it is given. */

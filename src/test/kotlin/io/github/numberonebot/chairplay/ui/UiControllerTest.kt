@@ -60,7 +60,7 @@ class UiControllerTest : UiControllerFixture() {
     fun `the Experiments page plays a HUD demo and stops it`() {
         val demo = FakeDemo()
         val ui = controller(demo = demo)
-        assertEquals(mapOf("playing" to null, "available" to true), ui.state()["demo"])
+        assertEquals(mapOf("playing" to null, "available" to true, "speed" to 0), ui.state()["demo"])
         val before = ui.version
 
         assertTrue(ui.demo("lanes"))
@@ -76,6 +76,21 @@ class UiControllerTest : UiControllerFixture() {
         assertFalse(ui.demo("maneuvers"))
         assertFalse(controller().demo("maneuvers"))
         assertNull(controller().state()["demo"])
+    }
+
+    @Test
+    fun `the speed demo sets the speed until a game sends its own`() {
+        val demo = FakeDemo()
+        val ui = controller(demo = demo)
+        val before = ui.version
+
+        assertTrue(ui.demoSpeed(90))
+        assertEquals(90, (ui.state()["demo"] as Map<*, *>)["speed"])
+        assertTrue(ui.version > before)
+
+        demo.speed = null
+        assertFalse(ui.demoSpeed(50))
+        assertFalse(controller().demoSpeed(50))
     }
 
     // The GPS page shows the car as it goes: the state carries it, and each change of it tells the page.

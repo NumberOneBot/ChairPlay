@@ -122,8 +122,11 @@ export interface AppState extends SupportState, PlatformState, DisplayState {
   autoshow: boolean
   /** The app connects on its own (ui.autoconnect, or a session lost from CarPlay): the page waits, black, until it fails. */
   waiting: boolean
-  /** The HUD's demos on the AltScreen (Experiments): the one playing, and whether one can (the AltScreen is on). */
-  demo: { playing: DemoKind | null; available: boolean } | null
+  /**
+   * The demos (Experiments): the one playing on the AltScreen, and whether one can (the AltScreen is on); and the speed
+   * the volume follows, in km/h, null while another app sends its car's.
+   */
+  demo: { playing: DemoKind | null; available: boolean; speed: number | null } | null
   /** The GPS car (the GPS page); null without one. */
   gps: GpsState | null
   /** This page is in ChairPlay's window (WebView2) rather than a browser; a tab never is (App.tsx). */
@@ -234,6 +237,8 @@ export interface Backend extends GpsBackend, SupportBackend, InputBackend {
   savedPassphrase(): Promise<string | null>
   /** Plays a HUD demo on the AltScreen, or stops it (null); false when none can play. */
   demo(kind: DemoKind | null): Promise<boolean>
+  /** Lets the volume follow a car at [kmh], until 0; false while another app sends its car's speed. */
+  demoSpeed(kmh: number): Promise<boolean>
   /** Sets the app's volume to [level] percent, unmuting it. */
   volume(level: number): Promise<boolean>
   /** Where Windows locates this PC, or why it does not say: location off or not let ("denied"), or no fix. */

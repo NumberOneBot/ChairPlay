@@ -164,9 +164,14 @@ export function Slider(props: {
   )
 }
 
-/** An on/off setting that applies at once: a checkbox drawn and announced as a switch. */
+/**
+ * An on/off setting that applies at once: a checkbox drawn and announced as a switch.
+ *
+ * Its text goes to its right, or, without [label], is its row's own label, tied to it by [id].
+ */
 export function Switch(props: {
-  label: string
+  label?: string
+  id?: string
   checked: boolean
   onChange: (checked: boolean) => void
   disabled?: boolean
@@ -177,6 +182,7 @@ export function Switch(props: {
       <input
         type="checkbox"
         role="switch"
+        id={props.id}
         data-testid={props.testId}
         checked={props.checked}
         disabled={props.disabled}

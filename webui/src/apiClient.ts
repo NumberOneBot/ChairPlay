@@ -61,6 +61,10 @@ export class Api implements Backend {
     return (await this.request('POST', 'demo', { kind })).status === 200
   }
 
+  async demoSpeed(kmh: number): Promise<boolean> {
+    return (await this.request('POST', 'demo-speed', { kmh })).status === 200
+  }
+
   async volume(level: number): Promise<boolean> {
     return (await this.request('POST', 'volume', { level })).status === 200
   }
