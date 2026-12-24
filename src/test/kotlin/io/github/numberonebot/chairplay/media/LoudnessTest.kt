@@ -32,8 +32,10 @@ class LoudnessTest {
 
     @Test fun `bass and treble rise as the volume goes down, and not from 80 percent`() {
         for (hz in listOf(60.0, 8000.0)) {
-            assertEquals(9.1, lift(hz, 10), .3)
-            assertEquals(3.9, lift(hz, 50), .3)
+            assertEquals(12.0, lift(hz, 2), .3)
+            assertEquals(12.0, lift(hz, 5), .3)
+            assertEquals(11.2, lift(hz, 10), .3)
+            assertEquals(4.8, lift(hz, 50), .3)
             assertEquals(0.0, lift(hz, 80), .05)
             assertEquals(0.0, lift(hz, 100), .05)
         }
@@ -42,7 +44,7 @@ class LoudnessTest {
 
     @Test fun `without treble only the bass rises`() {
         val bass = LoudnessSetting(on = true, treble = false)
-        assertEquals(9.1, lift(60.0, 10, bass), .3)
+        assertEquals(11.2, lift(60.0, 10, bass), .3)
         assertEquals(0.0, lift(8000.0, 10, bass), .1)
     }
 
@@ -55,7 +57,7 @@ class LoudnessTest {
 
     /** The worst input for a filter is the sign of its reversed impulse response: the peak is then its gains' sum. */
     @Test fun `the loudest music never passes full scale`() {
-        for (rate in listOf(44100, 48000)) for (percent in 5..100 step 5) {
+        for (rate in listOf(44100, 48000)) for (percent in 1..100) {
             val impulse = ShortArray(rate / 10).also { it[0] = 32767 }
             Loudness(rate, 1) { both }.apply(impulse, gain(percent) to gain(percent), 1f to 1f)
             assertTrue("$rate Hz, $percent %", impulse.sumOf { abs(it.toDouble()) } <= 32768)
