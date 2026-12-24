@@ -133,7 +133,8 @@ describe('Input page', () => {
     try {
       document.dispatchEvent(new Event('visibilitychange'))
       await waitFor(() => expect(absent('input-wait')).toBe(true))
-      expect(cancel).toHaveBeenCalled()
+      // The cancel follows the row's going, in its effect's cleanup.
+      await waitFor(() => expect(cancel).toHaveBeenCalled())
     } finally {
       Object.defineProperty(document, 'hidden', { value: false, configurable: true })
     }
