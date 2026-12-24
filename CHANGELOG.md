@@ -2,7 +2,7 @@
 
 New features and fixed bugs in ChairPlay.
 
-## Unreleased
+## 1.2.6 - 2026-12-24
 
 ### Added
 
