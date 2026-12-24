@@ -16,7 +16,7 @@ data class LoudnessSetting(val on: Boolean, val treble: Boolean) {
  * One music stream's volume with loudness: the bass and treble rise as the volume goes down, as in an Audi.
  *
  * The ear loses both first in quiet music. Two bells give them back, round 60 Hz and 8 kHz with a Q of 0.7.
- * Each is 12 dB high up to 5 % of the volume, the lowest step above silence, and shrinks evenly to nothing at 80 %.
+ * Each is 10 dB high up to 5 % of the volume, the lowest step above silence, and shrinks evenly to nothing at 80 %.
  * One per stream, on its writer's thread.
  */
 internal class Loudness(sampleRate: Int, private val channels: Int, private val setting: () -> LoudnessSetting) {
@@ -114,7 +114,7 @@ internal class Loudness(sampleRate: Int, private val channels: Int, private val 
         const val BASS_HZ = 60.0
         const val TREBLE_HZ = 8000.0
         const val Q = 0.7f
-        const val MAX_DECIBELS = 12f
+        const val MAX_DECIBELS = 10f
         // The parts of the volume the lift is whole up to, and ends at.
         const val FULL_TO = 0.05f
         const val NONE_FROM = 0.8f

@@ -2,6 +2,12 @@
 
 New features and fixed bugs in ChairPlay.
 
+## Unreleased
+
+### Changed
+
+- **Loudness** boosts the bass and treble by up to 10 dB, not 12.
+
 ## 1.2.6 - 2026-12-24
 
 ### Added
