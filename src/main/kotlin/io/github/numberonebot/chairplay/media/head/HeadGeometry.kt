@@ -44,7 +44,8 @@ internal object HeadGeometry {
      * At 25 cm the stage moves up to the A-pillars.
      */
     const val DOOR_DROP = -0.35
-    const val DOOR_AHEAD = -0.35
+    /** 65 cm before the head: by the dashboard, at the front of the door. */
+    const val DOOR_AHEAD = -0.65
     const val CROSSFADE_METERS = 0.05
     /** The least way from the head to the box, so its direction never turns over at the face. */
     private const val NEAREST_OPENING = 0.02
