@@ -1,0 +1,17 @@
+# ChairPlay 1.2.7
+
+This update keeps the CarPlay and AltScreen windows in full screen from start to start and through a reconnect, and makes Loudness a little milder.
+
+## What's changed
+
+- **Full screen is remembered.** A CarPlay or AltScreen window that is in full screen when you close ChairPlay opens in full screen the next time.
+- **Full screen stays on.** The CarPlay window no longer leaves full screen when the iPhone disconnects or when you open the settings: the connection status, the settings, and CarPlay all show in full screen. Press **F** to leave it, over the settings too.
+- **Milder Loudness.** **Loudness** on the Audio page boosts the bass and treble of quiet music by up to 10 dB, not 12.
+
+## Install or update
+
+Download **ChairPlay-1.2.7-setup.exe** from the [Releases page](https://github.com/NumberOneBot/ChairPlay/releases) and run it. Installation does not require administrator rights. Updates preserve settings, iPhone pairing, and MFi files. For the portable build, download **ChairPlay-1.2.7-portable.zip**: close ChairPlay, delete the **app**, **runtime**, and **helper** folders, and unpack the new zip over the old one.
+
+For problems, use **About > Report a problem** to include the app version in a new issue.
+
+[Full changelog](https://github.com/NumberOneBot/ChairPlay/blob/v1.2.7/CHANGELOG.md) · [Changes since v1.2.6](https://github.com/NumberOneBot/ChairPlay/compare/v1.2.6...v1.2.7)
