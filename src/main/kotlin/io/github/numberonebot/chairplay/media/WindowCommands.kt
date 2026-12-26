@@ -52,6 +52,8 @@ class WindowCommands internal constructor(
 
     fun setAlwaysOnTop(enabled: Boolean) { topmost.set(enabled); wake() }
     internal fun toggleFullscreen() { fullscreen.toggle(); wake() }
+    internal fun reopenFullscreen() = fullscreen.reopen()
+    internal fun keepsFullscreen(window: Long): Boolean = fullscreen.kept(window)
 
     /**
      * Flashes the window's taskbar button until the window comes to the front ([on]), as Windows asks for attention,

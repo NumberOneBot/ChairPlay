@@ -727,7 +727,7 @@ The settings page's own requests are listed for completeness; their bodies may c
 
 ## Starting ChairPlay minimized
 
-ChairPlay's main window first shows the way its starter asks in the process' start-up information. An app that starts `ChairPlay.exe` minimized passes `STARTF_USESHOWWINDOW` with `SW_SHOWMINNOACTIVE` in `STARTUPINFOW` to `CreateProcessW` (or `SW_SHOWMINNOACTIVE` as `nShowCmd` to `ShellExecuteW`). From cmd, `start /min "" ChairPlay.exe` does the same, and so does **Run: Minimized** in a shortcut's properties. Pass no arguments: they replace ChairPlay's own. The AltScreen and the controls window show as usual. With **Minimize to the system tray** on (`window.tray`), the main window starts in the system tray, off the taskbar. A main window last closed maximized opens maximized.
+ChairPlay's main window first shows the way its starter asks in the process' start-up information. An app that starts `ChairPlay.exe` minimized passes `STARTF_USESHOWWINDOW` with `SW_SHOWMINNOACTIVE` in `STARTUPINFOW` to `CreateProcessW` (or `SW_SHOWMINNOACTIVE` as `nShowCmd` to `ShellExecuteW`). From cmd, `start /min "" ChairPlay.exe` does the same, and so does **Run: Minimized** in a shortcut's properties. Pass no arguments: they replace ChairPlay's own. The AltScreen and the controls window show as usual. With **Minimize to the system tray** on (`window.tray`), the main window starts in the system tray, off the taskbar. A main window last closed maximized opens maximized. One last closed in full screen goes back to it once the window is restored and CarPlay shows.
 
 ## Compatibility
 

@@ -7,9 +7,11 @@ import kotlin.io.path.exists
 
 /**
  * Where the window was: the top-left of its client area on the desktop and its size, in GLFW screen coordinates
- * (pixels on Windows). A maximized window keeps the size it returns to when restored.
+ * (pixels on Windows). A maximized or [fullscreen] window keeps the place and size it returns to when restored.
  */
-data class WindowPlacement(val x: Int, val y: Int, val width: Int, val height: Int, val maximized: Boolean)
+data class WindowPlacement(
+    val x: Int, val y: Int, val width: Int, val height: Int, val maximized: Boolean, val fullscreen: Boolean = false,
+)
 
 /** The main window is never smaller: its screens are laid out to fit this, in the web view's pixels. */
 val MAIN_WINDOW_MIN_SIZE = WindowSize(800, 480)
@@ -96,11 +98,12 @@ class WindowPlacementStore(private val dir: Path, private val prefix: String = "
         val width = int("width")?.takeIf { it > 0 } ?: return null
         val height = int("height")?.takeIf { it > 0 } ?: return null
         val maximized = text("maximized") == "true"
+        val fullscreen = text("fullscreen") == "true"
         val sameSettings = text(CONFIGURED_KEY) == configured.text()
         return if (sameSettings) {
-            WindowPlacement(x, y, width, height, maximized)
+            WindowPlacement(x, y, width, height, maximized, fullscreen)
         } else {
-            WindowPlacement(x, y, configured.width, configured.height, maximized)
+            WindowPlacement(x, y, configured.width, configured.height, maximized, fullscreen)
         }
     }
 
@@ -109,7 +112,7 @@ class WindowPlacementStore(private val dir: Path, private val prefix: String = "
             dir,
             listOf(
                 "x" to placement.x, "y" to placement.y, "width" to placement.width, "height" to placement.height,
-                "maximized" to placement.maximized, CONFIGURED_KEY to configured.text(),
+                "maximized" to placement.maximized, "fullscreen" to placement.fullscreen, CONFIGURED_KEY to configured.text(),
             ).map { (key, value) -> prefix + key to value.toString() },
         )
     }

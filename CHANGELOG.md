@@ -4,6 +4,10 @@ New features and fixed bugs in ChairPlay.
 
 ## Unreleased
 
+### Added
+
+- The CarPlay and AltScreen windows remember full screen: a window in full screen as ChairPlay closes goes back to it at the next start, the CarPlay window as soon as CarPlay shows.
+
 ### Changed
 
 - **Loudness** boosts the bass and treble by up to 10 dB, not 12.

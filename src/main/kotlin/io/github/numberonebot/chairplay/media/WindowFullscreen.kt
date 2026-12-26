@@ -16,6 +16,19 @@ internal class WindowFullscreen {
     private val requests = AtomicInteger()
     fun toggle() { requests.incrementAndGet() }
 
+    // The window was left in full screen and has not gone back there yet.
+    private var reopening = false
+
+    /**
+     * Takes the window back to full screen, as it was left, once it shows CarPlay.
+     *
+     * A hidden or minimized window waits until it is shown: GLFW would show it as it takes full screen.
+     */
+    fun reopen() { reopening = true }
+
+    /** Whether the window is to open in full screen next time: it is there now, or still waits to go back. */
+    fun kept(window: Long): Boolean = reopening || glfwGetWindowMonitor(window) != 0L
+
     fun update(window: Long, tracker: PlacementTracker, uiShown: Boolean = false) {
         // GLFW leaves full screen itself when its monitor is unplugged.
         if (tracker.suspended && glfwGetWindowMonitor(window) == 0L) restore(window, tracker)
@@ -24,7 +37,9 @@ internal class WindowFullscreen {
             if (toggled || uiShown) restore(window, tracker)
             return
         }
-        if (!toggled || uiShown) return
+        val reopens = reopening && glfwGetWindowAttrib(window, GLFW_VISIBLE) == GLFW_TRUE &&
+            glfwGetWindowAttrib(window, GLFW_ICONIFIED) == GLFW_FALSE
+        if (uiShown || !(toggled || reopens)) return
         val monitors = glfwGetMonitors() ?: return
         val handles = (0 until monitors.limit()).map { monitors[it] }
         val areas = handles.map { monitor ->
@@ -43,6 +58,7 @@ internal class WindowFullscreen {
         val index = fullscreenMonitor(ScreenArea(x[0], y[0], w[0], h[0]), areas) ?: return
         val monitor = handles[index]
         val mode = glfwGetVideoMode(monitor) ?: return
+        reopening = false
         tracker.suspended = true
         if (glfwGetWindowAttrib(window, GLFW_MAXIMIZED) == GLFW_TRUE) glfwRestoreWindow(window)
         glfwSetWindowAttrib(window, GLFW_AUTO_ICONIFY, GLFW_FALSE)

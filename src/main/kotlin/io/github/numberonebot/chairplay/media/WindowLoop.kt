@@ -77,6 +77,7 @@ internal class WindowLoop(private val owner: VideoWindow) {
         if (dragAnywhere) hooks.dragByPicture(window)
         WindowIcon.apply(window)
         tracker = PlacementTracker(window, restore?.maximized ?: false)
+        if (restore?.fullscreen == true) commands.reopenFullscreen()
         glfwMakeContextCurrent(window)
         // Draw as soon as a frame is ready instead of waiting for vertical blank, which would add up to a frame.
         glfwSwapInterval(0)
@@ -236,7 +237,7 @@ internal class WindowLoop(private val owner: VideoWindow) {
         if (window == 0L) return@with
         running.set(false)
         latest.getAndSet(null)?.release()
-        tracker?.let { runCatching { onPlacement(it.placement()) } }
+        tracker?.let { runCatching { onPlacement(it.placement().copy(fullscreen = commands.keepsFullscreen(window))) } }
         glfwMakeContextCurrent(window)
         GL.setCapabilities(capabilities)
         if (overlayOpen) runCatching { overlay?.close() }

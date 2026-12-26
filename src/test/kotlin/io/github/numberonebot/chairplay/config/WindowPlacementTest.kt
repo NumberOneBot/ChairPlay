@@ -20,6 +20,20 @@ class WindowPlacementTest {
         assertEquals(placement, store.load(configured))
     }
 
+    // On a display of its own the window stays in full screen from start to start, also as its picture's size changes.
+    @Test
+    fun `remembers full screen, with another window size in the settings too`() {
+        val store = WindowPlacementStore(Files.createTempDirectory("chairplay-window"))
+        val placement = WindowPlacement(x = 100, y = 120, width = 1280, height = 720, maximized = false, fullscreen = true)
+
+        store.save(placement, configured)
+
+        assertEquals(placement, store.load(configured))
+        assertEquals(placement.copy(width = 960, height = 540), store.load(WindowSize(960, 540)))
+        store.save(placement.copy(fullscreen = false), configured)
+        assertEquals(false, store.load(configured)?.fullscreen)
+    }
+
     // Get started shows until an iPhone has connected once; Forget this iPhone brings it back.
     @Test
     fun `setup is done once remembered so, and not before`() {
