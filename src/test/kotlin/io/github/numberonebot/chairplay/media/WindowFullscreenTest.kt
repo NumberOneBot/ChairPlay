@@ -1,14 +1,31 @@
 package io.github.numberonebot.chairplay.media
 
+import com.sun.jna.Pointer
+import com.sun.jna.platform.win32.User32
+import com.sun.jna.platform.win32.WinDef.HWND
+import com.sun.jna.platform.win32.WinUser
 import io.github.numberonebot.chairplay.config.ScreenArea
 import io.github.numberonebot.chairplay.config.WindowPlacement
 import io.github.numberonebot.chairplay.input.Size
+import io.github.numberonebot.chairplay.platform.windows.WindowsWindowHooks
 import org.junit.Assert.*
 import org.junit.Test
 import org.lwjgl.glfw.GLFW.*
 import org.lwjgl.glfw.Callbacks.glfwFreeCallbacks
 
 class WindowFullscreenTest {
+    private val hooks = WindowsWindowHooks()
+
+    private fun size(window: Long): Size {
+        val w = IntArray(1)
+        val h = IntArray(1)
+        glfwGetWindowSize(window, w, h)
+        return Size(w[0], h[0])
+    }
+
+    private fun topmost(window: Long): Boolean =
+        User32.INSTANCE.GetWindowLong(HWND(Pointer(hooks.nativeHandle(window))), WinUser.GWL_EXSTYLE) and WS_EX_TOPMOST != 0
+
     @Test fun `uses display containing most of the window`() {
         val screens = listOf(ScreenArea(-1920, 0, 1920, 1080), ScreenArea(0, 0, 2560, 1440))
         assertEquals(0, fullscreenMonitor(ScreenArea(-900, 100, 1000, 600), screens))
@@ -16,51 +33,63 @@ class WindowFullscreenTest {
         assertNull(fullscreenMonitor(ScreenArea(0, 0, 800, 480), emptyList()))
     }
 
-    // The settings cannot show over full screen: CarPlay asking for them, or the start screen, takes the window back to
-    // its own size, and F waits while they show.
-    @Test fun `the settings take the window out of full screen and keep it out`() = withWindow { window, tracker ->
+    // The graphics driver shows a GL window that covers its monitor exactly past Windows, without the page in it. One
+    // pixel more and Windows puts them together. CarPlay's picture needs no page and keeps the monitor's own size.
+    @Test fun `full screen holds the page a pixel past the monitor, and CarPlay exactly on it`() = withWindow { window, tracker ->
         glfwPollEvents()
         val saved = tracker.placement()
-        val fullscreen = WindowFullscreen()
+        val fullscreen = WindowFullscreen(hooks)
         fullscreen.toggle()
+        fullscreen.update(window, tracker, uiShown = true)
+        glfwPollEvents()
+        val monitor = glfwGetVideoMode(glfwGetWindowMonitor(window))!!
+        val exact = Size(monitor.width(), monitor.height())
+        assertEquals(exact.copy(height = exact.height + 1), size(window))
+
         fullscreen.update(window, tracker, uiShown = false)
         glfwPollEvents()
-        assertNotEquals(0L, glfwGetWindowMonitor(window))
+        assertEquals(exact, size(window))
 
+        fullscreen.update(window, tracker, uiShown = true)
+        glfwPollEvents()
+        assertNotEquals("the settings stay in full screen", 0L, glfwGetWindowMonitor(window))
+        assertEquals(exact.copy(height = exact.height + 1), size(window))
+
+        fullscreen.toggle()
         fullscreen.update(window, tracker, uiShown = true)
         glfwPollEvents()
         assertEquals(0L, glfwGetWindowMonitor(window))
         assertEquals(saved, tracker.placement())
-
-        fullscreen.toggle()
-        fullscreen.update(window, tracker, uiShown = true)
-        glfwPollEvents()
-        assertEquals(0L, glfwGetWindowMonitor(window))
-
-        // Back on CarPlay the window stays as it is until F
-        fullscreen.update(window, tracker, uiShown = false)
-        glfwPollEvents()
-        assertEquals(0L, glfwGetWindowMonitor(window))
+        assertEquals(Size(saved.width, saved.height), size(window))
     }
 
-    // The app opens on its own page, waiting for the iPhone, and full screen cannot show it.
-    @Test fun `a window left in full screen goes back there as CarPlay shows, once`() = withWindow { window, tracker ->
+    // A link or folder opened from the page comes up over it; CarPlay stays above other windows.
+    @Test fun `full screen lets other windows over the page, not over CarPlay`() = withWindow { window, tracker ->
+        val fullscreen = WindowFullscreen(hooks)
+        fullscreen.toggle()
+        fullscreen.update(window, tracker, uiShown = true)
+        assertFalse(topmost(window))
+        fullscreen.update(window, tracker, uiShown = false)
+        assertTrue(topmost(window))
+        glfwSetWindowAttrib(window, GLFW_FLOATING, GLFW_TRUE)
+        fullscreen.update(window, tracker, uiShown = true)
+        assertTrue("Always on top holds over the page too", topmost(window))
+    }
+
+    @Test fun `a window left in full screen goes back there at once, once`() = withWindow { window, tracker ->
         glfwShowWindow(window)
         glfwPollEvents()
-        val fullscreen = WindowFullscreen()
+        val fullscreen = WindowFullscreen(hooks)
         fullscreen.reopen()
+        assertTrue("closed before it went back, it still opens in full screen next time", fullscreen.kept(window))
         fullscreen.update(window, tracker, uiShown = true)
-        assertEquals(0L, glfwGetWindowMonitor(window))
-        assertTrue("closed before CarPlay showed, it still opens in full screen next time", fullscreen.kept(window))
-
-        fullscreen.update(window, tracker, uiShown = false)
         glfwPollEvents()
         assertNotEquals(0L, glfwGetWindowMonitor(window))
         assertTrue(fullscreen.kept(window))
 
         fullscreen.toggle()
-        fullscreen.update(window, tracker, uiShown = false)
-        fullscreen.update(window, tracker, uiShown = false)
+        fullscreen.update(window, tracker)
+        fullscreen.update(window, tracker)
         glfwPollEvents()
         assertEquals(0L, glfwGetWindowMonitor(window))
         assertFalse(fullscreen.kept(window))
@@ -68,7 +97,7 @@ class WindowFullscreenTest {
 
     // GLFW shows a hidden window as it takes full screen: an AltScreen turned off, or a window in the tray, would pop up.
     @Test fun `a hidden or minimized window waits to be shown before it goes back to full screen`() = withWindow { window, tracker ->
-        val fullscreen = WindowFullscreen()
+        val fullscreen = WindowFullscreen(hooks)
         fullscreen.reopen()
         fullscreen.update(window, tracker)
         assertEquals(0L, glfwGetWindowMonitor(window))
@@ -131,7 +160,7 @@ class WindowFullscreenTest {
                     if (maximized) glfwMaximizeWindow(window)
                     glfwPollEvents()
                     val saved = tracker.placement()
-                    val fullscreen = WindowFullscreen()
+                    val fullscreen = WindowFullscreen(hooks)
                     fullscreen.toggle()
                     fullscreen.update(window, tracker)
                     glfwPollEvents()
@@ -153,3 +182,5 @@ class WindowFullscreenTest {
         }
     }
 }
+
+private const val WS_EX_TOPMOST = 0x0008

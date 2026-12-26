@@ -4,6 +4,7 @@ import com.sun.jna.Pointer
 import com.sun.jna.platform.win32.User32
 import com.sun.jna.platform.win32.WinDef.HWND
 import com.sun.jna.platform.win32.WinUser
+import io.github.numberonebot.chairplay.config.ScreenArea
 import io.github.numberonebot.chairplay.platform.CloseWatch
 import io.github.numberonebot.chairplay.platform.MenuItem
 import io.github.numberonebot.chairplay.platform.TitleBarLook
@@ -32,6 +33,11 @@ internal class WindowsWindowHooks : WindowHooks {
     override fun mediaKeys(window: Long, key: (key: Int, action: Int, mods: Int) -> Unit) =
         MediaKeyHook.install(nativeHandle(window), key)
 
+    override fun placeFullscreen(window: Long, area: ScreenArea, topmost: Boolean) {
+        val after = HWND(Pointer(if (topmost) HWND_TOPMOST else HWND_NOTOPMOST))
+        User32.INSTANCE.SetWindowPos(HWND(Pointer(nativeHandle(window))), after, area.x, area.y, area.width, area.height, SWP_NOACTIVATE)
+    }
+
     override fun appInFront() = ownsForeground()
 
     override fun flash(window: Long, on: Boolean) {
@@ -45,6 +51,9 @@ internal class WindowsWindowHooks : WindowHooks {
     }
 
     private companion object {
+        const val HWND_TOPMOST = -1L
+        const val HWND_NOTOPMOST = -2L
+        const val SWP_NOACTIVATE = 0x0010
         const val FLASHW_STOP = 0
         const val FLASHW_TRAY = 2
         const val FLASHW_TIMERNOFG = 12

@@ -6,10 +6,11 @@ New features and fixed bugs in ChairPlay.
 
 ### Added
 
-- The CarPlay and AltScreen windows remember full screen: a window in full screen as ChairPlay closes goes back to it at the next start, the CarPlay window as soon as CarPlay shows.
+- The CarPlay and AltScreen windows remember full screen: a window in full screen as ChairPlay closes opens in it at the next start.
 
 ### Changed
 
+- The CarPlay window stays in full screen while it connects, over the settings, and when the iPhone disconnects. Only **F** takes it out.
 - **Loudness** boosts the bass and treble by up to 10 dB, not 12.
 
 ## 1.2.6 - 2026-12-24

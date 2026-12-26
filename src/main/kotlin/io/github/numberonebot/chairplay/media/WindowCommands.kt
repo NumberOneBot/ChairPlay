@@ -21,7 +21,7 @@ class WindowCommands internal constructor(
     private val hooks: WindowHooks,
     private val darkOverCarPlay: Boolean = TITLE_BAR_DARK_OVER_CARPLAY,
 ) {
-    private val fullscreen = WindowFullscreen()
+    private val fullscreen = WindowFullscreen(hooks)
     private val topmost = AtomicReference<Boolean?>()
     private val flashing = AtomicReference<Boolean?>()
     private val tray = AtomicBoolean()
@@ -87,7 +87,7 @@ class WindowCommands internal constructor(
     }
 
     /**
-     * [uiShown]: the settings page is to cover the window, which then leaves full screen (WindowFullscreen).
+     * [uiShown]: the settings page is to cover the window, which full screen makes room for (WindowFullscreen).
      * [pageShown]: the page is on screen, so the title bar turns with it.
      */
     internal fun runPending(window: Long, tracker: PlacementTracker, uiShown: Boolean = false, pageShown: Boolean = false): Int {

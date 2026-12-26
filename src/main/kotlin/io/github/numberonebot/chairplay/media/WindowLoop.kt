@@ -95,6 +95,8 @@ internal class WindowLoop(private val owner: VideoWindow) {
         ground()
         if (visible) {
             if (restore?.maximized == true) glfwMaximizeWindow(window) else glfwShowWindow(window)
+            // Full screen at once, not after the other windows have opened.
+            tracker?.let { commands.runPending(window, it, uiShown = child?.covers == true, pageShown = child?.covers == true) }
             ground()
         }
         // While an edge is dragged, Windows runs its own message loop, and runWindows' passes wait for it to end.

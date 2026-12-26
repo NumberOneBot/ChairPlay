@@ -1,5 +1,7 @@
 package io.github.numberonebot.chairplay.platform
 
+import io.github.numberonebot.chairplay.config.ScreenArea
+
 /** Tells a close by the close button (or Alt+F4) from one asked from outside the app. */
 fun interface CloseWatch {
     /** Whether the close being handled followed the close button or Alt+F4; asked once per close. */
@@ -61,6 +63,13 @@ interface WindowHooks {
      * They are picked on the GL thread.
      */
     fun menu(window: Long, items: List<MenuItem>)
+
+    /**
+     * Gives a full-screen window exactly [area], where GLFW only ever fits it to the monitor.
+     *
+     * It stays above other apps' windows while [topmost].
+     */
+    fun placeFullscreen(window: Long, area: ScreenArea, topmost: Boolean)
 
     /** Whether the system's foreground window is one of the app's; true where it cannot tell. Any thread. */
     fun appInFront(): Boolean = true

@@ -3,6 +3,7 @@ package io.github.numberonebot.chairplay.platform.macos
 import io.github.numberonebot.chairplay.bridge.FrameSink
 import io.github.numberonebot.chairplay.bridge.TelemetrySource
 import io.github.numberonebot.chairplay.config.AreaRect
+import io.github.numberonebot.chairplay.config.ScreenArea
 import io.github.numberonebot.chairplay.input.GlobalKeyboardCallbacks
 import io.github.numberonebot.chairplay.input.GlobalKeyboardSource
 import io.github.numberonebot.chairplay.log.AppLog
@@ -86,6 +87,8 @@ private object MacWindows : WindowHooks {
     override fun mediaKeys(window: Long, key: (key: Int, action: Int, mods: Int) -> Unit) = notReady()
 
     override fun flash(window: Long, on: Boolean) = notReady()
+
+    override fun placeFullscreen(window: Long, area: ScreenArea, topmost: Boolean) = notReady()
 
     override fun menu(window: Long, items: List<MenuItem>) = notReady()
 }

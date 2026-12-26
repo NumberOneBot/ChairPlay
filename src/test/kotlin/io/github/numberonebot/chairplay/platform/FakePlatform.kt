@@ -3,6 +3,7 @@ package io.github.numberonebot.chairplay.platform
 import io.github.numberonebot.chairplay.bridge.FakeFrameSink
 import io.github.numberonebot.chairplay.bridge.FrameSink
 import io.github.numberonebot.chairplay.bridge.TelemetrySource
+import io.github.numberonebot.chairplay.config.ScreenArea
 import io.github.numberonebot.chairplay.drive.FakeTelemetrySource
 import io.github.numberonebot.chairplay.input.GlobalKeyboardCallbacks
 import io.github.numberonebot.chairplay.input.GlobalKeyboardSource
@@ -112,6 +113,10 @@ internal class FakeWindowHooks(var closedByUser: Boolean = false) : WindowHooks 
 
     override fun mediaKeys(window: Long, key: (key: Int, action: Int, mods: Int) -> Unit) {
         calls += "mediaKeys($window)"
+    }
+
+    override fun placeFullscreen(window: Long, area: ScreenArea, topmost: Boolean) {
+        calls += "placeFullscreen($window, $area, $topmost)"
     }
 
     override fun flash(window: Long, on: Boolean) {
