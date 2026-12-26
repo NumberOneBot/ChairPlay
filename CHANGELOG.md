@@ -11,7 +11,7 @@ New features and fixed bugs in ChairPlay.
 ### Changed
 
 - The CarPlay window stays in full screen while it connects, over the settings, and when the iPhone disconnects. Only **F** takes it out.
-- **Loudness** boosts the bass and treble by up to 10 dB, not 12.
+- **Loudness** boosts the treble by up to 10 dB, not 12. The bass keeps its 12 dB.
 
 ## 1.2.6 - 2026-12-24
 

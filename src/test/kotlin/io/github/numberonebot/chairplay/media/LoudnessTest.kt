@@ -31,11 +31,11 @@ class LoudnessTest {
     private fun rms(s: ShortArray) = sqrt(s.drop(s.size / 2).sumOf { it.toDouble() * it } / (s.size / 2))
 
     @Test fun `bass and treble rise as the volume goes down, and not from 80 percent`() {
-        for (hz in listOf(60.0, 8000.0)) {
-            assertEquals(10.0, lift(hz, 2), .3)
-            assertEquals(10.0, lift(hz, 5), .3)
-            assertEquals(9.3, lift(hz, 10), .3)
-            assertEquals(4.0, lift(hz, 50), .3)
+        for ((hz, whole) in listOf(60.0 to 12.0, 8000.0 to 10.0)) {
+            assertEquals(whole, lift(hz, 2), .3)
+            assertEquals(whole, lift(hz, 5), .3)
+            assertEquals(whole * .933, lift(hz, 10), .3)
+            assertEquals(whole * .4, lift(hz, 50), .3)
             assertEquals(0.0, lift(hz, 80), .05)
             assertEquals(0.0, lift(hz, 100), .05)
         }
@@ -44,7 +44,7 @@ class LoudnessTest {
 
     @Test fun `without treble only the bass rises`() {
         val bass = LoudnessSetting(on = true, treble = false)
-        assertEquals(9.3, lift(60.0, 10, bass), .3)
+        assertEquals(11.2, lift(60.0, 10, bass), .3)
         assertEquals(0.0, lift(8000.0, 10, bass), .1)
     }
 
