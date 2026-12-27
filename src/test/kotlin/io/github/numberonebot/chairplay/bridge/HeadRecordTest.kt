@@ -6,15 +6,16 @@ import org.junit.Test
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
-/** The head (flag bit 17, floats at 200) and the cab's box (bit 18, mm at 236, its equalizer at 248). */
+/** The head (flag bit 17, floats at 200), the cab's box (bit 18, mm at 236) and the speakers (bit 20, mm at 362). */
 class HeadRecordTest {
     private val pose = HeadPose.turned(-0.1, 0.05, 0.02, 0.5, -0.25, 0.125)
     // Crossovers on twelfth-octave steps (10 Hz * 2^(72/12), * 2^(108/12)), so they come back exact.
     private val cab = CabBox(-0.48, 1.9, -1.2, 0.8, -1.5, 1.0, CabinEq(-4.0, -8.0, -23.0, 640.0, 5120.0))
+    private val speakers = CarSpeakers(HeadPose.Axis(-0.48, -0.35, -0.65), HeadPose.Axis(1.9, -0.35, -0.65))
 
-    private fun record(head: HeadPose? = pose, box: CabBox? = cab): ByteBuffer {
+    private fun record(head: HeadPose? = pose, box: CabBox? = cab, sound: CarSpeakers? = speakers): ByteBuffer {
         val b = ByteBuffer.allocate(BridgeLayout.TELEMETRY_SIZE).order(ByteOrder.LITTLE_ENDIAN)
-        TelemetryRecord.write(TelemetryRecord(1, false, null, 0.0, 0.0, 0.0, 0.0, null, "ETS2", position = false, head = head, cab = box), b)
+        TelemetryRecord.write(TelemetryRecord(1, false, null, 0.0, 0.0, 0.0, 0.0, null, "Bridge test", position = false, head = head, cab = box, speakers = sound), b)
         return b
     }
 
@@ -53,6 +54,14 @@ class HeadRecordTest {
         val none = TelemetryRecord.parse(record(null, null))!!
         assertNull(none.head)
         assertNull(none.cab)
+    }
+
+    @Test
+    fun `the speakers come with their flag, in a record long enough, away from the head's default place`() {
+        assertEquals(speakers, TelemetryRecord.parse(record())!!.speakers)
+        assertNull(TelemetryRecord.parse(record(sound = null))!!.speakers)
+        assertNull(TelemetryRecord.parse(record().also { it.putShort(6, 362) })!!.speakers)
+        assertNull(TelemetryRecord.parse(record(sound = speakers.copy(right = HeadPose.Axis(0.0, 0.0, 0.0))))!!.speakers)
     }
 
     // The box goes in whole millimetres, its crossovers to the nearest twelfth of an octave.

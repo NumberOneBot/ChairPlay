@@ -86,7 +86,7 @@ internal class GameTelemetry(private val open: () -> TelemetryInput, private val
         controls.update(fresh?.controls)
         pause.update(fresh?.paused, fresh?.play)
         touch.update(fresh?.touch)
-        head = fresh?.head?.let { HeadScene(it, fresh.cab) }
+        head = fresh?.head?.let { pose -> fresh.speakers?.let { HeadScene(pose, it, fresh.cab) } }
         speed = fresh?.takeIf { it.position || it.gauges }?.speed?.let(::abs)
         brightness(fresh?.brightness, fresh != null)
         dark(fresh?.dark)

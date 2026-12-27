@@ -54,6 +54,8 @@ data class TelemetryRecord(
     val cab: CabBox? = null,
     /** The cab's screen is off because the car is switched off (flag bit 19); ScreenGate limits the held profile's keys. */
     val screenOff: Boolean = false,
+    /** The car's speakers (flag bit 20), which the head's music sounds from; null when not given. */
+    val speakers: CarSpeakers? = null,
 ) {
     companion object {
         private const val MAGIC = 0
@@ -113,6 +115,7 @@ data class TelemetryRecord(
         private const val FLAG_HEAD = 131072
         private const val FLAG_CAB = 262144
         private const val FLAG_SCREEN_OFF = 524288
+        private const val FLAG_SPEAKERS = 1048576
         /** A redline at or below 1000 rpm or above 20000 is no engine's, and would make the dial's numbers unreadable. */
         private const val LOWEST_REDLINE = 1000.0
         private const val HIGHEST_REDLINE = 20000.0
@@ -176,6 +179,7 @@ data class TelemetryRecord(
                 head = if (flags and FLAG_HEAD == 0) null else HeadPose.read(b, size),
                 cab = if (flags and FLAG_CAB == 0) null else CabBox.read(b, size),
                 screenOff = flags and FLAG_SCREEN_OFF != 0,
+                speakers = if (flags and FLAG_SPEAKERS == 0) null else CarSpeakers.read(b, size),
             )
         }
 
@@ -208,12 +212,14 @@ data class TelemetryRecord(
             if (record.head != null) flags = flags or FLAG_HEAD
             if (record.cab != null) flags = flags or FLAG_CAB
             if (record.screenOff) flags = flags or FLAG_SCREEN_OFF
+            if (record.speakers != null) flags = flags or FLAG_SPEAKERS
             b.putInt(FLAGS, flags)
             record.profile?.let { BridgeLayout.writeText(b, PROFILE, PROFILE_MAX, it) }
             record.profileOver?.let { BridgeLayout.writeText(b, PROFILE_OVER, PROFILE_MAX, it) }
             record.brightness?.let { b.putInt(BRIGHTNESS, it.percent); b.putInt(BRIGHTNESS_SEQ, it.seq) }
             record.head?.let { HeadPose.write(it, b) }
             record.cab?.let { CabBox.write(it, b) }
+            record.speakers?.let { CarSpeakers.write(it, b) }
             b.putInt(GEAR, record.gear ?: 0)
             b.putDouble(SPEED, record.speed)
             b.putDouble(HEADING, record.headingDegrees)

@@ -10,7 +10,7 @@ This update keeps the CarPlay and AltScreen windows in full screen from start to
 - **Signal in the title.** Turn on **Show iPhone signal in the title** on the Application page to see your iPhone's cellular signal in the CarPlay window's title, after its battery.
 - **Num Lock turns the number pad's shortcuts off.** With Num Lock off, its digits and decimal point no longer work CarPlay while another app is in front: that app gets them as arrows, Home, or Insert.
 - **Milder treble in Loudness.** **Loudness** on the Audio page boosts the treble of quiet music by up to 10 dB, not 12. The bass keeps its 12 dB.
-- **Speakers further ahead in Binaural 3D.** The car's door speakers now stand 65 cm ahead of you, not 35.
+- **Speakers' places in Binaural 3D.** The app that sends where your head is now also says where the car's speakers are. Until that app is updated, Binaural 3D has no effect with it.
 
 ## Install or update
 

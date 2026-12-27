@@ -1,5 +1,6 @@
 package io.github.numberonebot.chairplay.media.head
 
+import io.github.numberonebot.chairplay.bridge.CarSpeakers
 import io.github.numberonebot.chairplay.bridge.HeadPose
 import io.github.numberonebot.chairplay.bridge.HeadScene
 import java.util.concurrent.ConcurrentHashMap
@@ -47,7 +48,7 @@ internal class HeadRenderer(private val sampleRate: Int, private val table: Hrtf
         fun near(o: Design): Boolean {
             val a = scene.pose
             val b = o.scene.pose
-            return scene.cab == o.scene.cab && paths.size == o.paths.size &&
+            return scene.cab == o.scene.cab && scene.speakers == o.scene.speakers && paths.size == o.paths.size &&
                 paths.map { it.eq != null } == o.paths.map { it.eq != null } &&
                 hypot(hypot(a.x - b.x, a.y - b.y), a.z - b.z) <= METERS &&
                 paths.zip(o.paths).all { (p, q) -> abs(turn(p.azimuth - q.azimuth)) <= DEGREES && abs(p.elevation - q.elevation) <= DEGREES }
@@ -64,7 +65,7 @@ internal class HeadRenderer(private val sampleRate: Int, private val table: Hrtf
         val frames = length / 4
         if (frames == 0) return
         load(pcm, frames)
-        val design = scene?.let { Design(it, HeadGeometry.paths(it.pose, it.cab)) }
+        val design = scene?.let { Design(it, HeadGeometry.paths(it.pose, it.speakers, it.cab)) }
         val routes = when {
             design == null -> null
             designed?.near(design) == true -> current
@@ -206,9 +207,10 @@ internal class HeadRenderer(private val sampleRate: Int, private val table: Hrtf
         fun warm(): Thread = Thread({
             MUSIC_RATES.forEach { diffuseField(HrtfTable.KEMAR, it) }
             val idle = ByteArray(4 * 1024)
+            val speakers = CarSpeakers(HeadPose.Axis(-1.0, 0.0, -1.0), HeadPose.Axis(1.0, 0.0, -1.0))
             for (turn in 0 until WARM_DESIGNS) {
                 val head = HeadPose.REST.copy(forward = HeadPose.Axis(sin(turn.toDouble()), 0.0, -cos(turn.toDouble())))
-                HeadRenderer(MUSIC_RATES.last()).process(idle, idle.size, 2, HeadScene(head, null))
+                HeadRenderer(MUSIC_RATES.last()).process(idle, idle.size, 2, HeadScene(head, speakers, null))
             }
         }, "binaural-warm").apply { isDaemon = true; start() }
 

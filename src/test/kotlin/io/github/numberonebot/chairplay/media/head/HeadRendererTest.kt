@@ -2,6 +2,7 @@ package io.github.numberonebot.chairplay.media.head
 
 import io.github.numberonebot.chairplay.bridge.CabBox
 import io.github.numberonebot.chairplay.bridge.CabinEq
+import io.github.numberonebot.chairplay.bridge.CarSpeakers
 import io.github.numberonebot.chairplay.bridge.HeadPose
 import io.github.numberonebot.chairplay.bridge.turned
 import io.github.numberonebot.chairplay.bridge.HeadScene
@@ -19,9 +20,13 @@ class HeadRendererTest {
     private val rate = 48_000
     private val block = 1024
     private val windows = CabBox(-0.48, 1.9, -1.2, 0.8, -1.5, 1.0, CabinEq(-4.0, -8.0, -23.0, 500.0, 6500.0))
+    private val doors = CarSpeakers(HeadPose.Axis(windows.left, -0.35, -0.65), HeadPose.Axis(windows.right, -0.35, -0.65))
+    /** A pair even on both sides, a metre off, 30 degrees each side of ahead. */
+    private val even = CarSpeakers(HeadPose.Axis(-0.5, 0.0, -0.866), HeadPose.Axis(0.5, 0.0, -0.866))
 
-    // The virtual speakers round the seat unless a test gives the cab's box, which puts them in its doors.
-    private fun scene(x: Double = 0.0, heading: Double = 0.0, cab: CabBox? = null) = HeadScene(HeadPose.turned(x, 0.0, 0.0, heading, 0.0, 0.0), cab)
+    // The even pair unless a test gives the cab's box, which has the speakers in its doors.
+    private fun scene(x: Double = 0.0, heading: Double = 0.0, cab: CabBox? = null) =
+        HeadScene(HeadPose.turned(x, 0.0, 0.0, heading, 0.0, 0.0), if (cab == null) even else doors, cab)
 
     /** Interleaved stereo 16-bit PCM of [frames], each channel from its function of the frame. */
     private fun pcm(frames: Int, left: (Int) -> Int, right: (Int) -> Int) = ByteArray(4 * frames).also { b ->
@@ -71,7 +76,7 @@ class HeadRendererTest {
     // A game's camera outside the cab, held still looking ahead, keeps its distance's level.
     @Test
     fun `a camera held still outside the cab keeps its level`() {
-        val behind = HeadScene(HeadPose.turned(0.0, 0.0, 3.0, 0.0, 0.0, 0.0), windows)
+        val behind = HeadScene(HeadPose.turned(0.0, 0.0, 3.0, 0.0, 0.0, 0.0), doors, windows)
         // 375 Hz: 8 whole periods a block, so each block's level is the same while nothing changes.
         val tone = { i: Int -> (8000 * sin(2 * PI * 375 * i / rate)).toInt() }
         val r = HeadRenderer(rate)
@@ -159,7 +164,7 @@ class HeadRendererTest {
         val amplitude = 8000
         val out = Array(2) { ArrayList<Int>() }
         // Hard left and hard right in turn, and out of the window: each ear goes between silent and loud.
-        val scenes = listOf(scene(heading = 1.2), scene(heading = -1.2), scene(x = -0.6), HeadScene(HeadPose.REST, windows))
+        val scenes = listOf(scene(heading = 1.2), scene(heading = -1.2), scene(x = -0.6), HeadScene(HeadPose.REST, doors, windows))
         for (k in 0 until 16) {
             val tone = { i: Int -> (amplitude * sin(2 * PI * 440 * (k * block + i) / rate)).toInt() }
             val b = pcm(block, tone, tone)
@@ -198,7 +203,7 @@ class HeadRendererTest {
     // and a loud track's peaks are rounded, never cut.
     @Test
     fun `at rest each ear is about as loud as the music through the band, and loud bass never clips`() {
-        val rest = HeadScene(HeadPose.REST, windows)
+        val rest = HeadScene(HeadPose.REST, doors, windows)
         // On the whole: the HRTF colours each band by the door speaker's direction, which is the point.
         val levels = listOf(100.0, 1000.0, 3000.0, 6000.0, 10000.0).map { sineThrough(it, 8000, rest).first }
         for (ear in 0..1) {

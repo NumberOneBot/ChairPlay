@@ -1,5 +1,6 @@
 /* Byte layouts of the ChairPlay game bridge files (version 1), little-endian.
-   Local\ChairPlay.Bridge.v1 is written by ChairPlay; Local\ChairPlay.Telemetry.v1 by a game's source. */
+   Local\ChairPlay.Bridge.v1 is written by ChairPlay; Local\ChairPlay.Telemetry.v1 by a game's source.
+   Over 300 lines: one file an app copies whole, with a check of every field's place. */
 #ifndef CHAIRPLAY_BRIDGE_LAYOUT_H
 #define CHAIRPLAY_BRIDGE_LAYOUT_H
 
@@ -41,6 +42,8 @@
 #define CPB_TELEMETRY_CAB 262144u
 /* the cab's screen is off, the car switched off, or the app's window is not in front: ChairPlay lets no key of the app's profile act */
 #define CPB_TELEMETRY_SCREEN_OFF 524288u
+/* the car's speakers: speaker_left and speaker_right, without which the head changes nothing */
+#define CPB_TELEMETRY_SPEAKERS 1048576u
 
 /* cpb_telemetry.buttons: held while set. The first seven hold CarPlay's knob, the rest act as they turn on. */
 #define CPB_BUTTON_LEFT 1u
@@ -201,7 +204,15 @@ struct cpb_telemetry {
     /* The frames a second the game takes of CarPlay's picture, 30 to 60, for ChairPlay to ask the iPhone for, read with
        the display in a record of 362 bytes or more; 0: ChairPlay's own setting. */
     uint16_t display_fps;         /* 360 */
-    uint8_t reserved_tail[150];   /* 362 */
+    /* The car's two speakers, x, y and z in mm, in the head's axes from its default place (flag bit 20), read in a
+       record of 374 bytes or more: the music in headphones sounds from them. */
+    int16_t speaker_left[3];      /* 362 */
+    int16_t speaker_right[3];     /* 368 */
+    /* A second pair, the tweeters, the same way; all 0: none.
+       Laid out for a later version: no writer gives it and ChairPlay does not read it yet. */
+    int16_t tweeter_left[3];      /* 374 */
+    int16_t tweeter_right[3];     /* 380 */
+    uint8_t reserved_tail[126];   /* 386 */
 };
 
 static_assert(sizeof(struct cpb_status) == 256, "status size");
@@ -286,6 +297,10 @@ static_assert(offsetof(struct cpb_telemetry, alt_safes_count) == 322, "alt_safes
 static_assert(offsetof(struct cpb_telemetry, alt_safes) == 324, "alt_safes");
 static_assert(offsetof(struct cpb_telemetry, display_docks) == 356, "display_docks");
 static_assert(offsetof(struct cpb_telemetry, display_fps) == 360, "display_fps");
-static_assert(offsetof(struct cpb_telemetry, reserved_tail) == 362, "telemetry reserved_tail");
+static_assert(offsetof(struct cpb_telemetry, speaker_left) == 362, "speaker_left");
+static_assert(offsetof(struct cpb_telemetry, speaker_right) == 368, "speaker_right");
+static_assert(offsetof(struct cpb_telemetry, tweeter_left) == 374, "tweeter_left");
+static_assert(offsetof(struct cpb_telemetry, tweeter_right) == 380, "tweeter_right");
+static_assert(offsetof(struct cpb_telemetry, reserved_tail) == 386, "telemetry reserved_tail");
 
 #endif

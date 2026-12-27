@@ -14,7 +14,7 @@ import kotlin.math.sqrt
  * [REST] is the default place, looking straight ahead.
  */
 data class HeadPose(val x: Double, val y: Double, val z: Double, val forward: Axis, val up: Axis) {
-    /** A direction in the cab's axes. */
+    /** A direction or a place in the cab's axes. */
     data class Axis(val x: Double, val y: Double, val z: Double) {
         val length get() = sqrt(x * x + y * y + z * z)
     }
@@ -102,5 +102,26 @@ data class CabBox(
     }
 }
 
-/** What the music's head stage hears from a game: the head, and the cab's box when the game gives it. */
-data class HeadScene(val pose: HeadPose, val cab: CabBox?)
+/** The car's two speakers (telemetry flag bit 20): places in m from the head's default place, in the head's axes. */
+data class CarSpeakers(val left: HeadPose.Axis, val right: HeadPose.Axis) {
+    companion object {
+        private const val AT = 362
+        /** The record's size from which the speakers are given. */
+        internal const val SIZE_WITH_SPEAKERS = 374
+
+        /** Both speakers, in a record of [SIZE_WITH_SPEAKERS] bytes or more; null when one stands in the head's default place. */
+        internal fun read(b: ByteBuffer, size: Int): CarSpeakers? {
+            if (size < SIZE_WITH_SPEAKERS) return null
+            val m = DoubleArray(6) { b.getShort(AT + 2 * it) / 1000.0 }
+            return CarSpeakers(HeadPose.Axis(m[0], m[1], m[2]), HeadPose.Axis(m[3], m[4], m[5]))
+                .takeIf { it.left.length > 0 && it.right.length > 0 }
+        }
+
+        internal fun write(s: CarSpeakers, b: ByteBuffer) =
+            listOf(s.left.x, s.left.y, s.left.z, s.right.x, s.right.y, s.right.z)
+                .forEachIndexed { i, v -> b.putShort(AT + 2 * i, Math.round(v * 1000).toInt().toShort()) }
+    }
+}
+
+/** What the music's head stage hears from a game: the head, the speakers, and the cab's box when the game gives it. */
+data class HeadScene(val pose: HeadPose, val speakers: CarSpeakers, val cab: CabBox?)

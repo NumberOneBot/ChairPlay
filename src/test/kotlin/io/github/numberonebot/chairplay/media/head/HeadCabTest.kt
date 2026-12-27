@@ -2,6 +2,7 @@ package io.github.numberonebot.chairplay.media.head
 
 import io.github.numberonebot.chairplay.bridge.CabBox
 import io.github.numberonebot.chairplay.bridge.CabinEq
+import io.github.numberonebot.chairplay.bridge.CarSpeakers
 import io.github.numberonebot.chairplay.bridge.HeadPose
 import io.github.numberonebot.chairplay.bridge.turned
 import io.github.numberonebot.chairplay.bridge.HeadScene
@@ -14,6 +15,7 @@ class HeadCabTest {
     private val rate = 48_000
     private val block = 1024
     private val cab = CabBox(-0.44, 1.9, -1.0, 1.0, -1.5, 1.0, CabinEq(-4.0, -7.0, -15.0, 500.0, 4500.0))
+    private val doors = CarSpeakers(HeadPose.Axis(cab.left, -0.35, -0.65), HeadPose.Axis(cab.right, -0.35, -0.65))
 
     private fun pcm(left: (Int) -> Int, right: (Int) -> Int) = ByteArray(4 * block).also { b ->
         for (i in 0 until block) {
@@ -45,7 +47,7 @@ class HeadCabTest {
         val nearIn = pcm(tone, { 0 })
         val farIn = pcm({ 0 }, tone)
         fun both(b: ByteArray) = energy(b, 0) + energy(b, 1)
-        fun heard(pose: HeadPose, input: ByteArray) = both(play(HeadRenderer(rate), HeadScene(pose, cab), 0.1) { input.copyOf() })
+        fun heard(pose: HeadPose, input: ByteArray) = both(play(HeadRenderer(rate), HeadScene(pose, doors, cab), 0.1) { input.copyOf() })
         val lean = HeadPose.turned(-0.15, 0.0, 0.0, 0.0, 0.0, 0.0)
         // Against the same speaker heard upright: each direction's own HRTF colour stays out of it.
         val nearGain = heard(lean, nearIn) / heard(HeadPose.REST, nearIn)
@@ -57,7 +59,7 @@ class HeadCabTest {
     // the seat and turned back into the sound at rest.
     @Test
     fun `a look down held straight ahead keeps its sound`() {
-        val down = HeadScene(HeadPose.turned(0.0, -0.008, 0.098, 0.0, -0.84, 0.0), cab)
+        val down = HeadScene(HeadPose.turned(0.0, -0.008, 0.098, 0.0, -0.84, 0.0), doors, cab)
         val block = pcm(noise(500), noise(700))
         // The same block over and over: with nothing learned, the sound after 8 s is the sound after 0.1 s, bit for bit.
         val first = play(HeadRenderer(rate), down, 0.1) { block.copyOf() }
@@ -67,7 +69,7 @@ class HeadCabTest {
 
     @Test
     fun `out of the head, the far ear hears each speaker at rest too`() {
-        val left = play(HeadRenderer(rate), HeadScene(HeadPose.REST, cab), 0.1) { pcm(noise(6), { 0 }) }
+        val left = play(HeadRenderer(rate), HeadScene(HeadPose.REST, doors, cab), 0.1) { pcm(noise(6), { 0 }) }
         assertTrue("right ${energy(left, 1)}, left ${energy(left, 0)}", energy(left, 1) > 0.01 * energy(left, 0))
     }
 }

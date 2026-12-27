@@ -2,11 +2,10 @@ package io.github.numberonebot.chairplay.media.head
 
 import io.github.numberonebot.chairplay.bridge.CabBox
 import io.github.numberonebot.chairplay.bridge.CabinEq
+import io.github.numberonebot.chairplay.bridge.CarSpeakers
 import io.github.numberonebot.chairplay.bridge.HeadPose
 import kotlin.math.atan2
-import kotlin.math.cos
 import kotlin.math.hypot
-import kotlin.math.sin
 import kotlin.math.sqrt
 
 /** One speaker's share of a path: its channel (0 left, 1 right), its level, and how much longer its way is than at rest, m. */
@@ -28,24 +27,12 @@ internal data class SoundPath(val feeds: List<Feed>, val direction: Direction, v
 /**
  * Where the music comes from for a head at [HeadPose], in the cab's axes from the head's default place.
  *
- * At rest the head looks ahead. The scene is always the speakers in the box; no seat is learned.
- *  - With the cab's box: two door speakers on its sides, [DOOR_DROP] below the default place and [DOOR_AHEAD] before it.
- *  - Without one: two speakers symmetric round it, [SPEAKER_DEGREES] each side of ahead, [SPEAKER_METERS] away, at
- *    ear height.
+ * At rest the head looks ahead. The scene is always the car's speakers as the app sends them; no seat is learned.
  * Past any face of the box the head is in the street. The music then reaches it from one point of the box, through the
  * cab's own equalizer: where the straight way from the far door's speaker leaves the cab.
  * The game switches its sound within about 5 cm; so does this, over [CROSSFADE_METERS] centred on the face.
  */
 internal object HeadGeometry {
-    const val SPEAKER_DEGREES = 30.0
-    const val SPEAKER_METERS = 1.0
-    /**
-     * 35 cm under the head, so the near door stays inside KEMAR's -40° and up and down are heard.
-     * At 25 cm the stage moves up to the A-pillars.
-     */
-    const val DOOR_DROP = -0.35
-    /** 65 cm before the head: by the dashboard, at the front of the door. */
-    const val DOOR_AHEAD = -0.65
     const val CROSSFADE_METERS = 0.05
     /**
      * How far from the cab the street's level falls as 1/distance; past it, 3 dB a doubling instead of 6.
@@ -57,20 +44,12 @@ internal object HeadGeometry {
     private fun farther(out: Double) = if (out <= FAR_METERS) 1.0 else sqrt(out / FAR_METERS)
 
     private fun place(p: HeadPose) = Vec(p.x, p.y, p.z)
+    private fun place(p: HeadPose.Axis) = Vec(p.x, p.y, p.z)
 
-    /** The two speakers, left then right, in the cab's axes. */
-    private fun speakers(cab: CabBox?): List<Vec> {
-        if (cab != null) return listOf(Vec(cab.left, DOOR_DROP, DOOR_AHEAD), Vec(cab.right, DOOR_DROP, DOOR_AHEAD))
-        return listOf(-1, 1).map { side ->
-            val a = Math.toRadians(SPEAKER_DEGREES) * side
-            Vec(SPEAKER_METERS * sin(a), 0.0, -SPEAKER_METERS * cos(a))
-        }
-    }
-
-    /** The ways to the head at [pose]; [cab] null: the head is always inside. */
-    fun paths(pose: HeadPose, cab: CabBox?): List<SoundPath> {
+    /** The ways from the car's [sound] to the head at [pose]; [cab] null: the head is always inside. */
+    fun paths(pose: HeadPose, sound: CarSpeakers, cab: CabBox?): List<SoundPath> {
         val head = place(pose)
-        val speakers = speakers(cab)
+        val speakers = listOf(place(sound.left), place(sound.right))
         val restWay = speakers.map { it.length }
         val out = outside(head, cab)
         val paths = ArrayList<SoundPath>(3)
@@ -95,8 +74,10 @@ internal object HeadGeometry {
     }
 
     private fun throughCab(turn: HeadPose, head: Vec, c: CabBox, weight: Double, speakers: List<Vec>, restWay: List<Double>): SoundPath {
-        // The far door for a head beside the cab, the middle for one behind or above it: a camera going round never jumps.
-        val from = Vec((c.left + c.right - head.x).coerceIn(c.left, c.right), DOOR_DROP.coerceIn(c.bottom, c.top), DOOR_AHEAD.coerceIn(c.front, c.back))
+        // The far speaker for a head beside the cab, the middle for one behind or above it: a camera going round never jumps.
+        val (left, right) = speakers
+        val far = left + (right - left) * ((c.right - head.x) / (c.right - c.left)).coerceIn(0.0, 1.0)
+        val from = Vec(far.x.coerceIn(c.left, c.right), far.y.coerceIn(c.bottom, c.top), far.z.coerceIn(c.front, c.back))
         val way = head - from
         // The share of the way within the box: over 1 while the head is still inside it (the crossfade's inner half).
         val within = minOf(leaves(from.x, way.x, c.left, c.right), leaves(from.y, way.y, c.bottom, c.top), leaves(from.z, way.z, c.front, c.back))
@@ -128,6 +109,7 @@ internal object HeadGeometry {
     }
 
     private data class Vec(val x: Double, val y: Double, val z: Double) {
+        operator fun plus(o: Vec) = Vec(x + o.x, y + o.y, z + o.z)
         operator fun minus(o: Vec) = Vec(x - o.x, y - o.y, z - o.z)
         operator fun times(k: Double) = Vec(x * k, y * k, z * k)
         val length get() = sqrt(x * x + y * y + z * z)

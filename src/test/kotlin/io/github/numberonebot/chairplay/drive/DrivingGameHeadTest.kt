@@ -2,6 +2,7 @@ package io.github.numberonebot.chairplay.drive
 
 import io.github.numberonebot.chairplay.bridge.CabBox
 import io.github.numberonebot.chairplay.bridge.CabinEq
+import io.github.numberonebot.chairplay.bridge.CarSpeakers
 import io.github.numberonebot.chairplay.bridge.HeadPose
 import io.github.numberonebot.chairplay.bridge.HeadScene
 import io.github.numberonebot.chairplay.bridge.TelemetryInput
@@ -17,10 +18,11 @@ class DrivingGameHeadTest {
     // Values a float holds exactly, as the record carries them.
     private val pose = HeadPose(-0.125, 0.0, 0.0625, HeadPose.Axis(-0.5, 0.0, -1.0), HeadPose.Axis(0.0, 1.0, 0.0))
     private val windows = CabBox(-0.5, 1.875, -1.2, 0.8, -1.5, 1.0, CabinEq(-4.0, -8.0, -23.0, 640.0, 5120.0))
+    private val speakers = CarSpeakers(HeadPose.Axis(-0.5, -0.35, -0.65), HeadPose.Axis(1.875, -0.35, -0.65))
 
-    private fun record(counter: Int, head: HeadPose? = pose) = TelemetryRecord(
+    private fun record(counter: Int, head: HeadPose? = pose, sound: CarSpeakers? = speakers) = TelemetryRecord(
         counter, false, null, 10.0, 0.0, 0.0, 0.0, null, "Bridge test", position = false, gauges = false,
-        head = head, cab = windows,
+        head = head, cab = windows, speakers = sound,
     )
 
     private val driving = Driving(
@@ -43,24 +45,27 @@ class DrivingGameHeadTest {
     }
 
     @Test
-    fun `a fresh record's head reaches the music with the cab's box, and is read every frame`() {
+    fun `a fresh record's head reaches the music with the speakers and the cab's box, and is read every frame`() {
         found()
-        assertEquals(HeadScene(pose, windows), driving.game.head)
+        assertEquals(HeadScene(pose, speakers, windows), driving.game.head)
         assertEquals(DriveControl.FRAME_SECONDS, step()!!, 0.0)
     }
 
     @Test
-    fun `a record without a head, a game gone quiet, or the switch off gives the music none`() {
+    fun `a record without a head or speakers, a game gone quiet, or the switch off gives the music none`() {
         found()
         source.record = record(2, head = null)
         step()
         assertNull(driving.game.head)
-        source.record = record(3)
+        source.record = record(3, sound = null)
+        step()
+        assertNull(driving.game.head)
+        source.record = record(4)
         step()
         now = 600_000_000L
         step()
         assertNull(driving.game.head)
-        source.record = record(4)
+        source.record = record(5)
         step()
         driving.saved(driving.settings.copy(external = false), setOf("bridge.telemetry"))
         step()

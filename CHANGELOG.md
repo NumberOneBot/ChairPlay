@@ -19,7 +19,7 @@ New features and fixed bugs in ChairPlay.
 - With Num Lock off, the number pad's digits and decimal point no longer act as global shortcuts: another app then gets them as arrows, Home, or Insert.
 - The brightness of the picture shared with another app goes down to 30% by default, not 50% (`bridge.brightness.min`).
 - **Loudness** boosts the treble by up to 10 dB, not 12. The bass keeps its 12 dB.
-- **Binaural 3D**: the car's door speakers stand 65 cm ahead of the player, not 35.
+- **Binaural 3D**: an app that sends the player's head now sends the places of the car's speakers too. Without them the music plays as plain stereo.
 - **Binaural 3D**: from outside the car, the music comes from where it leaves the car on its way from the far door, not from the car's nearest point.
 
 ## 1.2.6 - 2026-12-24

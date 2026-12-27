@@ -145,10 +145,10 @@ One app writes at a time. Two writers at once are not supported.
 |---:|---|---|---|
 | 0 | u32 | `magic` | `0x54435043` ("CPCT" in memory); 0 while no app has written |
 | 4 | u16 | `version` | 1 |
-| 6 | u16 | `size` | Bytes of defined fields: 512 in version 1 (96 before the pedals and the wheel, 108 before the top speed, 112 before the controls, 128 before the car's display, 140 before the display's options, 144 before the touch, 156 before the input profile, 172 before the mouse wheel, 176 before the profile over it, 192 before the brightness, 200 before the head, 236 before the cab's box, 253 before the display's height, 256 before the safe areas) |
+| 6 | u16 | `size` | Bytes of defined fields: 512 in version 1 (96 before the pedals and the wheel, 108 before the top speed, 112 before the controls, 128 before the car's display, 140 before the display's options, 144 before the touch, 156 before the input profile, 172 before the mouse wheel, 176 before the profile over it, 192 before the brightness, 200 before the head, 236 before the cab's box, 253 before the display's height, 256 before the safe areas, 362 before the speakers) |
 | 8 | u32 | `seq` | Seqlock: odd while the app writes |
 | 12 | u32 | `counter` | The app adds one with each update; ChairPlay judges freshness by its changes, not by a clock |
-| 16 | u32 | `flags` | Bit 0 (1): `rpm` is given. Bit 1 (2): `gear` is given. Bit 2 (4): paused, for example in a menu or a replay. Bit 3 (8): `redline` is given. Bit 4 (16): `throttle` is given. Bit 5 (32): `brake` is given. Bit 6 (64): `steer_degrees` is given. Bit 7 (128): `top_speed` is given. Bit 8 (256): the position is given: `speed`, `heading`, `latitude`, and `longitude`. Bit 9 (512): the controls are given: `buttons` and the three steps. Bit 10 (1024): the car's display is given: `display_width`, `display_height`, `display_width_mm`, and `display_options`. Bit 11 (2048): the car's theme is given. Bit 12 (4096): the theme is dark, light without it; read only with bit 11. Bit 13 (8192): the touch is given: `touch_x`, `touch_y`, and `touch_down`. Bit 14 (16384): `speed` is given without a place, for the gauges; see [Gauges](#gauges). Bit 15 (32768): `profile` is given; see [Input profile](#input-profile). Bit 16 (65536): the car is switched on, for its music; see [Pause](#pause). Bit 17 (131072): the player's head is given: `head_x` to `head_up_z`; see [The player's head](#the-players-head). Bit 18 (262144): the cab's box is given: `cab_left` to `cab_high_step`. Bit 19 (524288): the car's screen is off, the car switched off, or your app's window is not in front; see [Input profile](#input-profile) |
+| 16 | u32 | `flags` | Bit 0 (1): `rpm` is given. Bit 1 (2): `gear` is given. Bit 2 (4): paused, for example in a menu or a replay. Bit 3 (8): `redline` is given. Bit 4 (16): `throttle` is given. Bit 5 (32): `brake` is given. Bit 6 (64): `steer_degrees` is given. Bit 7 (128): `top_speed` is given. Bit 8 (256): the position is given: `speed`, `heading`, `latitude`, and `longitude`. Bit 9 (512): the controls are given: `buttons` and the three steps. Bit 10 (1024): the car's display is given: `display_width`, `display_height`, `display_width_mm`, and `display_options`. Bit 11 (2048): the car's theme is given. Bit 12 (4096): the theme is dark, light without it; read only with bit 11. Bit 13 (8192): the touch is given: `touch_x`, `touch_y`, and `touch_down`. Bit 14 (16384): `speed` is given without a place, for the gauges; see [Gauges](#gauges). Bit 15 (32768): `profile` is given; see [Input profile](#input-profile). Bit 16 (65536): the car is switched on, for its music; see [Pause](#pause). Bit 17 (131072): the player's head is given: `head_x` to `head_up_z`; see [The player's head](#the-players-head). Bit 18 (262144): the cab's box is given: `cab_left` to `cab_high_step`. Bit 19 (524288): the car's screen is off, the car switched off, or your app's window is not in front; see [Input profile](#input-profile). Bit 20 (1048576): the car's speakers are given: `speaker_left` and `speaker_right`; see [The player's head](#the-players-head) |
 | 20 | i32 | `gear` | −1 reverse, 0 neutral, 1 and up forward gears |
 | 24 | f64 | `speed` | m/s, signed: below 0 is reversing. Required with bit 8 or bit 14 |
 | 32 | f64 | `heading` | Degrees clockwise from true north, 0 to 360. Required with bit 8 |
@@ -206,7 +206,10 @@ One app writes at a time. Two writers at once are not supported.
 | 322 | — | reserved | For a second display; write zero |
 | 356 | u8[4] | `display_docks` | The dock in each of `display_safes`: 0 auto, 2 driver side, 4 bottom |
 | 360 | u16 | `display_fps` | The frames a second to ask the iPhone for, 30 to 60; 0 for ChairPlay's own **Frame rate** setting. See [The car's display](#the-cars-display) |
-| 362 | — | reserved | Write zero, up to byte 512 |
+| 362 | i16[3] | `speaker_left` | The car's left speaker: x, y, and z, mm from the head's default place, in the head's axes |
+| 368 | i16[3] | `speaker_right` | The car's right speaker, the same way |
+| 374 | — | reserved | For a second pair of speakers; write zero |
+| 386 | — | reserved | Write zero, up to byte 512 |
 
 ### Writing
 
@@ -328,15 +331,16 @@ ChairPlay darkens the picture it shares as a texture, for a game's screen that t
 
 ### The player's head
 
-With bit 17, the music follows the player's head, for headphones (**Binaural 3D**): CarPlay's music sounds as if from two speakers round the player, with the head's own filtering of a sound by its direction (HRTF, from MIT KEMAR's measurements, over their mean for all directions) and the far ear's delay. Turning, tilting, or moving the head moves them round it. The head may also be the game's camera anywhere round the car, behind it or far off: send the camera's place and turn as the head's, and it hears the music from outside the cab as a head leaning out does. Without bit 18 the speakers stand a metre ahead of the head's default place, 30 degrees to each side; with it they are in the cab's sides, 0.35 m under the head's default place and 0.65 m ahead of it, as a car's door speakers. Siri, calls, and navigation prompts are not changed.
+With bits 17 and 20, the music follows the player's head, for headphones (**Binaural 3D**): CarPlay's music sounds as if from the car's two speakers, with the head's own filtering of a sound by its direction (HRTF, from MIT KEMAR's measurements, over their mean for all directions) and the far ear's delay. Turning, tilting, or moving the head moves the speakers round it. The head may also be the game's camera anywhere round the car, behind it or far off: send the camera's place and turn as the head's, and it hears the music from outside the cab as a head leaning out does. Siri, calls, and navigation prompts are not changed.
 
 - The head's place is in the car's axes, from where the head sits by default: x to the right, y up, z to the back, in metres. Where it looks and where its top points are directions in the same axes, as a game's camera or sound listener gives them; for a turn given as angles, turn (0, 0, −1) and (0, 1, 0) by them.
+- With bit 20, give where the car's left and right speakers are, in the same axes from the same place, but in mm. For example, a speaker in the driver's door of a left-hand drive car is at about (−450, −350, −650): 45 cm to the left, 35 cm below the head, and 65 cm ahead. Without the speakers the head changes nothing, and the music plays as sent.
 - The rest is the head at its default place, looking ahead; send the head from there as the game moves it. Each ear always hears both speakers, the music out of the head, about as loud as it is sent; its loudest peaks are rounded rather than cut.
 - Send bit 17 whenever you have the head: the player turns Binaural 3D, off by default, on and off in ChairPlay, with `audio.head` or its binding on the Input page, and each change shows over the shared picture as the volume does.
-- With bit 18 too, the cab's box says where the cab ends: a head past any of its faces is in the street, and hears the music from one point of the box, where the straight way from the far door's speaker leaves it, through the cab's equalizer, and quieter the further out it goes: as one over the distance within 3 m of the box, then 3 dB for each doubling, so a camera following the car from afar still hears it. The change is made within 5 cm of the face, as a game's own sound changes when the player leans out. Without bit 18 the head is always inside.
-- The head must be finite, within 1000 m of its default place, and both its directions longer than zero; the box must hold the default place, and its equalizer keep to its ranges. Otherwise each is ignored, and the rest of the record stands.
-- ChairPlay reads the head only in a record whose `size` is 236 or more, and the box only at 253 or more.
-- When a record comes without bit 17, or `counter` stops changing for 0.5 s, the music crossfades back to as sent.
+- With bit 18 too, the cab's box says where the cab ends: a head past any of its faces is in the street, and hears the music from one point of the box, where the straight way from the far speaker leaves it, through the cab's equalizer, and quieter the further out it goes: as one over the distance within 3 m of the box, then 3 dB for each doubling, so a camera following the car from afar still hears it. The change is made within 5 cm of the face, as a game's own sound changes when the player leans out. Without bit 18 the head is always inside.
+- The head must be finite, within 1000 m of its default place, and both its directions longer than zero; the box must hold the default place, and its equalizer keep to its ranges; neither speaker may be in the head's default place. Otherwise each is ignored, and the rest of the record stands.
+- ChairPlay reads the head only in a record whose `size` is 236 or more, the box only at 253 or more, and the speakers only at 374 or more.
+- When a record comes without bit 17 or bit 20, or `counter` stops changing for 0.5 s, the music crossfades back to as sent.
 - The head is heard after the sound already queued for the device: about 70 to 90 ms with **Playback mode** Standard, 160 to 230 ms with Buffered: choose Standard for music that follows the head closely.
 
 ### What ChairPlay does with the position
@@ -527,7 +531,10 @@ struct cpb_telemetry {
     uint16_t reserved_safes[17];  /* 322 */
     uint8_t display_docks[4];     /* 356: each layout's CPB_DISPLAY_DOCK_* */
     uint16_t display_fps;         /* 360: 30 to 60; 0: ChairPlay's setting */
-    uint8_t reserved_tail[150];   /* 362 */
+    int16_t speaker_left[3];      /* 362: x, y and z of the car's speakers, mm (flag bit 20) */
+    int16_t speaker_right[3];     /* 368 */
+    int16_t reserved_speakers[6]; /* 374 */
+    uint8_t reserved_tail[126];   /* 386 */
 };
 ```
 

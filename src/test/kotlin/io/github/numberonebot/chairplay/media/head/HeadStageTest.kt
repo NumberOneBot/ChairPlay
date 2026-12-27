@@ -1,5 +1,6 @@
 package io.github.numberonebot.chairplay.media.head
 
+import io.github.numberonebot.chairplay.bridge.CarSpeakers
 import io.github.numberonebot.chairplay.bridge.HeadPose
 import io.github.numberonebot.chairplay.bridge.turned
 import io.github.numberonebot.chairplay.bridge.HeadScene
@@ -24,7 +25,8 @@ class HeadStageTest {
         val atRest = sent.copyOf().also { block -> repeat(4) { stage.process(block) } }
         assertArrayEquals(sent, atRest)
 
-        scene = HeadScene(HeadPose.turned(0.0, 0.0, 0.0, -1.5, 0.0, 0.0), null)
+        scene = HeadScene(HeadPose.turned(0.0, 0.0, 0.0, -1.5, 0.0, 0.0),
+            CarSpeakers(HeadPose.Axis(-0.5, 0.0, -0.866), HeadPose.Axis(0.5, 0.0, -0.866)), null)
         val turned = sent.copyOf()
         for (b in 0 until 4) {
             val part = turned.copyOfRange(b * 2048, (b + 1) * 2048)
