@@ -13,6 +13,7 @@ New features and fixed bugs in ChairPlay.
 - The CarPlay window stays in full screen while it connects, over the settings, and when the iPhone disconnects. Only **F** takes it out.
 - **Loudness** boosts the treble by up to 10 dB, not 12. The bass keeps its 12 dB.
 - **Binaural 3D**: the car's door speakers stand 65 cm ahead of the player, not 35.
+- **Binaural 3D**: from outside the car, the music comes from where it leaves the car on its way from the far door, not from the car's nearest point.
 
 ## 1.2.6 - 2026-12-24
 

@@ -7,6 +7,8 @@ import io.github.numberonebot.chairplay.bridge.turned
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.abs
+import kotlin.math.atan2
 import kotlin.math.sqrt
 
 /** HeadGeometry: the cab's box, past any face of which the head is in the street. */
@@ -28,7 +30,8 @@ class HeadGeometryTest {
 
     /** Each speaker's feed out by the street times its way, over its way at rest: 1 where the level is 1/distance. */
     private fun overDistance(z: Double): List<Double> {
-        val street = HeadGeometry.paths(HeadPose.turned(0.0, 0.0, z, 0.0, 0.0, 0.0), cab).single { it.eq != null }
+        // Straight behind the middle between the speakers
+        val street = HeadGeometry.paths(HeadPose.turned(0.65, HeadGeometry.DOOR_DROP, z, 0.0, 0.0, 0.0), cab).single { it.eq != null }
         val drop = HeadGeometry.DOOR_DROP * HeadGeometry.DOOR_DROP
         val ahead = HeadGeometry.DOOR_AHEAD * HeadGeometry.DOOR_AHEAD
         val rest = listOf(sqrt(0.5 * 0.5 + drop + ahead), sqrt(1.8 * 1.8 + drop + ahead))
@@ -41,6 +44,19 @@ class HeadGeometryTest {
     fun `past 3 m from the cab the street falls 3 dB a doubling`() {
         for (g in overDistance(1.0 + 2.5)) assertEquals(1.0, g, 1e-9)
         for (g in overDistance(1.0 + 12.0)) assertEquals(2.0, g, 1e-9)  // sqrt(12 / 3)
+    }
+
+    @Test
+    fun `beside the cab the music comes along the straight way from the far door`() {
+        fun heard(x: Double) = HeadGeometry.paths(HeadPose.turned(x, 0.0, 0.7, 0.0, 0.0, 0.0), cab).single()
+        assertEquals(Math.toDegrees(atan2(-3.1, 1.35)), heard(2.6).azimuth, 1e-6)
+        assertEquals(Math.toDegrees(atan2(3.1, 1.35)), heard(-1.3).azimuth, 1e-6)
+    }
+
+    @Test
+    fun `a camera going round behind the cab hears no jump`() {
+        val round = (-40..40).map { HeadGeometry.paths(HeadPose.turned(0.65 + it * 0.1, 0.3, 4.0, 0.0, 0.0, 0.0), cab).single().azimuth }
+        assertTrue("$round", round.zipWithNext().all { (a, b) -> abs(a - b) < 4 })
     }
 
     // As the game's own sound, the change is made within 5 cm of the face, not at once.
