@@ -320,7 +320,7 @@ ChairPlay darkens the picture it shares as a texture, for a game's screen that t
 - Put the value in `brightness` and change `brightness_seq` whenever ChairPlay should take it: once as the app starts, and when the player changes it in the app. ChairPlay takes the value once for each `brightness_seq`, so its bindings' changes hold until the next one.
 - ChairPlay gives the value it holds in the status file's `brightness`, for the app to keep.
 - The API's `GET state` gives it too, in `controls.brightness`, as the bindings leave it: an app's own slider can follow it there. It is `null` while no app sends a brightness.
-- The darkest it goes is `bridge.brightness.min` in ChairPlay's `settings.properties`, 50 % by default; a lower value is raised to it. The API's `GET settings` gives it, blank when the file leaves it at its default, for an app's own control to start at.
+- The darkest it goes is `bridge.brightness.min` in ChairPlay's `settings.properties`, 30 % by default; a lower value is raised to it. The API's `GET settings` gives it, blank when the file leaves it at its default, for an app's own control to start at.
 - Without a record, or in a record whose `size` is below 200, the picture is at 100 %.
 - ChairPlay's window always shows the picture at full brightness.
 

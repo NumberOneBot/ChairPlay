@@ -23,12 +23,12 @@ class GameBrightnessTest {
     }
 
     @Test
-    fun `steps hold to 50 to 100 and act only while an app sends`() {
+    fun `steps hold to 30 to 100 and act only while an app sends`() {
         brightness.step(-1)
         assertEquals(100, brightness.percent)
-        brightness.given(GameBrightnessSet(55, 1))
+        brightness.given(GameBrightnessSet(35, 1))
         brightness.step(-3)
-        assertEquals(50, brightness.percent)
+        assertEquals(30, brightness.percent)
         brightness.step(20)
         assertEquals(100, brightness.percent)
         brightness.given(null, sending = true)  // an app without a brightness: the step holds, steps go on
@@ -39,12 +39,12 @@ class GameBrightnessTest {
     // The darkest the bindings go is bridge.brightness.min; an app's lower value is raised to it.
     @Test
     fun `the brightness keeps to the minimum set`() {
-        val held = GameBrightness({}, {}, min = { 30 })
+        val held = GameBrightness({}, {}, min = { 60 })
         held.given(GameBrightnessSet(20, 1))
-        assertEquals(30, held.percent)
+        assertEquals(60, held.percent)
         held.step(2)
         held.step(-5)
-        assertEquals(30, held.percent)
+        assertEquals(60, held.percent)
     }
 
     @Test

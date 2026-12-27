@@ -136,7 +136,7 @@ struct cpb_telemetry {
     char profile[16];           /* 156: the input profile held while given (flag bit 15), ASCII, zero-ended */
     int32_t wheel_notches;      /* 172: a mouse wheel's notches over CarPlay so far, + down; with the controls (bit 9) */
     char profile_over[16];      /* 176: an input profile held over profile, its inputs first (bit 15), ASCII, zero-ended */
-    uint32_t brightness;        /* 192: the game screens' brightness to take, percent, 50 to 100; 0: none given */
+    uint32_t brightness;        /* 192: the game screens' brightness to take, percent, 1 to 100; 0: none given */
     uint32_t brightness_seq;    /* 196: changes with each brightness to take; ChairPlay takes one per change */
     /* The head from its default place, m, in the cab's axes: x to the right, y up, z to the back (flag bit 17). */
     float head_x;               /* 200 */

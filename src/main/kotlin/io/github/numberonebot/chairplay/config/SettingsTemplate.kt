@@ -251,7 +251,7 @@ private val SETTING_BLOCKS = listOf(
             "'pill', 'notch' (on the top edge), or 'off'.",
         "bridge.osd" to "pill",
     ),
-    SettingBlock("The darkest the brightness of that picture goes, percent, 0 to 95.", "bridge.brightness.min" to "50"),
+    SettingBlock("The darkest the brightness of that picture goes, percent, 0 to 95.", "bridge.brightness.min" to "30"),
     SettingBlock(
         "Whether the telemetry another app on this PC sends is received, 'true' or 'false': its knob and\n" +
             "buttons work CarPlay, and with the GPS on, the position, heading, and speed it gives drive the GPS\n" +

@@ -60,6 +60,6 @@ class GameBrightness(private val status: (Int) -> Unit, private val look: (Boole
         const val FULL = 100
         const val STEP = 5
         /** bridge.brightness.min's default. */
-        const val MIN = 50
+        const val MIN = 30
     }
 }
