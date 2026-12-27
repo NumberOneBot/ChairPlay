@@ -241,7 +241,8 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
         window = window,
         inFront = { appControls.inFront(window) },
         press = { action -> listOf(true, false).forEach { appControls.page.control(action, it) } },
-        battery = title::battery,
+        title = title::phone,
+        signal = game::signal,
         iphoneAddress = { config.now().iphoneAddress },
         behavior = { config.now().windowBehavior },
     )

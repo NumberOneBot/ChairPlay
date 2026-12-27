@@ -42,6 +42,9 @@ CPB_API int cpb_frame_look(int brightness, const void* pill, int w, int h, int x
 /* Writes the brightness ChairPlay holds, percent, to the status file for an app to keep; nothing when there is none. */
 CPB_API void cpb_status_brightness(int percent);
 
+/* Writes the phone's signal, 0 to 4 bars, -1 while not known, to the status file; nothing when there is none. */
+CPB_API void cpb_status_signal(int bars);
+
 /* Writes state 0 and an empty texture name, then releases the device and the textures; the status file stays. */
 CPB_API void cpb_frame_close(void);
 

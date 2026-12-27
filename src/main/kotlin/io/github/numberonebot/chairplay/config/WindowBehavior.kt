@@ -6,6 +6,9 @@ import java.util.Properties
 class WindowBehavior(settings: Properties) {
     val mainOnTop = settings.booleanSetting("window.always.on.top", false)
 
+    /** window.title.signal: the iPhone's cellular signal in the CarPlay window's title while a session runs. */
+    val titleSignal = settings.booleanSetting("window.title.signal", false)
+
     /** window.title.battery: the iPhone's battery in the CarPlay window's title while a session runs. */
     val titleBattery = settings.booleanSetting("window.title.battery", false)
     val altscreenOnTop = settings.booleanSetting("altscreen.always.on.top", false)

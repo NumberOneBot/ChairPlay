@@ -81,7 +81,7 @@
 struct cpb_status {
     uint32_t magic;             /*   0 */
     uint16_t version;           /*   4 */
-    uint16_t size;              /*   6: 160 */
+    uint16_t size;              /*   6: 168 */
     uint32_t seq;               /*   8: odd while being written */
     uint32_t state;             /*  12: 0 none, 1 waiting, 2 flowing, 3 frozen */
     uint32_t generation;        /*  16 */
@@ -102,7 +102,8 @@ struct cpb_status {
     uint32_t ui_port;           /* 140: ChairPlay's local API, http://127.0.0.1:<ui_port>/api/ */
     char app_version[16];       /* 144: ChairPlay's version, X.Y.Z; empty for a development build */
     uint32_t brightness;        /* 160: the brightness ChairPlay draws the texture at, percent; 0 before any (telemetry's) */
-    uint8_t reserved[92];       /* 164 */
+    uint32_t signal;            /* 164: the phone's cellular signal: its bars plus one, 1 to 5; 0 not known */
+    uint8_t reserved[88];       /* 168 */
 };
 
 struct cpb_telemetry {
@@ -227,7 +228,8 @@ static_assert(offsetof(struct cpb_status, screen) == 136, "screen");
 static_assert(offsetof(struct cpb_status, ui_port) == 140, "ui_port");
 static_assert(offsetof(struct cpb_status, app_version) == 144, "app_version");
 static_assert(offsetof(struct cpb_status, brightness) == 160, "status brightness");
-static_assert(offsetof(struct cpb_status, reserved) == 164, "status reserved");
+static_assert(offsetof(struct cpb_status, signal) == 164, "signal");
+static_assert(offsetof(struct cpb_status, reserved) == 168, "status reserved");
 
 static_assert(sizeof(struct cpb_telemetry) == CPB_TELEMETRY_SIZE, "telemetry size");
 static_assert(offsetof(struct cpb_telemetry, magic) == 0, "magic");

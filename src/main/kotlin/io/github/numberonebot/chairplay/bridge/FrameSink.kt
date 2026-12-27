@@ -35,4 +35,7 @@ internal interface FrameSink {
 
     /** Writes ChairPlay's brightness, percent, to the status file for an app to keep; safe from any thread. */
     fun brightness(percent: Int) {}
+
+    /** Writes the phone's signal, 0 to 4 [bars], null while not known, to the status file; safe from any thread. */
+    fun signal(bars: Int?) {}
 }

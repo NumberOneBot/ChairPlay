@@ -14,6 +14,7 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
+import org.junit.ClassRule
 import org.junit.Test
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -259,6 +260,8 @@ class BridgeNativeTest {
     }
 
     private companion object {
+        @ClassRule @JvmField val turn = BridgeTurn()
+
         /** B, G, R, A bytes C0 40 20 FF. */
         const val PIXEL = 0xFF2040C0.toInt()
     }

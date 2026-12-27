@@ -152,6 +152,11 @@ private val SETTING_BLOCKS = listOf(
         "window.always.on.top" to "false", "altscreen.always.on.top" to "false", "controls.always.on.top" to "false",
     ),
     SettingBlock(
+        "'true' shows the iPhone's cellular signal, in bars out of four, in the CarPlay window's title while a session\n" +
+            "runs. Changes apply immediately.",
+        "window.title.signal" to "false",
+    ),
+    SettingBlock(
         "'true' shows the iPhone's battery in the CarPlay window's title while a session runs, with a bolt while it\n" +
             "charges. Changes apply immediately.",
         "window.title.battery" to "false",

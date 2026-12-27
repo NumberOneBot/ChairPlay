@@ -49,6 +49,9 @@ internal interface BridgeLibrary : Library {
     /** Writes the brightness ChairPlay holds, in percent, to the status file; nothing when there is none. */
     fun cpb_status_brightness(percent: Int)
 
+    /** Writes the phone's signal, 0 to 4 bars, -1 while not known, to the status file; nothing when there is none. */
+    fun cpb_status_signal(bars: Int)
+
     /**
      * Creates the telemetry file (BridgeLayout.TELEMETRY_SIZE bytes) when no game has, else opens it without clearing
      * it; 0, else negative.

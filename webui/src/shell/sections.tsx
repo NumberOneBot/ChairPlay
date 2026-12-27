@@ -31,6 +31,7 @@ const APPLICATION_KEYS = new Set([
   'ui.network',
   'window.keep.aspect',
   'window.always.on.top',
+  'window.title.signal',
   'window.title.battery',
   'window.iphone.notifications',
   'window.front.on.call',

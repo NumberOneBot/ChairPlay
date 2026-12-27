@@ -17,13 +17,13 @@ private const val CLOSING_PREVIOUS = "Closing previous run…"
 /** The main [window]'s title: the picture's size, and the connection's state while no session shows. */
 internal class MainTitle(private val window: VideoWindow, private val config: DesktopConfig) {
     private var base = opening(config)
-    private var battery: String? = null
+    private var phone = emptyList<String>()
 
-    /** The iPhone's battery after the size ([batteryNotice]), null for none; told only when it changes. */
+    /** The iPhone's signal and battery after the size ([signalNotice], [batteryNotice]); told only when they change. */
     @Synchronized
-    fun battery(notice: String?) {
-        if (notice == battery) return
-        battery = notice
+    fun phone(notices: List<String>) {
+        if (notices == phone) return
+        phone = notices
         render()
     }
 
@@ -33,7 +33,7 @@ internal class MainTitle(private val window: VideoWindow, private val config: De
         render()
     }
 
-    private fun render() = window.setTitle(listOfNotNull(base, battery).joinToString(" · "))
+    private fun render() = window.setTitle((listOf(base) + phone).joinToString(" · "))
 
     /** Set while Reconnect is under way: the title says it reconnects rather than connects until a session is up. */
     val reconnecting = AtomicBoolean()
@@ -62,6 +62,9 @@ internal class MainTitle(private val window: VideoWindow, private val config: De
         fun opening(config: DesktopConfig) = mainWindowTitle(WindowSize(config.displayWidth, config.displayHeight), CONNECTING)
     }
 }
+
+/** The iPhone's cellular signal for the title: its bars, 0 to 4; null before they are known. */
+internal fun signalNotice(bars: Int?): String? = bars?.let { "📶 $it/4" }
 
 /**
  * The iPhone's battery for the title: a battery, or a bolt while charging, and the percent; null before it is known.

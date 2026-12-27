@@ -96,6 +96,7 @@ object EditableSettings {
         "window.always.on.top" to switch(Applies.NOW),
         "altscreen.always.on.top" to switch(Applies.NOW),
         "controls.always.on.top" to switch(Applies.NOW),
+        "window.title.signal" to switch(Applies.NOW),
         "window.title.battery" to switch(Applies.NOW),
         "window.iphone.notifications" to switch(Applies.NOW),
         "window.front.on.call" to switch(Applies.NOW),

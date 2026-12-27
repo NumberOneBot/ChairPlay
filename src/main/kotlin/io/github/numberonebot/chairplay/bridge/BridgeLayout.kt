@@ -14,7 +14,7 @@ object BridgeLayout {
     val NAMESPACE: String = System.getenv("CHAIRPLAY_BRIDGE_NAMESPACE").orEmpty()
     val STATUS_FILE = "ChairPlay.Bridge.v1$NAMESPACE"
     val TELEMETRY_FILE = "ChairPlay.Telemetry.v1$NAMESPACE"
-    const val STATUS_SIZE = 164
+    const val STATUS_SIZE = 168
     /** The telemetry file and the record's size as this version writes it: the safe areas past the first 256 bytes. */
     const val TELEMETRY_SIZE = 512
 

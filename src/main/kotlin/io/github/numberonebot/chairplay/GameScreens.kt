@@ -63,6 +63,9 @@ internal class GameScreens(
         frameOutput.enabled = display.get().share
     }
 
+    /** The phone's signal bars for a game's car to show; null while not known. */
+    fun signal(bars: Int?) = frames.signal(bars)
+
     /** Shows the volume pill. */
     fun volume(level: Int, muted: Boolean) = osd.volume(level, muted)
 

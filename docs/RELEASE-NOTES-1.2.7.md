@@ -7,6 +7,7 @@ This update keeps the CarPlay and AltScreen windows in full screen from start to
 - **Full screen is remembered.** A CarPlay or AltScreen window that is in full screen when you close ChairPlay opens in full screen the next time.
 - **Full screen stays on.** The CarPlay window no longer leaves full screen when the iPhone disconnects or when you open the settings: the connection status, the settings, and CarPlay all show in full screen. Press **F** to leave it, over the settings too.
 - **Swipes work in more apps.** ChairPlay now tells CarPlay that its screen is a touchscreen, so dragging the mouse swipes in apps that ignored it before, such as Waze. CarPlay also shows scroll buttons in its lists. To hide them, choose **None** in **Touchscreen** on the CarPlay page: some apps then ignore swipes.
+- **Signal in the title.** Turn on **Show iPhone signal in the title** on the Application page to see your iPhone's cellular signal in the CarPlay window's title, next to its battery.
 - **Milder treble in Loudness.** **Loudness** on the Audio page boosts the treble of quiet music by up to 10 dB, not 12. The bass keeps its 12 dB.
 - **Speakers further ahead in Binaural 3D.** The car's door speakers now stand 65 cm ahead of you, not 35.
 

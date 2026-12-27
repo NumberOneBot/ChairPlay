@@ -7,7 +7,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 /**
- * The iPhone's battery in the CarPlay window's title: its percent, and a bolt on the charger.
+ * The iPhone's battery in the CarPlay window's title, its percent and a bolt on the charger, and its signal.
  *
  * The title's wording may change, so these check only which facts it carries.
  */
@@ -35,6 +35,12 @@ class BatteryTitleTest {
             facts(Power(chargeLevel = 100, chargingState = BatteryChargingState.CHARGED, externalChargerConnected = false)),
         )
         assertEquals(Pair(85, false), facts(Power(chargeLevel = 85, chargingState = BatteryChargingState.CHARGING, externalChargerConnected = false)))
+    }
+
+    // The iPhone counts its bars from 0 to 4.
+    @Test fun `each signal reads its own way, and an unknown one adds nothing`() {
+        assertNull(signalNotice(null))
+        assertEquals(5, (0..4).map { signalNotice(it)!! }.toSet().size)
     }
 
     @Test fun `nothing before the iPhone has told its charge`() {

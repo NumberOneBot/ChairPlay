@@ -50,7 +50,7 @@ ChairPlay creates `Local\ChairPlay.Bridge.v1` as it starts, with **Publish as a 
 |---:|---|---|---|
 | 0 | u32 | `magic` | `0x52425043` ("CPBR" in memory) |
 | 4 | u16 | `version` | 1 |
-| 6 | u16 | `size` | Bytes of defined fields: 164 in version 1 (136 before `screen`, 140 before `uiPort`, 160 before `brightness`) |
+| 6 | u16 | `size` | Bytes of defined fields: 168 in version 1 (136 before `screen`, 140 before `uiPort`, 160 before `brightness`, 164 before `signal`) |
 | 8 | u32 | `seq` | Seqlock: odd while ChairPlay writes |
 | 12 | u32 | `state` | 0 no picture, 1 waiting for the iPhone, 2 picture flowing, 3 picture still |
 | 16 | u32 | `generation` | Goes up each time ChairPlay makes a new texture |
@@ -71,7 +71,8 @@ ChairPlay creates `Local\ChairPlay.Bridge.v1` as it starts, with **Publish as a 
 | 140 | u32 | `uiPort` | The port of ChairPlay's settings page and its local HTTP API, at `http://127.0.0.1:<uiPort>/` |
 | 144 | char[16] | `appVersion` | ChairPlay's version, such as `1.1.3`, UTF-8, zero-ended; empty for a development build |
 | 160 | u32 | `brightness` | The shared picture's brightness ChairPlay holds, percent, from `bridge.brightness.min` to 100; 0 before it took one from an app; see [Screen brightness](#screen-brightness) |
-| 164 | — | reserved | Zero, up to byte 256 |
+| 164 | u32 | `signal` | The phone's cellular signal for the car to show, its bars plus one: 1 none to 5 all four; 0 while not known. The phone does not tell the network's type |
+| 168 | — | reserved | Zero, up to byte 256 |
 
 `uiPort` and `appVersion` are for an app that starts or works ChairPlay, such as a launcher; read them in a record whose `size` is 160 or more. The API takes requests that name `127.0.0.1:<uiPort>` or `localhost:<uiPort>` in their `Host` header, and a POST only with `Content-Type: application/json`. Its requests are in [Local API](#local-api).
 
@@ -434,7 +435,7 @@ These snippets use [`bridge_layout.h`](../native/bridge/bridge_layout.h), whose 
 struct cpb_status {
     uint32_t magic;             /*   0 */
     uint16_t version;           /*   4 */
-    uint16_t size;              /*   6: 160 */
+    uint16_t size;              /*   6: 168 */
     uint32_t seq;               /*   8: odd while being written */
     uint32_t state;             /*  12: 0 none, 1 waiting, 2 flowing, 3 frozen */
     uint32_t generation;        /*  16 */
@@ -455,7 +456,8 @@ struct cpb_status {
     uint32_t ui_port;           /* 140: ChairPlay's local API, http://127.0.0.1:<ui_port>/api/ */
     char app_version[16];       /* 144: ChairPlay's version, X.Y.Z; empty for a development build */
     uint32_t brightness;        /* 160: the shared picture's brightness held, percent; 0 before one was taken */
-    uint8_t reserved[92];       /* 164 */
+    uint32_t signal;            /* 164: the phone's cellular signal: its bars plus one, 1 to 5; 0 not known */
+    uint8_t reserved[88];       /* 168 */
 };
 
 struct cpb_telemetry {

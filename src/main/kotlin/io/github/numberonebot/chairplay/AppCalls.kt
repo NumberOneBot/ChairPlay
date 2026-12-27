@@ -87,6 +87,7 @@ private const val NOTICE_FLASH_SECONDS = 3L
  *  - Calls, ducks, and notifications flash the CarPlay [window] or bring it forward, by [behavior] ([PhoneAlert]).
  *  - Notifications (Bluetooth LE) and messages (the classic pairing of [iphoneAddress]) show as Windows' own.
  *    Both need window.iphone.notifications on, and come with or without a session.
+ *  - The signal and the battery show in the window's [title], by [behavior]; games get the [signal] too.
  *  - The track shows in Windows' media panel; its buttons [press] the controls window's ("media.next").
  */
 internal fun watchPhoneData(
@@ -96,7 +97,8 @@ internal fun watchPhoneData(
     window: VideoWindow,
     inFront: () -> Boolean,
     press: (String) -> Unit,
-    battery: (String?) -> Unit,
+    title: (List<String>) -> Unit,
+    signal: (Int?) -> Unit,
     iphoneAddress: () -> String?,
     behavior: () -> WindowBehavior,
 ) {
@@ -112,10 +114,17 @@ internal fun watchPhoneData(
     val alert = PhoneAlert(window.commands::flash, { window.setShown(true) }, behavior) { stop ->
         later.schedule(stop, NOTICE_FLASH_SECONDS, TimeUnit.SECONDS)
     }
-    // Read the battery each second so a switch change shows at once; the iPhone may send nothing for minutes.
+    // Read the title's notices each second so a switch change shows at once; the iPhone may send nothing for minutes.
     // The title hears only of changes.
     later.scheduleWithFixedDelay({
-        runCatching { battery(if (behavior().titleBattery) batteryNotice(carPlay.bus.snapshot().power) else null) }
+        runCatching {
+            val now = behavior()
+            val phone = carPlay.bus.snapshot()
+            title(listOfNotNull(
+                if (now.titleSignal) signalNotice(phone.communications?.signalStrength) else null,
+                if (now.titleBattery) batteryNotice(phone.power) else null,
+            ))
+        }
     }, 1, 1, TimeUnit.SECONDS)
     carPlay.onDucked = alert::ducked
     // Repaint the controls window so the Siri key lights up while Siri listens.
@@ -147,12 +156,14 @@ internal fun watchPhoneData(
         if (event is PhoneDataEvent.NowPlayingChanged || event is PhoneDataEvent.ArtworkChanged || event is PhoneDataEvent.Cleared) {
             nowPlaying.changed(carPlay.bus.snapshot())
         }
+        if (event is PhoneDataEvent.CommunicationsChanged) signal(event.communications?.signalStrength)
         if (event is PhoneDataEvent.CallChanged) {
             alert.calls(event.calls)
             calls.calls(event.calls)
         }
         // A session that ends takes its calls along.
         if (event is PhoneDataEvent.Cleared) {
+            signal(null)
             alert.calls(emptyList())
             calls.cleared()
         }

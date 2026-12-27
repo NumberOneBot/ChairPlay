@@ -10,7 +10,7 @@ afterEach(() => {
   setPlatform(WINDOWS)
 })
 
-const MOVED = ['window.keep.aspect', 'window.always.on.top', 'window.title.battery', 'window.iphone.notifications', 'window.front.on.call', 'window.front.on.notification',
+const MOVED = ['window.keep.aspect', 'window.always.on.top', 'window.title.signal', 'window.title.battery', 'window.iphone.notifications', 'window.front.on.call', 'window.front.on.notification',
   'window.flash.on.notification', 'window.tray', 'window.tray.on.close', 'altscreen.always.on.top', 'controls.always.on.top']
 
 /** The shell on the page of tab [tab], once the settings are in. */
@@ -24,6 +24,7 @@ async function page(tab: string, backend: FakeBackend) {
 describe('Windows', () => {
   it.each([
     ['app-carplay-on-top', 'window.always.on.top'],
+    ['app-carplay-title-signal', 'window.title.signal'],
     ['app-carplay-title-battery', 'window.title.battery'],
     ['app-carplay-front-on-call', 'window.front.on.call'],
     ['app-carplay-front-on-notification', 'window.front.on.notification'],

@@ -8,6 +8,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
+import org.junit.ClassRule
 import org.junit.Test
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -57,6 +58,15 @@ class BridgeLookTest {
         assertEquals(75, out.getInt(160))
     }
 
+    @Test fun `the phone's signal is in the status file as its bars plus one, 0 while unknown`() {
+        val out = ByteBuffer.allocateDirect(BridgeLayout.SIZE).order(ByteOrder.LITTLE_ENDIAN)
+        for ((bars, written) in listOf(0 to 1, 4 to 5, -1 to 0)) {
+            lib.cpb_status_signal(bars)
+            assertEquals(1, lib.cpb_test_read_status(out))
+            assertEquals(written, out.getInt(164))
+        }
+    }
+
     private fun publish(width: Int, height: Int): Int {
         val bgra = ByteBuffer.allocateDirect(width * height * 4).order(ByteOrder.LITTLE_ENDIAN)
         repeat(width * height) { bgra.putInt(PIXEL) }
@@ -79,6 +89,8 @@ class BridgeLookTest {
     }
 
     private companion object {
+        @ClassRule @JvmField val turn = BridgeTurn()
+
         /** B, G, R, A bytes C0 40 20 FF. */
         const val PIXEL = 0xFF2040C0.toInt()
     }
