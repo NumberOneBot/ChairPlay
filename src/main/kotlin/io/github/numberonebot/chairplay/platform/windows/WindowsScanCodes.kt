@@ -12,6 +12,9 @@ internal object WindowsScanCodes {
         return if (flags and 2 != 0) extended[scan] else plain[scan]
     }
 
+    /** Whether [key] is a number pad key that Num Lock off turns into an arrow, Home, Insert, or the like. */
+    fun navigates(key: Int, numLock: Boolean) = !numLock && key in GLFW_KEY_KP_0..GLFW_KEY_KP_DECIMAL
+
     private val plain = buildMap {
         fun row(start: Int, letters: String) { letters.forEachIndexed { n, letter -> put(start + n, letter.code) } }
         row(0x02, "1234567890")

@@ -184,7 +184,9 @@ internal class WindowsRawKeyboard(private val callbacks: GlobalKeyboardCallbacks
             val foreground = ownsForeground()
             // Right Alt with Control is AltGr text entry, never Ctrl+Alt shortcuts.
             val altGr = held(GLFW_KEY_RIGHT_ALT) && (held(GLFW_KEY_LEFT_CONTROL) || held(GLFW_KEY_RIGHT_CONTROL))
-            callbacks.key(key, phase, modifiers(), backgroundDelivery && !blocked && !foreground && !altGr)
+            // With Num Lock off, the number pad belongs to the app in front, as a game's camera keys do.
+            val navigates = WindowsScanCodes.navigates(key, numLock = raw.GetKeyState(VK_NUMLOCK).toInt() and 1 != 0)
+            callbacks.key(key, phase, modifiers(), backgroundDelivery && !blocked && !foreground && !altGr && !navigates)
             if (key == GLFW_KEY_PAUSE && down) {
                 pressed.remove(identity)
                 callbacks.key(key, GLFW_RELEASE, 0, false)
@@ -285,5 +287,6 @@ private const val RI_MOUSE_BUTTON_5_DOWN = 0x0100
 private const val RI_MOUSE_BUTTON_5_UP = 0x0200
 
 private const val MAPVK_VK_TO_VSC_EX = 4
+private const val VK_NUMLOCK = 0x90
 private const val VK_XBUTTON1 = 0x05
 private const val VK_XBUTTON2 = 0x06

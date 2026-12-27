@@ -15,6 +15,15 @@ class WindowsScanCodesTest {
         assertEquals(GLFW_KEY_ENTER, WindowsScanCodes.key(0x1c, 0, 13))
         assertEquals(GLFW_KEY_KP_ENTER, WindowsScanCodes.key(0x1c, 2, 13))
     }
+    @Test fun `with Num Lock off the number pad's digits and point are the other app's arrows, its other keys stay`() {
+        for (key in listOf(GLFW_KEY_KP_0, GLFW_KEY_KP_5, GLFW_KEY_KP_9, GLFW_KEY_KP_DECIMAL)) {
+            assertTrue(WindowsScanCodes.navigates(key, numLock = false))
+            assertFalse(WindowsScanCodes.navigates(key, numLock = true))
+        }
+        for (key in listOf(GLFW_KEY_KP_ENTER, GLFW_KEY_KP_ADD, GLFW_KEY_KP_DIVIDE, GLFW_KEY_UP, GLFW_KEY_0)) {
+            assertFalse(WindowsScanCodes.navigates(key, numLock = false))
+        }
+    }
     @Test fun `fake prefixes are ignored and pause and print screen remain distinct`() {
         assertNull(WindowsScanCodes.key(0x2a, 2, 255))
         assertEquals(GLFW_KEY_PAUSE, WindowsScanCodes.key(0x45, 4, 0x13))

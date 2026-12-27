@@ -13,6 +13,7 @@ internal interface WindowsRawApi : StdCallLibrary {
     fun RegisterRawInputDevices(devices: Pointer, count: Int, size: Int): Boolean
     fun GetRegisteredRawInputDevices(devices: Pointer?, count: IntByReference, size: Int): Int
     fun GetRawInputData(input: Pointer, command: Int, data: Pointer?, size: IntByReference, header: Int): Int
+    fun GetKeyState(virtual: Int): Short
     fun SetTimer(window: HWND, id: Pointer, millis: Int, callback: Pointer?): Pointer?
     fun KillTimer(window: HWND, id: Pointer): Boolean
     fun GetSystemMenu(window: HWND, revert: Boolean): Pointer?
