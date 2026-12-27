@@ -64,7 +64,7 @@ internal class MainTitle(private val window: VideoWindow, private val config: De
 }
 
 /**
- * The iPhone's battery for the title: a battery, a bolt while charging, and the percent; null before it is known.
+ * The iPhone's battery for the title: a battery, or a bolt while charging, and the percent; null before it is known.
  * The title is Windows' own text, so the symbols are characters in the title's color.
  */
 internal fun batteryNotice(power: Power?): String? {
@@ -73,5 +73,5 @@ internal fun batteryNotice(power: Power?): String? {
     // while the charge holds at 80 %. Unplugged at 100 %, the flag is all the iPhone sends; the state stays charged.
     val charging = power.externalChargerConnected
         ?: (power.chargingState == BatteryChargingState.CHARGING || power.chargingState == BatteryChargingState.CHARGED)
-    return "🔋" + (if (charging) "⚡" else "") + " $percent%"
+    return (if (charging) "⚡" else "🔋") + " $percent%"
 }
