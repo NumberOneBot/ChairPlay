@@ -87,11 +87,11 @@ class DisplayConfigTest {
 
     // A window is rectangular, so the picture fills it with square corners unless rounded is asked for.
     @Test
-    fun `the screen has no touch by default, or one that swipes or only taps`() {
+    fun `the screen swipes by default, or only taps or has no touch`() {
         // features: 0x02 a knob, 0x04 a touchscreen that only taps, 0x08 one that swipes; primary input 1 touch, 3 knob.
-        // With a mouse the knob is the primary input: CarPlay leaves out its scroll buttons, and clicks still tap.
+        // With no touch the knob is the primary input: clicks still tap, but some apps, Waze among them, take no swipe.
         val default = configWith().airPlay.main
-        assertEquals(0x02 to 3, default.features to default.primaryInputDevice)
+        assertEquals(0x0A to 1, default.features to default.primaryInputDevice)
         val swipe = configWith("display.touch=swipe").airPlay.main
         assertEquals(0x0A to 1, swipe.features to swipe.primaryInputDevice)
         val tap = configWith("display.touch=tap").airPlay.main

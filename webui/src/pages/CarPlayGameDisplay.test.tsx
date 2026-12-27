@@ -101,6 +101,24 @@ describe('CarPlay page, a game\'s car display', () => {
     expect(corners()).toEqual([[false, 'true'], [false, 'false']])
   })
 
+  const touches = () =>
+    ['swipe', 'tap', 'none'].map((mode) => {
+      const button = control(`display.touch-${mode}`, 'radio') as HTMLButtonElement
+      return [button.disabled, button.getAttribute('aria-checked')]
+    })
+
+  it("holds the touchscreen while the game gives one, over the file's, and leaves it open when it says nothing", async () => {
+    const giving = (touch: 'swipe' | null) => {
+      const state = driving('driver')
+      return { ...state, gameDisplay: { ...state.gameDisplay!, touch } }
+    }
+    await carplay(giving('swipe'), { 'display.touch': 'none' })
+    expect(touches()).toEqual([[true, 'true'], [true, 'false'], [true, 'false']])
+    cleanup()
+    await carplay(giving(null), { 'display.touch': 'none' })
+    expect(touches()).toEqual([[false, 'false'], [false, 'false'], [false, 'true']])
+  })
+
   const rates = () =>
     ['30', '60'].map((rate) => {
       const button = control(`display.fps-${rate}`, 'radio') as HTMLButtonElement

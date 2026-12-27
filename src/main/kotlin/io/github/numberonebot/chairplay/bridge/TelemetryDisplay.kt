@@ -5,6 +5,7 @@ import io.github.numberonebot.chairplay.config.DISPLAY_FPS
 import io.github.numberonebot.chairplay.phone.Dock
 import io.github.numberonebot.chairplay.phone.Insets
 import io.github.numberonebot.chairplay.phone.SafeArea
+import io.github.numberonebot.chairplay.phone.TouchMode
 import java.nio.ByteBuffer
 
 /** The car's display in the telemetry record (flag bit 10), for CarPlay's picture. */
@@ -24,6 +25,10 @@ internal object TelemetryDisplay {
     private const val OPTION_ROUNDED = 8
     /** Bit 4 of the options: black outside the safe area; without it CarPlay's wallpaper and map. */
     private const val OPTION_SAFE_BLACK = 16
+    /** Bits 5-6 of the options: the touchscreen, by its place here; 0 says nothing of it. */
+    private const val TOUCH_SHIFT = 5
+    private const val TOUCH_MASK = 3
+    private val TOUCHES = listOf(null, TouchMode.SWIPE, TouchMode.TAP, TouchMode.NONE)
     private val DOCKS = listOf(Dock.AUTO, Dock.DRIVER, Dock.BOTTOM)
     private const val SIZE_WITH_HEIGHT_MM = 256  // the record's size from which DISPLAY_HEIGHT_MM is given
     /** CarPlay's safe area, px at the left, top, right and bottom edges, each a u16. */
@@ -65,6 +70,7 @@ internal object TelemetryDisplay {
             dock = dock,
             roundedCorners = (options and OPTION_ROUNDED != 0).takeIf { it },
             drawOutsideSafe = options and OPTION_SAFE_BLACK == 0,
+            touch = TOUCHES[(options shr TOUCH_SHIFT) and TOUCH_MASK],
         )
     }
 
@@ -84,7 +90,7 @@ internal object TelemetryDisplay {
         val side = if (d.rightHandDrive == true) OPTION_RIGHT_HAND_DRIVE else 0
         val rounded = if (d.roundedCorners == true) OPTION_ROUNDED else 0
         val black = if (d.drawOutsideSafe) 0 else OPTION_SAFE_BLACK
-        b.putInt(DISPLAY_OPTIONS, side or rounded or black or dockBits(d.dock ?: Dock.AUTO))
+        b.putInt(DISPLAY_OPTIONS, side or rounded or black or dockBits(d.dock ?: Dock.AUTO) or (TOUCHES.indexOf(d.touch) shl TOUCH_SHIFT))
     }
 
     private fun dockOf(bits: Int): Dock? = DOCKS.getOrNull((bits shr DOCK_SHIFT) and DOCK_MASK)

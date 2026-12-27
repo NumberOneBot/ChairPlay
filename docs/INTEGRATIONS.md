@@ -167,7 +167,7 @@ One app writes at a time. Two writers at once are not supported.
 | 128 | u32 | `display_width` | The car's display: CarPlay's picture width, px, even; see [The car's display](#the-cars-display) |
 | 132 | u32 | `display_height` | CarPlay's picture height, px, even |
 | 136 | u32 | `display_width_mm` | The display's physical width, mm, from which the iPhone picks CarPlay's scale |
-| 140 | u32 | `display_options` | Bit 0 (1): the driver sits on the right. Bits 1–2: the dock, 0 (0) auto, 1 (2) driver side, 2 (4) bottom. Bit 3 (8): the car's CarPlay has rounded corners. Bit 4 (16): CarPlay draws black outside the safe area, its wallpaper and map without it |
+| 140 | u32 | `display_options` | Bit 0 (1): the driver sits on the right. Bits 1–2: the dock, 0 (0) auto, 1 (2) driver side, 2 (4) bottom. Bit 3 (8): the car's CarPlay has rounded corners. Bit 4 (16): CarPlay draws black outside the safe area, its wallpaper and map without it. Bits 5–6: the car's touchscreen, 0 (0) not given, 1 (32) swipes, 2 (64) only taps, 3 (96) none |
 | 144 | f32 | `touch_x` | The finger's place across CarPlay's picture, 0 at its left edge to 1 at its right; see [Touch](#touch) |
 | 148 | f32 | `touch_y` | The finger's place down the picture, 0 at its top edge to 1 at its bottom |
 | 152 | u32 | `touch_down` | 1 while the finger is on the screen, 0 when it is lifted |
@@ -270,6 +270,7 @@ With bit 10, the app sets the display CarPlay draws for: its picture's size, the
 - The picture's width and height must be even and above 0, the width in millimetres above 0, the dock 0, 1, or 2, and every safe area must leave some of the picture; otherwise the display is ignored.
 - ChairPlay reads `display_options` only in a record whose `size` is 144 or more. In an older record of 140 bytes, the driver side and the dock stay ChairPlay's own settings.
 - Set bit 3 of `display_options` when the car's own CarPlay has rounded corners: the iPhone then rounds them, black beyond. Without it the app says nothing of the corners, and ChairPlay's **Corners** setting applies. On a screen with a safe area, CarPlay's corners are rounded either way: the iPhone ends a session offered both square corners and a safe area.
+- Set bits 5–6 of `display_options` to the touchscreen the car has. With one that swipes, dragging `touch_x` and `touch_y` swipes in every app; with none, some apps, for example Waze, ignore swipes. With a touchscreen, CarPlay adds scroll buttons to its lists, and with none it leaves them out: that is CarPlay's own behavior. ChairPlay takes the value over its **Touchscreen** setting while the app gives the display. With 0, the setting applies.
 - Set `display_height_mm` when the picture's pixels are not square on the car's screen, for example a game that stretches its texture over a screen of another shape. The iPhone draws for the millimetres' shape, so CarPlay looks right on that screen, and ChairPlay draws its own overlays and splash the same way. With 0, the height follows the picture's shape. Records from before this field left those bytes zero.
 - Set `display_fps` when your game shows fewer frames than ChairPlay's **Frame rate** setting asks the iPhone for, for example 30: the iPhone then sends no frames you would drop. ChairPlay takes it over that setting while the app gives the display. With 0, or a value outside 30 to 60, the setting applies.
 
@@ -423,6 +424,9 @@ These snippets use [`bridge_layout.h`](../native/bridge/bridge_layout.h), whose 
 #define CPB_DISPLAY_DOCK_BOTTOM 4u
 #define CPB_DISPLAY_ROUNDED 8u
 #define CPB_DISPLAY_SAFE_BLACK 16u
+#define CPB_DISPLAY_TOUCH_SWIPE 32u
+#define CPB_DISPLAY_TOUCH_TAP 64u
+#define CPB_DISPLAY_TOUCH_NONE 96u
 
 #define CPB_SCREEN_CARPLAY 0u
 #define CPB_SCREEN_CAR 1u
@@ -480,7 +484,7 @@ struct cpb_telemetry {
     uint32_t display_width;     /* 128: the car's display: CarPlay's picture width, px, even */
     uint32_t display_height;    /* 132: its height, px, even */
     uint32_t display_width_mm;  /* 136: the display's width, mm, for CarPlay's scale */
-    uint32_t display_options;   /* 140: CPB_DISPLAY_RIGHT_HAND_DRIVE, one CPB_DISPLAY_DOCK_*, CPB_DISPLAY_ROUNDED, CPB_DISPLAY_SAFE_BLACK */
+    uint32_t display_options;   /* 140: CPB_DISPLAY_RIGHT_HAND_DRIVE, one CPB_DISPLAY_DOCK_*, CPB_DISPLAY_ROUNDED, CPB_DISPLAY_SAFE_BLACK, one CPB_DISPLAY_TOUCH_* */
     float touch_x;              /* 144: the finger, 0 to 1 of CarPlay's picture from its left */
     float touch_y;              /* 148: 0 to 1 from its top */
     uint32_t touch_down;        /* 152: 1 while the finger is on the screen, 0 lifted */

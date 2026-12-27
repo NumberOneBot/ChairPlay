@@ -262,10 +262,10 @@ private val SETTING_BLOCKS = listOf(
             "With a safe area set, CarPlay always rounds them.",
         "display.corners" to "square"),
     SettingBlock(
-        "The touchscreen CarPlay is told of: 'none' (CarPlay leaves out its scroll buttons; clicks and drags still\n" +
-            "tap, the keys move the focus), 'swipe' or 'tap' (a touchscreen that swipes or only taps; CarPlay shows\n" +
-            "scroll buttons).",
-        "display.touch" to "none",
+        "The touchscreen CarPlay is told of: 'swipe' or 'tap' (a touchscreen that swipes or only taps; CarPlay shows\n" +
+            "scroll buttons), 'none' (CarPlay leaves out its scroll buttons; clicks still tap, the keys move the focus,\n" +
+            "and some apps ignore swipes).",
+        "display.touch" to "swipe",
     ),
     SettingBlock(
         "Spoofed GPS: the iPhone navigates by a car this app drives in drive mode (F2), 'true' or 'false' (the\n" +

@@ -7,10 +7,12 @@ New features and fixed bugs in ChairPlay.
 ### Added
 
 - The CarPlay and AltScreen windows remember full screen: a window in full screen as ChairPlay closes opens in it at the next start.
+- Another app can say in its telemetry what the car's touchscreen can do: swipe, only tap, or none. The CarPlay page shows it in **Touchscreen**, which is off while that app sends it.
 - Another app can give its screen's frame rate in its telemetry, for example 30, and ChairPlay asks the iPhone for that many frames. The CarPlay page shows it in **Frame rate**, which is off while that app sends it.
 
 ### Changed
 
+- CarPlay is told of a touchscreen that swipes by default, so swipes work in apps that ignored them, such as Waze. CarPlay then shows scroll buttons in its lists; choose **None** in **Touchscreen** on the CarPlay page to leave them out.
 - The CarPlay window stays in full screen while it connects, over the settings, and when the iPhone disconnects. Only **F** takes it out.
 - With Num Lock off, the number pad's digits and decimal point no longer act as global shortcuts: another app then gets them as arrows, Home, or Insert.
 - The brightness of the picture shared with another app goes down to 30% by default, not 50% (`bridge.brightness.min`).

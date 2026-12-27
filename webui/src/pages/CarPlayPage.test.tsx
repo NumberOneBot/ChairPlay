@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { Shell } from '../shell/Shell'
-import { appState } from '../testing'
+import { appState, control } from '../testing'
 import { FakeBackend } from '../fakeBackend'
 
 afterEach(cleanup)
@@ -149,14 +149,14 @@ describe('CarPlay page, display', () => {
     await waitFor(() => expect(backend.saved).toEqual([{ 'display.fps': '30' }]))
   })
 
-  // With touch declared CarPlay shows scroll buttons; with none it leaves them out, and the mouse still taps and drags.
-  it('saves what the touchscreen can do, None until set', async () => {
+  // The mouse taps and swipes, so CarPlay is told of a touchscreen that swipes unless the setting says otherwise.
+  it('saves what the touchscreen can do, one that swipes until set', async () => {
     const backend = await carplay()
-    expect(chosen('Touchscreen')).toEqual(['None'])
+    expect(control('display.touch-swipe', 'radio').getAttribute('aria-checked')).toBe('true')
 
-    fireEvent.click(radio('Touchscreen', 'Swipe'))
+    fireEvent.click(control('display.touch-none', 'radio'))
 
-    await waitFor(() => expect(backend.saved).toEqual([{ 'display.touch': 'swipe' }]))
+    await waitFor(() => expect(backend.saved).toEqual([{ 'display.touch': 'none' }]))
   })
 
   it('saves the physical size in millimetres or pixels per inch', async () => {

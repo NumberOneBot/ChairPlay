@@ -19,7 +19,8 @@ internal val DISPLAY_FPS = 30..60
  *
  *  - size and width in millimetres: over display.width, display.height and the physical size;
  *  - driving side and dock: over display.right.hand.drive and display.dock; null (an older record) keeps the setting;
- *  - [roundedCorners] and [fps]: over display.corners and display.fps; null when the game says nothing of them.
+ *  - [roundedCorners], [fps], and [touch]: over display.corners, display.fps, and display.touch; null when the game
+ *    says nothing of them.
  */
 data class CarDisplay(
     val width: Int,
@@ -38,6 +39,8 @@ data class CarDisplay(
     val safes: List<SafeArea> = emptyList(),
     /** The frames a second it takes. */
     val fps: Int? = null,
+    /** What its touchscreen can do. */
+    val touch: TouchMode? = null,
 ) {
     /** Its height in millimetres: as given, else from the width and the picture's aspect ratio, as /info computes it. */
     val heightMm: Int get() = heightMmGiven.takeIf { it > 0 } ?: Math.round(widthMm * height.toDouble() / width).toInt()
@@ -174,23 +177,26 @@ internal class DisplaySettings(settings: Properties, game: CarDisplay? = null) {
     /**
      * display.touch: what the screen's touch can do, as /info's features and primaryInputDevice declare it.
      *
-     * With touch, swipe or tap, CarPlay shows scroll buttons in its lists. None (the default, for a mouse) makes the
-     * knob the primary input and drops those buttons; clicks and drags still arrive as taps.
+     * Swipe (the default) is what the mouse does: click and drag. With touch, swipe or tap, CarPlay shows scroll
+     * buttons in its lists. None makes the knob the primary input and drops those buttons; clicks still arrive as taps,
+     * but some apps, Waze among them, take no swipe.
      * The knob (keys and controls window) is always declared.
      */
-    private val touch: TouchMode = settings.choiceSetting(
-        "display.touch", TouchMode.NONE, mapOf("swipe" to TouchMode.SWIPE, "tap" to TouchMode.TAP, "none" to TouchMode.NONE),
+    private val setTouch: TouchMode = settings.choiceSetting(
+        "display.touch", TouchMode.SWIPE, mapOf("swipe" to TouchMode.SWIPE, "tap" to TouchMode.TAP, "none" to TouchMode.NONE),
     )
+    private val touch = game?.touch ?: setTouch
 
-    /** Whether [display] would leave this screen unchanged: size, width in millimetres, driving side, dock, corners, safe area, and frame rate. */
+    /** Whether [display] would leave this screen unchanged: size, width in millimetres, driving side, dock, corners, safe area,
+     *  frame rate, and touchscreen. */
     fun shows(display: CarDisplay) =
         CarDisplay(
             display.width, display.height, display.widthMm, sideFor(display), dockFor(display), cornersFor(display),
             safe = display.safe, drawOutsideSafe = display.drawOutsideSafe, safes = safesFor(display, display.safe),
-            fps = display.fps ?: setFps,
+            fps = display.fps ?: setFps, touch = display.touch ?: setTouch,
         ) == CarDisplay(
             width, height, physicalMm.first, rightHandDrive, dock, roundedCorners,
-            safe = safe, drawOutsideSafe = drawOutsideSafe, safes = safes, fps = fps,
+            safe = safe, drawOutsideSafe = drawOutsideSafe, safes = safes, fps = fps, touch = touch,
         )
 
     /** The main screen as the iPhone is told of it. */

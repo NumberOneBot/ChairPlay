@@ -16,6 +16,8 @@ export interface GameDisplay {
   drawOutsideSafe: boolean
   /** Frames a second, overriding display.fps; null or absent when the game asks for none. */
   fps?: number | null
+  /** What its touchscreen can do, overriding display.touch; null or absent when the game says nothing of it. */
+  touch?: 'swipe' | 'tap' | 'none' | null
   /**
    * True while the game still sends it: the page's display fields are disabled.
    * Once the game is gone the fields open, and saving a value drops the game's display.

@@ -3,6 +3,7 @@ package io.github.numberonebot.chairplay.ui
 import io.github.numberonebot.chairplay.config.CarDisplay
 import io.github.numberonebot.chairplay.config.GameDisplays
 import io.github.numberonebot.chairplay.phone.Dock
+import io.github.numberonebot.chairplay.phone.TouchMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -24,7 +25,8 @@ class UiGameDisplayTest : UiControllerFixture() {
         }
     }
 
-    private val scania = CarDisplay(2160, 1182, 355, rightHandDrive = true, dock = Dock.DRIVER, roundedCorners = true, fps = 30)
+    private val scania = CarDisplay(2160, 1182, 355, rightHandDrive = true, dock = Dock.DRIVER, roundedCorners = true, fps = 30,
+        touch = TouchMode.SWIPE)
 
     @Test
     fun `the state carries the game's display with the height its width and aspect give, and whether it is held`() {
@@ -36,7 +38,8 @@ class UiGameDisplayTest : UiControllerFixture() {
             mapOf(
                 "width" to 2160, "height" to 1182, "widthMm" to 355, "heightMm" to 194, "rightHandDrive" to true,
                 "dock" to "driver", "roundedCorners" to true,
-                "safe" to mapOf("top" to 0, "left" to 0, "right" to 0, "bottom" to 0), "drawOutsideSafe" to true, "fps" to 30, "held" to true,
+                "safe" to mapOf("top" to 0, "left" to 0, "right" to 0, "bottom" to 0), "drawOutsideSafe" to true, "fps" to 30, "touch" to "swipe",
+                "held" to true,
             ),
             ui.state()["gameDisplay"],
         )
@@ -52,9 +55,11 @@ class UiGameDisplayTest : UiControllerFixture() {
         assertTrue(game.dropped)
         assertEquals(null, ui.state()["gameDisplay"])
 
-        val another = Game(scania, held = false)
-        controller(game = another).saveSettings(mapOf("display.fps" to "45"))
-        assertTrue(another.dropped)
+        for (setting in listOf("display.fps" to "45", "display.touch" to "tap")) {
+            val another = Game(scania, held = false)
+            controller(game = another).saveSettings(mapOf(setting))
+            assertTrue(another.dropped)
+        }
     }
 
     @Test
@@ -64,7 +69,7 @@ class UiGameDisplayTest : UiControllerFixture() {
         assertFalse(held.dropped)
 
         val gone = Game(scania, held = false)
-        controller(game = gone).saveSettings(mapOf("display.touch" to "tap"))
+        controller(game = gone).saveSettings(mapOf("display.theme" to "dark"))
         assertFalse(gone.dropped)
     }
 }

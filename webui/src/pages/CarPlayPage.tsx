@@ -54,6 +54,7 @@ export function CarPlayPage({ state, backend, settings }: { state: AppState; bac
   // The game's rounded corners replace the file's while it sends them; a game that says nothing leaves the file's.
   const cornersFromGame = gameHolds && game?.roundedCorners === true
   const rateFromGame = gameHolds && !!game?.fps
+  const touchFromGame = gameHolds && !!game?.touch
   const sideFromGame =
     gameHolds && !!game?.dock && game.rightHandDrive !== null && (settings.value('display.dock') || 'auto') === 'auto'
   return (
@@ -141,21 +142,21 @@ export function CarPlayPage({ state, backend, settings }: { state: AppState; bac
       </Row>
       <Row
         label="Touchscreen"
-        title="The touchscreen CarPlay is told of: with one, CarPlay shows scroll buttons in its lists"
+        title={touchFromGame ? gameHoldsTip : 'The touchscreen CarPlay is told of: with one, CarPlay shows scroll buttons in its lists'}
       >
-        {choice('display.touch', 'Touchscreen', 'none', [
-          [
-            'none',
-            'None',
-            'No touchscreen: CarPlay leaves out its scroll buttons; the mouse still taps and drags, the keys move the focus',
-          ],
+        {choice('display.touch', 'Touchscreen', 'swipe', [
           [
             'swipe',
             'Swipe',
             'A touchscreen that swipes: CarPlay shows scroll buttons, and lists also scroll by swiping',
           ],
           ['tap', 'Tap only', 'A touchscreen that only taps: CarPlay shows scroll buttons for its lists'],
-        ])}
+          [
+            'none',
+            'None',
+            'No touchscreen: CarPlay leaves out its scroll buttons; the mouse still taps, but some apps ignore swipes',
+          ],
+        ], { shown: game?.touch ?? undefined, disabled: touchFromGame })}
       </Row>
       <Row label="Dock">
         {choice('display.dock', 'Dock', 'auto', [

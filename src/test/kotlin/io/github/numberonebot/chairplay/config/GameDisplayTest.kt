@@ -4,6 +4,7 @@ import com.shilapi.xcertplay.airplay.AirPlayInfoPlist
 import io.github.numberonebot.chairplay.phone.Dock
 import io.github.numberonebot.chairplay.phone.Insets
 import io.github.numberonebot.chairplay.phone.SafeArea
+import io.github.numberonebot.chairplay.phone.TouchMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -86,6 +87,18 @@ class GameDisplayTest {
         val config = configWith("display.width=800", "display.height=480", "display.physical.width.mm=180", "display.fps=30")
 
         assertFalse(config.takeGameDisplay(CarDisplay(800, 480, 180, fps = 30)))
+    }
+
+    @Test
+    fun `a game's touchscreen is in force over the file's, which stands when the game says nothing of it`() {
+        val config = configWith("display.width=800", "display.height=480", "display.physical.width.mm=180", "display.touch=none")
+        val display = CarDisplay(800, 480, 180, touch = TouchMode.SWIPE)
+
+        assertTrue(config.takeGameDisplay(display))
+        assertEquals(1, config.airPlayNow().main.primaryInputDevice)
+        assertFalse(config.takeGameDisplay(display))
+        assertTrue(config.takeGameDisplay(display.copy(touch = null)))
+        assertEquals(3, config.airPlayNow().main.primaryInputDevice)
     }
 
     // A game without a safe area has none, whatever the file says: its margins are for another screen.

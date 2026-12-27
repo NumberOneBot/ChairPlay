@@ -62,13 +62,16 @@
 
 /* cpb_telemetry.display_options, read in a record of 144 bytes or more: bit 0 the driver side, bits 1-2 the dock,
    bit 3 rounded corners (without it the game says nothing of them), bit 4 black outside the safe area (without it
-   CarPlay's wallpaper and map). */
+   CarPlay's wallpaper and map), bits 5-6 the touchscreen CarPlay is told of (0: the game says nothing of it). */
 #define CPB_DISPLAY_RIGHT_HAND_DRIVE 1u
 #define CPB_DISPLAY_DOCK_AUTO 0u
 #define CPB_DISPLAY_DOCK_DRIVER 2u
 #define CPB_DISPLAY_DOCK_BOTTOM 4u
 #define CPB_DISPLAY_ROUNDED 8u
 #define CPB_DISPLAY_SAFE_BLACK 16u
+#define CPB_DISPLAY_TOUCH_SWIPE 32u
+#define CPB_DISPLAY_TOUCH_TAP 64u
+#define CPB_DISPLAY_TOUCH_NONE 96u
 #define CPB_DISPLAY_SAFES_MAX 4u
 
 /* cpb_status.screen */
@@ -128,7 +131,7 @@ struct cpb_telemetry {
     uint32_t display_width;     /* 128: the car's display: CarPlay's picture width, px, even */
     uint32_t display_height;    /* 132: its height, px, even */
     uint32_t display_width_mm;  /* 136: the display's width, mm, for CarPlay's scale */
-    uint32_t display_options;   /* 140: CPB_DISPLAY_RIGHT_HAND_DRIVE, one CPB_DISPLAY_DOCK_*, CPB_DISPLAY_ROUNDED, CPB_DISPLAY_SAFE_BLACK */
+    uint32_t display_options;   /* 140: CPB_DISPLAY_RIGHT_HAND_DRIVE, one CPB_DISPLAY_DOCK_*, CPB_DISPLAY_ROUNDED, CPB_DISPLAY_SAFE_BLACK, one CPB_DISPLAY_TOUCH_* */
     float touch_x;              /* 144: the finger, 0 to 1 of CarPlay's picture from its left */
     float touch_y;              /* 148: 0 to 1 from its top */
     uint32_t touch_down;        /* 152: 1 while the finger is on the screen, 0 lifted */
