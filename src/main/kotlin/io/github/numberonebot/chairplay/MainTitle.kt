@@ -19,7 +19,7 @@ internal class MainTitle(private val window: VideoWindow, private val config: De
     private var base = opening(config)
     private var phone = emptyList<String>()
 
-    /** The iPhone's signal and battery after the size ([signalNotice], [batteryNotice]); told only when they change. */
+    /** The iPhone's battery and signal after the size ([batteryNotice], [signalNotice]); told only when they change. */
     @Synchronized
     fun phone(notices: List<String>) {
         if (notices == phone) return

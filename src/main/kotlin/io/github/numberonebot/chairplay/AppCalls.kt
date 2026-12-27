@@ -121,8 +121,8 @@ internal fun watchPhoneData(
             val now = behavior()
             val phone = carPlay.bus.snapshot()
             title(listOfNotNull(
-                if (now.titleSignal) signalNotice(phone.communications?.signalStrength) else null,
                 if (now.titleBattery) batteryNotice(phone.power) else null,
+                if (now.titleSignal) signalNotice(phone.communications?.signalStrength) else null,
             ))
         }
     }, 1, 1, TimeUnit.SECONDS)

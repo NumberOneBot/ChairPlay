@@ -45,11 +45,11 @@ export function WindowSettings({ settings, notifications, messages }: {
       <Row title="Resize the CarPlay window only with the picture's shape. When off, each side resizes on its own, with black around the picture.">
         {toggle('window.keep.aspect', "Keep the picture's shape", 'app-carplay-keep-shape', false, settings.value('window.keep.aspect') !== 'false')}
       </Row>
-      <Row title="Show the iPhone's cellular signal in the CarPlay window's title while CarPlay runs, in bars out of four">
-        {toggle('window.title.signal', 'Show iPhone signal in the title', 'app-carplay-title-signal')}
-      </Row>
       <Row title="Show the iPhone's battery in the CarPlay window's title while CarPlay runs, with a bolt while it charges">
         {toggle('window.title.battery', 'Show iPhone battery in the title', 'app-carplay-title-battery')}
+      </Row>
+      <Row title="Show the iPhone's cellular signal in the CarPlay window's title while CarPlay runs, in bars out of four">
+        {toggle('window.title.signal', 'Show iPhone signal in the title', 'app-carplay-title-signal')}
       </Row>
       <Row title="Keep ChairPlay's icon in the system tray. Each window minimized goes there alone, off the taskbar. Click the icon to show or hide the windows.">
         {toggle('window.tray', 'Minimize to the system tray', 'app-tray')}
