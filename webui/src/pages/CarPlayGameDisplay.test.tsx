@@ -101,6 +101,27 @@ describe('CarPlay page, a game\'s car display', () => {
     expect(corners()).toEqual([[false, 'true'], [false, 'false']])
   })
 
+  const rates = () =>
+    ['30', '60'].map((rate) => {
+      const button = control(`display.fps-${rate}`, 'radio') as HTMLButtonElement
+      return [button.disabled, button.getAttribute('aria-checked')]
+    })
+
+  it('holds the frame rate while the game asks for one, and leaves it open when it asks for none', async () => {
+    const asking = (fps: number | null, held: boolean) => {
+      const state = driving('driver', held)
+      return { ...state, gameDisplay: { ...state.gameDisplay!, fps } }
+    }
+    await carplay(asking(30, true))
+    expect(rates()).toEqual([[true, 'true'], [true, 'false']])
+    cleanup()
+    await carplay(asking(30, false))
+    expect(rates()).toEqual([[false, 'true'], [false, 'false']])
+    cleanup()
+    await carplay(asking(null, true))
+    expect(rates()).toEqual([[false, 'false'], [false, 'true']])
+  })
+
   it('shows the settings, open, without one', async () => {
     await carplay()
 

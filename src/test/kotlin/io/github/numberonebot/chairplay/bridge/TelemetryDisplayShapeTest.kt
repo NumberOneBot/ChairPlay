@@ -7,7 +7,7 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
 /**
- * The display's height in millimetres at 254: a game's screen texels need not be square.
+ * The display's frame rate at 360, and its height in millimetres at 254: a game's screen texels need not be square.
  * The iPhone draws for the millimetres' shape; 0, as older writers leave those bytes, follows the pixels.
  */
 class TelemetryDisplayShapeTest {
@@ -24,6 +24,20 @@ class TelemetryDisplayShapeTest {
         assertEquals(85, TelemetryRecord.parse(b)!!.display!!.heightMm)
         b.putShort(254, 0)
         assertEquals(76, TelemetryRecord.parse(b)!!.display!!.heightMm)  // 196 x 396 / 1024
+    }
+
+    @Test
+    fun `the frame rate goes through the record, and one ChairPlay cannot ask for is none`() {
+        val b = buffer().also { TelemetryRecord.write(record(CarDisplay(1024, 396, 196, fps = 30)), it) }
+        assertEquals(30, b.getShort(360).toInt())
+        assertEquals(30, TelemetryRecord.parse(b)!!.display!!.fps)
+        for (none in listOf(0, 29, 61)) {
+            b.putShort(360, none.toShort())
+            assertEquals(null, TelemetryRecord.parse(b)!!.display!!.fps)
+        }
+        b.putShort(360, 30)
+        b.putShort(6, 361)
+        assertEquals(null, TelemetryRecord.parse(b)!!.display!!.fps)
     }
 
     @Test

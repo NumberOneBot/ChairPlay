@@ -14,6 +14,8 @@ export interface GameDisplay {
   safe: { top: number; left: number; right: number; bottom: number }
   /** Whether CarPlay draws its wallpaper outside that area, overriding display.safe.draw.outside; else black. */
   drawOutsideSafe: boolean
+  /** Frames a second, overriding display.fps; null or absent when the game asks for none. */
+  fps?: number | null
   /**
    * True while the game still sends it: the page's display fields are disabled.
    * Once the game is gone the fields open, and saving a value drops the game's display.

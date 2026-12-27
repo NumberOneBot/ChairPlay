@@ -1,6 +1,7 @@
 package io.github.numberonebot.chairplay.bridge
 
 import io.github.numberonebot.chairplay.config.CarDisplay
+import io.github.numberonebot.chairplay.config.DISPLAY_FPS
 import io.github.numberonebot.chairplay.phone.Dock
 import io.github.numberonebot.chairplay.phone.Insets
 import io.github.numberonebot.chairplay.phone.SafeArea
@@ -36,6 +37,10 @@ internal object TelemetryDisplay {
     private const val DISPLAY_DOCKS = 356
     private const val SIZE_WITH_SAFES = DISPLAY_DOCKS + DISPLAY_SAFES_MAX  // the record's size from which the safe areas are given
 
+    /** The frames a second it takes, a u16; 0, or a rate ChairPlay cannot ask for: none. */
+    private const val DISPLAY_FPS_AT = 360
+    private const val SIZE_WITH_FPS = 362
+
     /**
      * The display if valid for display.width and display.height: even pixels above 0, mm above 0, a known dock.
      * A record shorter than [SIZE_WITH_OPTIONS] (an older writer) leaves the driving side and dock to the settings.
@@ -48,7 +53,8 @@ internal object TelemetryDisplay {
             SafeArea(b.insets(DISPLAY_SAFES + it * INSETS_BYTES), dockOf(b.get(DISPLAY_DOCKS + it).toInt()) ?: Dock.AUTO)
         }
         val shape = CarDisplay(b.getInt(DISPLAY_WIDTH), b.getInt(DISPLAY_HEIGHT), b.getInt(DISPLAY_WIDTH_MM), heightMmGiven = heightMm,
-            safe = if (hasSafes) b.insets(DISPLAY_SAFE) else Insets(), safes = safes)
+            safe = if (hasSafes) b.insets(DISPLAY_SAFE) else Insets(), safes = safes,
+            fps = if (size >= SIZE_WITH_FPS) b.u16(DISPLAY_FPS_AT).takeIf { it in DISPLAY_FPS } else null)
         if (shape.width <= 0 || shape.width % 2 != 0 || shape.height <= 0 || shape.height % 2 != 0 || shape.widthMm <= 0) return null
         if ((safes.map { it.insets } + shape.safe).any { it.left + it.right >= shape.width || it.top + it.bottom >= shape.height }) return null
         if (size < SIZE_WITH_OPTIONS) return shape
@@ -67,6 +73,7 @@ internal object TelemetryDisplay {
         b.putInt(DISPLAY_HEIGHT, d.height)
         b.putInt(DISPLAY_WIDTH_MM, d.widthMm)
         b.putShort(DISPLAY_HEIGHT_MM, d.heightMmGiven.toShort())
+        b.putShort(DISPLAY_FPS_AT, (d.fps ?: 0).toShort())
         b.putInsets(DISPLAY_SAFE, d.safe)
         val safes = d.safes.take(DISPLAY_SAFES_MAX)
         b.putShort(DISPLAY_SAFES_COUNT, safes.size.toShort())

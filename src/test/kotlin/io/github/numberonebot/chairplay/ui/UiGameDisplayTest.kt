@@ -24,7 +24,7 @@ class UiGameDisplayTest : UiControllerFixture() {
         }
     }
 
-    private val scania = CarDisplay(2160, 1182, 355, rightHandDrive = true, dock = Dock.DRIVER, roundedCorners = true)
+    private val scania = CarDisplay(2160, 1182, 355, rightHandDrive = true, dock = Dock.DRIVER, roundedCorners = true, fps = 30)
 
     @Test
     fun `the state carries the game's display with the height its width and aspect give, and whether it is held`() {
@@ -36,7 +36,7 @@ class UiGameDisplayTest : UiControllerFixture() {
             mapOf(
                 "width" to 2160, "height" to 1182, "widthMm" to 355, "heightMm" to 194, "rightHandDrive" to true,
                 "dock" to "driver", "roundedCorners" to true,
-                "safe" to mapOf("top" to 0, "left" to 0, "right" to 0, "bottom" to 0), "drawOutsideSafe" to true, "held" to true,
+                "safe" to mapOf("top" to 0, "left" to 0, "right" to 0, "bottom" to 0), "drawOutsideSafe" to true, "fps" to 30, "held" to true,
             ),
             ui.state()["gameDisplay"],
         )
@@ -51,6 +51,10 @@ class UiGameDisplayTest : UiControllerFixture() {
 
         assertTrue(game.dropped)
         assertEquals(null, ui.state()["gameDisplay"])
+
+        val another = Game(scania, held = false)
+        controller(game = another).saveSettings(mapOf("display.fps" to "45"))
+        assertTrue(another.dropped)
     }
 
     @Test
@@ -60,7 +64,7 @@ class UiGameDisplayTest : UiControllerFixture() {
         assertFalse(held.dropped)
 
         val gone = Game(scania, held = false)
-        controller(game = gone).saveSettings(mapOf("display.fps" to "30"))
+        controller(game = gone).saveSettings(mapOf("display.touch" to "tap"))
         assertFalse(gone.dropped)
     }
 }

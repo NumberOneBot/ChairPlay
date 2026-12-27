@@ -69,6 +69,25 @@ class GameDisplayTest {
         assertEquals(null, rounded.airPlayNow().main.mainDisplayCornerMasks)
     }
 
+    @Test
+    fun `a game's frame rate is in force over the file's, which stands when the game asks for none`() {
+        val config = configWith("display.width=800", "display.height=480", "display.physical.width.mm=180", "display.fps=60")
+        val display = CarDisplay(800, 480, 180, fps = 30)
+
+        assertTrue(config.takeGameDisplay(display))
+        assertEquals(30, config.airPlayNow().main.fps)
+        assertFalse(config.takeGameDisplay(display))
+        assertTrue(config.takeGameDisplay(display.copy(fps = null)))
+        assertEquals(60, config.airPlayNow().main.fps)
+    }
+
+    @Test
+    fun `a game asking for the file's own frame rate changes nothing`() {
+        val config = configWith("display.width=800", "display.height=480", "display.physical.width.mm=180", "display.fps=30")
+
+        assertFalse(config.takeGameDisplay(CarDisplay(800, 480, 180, fps = 30)))
+    }
+
     // A game without a safe area has none, whatever the file says: its margins are for another screen.
     @Test
     fun `a game's safe area and what is drawn outside it are in force over the file's`() {

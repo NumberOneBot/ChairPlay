@@ -7,6 +7,7 @@ New features and fixed bugs in ChairPlay.
 ### Added
 
 - The CarPlay and AltScreen windows remember full screen: a window in full screen as ChairPlay closes opens in it at the next start.
+- Another app can give its screen's frame rate in its telemetry, for example 30, and ChairPlay asks the iPhone for that many frames. The CarPlay page shows it in **Frame rate**, which is off while that app sends it.
 
 ### Changed
 

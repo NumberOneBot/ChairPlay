@@ -204,7 +204,8 @@ One app writes at a time. Two writers at once are not supported.
 | 290 | u16[4][4] | `display_safes` | Each layout's safe area, as the four fields at 256 |
 | 322 | — | reserved | For a second display; write zero |
 | 356 | u8[4] | `display_docks` | The dock in each of `display_safes`: 0 auto, 2 driver side, 4 bottom |
-| 360 | — | reserved | Write zero, up to byte 512 |
+| 360 | u16 | `display_fps` | The frames a second to ask the iPhone for, 30 to 60; 0 for ChairPlay's own **Frame rate** setting. See [The car's display](#the-cars-display) |
+| 362 | — | reserved | Write zero, up to byte 512 |
 
 ### Writing
 
@@ -270,6 +271,7 @@ With bit 10, the app sets the display CarPlay draws for: its picture's size, the
 - ChairPlay reads `display_options` only in a record whose `size` is 144 or more. In an older record of 140 bytes, the driver side and the dock stay ChairPlay's own settings.
 - Set bit 3 of `display_options` when the car's own CarPlay has rounded corners: the iPhone then rounds them, black beyond. Without it the app says nothing of the corners, and ChairPlay's **Corners** setting applies. On a screen with a safe area, CarPlay's corners are rounded either way: the iPhone ends a session offered both square corners and a safe area.
 - Set `display_height_mm` when the picture's pixels are not square on the car's screen, for example a game that stretches its texture over a screen of another shape. The iPhone draws for the millimetres' shape, so CarPlay looks right on that screen, and ChairPlay draws its own overlays and splash the same way. With 0, the height follows the picture's shape. Records from before this field left those bytes zero.
+- Set `display_fps` when your game shows fewer frames than ChairPlay's **Frame rate** setting asks the iPhone for, for example 30: the iPhone then sends no frames you would drop. ChairPlay takes it over that setting while the app gives the display. With 0, or a value outside 30 to 60, the setting applies.
 
 #### Safe areas
 
@@ -518,7 +520,8 @@ struct cpb_telemetry {
     uint16_t display_safes[4][4]; /* 290: each layout's safe area */
     uint16_t reserved_safes[17];  /* 322 */
     uint8_t display_docks[4];     /* 356: each layout's CPB_DISPLAY_DOCK_* */
-    uint8_t reserved_tail[152];   /* 360 */
+    uint16_t display_fps;         /* 360: 30 to 60; 0: ChairPlay's setting */
+    uint8_t reserved_tail[150];   /* 362 */
 };
 ```
 

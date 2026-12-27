@@ -53,6 +53,7 @@ export function CarPlayPage({ state, backend, settings }: { state: AppState; bac
   // The game's dock and side apply only while this page's dock is auto; then the side is the game's.
   // The game's rounded corners replace the file's while it sends them; a game that says nothing leaves the file's.
   const cornersFromGame = gameHolds && game?.roundedCorners === true
+  const rateFromGame = gameHolds && !!game?.fps
   const sideFromGame =
     gameHolds && !!game?.dock && game.rightHandDrive !== null && (settings.value('display.dock') || 'auto') === 'auto'
   return (
@@ -97,7 +98,7 @@ export function CarPlayPage({ state, backend, settings }: { state: AppState; bac
         <span className="unit">ppi</span>
         <Changed keys={['display.physical.width.mm', 'display.physical.height.mm', 'display.ppi']} pending={pending} />
       </Row>
-      <Row label="Frame rate">
+      <Row label="Frame rate" title={rateFromGame ? gameHoldsTip : undefined}>
         {choice(
           'display.fps',
           'Frame rate',
@@ -106,7 +107,7 @@ export function CarPlayPage({ state, backend, settings }: { state: AppState; bac
             ['30', '30'],
             ['60', '60'],
           ],
-          { className: 'half', unit: 'fps' },
+          { className: 'half', unit: 'fps', shown: game?.fps ? String(game.fps) : undefined, disabled: rateFromGame },
         )}
       </Row>
       <Row label="Video codec" title="Codecs offered to the iPhone for both screens">

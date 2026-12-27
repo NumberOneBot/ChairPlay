@@ -11,12 +11,15 @@ import java.util.Properties
 
 internal const val MM_PER_INCH = 25.4
 
+/** The frame rates CarPlay can be asked for, in the settings and by a game. */
+internal val DISPLAY_FPS = 30..60
+
 /**
  * A game's car display (telemetry flag bit 10), which overrides display.* until the app restarts.
  *
  *  - size and width in millimetres: over display.width, display.height and the physical size;
  *  - driving side and dock: over display.right.hand.drive and display.dock; null (an older record) keeps the setting;
- *  - [roundedCorners]: over display.corners; null when the game says nothing of them.
+ *  - [roundedCorners] and [fps]: over display.corners and display.fps; null when the game says nothing of them.
  */
 data class CarDisplay(
     val width: Int,
@@ -33,6 +36,8 @@ data class CarDisplay(
     val drawOutsideSafe: Boolean = true,
     /** The car's layouts of this size, [safe] with [dock] among them; CarPlay moves between them without a reconnect. */
     val safes: List<SafeArea> = emptyList(),
+    /** The frames a second it takes. */
+    val fps: Int? = null,
 ) {
     /** Its height in millimetres: as given, else from the width and the picture's aspect ratio, as /info computes it. */
     val heightMm: Int get() = heightMmGiven.takeIf { it > 0 } ?: Math.round(widthMm * height.toDouble() / width).toInt()
@@ -72,9 +77,10 @@ internal class DisplaySettings(settings: Properties, game: CarDisplay? = null) {
     /** A game's pixel height over width on its screen, when its pixels are not square ([CarDisplay.heightMmGiven]); else 1. */
     val pixelAspect: Double = game?.takeIf { it.heightMmGiven > 0 }
         ?.let { (it.heightMmGiven.toDouble() / it.height) / (it.widthMm.toDouble() / it.width) } ?: 1.0
-    private val fps = (settings.positiveSetting("display.fps") ?: 60).also {
-        require(it in 30..60) { "display.fps must be between 30 and 60, not $it" }
+    private val setFps = (settings.positiveSetting("display.fps") ?: 60).also {
+        require(it in DISPLAY_FPS) { "display.fps must be between 30 and 60, not $it" }
     }
+    private val fps = game?.fps ?: setFps
 
     /**
      * The physical size in /info, from which iOS picks its scale: millimetres as given, else from
@@ -176,14 +182,15 @@ internal class DisplaySettings(settings: Properties, game: CarDisplay? = null) {
         "display.touch", TouchMode.NONE, mapOf("swipe" to TouchMode.SWIPE, "tap" to TouchMode.TAP, "none" to TouchMode.NONE),
     )
 
-    /** Whether [display] would leave this screen unchanged: size, width in millimetres, driving side, dock, corners, and safe area. */
+    /** Whether [display] would leave this screen unchanged: size, width in millimetres, driving side, dock, corners, safe area, and frame rate. */
     fun shows(display: CarDisplay) =
         CarDisplay(
             display.width, display.height, display.widthMm, sideFor(display), dockFor(display), cornersFor(display),
             safe = display.safe, drawOutsideSafe = display.drawOutsideSafe, safes = safesFor(display, display.safe),
+            fps = display.fps ?: setFps,
         ) == CarDisplay(
             width, height, physicalMm.first, rightHandDrive, dock, roundedCorners,
-            safe = safe, drawOutsideSafe = drawOutsideSafe, safes = safes,
+            safe = safe, drawOutsideSafe = drawOutsideSafe, safes = safes, fps = fps,
         )
 
     /** The main screen as the iPhone is told of it. */

@@ -194,7 +194,10 @@ struct cpb_telemetry {
     uint16_t alt_safes[CPB_DISPLAY_SAFES_MAX][4]; /* 324 */
     /* Where the dock goes in each of display_safes: CPB_DISPLAY_DOCK_*. */
     uint8_t display_docks[CPB_DISPLAY_SAFES_MAX]; /* 356 */
-    uint8_t reserved_tail[152];   /* 360 */
+    /* The frames a second the game takes of CarPlay's picture, 30 to 60, for ChairPlay to ask the iPhone for, read with
+       the display in a record of 362 bytes or more; 0: ChairPlay's own setting. */
+    uint16_t display_fps;         /* 360 */
+    uint8_t reserved_tail[150];   /* 362 */
 };
 
 static_assert(sizeof(struct cpb_status) == 256, "status size");
@@ -277,6 +280,7 @@ static_assert(offsetof(struct cpb_telemetry, display_safes) == 290, "display_saf
 static_assert(offsetof(struct cpb_telemetry, alt_safes_count) == 322, "alt_safes_count");
 static_assert(offsetof(struct cpb_telemetry, alt_safes) == 324, "alt_safes");
 static_assert(offsetof(struct cpb_telemetry, display_docks) == 356, "display_docks");
-static_assert(offsetof(struct cpb_telemetry, reserved_tail) == 360, "telemetry reserved_tail");
+static_assert(offsetof(struct cpb_telemetry, display_fps) == 360, "display_fps");
+static_assert(offsetof(struct cpb_telemetry, reserved_tail) == 362, "telemetry reserved_tail");
 
 #endif
