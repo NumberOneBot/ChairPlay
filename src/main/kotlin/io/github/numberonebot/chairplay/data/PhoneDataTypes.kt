@@ -213,7 +213,7 @@ data class Call(
 
 /** CommunicationsUpdate (0x4158), each value as last sent. */
 data class Communications(
-    /** Signal bars as the iPhone counts them. */
+    /** Signal bars as sent: an iPhone sometimes reports 5, though it draws four. */
     val signalStrength: Int? = null,
     val registration: RegistrationStatus? = null,
     val airplaneMode: Boolean? = null,
@@ -225,7 +225,9 @@ data class Communications(
     val muted: Boolean? = null,
     val callCount: Int? = null,
     val voicemailCount: Int? = null,
-)
+) {
+    val signalBars: Int? get() = signalStrength?.coerceIn(0, 4)
+}
 
 /** The iPhone's battery from PowerUpdate (0xAE01). */
 data class Power(

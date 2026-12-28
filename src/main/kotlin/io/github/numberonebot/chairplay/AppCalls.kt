@@ -122,7 +122,7 @@ internal fun watchPhoneData(
             val phone = carPlay.bus.snapshot()
             title(listOfNotNull(
                 if (now.titleBattery) batteryNotice(phone.power) else null,
-                if (now.titleSignal) signalNotice(phone.communications?.signalStrength) else null,
+                if (now.titleSignal) signalNotice(phone.communications?.signalBars) else null,
             ))
         }
     }, 1, 1, TimeUnit.SECONDS)
@@ -156,7 +156,7 @@ internal fun watchPhoneData(
         if (event is PhoneDataEvent.NowPlayingChanged || event is PhoneDataEvent.ArtworkChanged || event is PhoneDataEvent.Cleared) {
             nowPlaying.changed(carPlay.bus.snapshot())
         }
-        if (event is PhoneDataEvent.CommunicationsChanged) signal(event.communications?.signalStrength)
+        if (event is PhoneDataEvent.CommunicationsChanged) signal(event.communications?.signalBars)
         if (event is PhoneDataEvent.CallChanged) {
             alert.calls(event.calls)
             calls.calls(event.calls)

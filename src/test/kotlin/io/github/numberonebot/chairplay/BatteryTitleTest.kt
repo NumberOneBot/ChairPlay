@@ -1,6 +1,7 @@
 package io.github.numberonebot.chairplay
 
 import io.github.numberonebot.chairplay.data.BatteryChargingState
+import io.github.numberonebot.chairplay.data.Communications
 import io.github.numberonebot.chairplay.data.Power
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -35,6 +36,11 @@ class BatteryTitleTest {
             facts(Power(chargeLevel = 100, chargingState = BatteryChargingState.CHARGED, externalChargerConnected = false)),
         )
         assertEquals(Pair(85, false), facts(Power(chargeLevel = 85, chargingState = BatteryChargingState.CHARGING, externalChargerConnected = false)))
+    }
+
+    @Test fun `the signal has no more bars than the four the iPhone draws`() {
+        assertEquals(listOf(0, 1, 2, 3, 4, 4), (0..5).map { Communications(signalStrength = it).signalBars })
+        assertNull(Communications().signalBars)
     }
 
     // The iPhone counts its bars from 0 to 4.
