@@ -271,6 +271,20 @@ class UiControllerTest : UiControllerFixture() {
         assertFalse(ui.show("elsewhere"))
     }
 
+    // The user may have chosen another page since, so the same page asked for again is a new request.
+    @Test
+    fun `a settings page another app asks for reaches the page each time`() {
+        val ui = controller()
+        assertEquals(null, ui.state()["settingsPage"])
+
+        ui.show("settings", "keyboard")
+        assertEquals(mapOf("id" to "keyboard", "asked" to 1), ui.state()["settingsPage"])
+        ui.show("settings", "keyboard")
+        assertEquals(mapOf("id" to "keyboard", "asked" to 2), ui.state()["settingsPage"])
+        ui.show("settings")
+        assertEquals(mapOf("id" to "keyboard", "asked" to 2), ui.state()["settingsPage"])
+    }
+
     // The controls window's page: its buttons reach the app, and the state carries what they show.
     @Test
     fun `the controls window's buttons reach the app and its state reaches the page`() {

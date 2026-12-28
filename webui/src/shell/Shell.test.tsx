@@ -73,6 +73,30 @@ describe('Section list', () => {
   })
 })
 
+describe('A settings page another app asks for', () => {
+  const selected = (id: string) => control(`tab-${id}`, 'tab').getAttribute('aria-selected') === 'true'
+  const asked = (id: string, asked: number) => appState({ ...live, settingsPage: { id, asked } })
+
+  it('opens it, again after the user chose another, and leaves the choice alone in between', () => {
+    const backend = new FakeBackend()
+    const { rerender } = render(<Shell state={appState(live)} backend={backend} />)
+    rerender(<Shell state={asked('keyboard', 1)} backend={backend} />)
+    expect(selected('keyboard')).toBe(true)
+
+    fireEvent.click(control('tab-audio', 'tab'))
+    rerender(<Shell state={asked('keyboard', 1)} backend={backend} />)
+    expect(selected('audio')).toBe(true)
+
+    rerender(<Shell state={asked('keyboard', 2)} backend={backend} />)
+    expect(selected('keyboard')).toBe(true)
+  })
+
+  it('keeps the page open when there is none of that name', () => {
+    render(<Shell state={asked('elsewhere', 1)} backend={new FakeBackend()} />)
+    expect(selected('connection')).toBe(true)
+  })
+})
+
 describe('Shell', () => {
   // Pages stay editable while the iPhone connects.
   // A change to a value the attempt already read is marked to wait for the next connection instead.

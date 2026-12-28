@@ -90,7 +90,7 @@ internal fun postRoute(api: UiApi, route: String, body: Map<*, *>): Pair<Int, Ma
         }
         "screen" -> {
             val screen = body["screen"] as? String ?: return fail(400, "screen missing")
-            done(api.show(screen), 409, "cannot show $screen now")
+            done(api.show(screen, body["page"] as? String), 409, "cannot show $screen now")
         }
         "window" -> {
             val name = body["name"] as? String

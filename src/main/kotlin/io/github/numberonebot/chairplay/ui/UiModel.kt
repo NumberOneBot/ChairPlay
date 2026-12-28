@@ -33,6 +33,9 @@ enum class Screen { START, SETTINGS, CARPLAY }
 
 data class UiError(val message: String, val at: LocalTime)
 
+/** A settings page another app asked for, by the page's own id; [asked] counts the requests, so a repeated one is seen. */
+data class SettingsPage(val id: String, val asked: Int)
+
 data class UiState(
     val phase: Phase,
     val screen: Screen,
@@ -51,6 +54,7 @@ data class UiState(
      * so the settings never flash in between.
      */
     val waiting: Boolean = false,
+    val settingsPage: SettingsPage? = null,
 ) {
     /** The web UI covers the window; otherwise CarPlay's picture shows and takes the keys. */
     val showsUi: Boolean get() = screen != Screen.CARPLAY
@@ -156,15 +160,17 @@ class UiModel(
         if (state.screen != Screen.SETTINGS) show(Screen.SETTINGS) else if (!show(Screen.CARPLAY)) show(Screen.START)
     }
 
-    /** Shows [screen]; CarPlay only with a session. Returns whether it is shown. */
-    fun show(screen: Screen): Boolean {
+    /** Shows [screen], the settings on their [page] if given; CarPlay only with a session. Returns whether it is shown. */
+    fun show(screen: Screen, page: String? = null): Boolean {
         var shown = false
         var turned = false
         update { state ->
             shown = screen != Screen.CARPLAY || state.phase == Phase.ACTIVE
             turned = shown && screen == Screen.CARPLAY && state.screen != Screen.CARPLAY
             // The settings asked for end the wait; CarPlay keeps it, for the session's end to wait again.
-            if (shown) state.copy(screen = screen, waiting = state.waiting && screen == Screen.CARPLAY) else state
+            if (!shown) return@update state
+            val asked = page?.takeIf { screen == Screen.SETTINGS }?.let { SettingsPage(it, (state.settingsPage?.asked ?: 0) + 1) }
+            state.copy(screen = screen, waiting = state.waiting && screen == Screen.CARPLAY, settingsPage = asked ?: state.settingsPage)
         }
         if (turned) carPlayShown.forEach { it() }
         return shown

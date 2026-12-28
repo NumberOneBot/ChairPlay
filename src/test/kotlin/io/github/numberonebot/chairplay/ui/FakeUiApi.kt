@@ -37,8 +37,8 @@ internal class FakeUiApi : UiApi {
     override fun disconnect() {
         calls += "disconnect"
     }
-    override fun show(screen: String): Boolean {
-        calls += "show $screen"
+    override fun show(screen: String, page: String?): Boolean {
+        calls += listOfNotNull("show", screen, page).joinToString(" ")
         return screen != "carplay"
     }
     override fun window(name: String, visible: Boolean): Boolean {

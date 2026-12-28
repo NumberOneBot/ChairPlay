@@ -41,6 +41,12 @@ export function Shell({ state, backend }: { state: AppState; backend: Backend })
     setMove(place(id) < place(section) ? 'up' : 'down')
     setSection(id)
   }
+  // Another app asked for a page (POST screen): each request opens it once, and the user's choice stands after it.
+  const asked = state.settingsPage
+  useEffect(() => {
+    const item = SECTIONS.find(({ id }) => id === asked?.id)
+    if (item) choose(item.id)
+  }, [asked?.asked])
   // Every page opens at its top, however far the previous one was scrolled.
   useLayoutEffect(() => {
     if (page.current) page.current.scrollTop = 0

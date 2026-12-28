@@ -116,6 +116,8 @@ export interface AppState extends SupportState, PlatformState, DisplayState {
   /** Moves on with each settings save; the page re-reads /api/settings when it changes, since the state omits them. */
   settingsVersion: number
   phase: Phase; screen: Screen
+  /** The settings page another app asked for last (POST screen), and how many times one was asked for. */
+  settingsPage?: { id: string; asked: number } | null
   error: { message: string; at: string } | null
   knownIphone: boolean
   canShowCarPlay: boolean

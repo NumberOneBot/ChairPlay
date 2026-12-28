@@ -251,6 +251,12 @@ class UiServerTest {
     }
 
     @Test
+    fun `a settings page can be asked for with the screen`() {
+        assertEquals(200, post("/api/screen", """{"screen":"settings","page":"keyboard"}""").statusCode())
+        assertEquals(listOf("show settings keyboard"), api.calls)
+    }
+
+    @Test
     fun `the built page is served`() {
         val index = get("/")
         assertEquals(200, index.statusCode())

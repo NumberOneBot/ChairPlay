@@ -70,8 +70,8 @@ interface UiApi {
     fun reconnect()
     fun disconnect()
 
-    /** Shows the screen named "start", "settings" or "carplay"; false when it cannot be shown. */
-    fun show(screen: String): Boolean
+    /** Shows the screen named "start", "settings" (on its [page], if given) or "carplay"; false when it cannot be shown. */
+    fun show(screen: String, page: String? = null): Boolean
 
     /** Shows or hides the window named "altscreen" or "controls"; false when there is no such window. */
     fun window(name: String, visible: Boolean): Boolean

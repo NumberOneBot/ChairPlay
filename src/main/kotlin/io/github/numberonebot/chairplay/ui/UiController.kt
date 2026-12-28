@@ -207,6 +207,7 @@ class UiController(
             "version" to version, "settingsVersion" to settingsApi.version,
             "platform" to platform.id, "features" to platform.features, "systemPages" to platform.pages,
             "phase" to state.phase.name.lowercase(), "screen" to state.screen.name.lowercase(),
+            "settingsPage" to state.settingsPage?.let { mapOf("id" to it.id, "asked" to it.asked) },
             "error" to state.error?.let { mapOf("message" to it.message, "at" to it.at.format(TIME)) },
             "knownIphone" to state.knownIphone, "canShowCarPlay" to state.canShowCarPlay,
             "autoshow" to state.autoshow, "waiting" to state.waiting,
@@ -259,9 +260,9 @@ class UiController(
         model.disconnected()
     }
 
-    override fun show(screen: String): Boolean {
+    override fun show(screen: String, page: String?): Boolean {
         val target = Screen.entries.firstOrNull { it.name.equals(screen, ignoreCase = true) } ?: return false
-        return model.show(target)
+        return model.show(target, page)
     }
 
     private companion object {
