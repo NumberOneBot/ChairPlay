@@ -41,7 +41,8 @@ export function ProfileControls({ data, save, error, notice, keysLocked }: {
 
   return (
     <>
-      <Group title="Bindings" />
+      {/* Another app opens the page here (POST screen, keyboard#bindings). */}
+      <Group title="Bindings" id="bindings" />
       {notice}
       <Row label="Profile" title={held ? 'Change this when the other app gives the profile back' : undefined}>
         {renaming ? (

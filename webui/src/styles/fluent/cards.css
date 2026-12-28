@@ -10,6 +10,8 @@
   margin-inline: -15px;
   margin-bottom: 15px;
   padding: 35px 0 6px;
+  /* Opened at (Shell.tsx), it hides the card above it, whose edge hangs into this padding */
+  scroll-margin-top: -12px;
   color: var(--text);
   font: 600 14px/20px var(--ui);
   letter-spacing: 0;

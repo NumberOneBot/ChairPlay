@@ -42,15 +42,27 @@ export function Shell({ state, backend }: { state: AppState; backend: Backend })
     setSection(id)
   }
   // Another app asked for a page (POST screen): each request opens it once, and the user's choice stands after it.
+  // "keyboard#bindings" also scrolls to that group of the page.
   const asked = state.settingsPage
+  const [group, setGroup] = useState<string | null>(null)
   useEffect(() => {
-    const item = SECTIONS.find(({ id }) => id === asked?.id)
-    if (item) choose(item.id)
+    const [name, anchor] = asked?.id.split('#') ?? []
+    const item = SECTIONS.find(({ id }) => id === name)
+    if (!item) return
+    if (!anchor || item.id !== section) choose(item.id)
+    setGroup(anchor ?? null)
   }, [asked?.asked])
   // Every page opens at its top, however far the previous one was scrolled.
   useLayoutEffect(() => {
     if (page.current) page.current.scrollTop = 0
   }, [section])
+  // Each render looks for the group asked for until its page has read its data and shows it.
+  useLayoutEffect(() => {
+    const target = group && document.getElementById(group)
+    if (!target) return
+    target.scrollIntoView()
+    setGroup(null)
+  })
   // Get started shows by itself until the setup is done, unless skipped; Show again always opens it.
   const [guide, setGuide] = useState<'auto' | 'shown' | 'skipped'>('auto')
   const [joinFailureSeen, setJoinFailureSeen] = useState<string | null>(null)

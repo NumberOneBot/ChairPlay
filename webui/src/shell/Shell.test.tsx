@@ -91,6 +91,21 @@ describe('A settings page another app asks for', () => {
     expect(selected('keyboard')).toBe(true)
   })
 
+  it('scrolls to the group asked for, once, from another page and from the same one', async () => {
+    const scrolled: string[] = []
+    Element.prototype.scrollIntoView = function () { scrolled.push(this.id) }
+    const backend = new FakeBackend()
+    const { rerender } = render(<Shell state={appState(live)} backend={backend} />)
+    await act(async () => {})
+    rerender(<Shell state={asked('keyboard#bindings', 1)} backend={backend} />)
+    await act(async () => {})
+    expect(selected('keyboard')).toBe(true)
+    expect(scrolled).toEqual(['bindings'])
+
+    rerender(<Shell state={asked('keyboard#bindings', 2)} backend={backend} />)
+    expect(scrolled).toEqual(['bindings', 'bindings'])
+  })
+
   it('keeps the page open when there is none of that name', () => {
     render(<Shell state={asked('elsewhere', 1)} backend={new FakeBackend()} />)
     expect(selected('connection')).toBe(true)
