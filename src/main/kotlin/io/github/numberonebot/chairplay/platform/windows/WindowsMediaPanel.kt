@@ -62,6 +62,7 @@ internal class WindowsMediaPanel private constructor(private val handle: Pointer
         fun open(hwnd: Long, pressed: (String) -> Unit): WindowsMediaPanel? {
             val callback = object : Pressed {
                 override fun invoke(button: Int) {
+                    log("media panel: Windows pressed button $button")
                     ACTIONS[button]?.let { action -> runCatching { pressed(action) }.onFailure { log("media panel button: $it") } }
                 }
             }
