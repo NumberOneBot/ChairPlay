@@ -32,14 +32,14 @@ internal fun closeAtExit(
 
 /**
  * Runs the shutdown hook's [steps] in order, logging each start and duration, so a stuck close shows where.
- * A step that fails is logged and the next one runs.
+ * A step that fails is logged and the next one runs. The lines are warnings, so a release's log has them.
  */
 internal fun closeInSteps(vararg steps: Pair<String, () -> Unit>) {
-    log("closing: the shutdown hook runs")
+    warn("closing: the shutdown hook runs")
     for ((name, step) in steps) {
         val start = System.nanoTime()
-        log("closing: $name")
-        runCatching(step).onFailure { log("closing: $name failed: $it") }
-        log("closing: $name done in ${(System.nanoTime() - start) / 1_000_000} ms")
+        warn("closing: $name")
+        runCatching(step).onFailure { warn("closing: $name failed: $it") }
+        warn("closing: $name done in ${(System.nanoTime() - start) / 1_000_000} ms")
     }
 }

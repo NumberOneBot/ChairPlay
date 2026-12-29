@@ -6,6 +6,7 @@ import io.github.numberonebot.chairplay.config.fittedTo
 import io.github.numberonebot.chairplay.config.isVisibleOn
 import io.github.numberonebot.chairplay.config.openingSize
 import io.github.numberonebot.chairplay.input.Size
+import io.github.numberonebot.chairplay.log.LogLevel
 import io.github.numberonebot.chairplay.platform.CloseWatch
 import org.lwjgl.glfw.GLFW.*
 import org.lwjgl.opengl.GL
@@ -68,7 +69,11 @@ internal class WindowLoop(private val owner: VideoWindow) {
             // The close button hides the window or takes it to the tray; a close asked from outside (taskkill) ends the app.
             val user = closeWatch?.userClosed() == true
             val stays = user && (hideOnClose || staysOnClose())
-            appLog.info("window $title: close asked ${if (user) "by its close button" else "from outside"}, " + if (stays) "hidden" else "the app closes")
+            // The main window's is a warning: a release's log then tells a close to the tray from the app's end.
+            appLog.log(
+                if (hideOnClose) LogLevel.INFO else LogLevel.WARNING,
+                "window $title: close asked ${if (user) "by its close button" else "from outside"}, " + if (stays) "hidden" else "the app closes",
+            )
             if (hideOnClose || stays) glfwSetWindowShouldClose(handle, false)
             if (hideOnClose) {
                 if (user) applyShown(handle, false) else onOutsideClose()

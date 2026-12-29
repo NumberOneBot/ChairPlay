@@ -291,7 +291,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
             ui.checkUpdatesAtStart()
         },
     )
-    log("closing: the main window closed")
+    warn("closing: the main window closed")
     // Before the exit, not in its hook, so the game's splash is out before the session ends.
     audio.fadeOut()
     game.closing()

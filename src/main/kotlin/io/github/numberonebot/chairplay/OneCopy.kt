@@ -31,7 +31,7 @@ internal fun claimOneCopy(
     claim: OneCopyClaim = Platforms.current.oneCopy,
 ) {
     held = claim.claim(OneCopy.NAME, waitMillis) ?: run {
-        log("another ChairPlay is running; this one ends")
+        warn("another ChairPlay is running; this one ends")
         runCatching { show("ChairPlay is already running. To use this copy, close the other one first.") }
         exit(1)
         return

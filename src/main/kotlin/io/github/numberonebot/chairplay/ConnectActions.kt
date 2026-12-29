@@ -59,7 +59,7 @@ internal fun connectAfterPreviousRun(
     start: () -> Unit,
 ) = Thread({
     instanceLock.set(InstanceLock.acquire(dir, PREVIOUS_RUN_WAIT_MILLIS) {
-        log("the previous run is still closing; waiting for it")
+        warn("the previous run is still closing; waiting for it")
         title.closingPrevious()
     })
     // Then only one copy runs, installed or portable, whatever its folder.

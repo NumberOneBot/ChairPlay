@@ -4,6 +4,10 @@ New features and fixed bugs in ChairPlay.
 
 ## Unreleased
 
+### Changed
+
+- The log now records at its default level how ChairPlay closes, step by step, and a start that ends because ChairPlay is already running.
+
 ### Fixed
 
 - An error that closes ChairPlay's windows now shows a message with its reason and the log's name, and ends ChairPlay. Before, it kept running with no window, and the next start said that ChairPlay is already running.
