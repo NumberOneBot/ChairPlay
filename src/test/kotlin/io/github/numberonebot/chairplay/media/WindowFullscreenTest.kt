@@ -9,6 +9,7 @@ import io.github.numberonebot.chairplay.config.WindowPlacement
 import io.github.numberonebot.chairplay.input.Size
 import io.github.numberonebot.chairplay.platform.windows.WindowsWindowHooks
 import org.junit.Assert.*
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.lwjgl.glfw.GLFW.*
 import org.lwjgl.glfw.Callbacks.glfwFreeCallbacks
@@ -115,6 +116,7 @@ class WindowFullscreenTest {
     }
 
     @Test fun `a window opens in the full screen it was left in, and hands it over as it closes`() {
+        assumeOpenGl()
         val window = VideoWindow(800, 480, WindowPlacement(100, 100, 800, 480, maximized = false, fullscreen = true))
         var left: WindowPlacement? = null
         window.onPlacement = { left = it }
@@ -125,7 +127,24 @@ class WindowFullscreenTest {
         assertEquals(window.placement, left)
     }
 
-    private fun withWindow(test: (Long, PlacementTracker) -> Unit) {
+    /** Skips the test where the picture's window cannot open, as on a build server with no graphics card. */
+    private fun assumeOpenGl() {
+        assumeTrue("no GLFW", glfwInit())
+        try {
+            glfwDefaultWindowHints()
+            glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3)
+            glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3)
+            glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE)
+            glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE)
+            val window = glfwCreateWindow(64, 64, "OpenGL test", 0, 0)
+            assumeTrue("no OpenGL 3.3 core window", window != 0L)
+            glfwDestroyWindow(window)
+        } finally {
+            glfwTerminate()
+        }
+    }
+
+    private fun withWindow(test:(Long, PlacementTracker) -> Unit) {
         assertTrue(glfwInit())
         try {
             glfwDefaultWindowHints()
