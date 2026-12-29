@@ -2,6 +2,12 @@
 
 New features and fixed bugs in ChairPlay.
 
+## Unreleased
+
+### Fixed
+
+- An error that closes ChairPlay's windows now shows a message with its reason and the log's name, and ends ChairPlay. Before, it kept running with no window, and the next start said that ChairPlay is already running.
+
 ## 1.2.7 - 2026-12-29
 
 ### Added

@@ -55,17 +55,16 @@ class StartFailureTest {
         assertEquals(listOf(1), exits)
     }
 
-    // Once the windows run, the guard steps aside: it neither shows nor ends anything.
+    // Passed on, it would end the main thread alone: the settings server's thread keeps the process, with no window.
     @Test
-    fun `a failure once the windows are open is passed on`() {
+    fun `a failure once the windows are open is logged with its stack, shown, and ends the process`() {
         log.open(dir)
-        val error = IllegalStateException("lost the GL context")
+        guard { windowsOpen -> windowsOpen(); throw IllegalStateException("lost the GL context") }
 
-        val thrown = runCatching { guard { windowsOpen -> windowsOpen(); throw error } }.exceptionOrNull()
-
-        assertEquals(error, thrown)
-        assertTrue(shown.isEmpty())
-        assertTrue(exits.isEmpty())
+        val text = logText()
+        assertTrue(text, "IllegalStateException" in text && "StartFailureTest" in text)
+        assertTrue(shown.single(), "lost the GL context" in shown.single())
+        assertEquals(listOf(1), exits)
     }
 
     @Test
