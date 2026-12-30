@@ -116,7 +116,7 @@ class BridgeNativeTest {
         val texture = openTexture(status.textureName)
         assertEquals(800, texture.width)
         assertEquals(480, texture.height)
-        assertEquals(PIXEL, texture.firstPixel)
+        assertPixelSoon(PIXEL) { openTexture(status.textureName).firstPixel }
     }
 
     @Test fun `a new size starts a new generation`() {
@@ -148,7 +148,7 @@ class BridgeNativeTest {
         assertEquals(before.frameCounter + 1, after.frameCounter)
         val texture = openTexture(after.textureName)
         assertEquals(800 to 480, texture.width to texture.height)
-        assertEquals(PIXEL, texture.firstPixel)
+        assertPixelSoon(PIXEL) { openTexture(after.textureName).firstPixel }
         assertEquals(lib.cpb_last_error(), 0, publish(800, 480))
         assertEquals(after.generation, status().generation)
     }

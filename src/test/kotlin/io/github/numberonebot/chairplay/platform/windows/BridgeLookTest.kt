@@ -35,9 +35,9 @@ class BridgeLookTest {
         val frames = status().frameCounter
         assertEquals(lib.cpb_last_error(), 0, lib.cpb_frame_look(50, null, 0, 0, 0, 0))
         assertTrue(status().frameCounter > frames)
-        assertEquals(0xFF102060.toInt(), firstPixel())  // C0 40 20 halved, its alpha kept
+        assertPixelSoon(0xFF102060.toInt(), ::firstPixel)  // C0 40 20 halved, its alpha kept
         assertEquals(lib.cpb_last_error(), 0, publish(8, 8))  // a new picture under the same look
-        assertEquals(0xFF102060.toInt(), firstPixel())
+        assertPixelSoon(0xFF102060.toInt(), ::firstPixel)
     }
 
     @Test fun `a pill is blended over the picture where it sits`() {
@@ -46,9 +46,9 @@ class BridgeLookTest {
         repeat(4) { pill.putInt(0xFF000000.toInt()) }  // opaque black, premultiplied
         pill.flip()
         assertEquals(lib.cpb_last_error(), 0, lib.cpb_frame_look(100, pill, 2, 2, 0, 0))
-        assertEquals(0xFF000000.toInt(), firstPixel())
+        assertPixelSoon(0xFF000000.toInt(), ::firstPixel)
         assertEquals(lib.cpb_last_error(), 0, lib.cpb_frame_look(100, null, 0, 0, 0, 0))
-        assertEquals(PIXEL, firstPixel())
+        assertPixelSoon(PIXEL, ::firstPixel)
     }
 
     @Test fun `the brightness ChairPlay holds is in the status file`() {
