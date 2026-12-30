@@ -127,6 +127,28 @@ class WindowFullscreenTest {
         assertEquals(window.placement, left)
     }
 
+    // A window that stays hidden leaves ChairPlay running unseen, and the next start says it is already running.
+    @Test fun `a window shows as it opens, however it was left`() {
+        assumeOpenGl()
+        val seen = listOf(false to false, true to false, false to true, true to true).associateWith { (maximized, fullscreen) ->
+            val window = VideoWindow(800, 480, WindowPlacement(100, 100, 800, 480, maximized, fullscreen))
+            var left: WindowPlacement? = null
+            window.onPlacement = { left = it }
+            var passes = 0
+            var shows = false
+            runWindows(window, pass = {
+                if (++passes == 5) {
+                    shows = User32.INSTANCE.IsWindowVisible(HWND(Pointer(window.commands.nativeWindow)))
+                    window.close()
+                }
+                0.01
+            })
+            assertEquals("still maximized, or in full screen, as it closes", window.placement, left)
+            shows
+        }
+        assertEquals("(maximized, fullscreen) to shown", emptySet<Any>(), seen.filterValues { !it }.keys)
+    }
+
     /** Skips the test where the picture's window cannot open, as on a build server with no graphics card. */
     private fun assumeOpenGl() {
         assumeTrue("no GLFW", glfwInit())

@@ -1,9 +1,10 @@
 # ChairPlay 1.2.8
 
-This update shows a message when an error closes ChairPlay's windows, and no longer leaves ChairPlay running without them.
+This update fixes ChairPlay not opening after its window was closed maximized.
 
 ## What's changed
 
+- **ChairPlay opens after its window was closed maximized.** Before, it started with its window hidden, and one more start said that ChairPlay is already running. The window now opens maximized, as you left it ([#23](https://github.com/NumberOneBot/ChairPlay/issues/23)).
 - **Errors end ChairPlay with a message.** When an error closes ChairPlay's windows, a message now gives the reason and the log's name, and ChairPlay ends. Before, it kept running with no window, and the next start said that ChairPlay is already running.
 - **The log shows how ChairPlay closes.** At its default level, the log now has each step of closing, and a start that ends because ChairPlay is already running. Attach it to an issue if ChairPlay does not close or start.
 

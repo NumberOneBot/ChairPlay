@@ -10,6 +10,7 @@ New features and fixed bugs in ChairPlay.
 
 ### Fixed
 
+- A window left maximized shows at the next start. Before, ChairPlay started with its window hidden, and one more start said that ChairPlay is already running ([#23](https://github.com/NumberOneBot/ChairPlay/issues/23)).
 - An error that closes ChairPlay's windows now shows a message with its reason and the log's name, and ends ChairPlay. Before, it kept running with no window, and the next start said that ChairPlay is already running.
 
 ## 1.2.7 - 2026-12-29

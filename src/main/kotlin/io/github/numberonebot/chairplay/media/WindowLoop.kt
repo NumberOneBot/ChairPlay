@@ -99,7 +99,7 @@ internal class WindowLoop(private val owner: VideoWindow) {
         }
         ground()
         if (visible) {
-            if (restore?.maximized == true) glfwMaximizeWindow(window) else glfwShowWindow(window)
+            show(window, maximized = restore?.maximized == true)
             // Full screen at once, not after the other windows have opened.
             tracker?.let { commands.runPending(window, it, uiShown = child?.covers == true, pageShown = child?.covers == true) }
             ground()
@@ -110,6 +110,18 @@ internal class WindowLoop(private val owner: VideoWindow) {
         glfwSetWindowRefreshCallback(window) { _ -> step() }
         running.set(true)
         child?.attach(hooks.nativeHandle(window))
+    }
+
+    /**
+     * The window's first show, [maximized] if it was left so.
+     *
+     * Maximizing a hidden window leaves it hidden, so it is shown too. A shortcut can ask for a normal window, which
+     * ends maximized, so it is set again then; a start asked minimized stays minimized.
+     */
+    private fun show(window: Long, maximized: Boolean) {
+        if (maximized) glfwMaximizeWindow(window)
+        glfwShowWindow(window)
+        if (maximized && glfwGetWindowAttrib(window, GLFW_ICONIFIED) == GLFW_FALSE) glfwMaximizeWindow(window)
     }
 
     // Set while a pass runs, so a repaint Windows asks for in the middle of one does not start another.
