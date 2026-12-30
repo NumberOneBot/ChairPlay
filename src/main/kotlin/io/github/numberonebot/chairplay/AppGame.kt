@@ -1,5 +1,6 @@
 package io.github.numberonebot.chairplay
 
+import io.github.numberonebot.chairplay.config.CarDisplay
 import io.github.numberonebot.chairplay.config.DesktopConfig
 import io.github.numberonebot.chairplay.drive.GameTelemetry
 import io.github.numberonebot.chairplay.input.Control
@@ -42,14 +43,17 @@ internal fun wireGame(
     // After the game quits, the display stays but is no longer held.
     game.display = { display ->
         val before = config.gameDisplay()
-        if (display == null) config.leaveGameDisplay() else if (config.takeGameDisplay(display)) {
+        // This runs on the window loop, where an error closes ChairPlay: with an unreadable file, the last display stays.
+        fun taken(new: CarDisplay) = runCatching { config.takeGameDisplay(new) }
+            .onFailure { warn("the game's display not taken, the last one stays: ${it.message ?: it}") }.getOrDefault(false)
+        if (display == null) config.leaveGameDisplay() else if (taken(display)) {
             val side = display.rightHandDrive?.let { if (it) "right" else "left" } ?: "as set"
             val dock = display.dock?.name?.lowercase() ?: "as set"
             log("CarPlay display from the game: ${display.width}x${display.height} px, ${display.widthMm} mm wide, " +
                 "driver side $side, dock $dock")
             touchSender.execute {
                 val link = active() ?: return@execute
-                val now = config.now()
+                val now = config.nowOrNull() ?: return@execute
                 val moved = before?.copy(safe = display.safe, dock = display.dock) == display && link.showSafeArea(now.screen)
                 if (moved) {
                     log("CarPlay moved to the safe area ${display.safe}, dock $dock")
