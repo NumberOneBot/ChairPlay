@@ -79,7 +79,7 @@ internal class GameScreens(
      * and a game would show its stale picture meanwhile.
      */
     fun reconnecting() {
-        runCatching { config.now() }.onSuccess { display.set(it.display) }
+        config.nowOrNull()?.let { display.set(it.display) }
         frameOutput.reconnecting()
         frameOutput.active(ScreenKind.MAIN, false)
     }
@@ -90,13 +90,11 @@ internal class GameScreens(
     /** On close, the shared picture says "Shutting down…" until the process ends, or closes at once. */
     fun closing() = frameOutput.closing()
 
-    /** A saved display or bridge setting ([saved]) applies the file's display and sharing. */
-    fun saved(saved: Map<String, String>) {
-        if (saved.keys.none { it.startsWith("display.") || it.startsWith("bridge.") }) return
-        runCatching { config.now() }.onSuccess { now ->
-            display.set(now.display)
-            if (alone) frameOutput.enabled = now.display.share
-        }
+    /** A display or bridge setting among the [saved] keys applies [now]'s display and sharing. */
+    fun saved(saved: Set<String>, now: DesktopConfig) {
+        if (saved.none { it.startsWith("display.") || it.startsWith("bridge.") }) return
+        display.set(now.display)
+        if (alone) frameOutput.enabled = now.display.share
     }
 }
 

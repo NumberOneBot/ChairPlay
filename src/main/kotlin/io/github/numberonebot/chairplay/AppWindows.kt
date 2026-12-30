@@ -44,6 +44,11 @@ internal class AppWindows(dir: Path, config: DesktopConfig, mainTitle: String) {
     /** The current settings (start plus saves), for the main window's title bar (ui.*). */
     private var look = config.values
 
+    /** The windows' switches (window.*) as last saved. */
+    @Volatile
+    var behavior = config.windowBehavior
+        private set
+
     init {
         val placements = WindowPlacementStore(dir)
         main = VideoWindow(
@@ -125,7 +130,9 @@ internal class AppWindows(dir: Path, config: DesktopConfig, mainTitle: String) {
         controls.child = ui.controlsView
     }
 
-    fun saved(changes: Map<String, String>) {
+    /** Applies the saved [changes]; [now] is the file with them, null when it cannot be read. */
+    fun saved(changes: Map<String, String>, now: DesktopConfig?) {
+        now?.let { behavior = it.windowBehavior }
         if (changes.keys.any { it.startsWith("ui.") }) {
             look = look + changes
             main.commands.titleBar(titleBarLook(look))

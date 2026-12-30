@@ -57,12 +57,12 @@ class PhoneAlert(
      */
     @Synchronized
     fun noticed() {
-        if (lasting.isEmpty() && setting { flashOnNotification }) {
+        if (lasting.isEmpty() && behavior().flashOnNotification) {
             val mine = ++noticeFlash
             flash(true)
             afterNoticeFlash { synchronized(this) { if (mine == noticeFlash && lasting.isEmpty()) flash(false) } }
         }
-        if (setting { frontOnNotification }) bringForward()
+        if (behavior().frontOnNotification) bringForward()
     }
 
     private fun setReason(reason: Reason, on: Boolean, front: WindowBehavior.() -> Boolean) {
@@ -70,11 +70,8 @@ class PhoneAlert(
         val was = lasting.isNotEmpty()
         if (on) lasting += reason else lasting -= reason
         if (lasting.isNotEmpty() != was) flash(lasting.isNotEmpty())
-        if (on && setting(front)) bringForward()
+        if (on && behavior().front()) bringForward()
     }
-
-    // A settings file that can't be read leaves the setting off.
-    private fun setting(read: WindowBehavior.() -> Boolean) = runCatching { behavior().read() }.getOrDefault(false)
 }
 
 // How long a notification flashes the taskbar button.

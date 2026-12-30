@@ -73,17 +73,16 @@ private const val DEFAULT_WIDTH_MM = 200
  * The CarPlay screen as settings.properties ([settings]) sets it (display.*), and the window it shows in (window.*); a
  * [game]'s car display over its size and physical size.
  */
-internal class DisplaySettings(settings: Properties, game: CarDisplay? = null) {
+internal class DisplaySettings(private val settings: Properties, game: CarDisplay? = null) {
     // 1280x720 by default: iOS draws at @3x from about that size, and a window of it fits most screens.
     val width = game?.width ?: settings.evenSetting("display.width", 1280)
     val height = game?.height ?: settings.evenSetting("display.height", 720)
     /** A game's pixel height over width on its screen, when its pixels are not square ([CarDisplay.heightMmGiven]); else 1. */
     val pixelAspect: Double = game?.takeIf { it.heightMmGiven > 0 }
         ?.let { (it.heightMmGiven.toDouble() / it.height) / (it.widthMm.toDouble() / it.width) } ?: 1.0
-    private val setFps = (settings.positiveSetting("display.fps") ?: 60).also {
+    private val fps = (settings.positiveSetting("display.fps") ?: 60).also {
         require(it in DISPLAY_FPS) { "display.fps must be between 30 and 60, not $it" }
-    }
-    private val fps = game?.fps ?: setFps
+    }.let { game?.fps ?: it }
 
     /**
      * The physical size in /info, from which iOS picks its scale: millimetres as given, else from
@@ -108,21 +107,17 @@ internal class DisplaySettings(settings: Properties, game: CarDisplay? = null) {
         settings.positiveSetting("window.height") ?: height,
     )
 
-    /** Right-hand drive puts CarPlay's dock and controls on the right. */
-    private val setRightHandDrive = settings.booleanSetting("display.right.hand.drive", false)
-
     /** One view area over the whole screen carrying the dock edge; auto declares none. */
     private val setDock: Dock = settings.choiceSetting(
         "display.dock", Dock.AUTO, mapOf("auto" to Dock.AUTO, "driver" to Dock.DRIVER, "bottom" to Dock.BOTTOM),
     )
 
     // A game's dock and driving side apply only while display.dock is auto; a dock set in the file keeps its own.
-    private fun gameDock(g: CarDisplay?): Dock? = g?.dock?.takeIf { setDock == Dock.AUTO }
-    private fun sideFor(g: CarDisplay?): Boolean = gameDock(g)?.let { g?.rightHandDrive } ?: setRightHandDrive
-    private fun dockFor(g: CarDisplay?): Dock = gameDock(g) ?: setDock
+    private val gameDock: Dock? = game?.dock?.takeIf { setDock == Dock.AUTO }
+    private val dock: Dock = gameDock ?: setDock
 
-    val rightHandDrive = sideFor(game)
-    private val dock: Dock = dockFor(game)
+    /** Right-hand drive puts CarPlay's dock and controls on the right. */
+    val rightHandDrive: Boolean = gameDock?.let { game?.rightHandDrive } ?: settings.booleanSetting("display.right.hand.drive", false)
 
     /** Pixels at each edge CarPlay keeps its controls out of, a game's over the file's; all zero declares none. */
     private val safe: Insets = (
@@ -142,9 +137,8 @@ internal class DisplaySettings(settings: Properties, game: CarDisplay? = null) {
     }
 
     /** Every safe area CarPlay may move to: a game's layouts', or the one in force alone. A dock set in the file is theirs too. */
-    private fun safesFor(g: CarDisplay?, own: Insets): List<SafeArea> =
-        (g?.safes.orEmpty().map { if (setDock == Dock.AUTO) it else it.copy(dock = setDock) } + SafeArea(own, dockFor(g))).distinct()
-    private val safes: List<SafeArea> = safesFor(game, safe)
+    private val safes: List<SafeArea> =
+        (game?.safes.orEmpty().map { if (setDock == Dock.AUTO) it else it.copy(dock = setDock) } + SafeArea(safe, dock)).distinct()
 
     /** The screen less its insets, where CarPlay keeps its controls; the whole screen without insets. */
     val safeRect: AreaRect = AreaRect(safe.left, safe.top, width - safe.left - safe.right, height - safe.top - safe.bottom)
@@ -166,13 +160,10 @@ internal class DisplaySettings(settings: Properties, game: CarDisplay? = null) {
     /**
      * square (the default, as a window is rectangular): the picture fills the screen with right-angled corners
      * (mainDisplayCornerMasks); rounded leaves CarPlay's rounded corners.
+     * A game's rounded corners override the file's; a game that says nothing of them leaves the file's.
      */
-    private val setRoundedCorners: Boolean =
-        settings.choiceSetting("display.corners", false, mapOf("rounded" to true, "square" to false))
-
-    // A game's rounded corners override the file's; a game that says nothing of them leaves the file's.
-    private fun cornersFor(g: CarDisplay?): Boolean = g?.roundedCorners ?: setRoundedCorners
-    private val roundedCorners: Boolean = cornersFor(game)
+    private val roundedCorners: Boolean =
+        game?.roundedCorners ?: settings.choiceSetting("display.corners", false, mapOf("rounded" to true, "square" to false))
 
     /**
      * display.touch: what the screen's touch can do, as /info's features and primaryInputDevice declare it.
@@ -182,25 +173,16 @@ internal class DisplaySettings(settings: Properties, game: CarDisplay? = null) {
      * but some apps, Waze among them, take no swipe.
      * The knob (keys and controls window) is always declared.
      */
-    private val setTouch: TouchMode = settings.choiceSetting(
+    private val touch: TouchMode = game?.touch ?: settings.choiceSetting(
         "display.touch", TouchMode.SWIPE, mapOf("swipe" to TouchMode.SWIPE, "tap" to TouchMode.TAP, "none" to TouchMode.NONE),
     )
-    private val touch = game?.touch ?: setTouch
-
-    /** Whether [display] would leave this screen unchanged: size, width in millimetres, driving side, dock, corners, safe area,
-     *  frame rate, and touchscreen. */
-    fun shows(display: CarDisplay) =
-        CarDisplay(
-            display.width, display.height, display.widthMm, sideFor(display), dockFor(display), cornersFor(display),
-            safe = display.safe, drawOutsideSafe = display.drawOutsideSafe, safes = safesFor(display, display.safe),
-            fps = display.fps ?: setFps, touch = display.touch ?: setTouch,
-        ) == CarDisplay(
-            width, height, physicalMm.first, rightHandDrive, dock, roundedCorners,
-            safe = safe, drawOutsideSafe = drawOutsideSafe, safes = safes, fps = fps, touch = touch,
-        )
 
     /** The main screen as the iPhone is told of it. */
     val screen = ScreenSpec(width, height, fps, physicalMm, safe, roundedCorners, dock, touch, drawOutsideSafe, safes)
+
+    /** Whether a game's [display] would leave all the iPhone is told of the screen as it is. */
+    fun shows(display: CarDisplay): Boolean =
+        DisplaySettings(settings, display).let { it.screen == screen && it.rightHandDrive == rightHandDrive }
 
     /** What the iPhone is told about its screen, for the start-up log. */
     fun summary(): String {

@@ -39,6 +39,17 @@ class GameDisplayTest {
         assertEquals(800, config.now().display.width)
     }
 
+    // Two cars' screens can share their pixels and width; the iPhone is told the height too.
+    @Test
+    fun `a game's display of another height in millimetres alone is taken`() {
+        val config = configWith()
+        val display = CarDisplay(800, 480, 180, heightMmGiven = 90)
+
+        assertTrue(config.takeGameDisplay(display))
+        assertTrue(config.takeGameDisplay(display.copy(heightMmGiven = 120)))
+        assertEquals(120, config.airPlayNow().main.heightPhysicalMm)
+    }
+
     // The driving side and the dock (a record of 144 bytes) override display.right.hand.drive and display.dock.
     // A change of either alone counts as a change of display.
     @Test

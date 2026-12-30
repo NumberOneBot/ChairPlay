@@ -22,22 +22,25 @@ internal fun settingsApplies(
     altView: AltscreenView,
     driving: Driving,
 ): (Map<String, String>) -> Unit = { saved ->
+    val now = config.nowOrNull()
     saved["display.theme"]?.let(theme::saved)
-    audio.saved(saved, config)
-    game.saved(saved)
-    windows.saved(saved)
+    windows.saved(saved, now)
     saved["log.level"]?.let { LogLevel.of(it) }?.let { appLog.level = it }
-    // A saved view area applies at once, among the areas this connection declared.
-    if (saved.keys.any { key -> AreaGroup.entries.any { areaKey(it) == key } }) {
-        runCatching { config.now() }.onSuccess(altView::areasSaved)
-    }
-    // A saved start or heading moves the GPS car; a saved power or mass rebuilds it in place.
-    if (saved.keys.any { it.startsWith("gps.") || it == "bridge.telemetry" }) {
-        runCatching { config.now() }.onSuccess { now -> driving.saved(now.gps, saved.keys) }
-    }
     // A saved turn card moves at once, as Shift+F11 moves it.
     saved["altscreen.cards"]?.let(altView::cardsSaved)
+    if (now != null) {
+        audio.saved(saved.keys, now)
+        game.saved(saved.keys, now)
+        // A saved view area applies at once, among the areas this connection declared.
+        if (saved.keys.any { key -> AreaGroup.entries.any { areaKey(it) == key } }) altView.areasSaved(now)
+        // A saved start or heading moves the GPS car; a saved power or mass rebuilds it in place.
+        if (saved.keys.any { it.startsWith("gps.") || it == "bridge.telemetry" }) driving.saved(now.gps, saved.keys)
+    }
 }
+
+/** The settings as the file has them now, or null when it cannot be read; [tell] then hears why. */
+internal fun DesktopConfig.nowOrNull(tell: (String) -> Unit = ::warn): DesktopConfig? =
+    runCatching { now() }.onFailure { tell("settings not read, the last ones stay: ${it.message ?: it}") }.getOrNull()
 
 /** Puts the bindings the Keyboard page saved in force at once, and logs their summary. */
 internal fun bindingsApplies(controls: AppControls, window: VideoWindow): (ControlsConfig) -> Unit = { saved ->

@@ -46,6 +46,16 @@ internal class VolumeRamp(private val volume: () -> Float) {
         val now = volume()
         return (if (last.isNaN()) now else last).also { last = now } to now
     }
+
+    /**
+     * Puts the volume and the stream's [other] gains (duck, fades) on a block, each from its first frame to the next
+     * block's. While on, [loudness] does it, lifting the bass and treble by the volume.
+     */
+    fun apply(pcm: ByteArray, length: Int, channels: Int, other: Pair<Float, Float>, loudness: Loudness?) {
+        val turn = next()
+        if (loudness?.apply(pcm, length, turn, other) != true)
+            rampSamples(pcm, length, channels, other.first * turn.first, other.second * turn.second)
+    }
 }
 
 /**

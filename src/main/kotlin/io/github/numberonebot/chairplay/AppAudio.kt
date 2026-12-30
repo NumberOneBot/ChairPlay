@@ -110,39 +110,33 @@ internal class AppAudio(
         }
     }
 
-    /** After an Audio page save ([saved]), the music's start and prompt ducking take the file's new values. */
-    fun saved(saved: Map<String, String>, config: DesktopConfig) {
+    /** The sound settings among the [saved] keys take [now]'s values at once. */
+    fun saved(saved: Set<String>, now: DesktopConfig) {
         if ("audio.start.silence.ms" in saved || "audio.start.fade.ms" in saved) {
-            runCatching { config.now() }.onSuccess { now ->
-                musicStart.set(StartFade(now.musicStartSilenceMillis, now.musicStartFadeMillis))
-                log("music starts silent for ${now.musicStartSilenceMillis} ms, rising over ${now.musicStartFadeMillis} ms")
-            }
+            musicStart.set(StartFade(now.musicStartSilenceMillis, now.musicStartFadeMillis))
+            log("music starts silent for ${now.musicStartSilenceMillis} ms, rising over ${now.musicStartFadeMillis} ms")
         }
         if ("audio.duck.db" in saved || "audio.duck.iphone" in saved) {
-            runCatching { config.now() }.onSuccess { now ->
-                duck.set(now.duckSetting)
-                log("prompts duck the music to ${now.duckSetting.level}" + if (now.duckSetting.iPhoneFirst) ", or the iPhone's level" else "")
-            }
+            duck.set(now.duckSetting)
+            log("prompts duck the music to ${now.duckSetting.level}" + if (now.duckSetting.iPhoneFirst) ", or the iPhone's level" else "")
         }
         if ("audio.alt.volume" in saved) {
-            runCatching { config.now() }.onSuccess { now ->
-                altVolume.set(now.altVolume)
-                log("short sounds play at ${now.altVolume} of the volume")
-            }
+            altVolume.set(now.altVolume)
+            log("short sounds play at ${now.altVolume} of the volume")
         }
-        if ("audio.head" in saved) runCatching { config.now() }.onSuccess {
+        if ("audio.head" in saved) {
             // Show the pill on the game screens whether the key or Bridge's page flipped the switch.
-            if (headOnNow.getAndSet(it.head) != it.head) game.head(it.head)
-            if (it.head) HeadRenderer.warm()
-            log("Binaural 3D ${if (it.head) "on" else "off"}")
+            if (headOnNow.getAndSet(now.head) != now.head) game.head(now.head)
+            if (now.head) HeadRenderer.warm()
+            log("Binaural 3D ${if (now.head) "on" else "off"}")
         }
-        if ("audio.loudness" in saved || "audio.loudness.treble" in saved) runCatching { config.now() }.onSuccess {
-            loudness = it.loudness
-            log("loudness ${if (!it.loudness.on) "off" else if (it.loudness.treble) "on" else "on, bass only"}")
+        if ("audio.loudness" in saved || "audio.loudness.treble" in saved) {
+            loudness = now.loudness
+            log("loudness ${if (!now.loudness.on) "off" else if (now.loudness.treble) "on" else "on, bass only"}")
         }
-        if ("audio.speed.volume" in saved) runCatching { config.now() }.onSuccess {
-            speedVolume.level = it.speedVolume
-            log("volume with speed: ${it.speedVolume}")
+        if ("audio.speed.volume" in saved) {
+            speedVolume.level = now.speedVolume
+            log("volume with speed: ${now.speedVolume}")
         }
     }
 }

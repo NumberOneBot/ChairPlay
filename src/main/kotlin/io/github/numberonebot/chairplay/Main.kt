@@ -244,7 +244,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
         title = title::phone,
         signal = game::signal,
         iphoneAddress = { config.now().iphoneAddress },
-        behavior = { config.now().windowBehavior },
+        behavior = windows::behavior,
     )
     altView.paint(carPlay.bus, driving)
     connection = carPlay.connection

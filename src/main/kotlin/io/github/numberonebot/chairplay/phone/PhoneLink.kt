@@ -25,6 +25,9 @@ interface PhoneLink {
     /** The phone's look, dark when [on], as a car's headlights turn it; true when it went out. */
     fun nightMode(on: Boolean): Boolean
 
+    /** Moves the phone to [screen]'s safe area and dock at once; false when it takes a reconnect. */
+    fun showSafeArea(screen: ScreenSpec): Boolean = false
+
     /** Asks the phone for a keyframe of [screen], at most once a second. */
     fun keyframe(screen: ScreenKind)
 

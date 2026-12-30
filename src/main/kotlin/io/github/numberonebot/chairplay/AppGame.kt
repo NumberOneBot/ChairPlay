@@ -1,6 +1,5 @@
 package io.github.numberonebot.chairplay
 
-import io.github.numberonebot.chairplay.carplay.CarPlayLink
 import io.github.numberonebot.chairplay.config.DesktopConfig
 import io.github.numberonebot.chairplay.drive.GameTelemetry
 import io.github.numberonebot.chairplay.input.Control
@@ -51,7 +50,7 @@ internal fun wireGame(
             touchSender.execute {
                 val link = active() ?: return@execute
                 val now = config.now()
-                val moved = before?.copy(safe = display.safe, dock = display.dock) == display && (link as? CarPlayLink)?.showSafeArea(now.screen) == true
+                val moved = before?.copy(safe = display.safe, dock = display.dock) == display && link.showSafeArea(now.screen)
                 if (moved) {
                     log("CarPlay moved to the safe area ${display.safe}, dock $dock")
                     screens.connected(now)

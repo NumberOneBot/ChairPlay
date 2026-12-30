@@ -130,13 +130,11 @@ internal class RealtimeAudioOutput(
                     startedAt = it
                     if (media) start = startFade()
                 }
-                val turn = volumeRamp.next()
                 // The volume, duck, fade-out and start ramps run through the block: their gains now and at its end.
                 val end = now + nanosOf(length)
                 val startGain = fadeGain(fadeStartNs, now, fadeNs) * (if (media) ducking.gain(now) else 1f) * start.gain(now - began)
                 val endGain = fadeGain(fadeStartNs, end, fadeNs) * (if (media) ducking.gain(end) else 1f) * start.gain(end - began)
-                if (loudness?.apply(pcm, length, turn, startGain to endGain) != true)
-                    rampSamples(pcm, length, format.channels, startGain * turn.first, endGain * turn.second)
+                volumeRamp.apply(pcm, length, format.channels, startGain to endGain, loudness)
                 head?.process(pcm, length)
                 opened.start()
                 opened.write(pcm, length)

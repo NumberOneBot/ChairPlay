@@ -75,11 +75,9 @@ internal class BufferedMusicOutput(
                 if (!active) break
                 val now = clock()
                 val end = now + pcm.size * 1_000_000_000L / (format.sampleRate * frameBytes)
-                val turn = volumeRamp.next()
                 val from = ducking.gain(now) * fadeGain(fadeStartNs, now, fadeNs)
                 val to = ducking.gain(end) * fadeGain(fadeStartNs, end, fadeNs)
-                if (loudness?.apply(pcm, pcm.size, turn, from to to) != true)
-                    rampSamples(pcm, pcm.size, format.channels, from * turn.first, to * turn.second)
+                volumeRamp.apply(pcm, pcm.size, format.channels, from to to, loudness)
                 head?.process(pcm, pcm.size)
                 if (!started) fadeInStart(pcm, pcm.size, format.channels, format.sampleRate)
                 synchronized(lineLock) {

@@ -29,8 +29,8 @@ class CarPlayLink(
 
     override fun keyframe(screen: ScreenKind) = keyframes(screen)
 
-    /** Moves CarPlay to [screen]'s safe area and dock without a reconnect; false when it needs one. */
-    fun showSafeArea(screen: ScreenSpec): Boolean = screen.areaIn(session.mainDisplay)?.let(session::showViewArea) ?: false
+    // CarPlay moves among the areas its session declared.
+    override fun showSafeArea(screen: ScreenSpec): Boolean = screen.areaIn(session.mainDisplay)?.let(session::showViewArea) ?: false
 
     @Volatile
     override var heardNanos: Long = nanoTime()
