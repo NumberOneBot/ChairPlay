@@ -471,7 +471,7 @@
     },
     "962250088": {
       "digest": "sha256:0d16427fe42ae6828e834393ad5519789360c507b6748bbeb33b1c95de85184e",
-      "download_count": 105,
+      "download_count": 108,
       "name": "ChairPlay-1.2.7-setup.exe",
       "size": 72870449,
       "tag": "v1.2.7"
@@ -2827,9 +2827,14 @@
       1798669655,
       2737,
       1711
+    ],
+    [
+      1798673243,
+      2740,
+      1711
     ]
   ],
-  "installer": 2737,
+  "installer": 2740,
   "portable": 1711,
-  "total": 4448
+  "total": 4451
 }
