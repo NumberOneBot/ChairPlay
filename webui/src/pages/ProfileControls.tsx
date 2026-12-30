@@ -5,21 +5,25 @@ import type { ControlsData } from '../inputApi'
 import { Group, Row } from '../shell/controls'
 import { Field, Select } from '../shell/fields'
 import { ReconnectIcon } from '../shell/icons'
-import { CopyIcon, EraserIcon, LockIcon, PencilIcon, TrashIcon } from '../shell/lucideIcons'
+import { CopyIcon, EraserIcon, PencilIcon, TrashIcon } from '../shell/lucideIcons'
+
+/** Marks a profile another app holds, as the window's title does: a list's option takes no icons. */
+const LOCK = ' 🔒'
 
 /** The profile's name and its deck. While renaming, a field styled like the list replaces it, the name selected. */
-export function ProfileControls({ data, save, error, notice, keysLocked }: {
+export function ProfileControls({ data, save, choose, error, notice }: {
   data: ControlsData
-  /** Another app's profile has limited the keys: a lock shows after its name. */
-  keysLocked?: boolean
   save: (changes: Record<string, string>) => Promise<boolean>
+  /** Another profile picked in the list. */
+  choose: (profile: string) => void
   /** Why the app refused the last choice, copy, rename, or delete. */
   error?: string
   /** A notice about the chosen profile, first in the section. */
   notice?: ReactNode
 }) {
   const profile = data.profile ?? 'Default'
-  const held = data.held === true
+  const inForce = data.held?.[0]
+  const held = data.held?.includes(profile) ?? false
   const fixed = profile === 'Default'
   const [renaming, setRenaming] = useState(false)
   const box = useRef<HTMLSpanElement>(null)
@@ -42,9 +46,9 @@ export function ProfileControls({ data, save, error, notice, keysLocked }: {
   return (
     <>
       {/* Another app opens the page here (POST screen, keyboard#bindings). */}
-      <Group title="Bindings" id="bindings" />
+      <Group title={inForce ? `Bindings · ${inForce}${LOCK}` : 'Bindings'} id="bindings" />
       {notice}
-      <Row label="Profile" title={held ? 'Change this when the other app gives the profile back' : undefined}>
+      <Row label="Profile">
         {renaming ? (
           // Esc leaves the name as it was; a name left as it was ends the renaming, as one saved does.
           <span
@@ -79,16 +83,9 @@ export function ProfileControls({ data, save, error, notice, keysLocked }: {
               testId="profile"
               className="w280"
               value={profile}
-              options={(data.profiles ?? [profile]).map((name) => [name, name] as const)}
-              disabled={held}
-              onChange={(name) => void save({ 'input.profile': name })}
+              options={(data.profiles ?? [profile]).map((name) => [name, data.held?.includes(name) ? name + LOCK : name] as const)}
+              onChange={choose}
             />
-            {keysLocked && (
-              <span className="locked" role="img" data-testid="profile-locked" aria-label="Keys locked"
-                title="Only some keys act: the other app's screen shows no CarPlay, or its window is not in front">
-                <LockIcon />
-              </span>
-            )}
             {error && <span className="errtext">{error}</span>}
           </>
         )}

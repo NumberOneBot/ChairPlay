@@ -45,6 +45,46 @@ class ControlsFileProfilesTest {
     }
 
     @Test
+    fun `a binding goes to the profile the page shows, not the one another app holds`() {
+        write("input.ETS2.properties", "key.siri=F6\n")
+        write("input.Desk.properties", "")
+        gameProfile = "ETS2"
+
+        val result = saved(controls.save(mapOf("key.siri" to "Insert"), shown = "Desk"))
+
+        assertEquals("the held one stays in force", "ETS2", result.config.profile)
+        assertEquals(mapOf("key.siri" to "Insert"), plain("input.Desk.properties"))
+        assertEquals(mapOf("key.siri" to "F6"), plain("input.ETS2.properties"))
+        assertEquals("Desk", controls.read("Desk").profile)
+        assertEquals("ETS2", controls.read().profile)
+        assertEquals(listOf("ETS2"), controls.held())
+        refused(controls.save(mapOf("key.siri" to "F7"), shown = "Gone"))
+    }
+
+    @Test
+    fun `the page shows another profile only while an app holds one, and a save still goes where the page showed`() {
+        write("input.ETS2.properties", "")
+
+        assertEquals("Default", controls.read("ETS2").profile)
+        saved(controls.save(mapOf("key.siri" to "Insert"), shown = "ETS2"))
+
+        assertEquals(mapOf("key.siri" to "Insert"), plain("input.ETS2.properties"))
+    }
+
+    @Test
+    fun `a copy made while another app holds a profile is not chosen`() {
+        write("input.properties", "input.profile=Desk\n")
+        write("input.Desk.properties", "")
+        write("input.ETS2.properties", "")
+        gameProfile = "ETS2"
+
+        saved(controls.copy("ETS2"))
+
+        assertTrue(Files.exists(dir.resolve("input.ETS2_2.properties")))
+        assertEquals("Desk", plain("input.properties")["input.profile"])
+    }
+
+    @Test
     fun `only a profile that is there can be chosen`() {
         assertEquals(ControlsConfig.PROFILE, refused(controls.save(mapOf("input.profile" to "Nope"))).key)
         write("input.ETS2.properties", "")

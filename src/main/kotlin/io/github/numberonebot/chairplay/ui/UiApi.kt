@@ -166,11 +166,15 @@ interface UiApi {
     /**
      * The Keyboard page's bindings: each action's keys, defaults and fixed keys, and the wheel and repeat settings as
      * input.properties names them; null when the app has none to change.
+     * They are [profile]'s while another app holds a profile, or else those in force.
      */
-    fun controls(): Map<String, Any?>?
+    fun controls(profile: String? = null): Map<String, Any?>?
 
-    /** Saves input.properties [changes] and puts them in force at once, or says why the start would refuse them. */
-    fun saveControls(changes: Map<String, String>): SaveResult
+    /**
+     * Saves input.properties [changes] and puts them in force at once, or says why the start would refuse them.
+     * The keys go to [profile], or to the one in force without it.
+     */
+    fun saveControls(changes: Map<String, String>, profile: String? = null): SaveResult
 
     /** Waits for the next fresh joystick press and gives its name as input.properties writes it; null when cancelled or none came. */
     fun captureInput(): String? = null

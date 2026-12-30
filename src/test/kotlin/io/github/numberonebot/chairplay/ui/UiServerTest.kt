@@ -141,6 +141,13 @@ class UiServerTest {
         val saved = post("/api/controls", """{"changes":{"key.home":"F6"}}""")
         assertEquals(200, saved.statusCode())
         assertEquals(mapOf("key.home" to "F6"), api.savedControls)
+        assertEquals(null, api.shownProfile)
+
+        get("/api/controls?profile=My%20truck")
+        assertEquals("My truck", api.shownProfile)
+        post("/api/controls", """{"changes":{"key.home":"F6"},"profile":"Desk"}""")
+        assertEquals("Desk", api.shownProfile)
+        assertEquals(400, post("/api/controls", """{"changes":{"key.home":"F6"},"profile":1}""").statusCode())
 
         val refused = post("/api/controls", """{"changes":{"key.home":"Escape"}}""")
         assertEquals(400, refused.statusCode())

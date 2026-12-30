@@ -110,8 +110,14 @@ internal class FakeUiApi : UiApi {
     override fun checkSetup() { calls += "setup check" }
     var hasControls = true
     var savedControls: Map<String, String>? = null
-    override fun controls(): Map<String, Any?>? = if (hasControls) mapOf("actions" to emptyMap<String, Any>()) else null
-    override fun saveControls(changes: Map<String, String>): SaveResult {
+    /** The profile the last read or save named. */
+    var shownProfile: String? = null
+    override fun controls(profile: String?): Map<String, Any?>? {
+        shownProfile = profile
+        return if (hasControls) mapOf("actions" to emptyMap<String, Any>()) else null
+    }
+    override fun saveControls(changes: Map<String, String>, profile: String?): SaveResult {
+        shownProfile = profile
         if (changes["key.home"] == "Escape") return SaveResult(mapOf("key.home" to "Escape always goes back"), emptyMap())
         savedControls = changes
         return SaveResult(emptyMap(), emptyMap())

@@ -32,7 +32,7 @@ it('shows the gamepad and wheel switch on and locked as another app takes a prof
   fireEvent.click(control('tab-keyboard', 'tab'))
   await waitFor(() => control('global-joysticks', 'switch'))
   expect((control('global-joysticks', 'switch') as HTMLInputElement).checked).toBe(false)
-  backend.bindings!.held = true
+  backend.bindings!.held = ['ETS2']
   backend.bindings!.settings['global.joysticks'] = 'true'
   rerender(<Shell state={{ ...state, controls: { ...state.controls!, profileHeld: true } }} backend={backend} />)
   await waitFor(() => expect((control('global-joysticks', 'switch') as HTMLInputElement).checked).toBe(true))

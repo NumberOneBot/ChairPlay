@@ -221,7 +221,6 @@ internal class AppControls(
             "globalKeyboard" to global.state(),
             "profile" to bindings.get().profile,
             "profileHeld" to bindings.get().fromGame,
-            "profileLocked" to gate.limited,
         )
     }
 }

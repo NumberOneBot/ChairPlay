@@ -17,10 +17,11 @@ export function SettingSwitch({ data, save, setting, checked, testId, label, hin
   hint: string
   problem?: string | null
 }) {
+  const held = !!data.held?.length
   return (
     <>
-      <Row title={data.held ? 'Change this while no other app uses a profile' : undefined}>
-        <Switch label={label} testId={testId} checked={checked} disabled={data.held}
+      <Row title={held ? 'Change this while no other app uses a profile' : undefined}>
+        <Switch label={label} testId={testId} checked={checked} disabled={held}
           onChange={(enabled) => void save({ [setting]: String(enabled) })} />
       </Row>
       <Row className="hint-row">

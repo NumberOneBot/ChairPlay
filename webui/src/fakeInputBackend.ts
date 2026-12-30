@@ -8,8 +8,14 @@ export class FakeInputBackend implements InputBackend {
   controlsSaved: Record<string, string>[] = []
   nextControlsOutcome: SaveOutcome | null = null
 
-  async keyBindings() {
-    return this.bindings && structuredClone(this.bindings)
+  /** The profile each save named; undefined for the one in force. */
+  savedProfiles: (string | undefined)[] = []
+
+  /** Another [profile]'s bindings are read only while an app holds one. */
+  async keyBindings(profile?: string) {
+    if (!this.bindings) return null
+    const data = structuredClone(this.bindings)
+    return profile && data.held?.length ? { ...data, profile } : data
   }
 
   /** Waiting captureInput calls; a test resolves one with `captured('Pad A')`, or null as a cancel or timeout does. */
@@ -35,8 +41,9 @@ export class FakeInputBackend implements InputBackend {
   }
 
   /** Saves as the app does: a key taken from another action leaves it. */
-  async saveKeyBindings(changes: Record<string, string>): Promise<SaveOutcome> {
+  async saveKeyBindings(changes: Record<string, string>, profile?: string): Promise<SaveOutcome> {
     this.controlsSaved.push(changes)
+    this.savedProfiles.push(profile)
     const outcome = this.nextControlsOutcome
     this.nextControlsOutcome = null
     if (outcome) return outcome

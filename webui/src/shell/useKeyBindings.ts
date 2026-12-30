@@ -5,13 +5,20 @@ import type { Backend, ControlsData } from '../api'
 export interface KeyBindings {
   /** Undefined until the first read is in; null when this ChairPlay has no input.properties. */
   data: ControlsData | null | undefined
-  /** Reads them again: the page as it opens, and after a save that may have changed other actions. */
-  reload(): Promise<void>
+  /**
+   * Reads them again, [profile]'s while another app holds one: the page as it opens, and after a save that may have
+   * changed other actions.
+   */
+  reload(profile?: string): Promise<ControlsData | null>
 }
 
 export function useKeyBindings(backend: Backend): KeyBindings {
   const [data, setData] = useState<ControlsData | null | undefined>(undefined)
-  const reload = () => backend.keyBindings().then(setData)
+  const reload = async (profile?: string) => {
+    const read = await backend.keyBindings(profile)
+    setData(read)
+    return read
+  }
   useEffect(() => {
     void reload()
   }, [backend])

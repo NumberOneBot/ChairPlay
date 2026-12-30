@@ -19,17 +19,21 @@ export interface ControlsData {
   settings: Record<string, string>
   /** The joysticks plugged in now, by GUID: the names a `Joy <guid> …` input is shown by. */
   devices?: Record<string, string>
-  /** The input profiles, Default first; the one whose bindings these are; whether another app holds it. */
+  /** The input profiles, Default first, and the one whose bindings these are. */
   profiles?: string[]
   profile?: string
-  held?: boolean
+  /** The profiles another app holds, the one whose bindings win first; empty while no app holds any. */
+  held?: string[]
 }
 
 export interface InputBackend {
-  /** The key bindings; null when the app has none to change. */
-  keyBindings(): Promise<ControlsData | null>
-  /** Saves input.properties changes; the actions a key moved from are among those saved. */
-  saveKeyBindings(changes: Record<string, string>): Promise<SaveOutcome>
+  /** The key bindings in force, or [profile]'s while another app holds one; null when the app has none to change. */
+  keyBindings(profile?: string): Promise<ControlsData | null>
+  /**
+   * Saves input.properties changes, the keys to [profile] or else to the one in force.
+   * The actions a key moved from are among those saved.
+   */
+  saveKeyBindings(changes: Record<string, string>, profile?: string): Promise<SaveOutcome>
   /**
    * Waits for the next fresh press on any joystick (up to 30 s) and gives its name as input.properties writes it;
    * null when cancelled or when nothing came.

@@ -17,7 +17,7 @@ class UiProfilesTest : UiControllerFixture() {
 
         assertEquals(listOf("Default", "ETS2"), controls["profiles"])
         assertEquals("Default", controls["profile"])
-        assertEquals(false, controls["held"])
+        assertEquals(emptyList<String>(), controls["held"])
     }
 
     @Test

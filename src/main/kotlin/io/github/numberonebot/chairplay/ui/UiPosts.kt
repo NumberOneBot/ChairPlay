@@ -72,7 +72,10 @@ internal fun postRoute(api: UiApi, route: String, body: Map<*, *>): Pair<Int, Ma
             }
             @Suppress("UNCHECKED_CAST")
             val strings = changes as Map<String, String>
-            val result = if (route == "settings") api.saveSettings(strings) else api.saveControls(strings)
+            // The profile the Input page shows, whose keys these are.
+            val profile = body["profile"]
+            if (profile != null && profile !is String) return fail(400, "profile must be a string")
+            val result = if (route == "settings") api.saveSettings(strings) else api.saveControls(strings, profile as String?)
             if (result.errors.isNotEmpty()) 400 to mapOf("errors" to result.errors)
             else 200 to mapOf("saved" to result.applies.keys.toList().ifEmpty { strings.keys.toList() }, "applies" to result.applies)
         }

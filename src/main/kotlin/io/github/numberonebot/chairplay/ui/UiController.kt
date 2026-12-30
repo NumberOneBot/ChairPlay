@@ -166,9 +166,9 @@ class UiController(
         return added
     }
 
-    override fun controls(): Map<String, Any?>? = settingsApi.controls()
+    override fun controls(profile: String?): Map<String, Any?>? = settingsApi.controls(profile)
 
-    override fun saveControls(changes: Map<String, String>): SaveResult = settingsApi.saveControls(changes)
+    override fun saveControls(changes: Map<String, String>, profile: String?): SaveResult = settingsApi.saveControls(changes, profile)
 
     override fun control(action: String, down: Boolean): Boolean = controls?.control(action, down) ?: false
     override fun keyboardFocus(client: String, focused: Boolean) { controls?.keyboardFocus(client, focused) }

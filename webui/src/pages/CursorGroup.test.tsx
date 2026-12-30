@@ -10,7 +10,7 @@ afterEach(cleanup)
 
 function backendWith(profile: string, cursor: string[] = []) {
   const backend = new FakeBackend()
-  Object.assign(backend.bindings!, { profiles: ['Default', 'ETS2', 'ETS2 Cursor'], profile, held: false })
+  Object.assign(backend.bindings!, { profiles: ['Default', 'ETS2', 'ETS2 Cursor'], profile, held: [] })
   backend.bindings!.actions['key.cursor'].keys = cursor
   return backend
 }

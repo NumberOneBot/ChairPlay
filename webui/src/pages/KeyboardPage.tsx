@@ -35,15 +35,20 @@ export function KeyboardPage({
   const data = bindings.data ?? null
   const load = bindings.reload
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const held = data?.held?.[0]
+  // While another app holds a profile, the list picks one to show and edit here; the held one stays in force.
+  const [shown, setShown] = useState<string>()
 
   // The last bindings show at once; this catches a change made since, as by hand in input.properties, and the profile
   // another app takes up or gives back.
   useEffect(() => {
-    void load()
-  }, [backend, state.controls?.profile, state.controls?.profileHeld])
+    void load(shown).then((read) => {
+      if (!read?.held?.length) setShown(undefined)
+    })
+  }, [backend, state.controls?.profile, state.controls?.profileHeld, shown])
 
   async function save(changes: Record<string, string>) {
-    const outcome = await backend.saveKeyBindings(changes)
+    const outcome = await backend.saveKeyBindings(changes, held && data?.profile)
     // A profile's copy, rename, or delete answers for the profile's own setting, input.profile.
     const keys = Object.keys(changes).map((key) => (key.startsWith('profile.') ? 'input.profile' : key))
     setErrors((current) => {
@@ -51,8 +56,12 @@ export function KeyboardPage({
       return outcome.ok ? kept : { ...kept, ...outcome.errors }
     })
     // Keys taken from other actions change those too: the list comes back from the app.
-    if (outcome.ok) await load()
-    return outcome.ok
+    if (!outcome.ok) return false
+    const read = await load(shown)
+    // A profile made, renamed, or deleted while another app holds one: show the new name, or the held one again.
+    if (held && Object.keys(changes).some((key) => key.startsWith('profile.')))
+      setShown(read?.profiles?.find((name) => !data?.profiles?.includes(name)))
+    return true
   }
 
   const saveKeys = (action: string, keys: string[]) => save({ [action]: keys.join(', ') })
@@ -82,11 +91,11 @@ export function KeyboardPage({
   return (
     <div className="keyboard">
       {/* Worded like the CarPlay page's notice for another app's car display. */}
-      {data.held && (
+      {held && (
         <Message
           tone="info"
-          head={`Another app turned on the ${data.profile} profile.`}
-          text="The profile chosen here comes back when it finishes."
+          head={`Another app turned on the ${held} profile.`}
+          text="It stays on while you edit another one below. Your own profile comes back when the app finishes."
           testId="profile-held"
         />
       )}
@@ -147,8 +156,8 @@ export function KeyboardPage({
           they default to Windows' keyboard repeat. The bindings below are the chosen profile's. */}
       <ProfileControls
         data={data}
-        keysLocked={state.controls?.profileLocked === true}
         save={save}
+        choose={(name) => (held ? setShown(name) : void save({ 'input.profile': name }))}
         error={errors['input.profile']}
         notice={cursorProfile && (
           <Message

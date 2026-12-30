@@ -20,7 +20,8 @@ sealed interface ControlsSave {
  *  - The file is written whole from [CONTROLS_TEMPLATE]: a changed action is a plain line, one back at its defaults a comment.
  *  - A key another action has moves at once: that action loses it in the same write.
  *  - Each change is checked with the start's own parser first, so its reasons read as the file's do.
- *  - Keys go to the profile in force, [gameProfile] or the one chosen, in its own file ([PROFILE_TEMPLATE]) unless it is Default.
+ *  - Keys go to the profile the page shows, or else the one in force: [gameProfile] or the one chosen.
+ *    It has its own file ([PROFILE_TEMPLATE]) unless it is Default.
  * The page also copies, renames and deletes profiles here.
  */
 class ControlsFile(
@@ -32,21 +33,27 @@ class ControlsFile(
     private val path = dir.resolve(ControlsConfig.FILE)
     private val profiles = InputProfiles(dir)
 
-    /** The bindings as the files have them now, of the profile the page shows. */
-    fun read(): ControlsConfig = ControlsConfig.load(dir, gameProfile())
+    /** The bindings as the files have them now: [shown]'s while another app holds a profile, or else those in force. */
+    fun read(shown: String? = null): ControlsConfig =
+        ControlsConfig.load(dir, gameProfile()?.let { held -> shown?.let(profiles::find) ?: held })
 
-    /** What a change leaves in force: [read]'s bindings over [under]'s. */
+    /** The profiles another app holds, the one whose bindings win first; none while no app holds any. */
+    fun held(): List<String> = listOfNotNull(gameProfile(), under()).mapNotNull(profiles::find)
+
+    /** What a change leaves in force: [gameProfile]'s bindings over [under]'s. */
     private fun saved(changes: Map<String, String>) = ControlsSave.Saved(GameProfile.config(dir, gameProfile(), under()), changes)
 
     /** Every profile's name, Default first. */
     fun profiles(): List<String> = profiles.names()
 
+    /** Saves [changes], the keys among them to [shown]'s profile, or else to the one in force. */
     @Synchronized
-    fun save(changes: Map<String, String>): ControlsSave {
+    fun save(changes: Map<String, String>, shown: String? = null): ControlsSave {
         require(changes.isNotEmpty()) { "nothing to save" }
+        val target = shown?.let { profiles.find(it) ?: return noProfile(it) } ?: gameProfile()
         val all = LinkedHashMap(changes)
         changes[ControlsConfig.PROFILE]?.let { name -> all[ControlsConfig.PROFILE] = profiles.find(name) ?: return noProfile(name) }
-        val current = runCatching { read() }.getOrElse { return refused(changes, it) }
+        val current = runCatching { ControlsConfig.load(dir, target) }.getOrElse { return refused(changes, it) }
         // A profile's file holds its keys; Default's are input.properties' own.
         val own = !InputProfiles.isDefault(current.profile)
         val general = runCatching { readPlain(path, ControlsConfig.REMEDY) }.getOrElse { return refused(changes, it) }
@@ -74,14 +81,14 @@ class ControlsFile(
         return saved(all)
     }
 
-    /** A new profile with [from]'s keys alone, named by [InputProfiles.copyName], and chosen. */
+    /** A new profile with [from]'s keys alone, named by [InputProfiles.copyName]; chosen unless another app holds one. */
     @Synchronized
     fun copy(from: String): ControlsSave {
         val source = profiles.find(from) ?: return noProfile(from)
         val name = profiles.copyName(source)
         val keys = readPlain(profiles.file(source), ControlsConfig.REMEDY).filterKeys { it.startsWith(ControlsConfig.KEY_PREFIX) }
         writeConfigText(profiles.file(name), PROFILE_TEMPLATE.render(keys))
-        return save(mapOf(ControlsConfig.PROFILE to name))
+        return if (gameProfile() != null) saved(emptyMap()) else save(mapOf(ControlsConfig.PROFILE to name))
     }
 
     /** [from] named [to], chosen still if it was; not Default, not one another app holds, not onto another's name. */
@@ -112,7 +119,7 @@ class ControlsFile(
 
     private fun locked(profile: String): ControlsSave.Refused? = when {
         InputProfiles.isDefault(profile) -> ControlsSave.Refused(ControlsConfig.PROFILE, "Default is the profile in input.properties")
-        listOf(gameProfile(), under()).any { it.equals(profile, ignoreCase = true) } ->
+        profile in held() ->
             ControlsSave.Refused(ControlsConfig.PROFILE, "Another app uses this profile")
         else -> null
     }

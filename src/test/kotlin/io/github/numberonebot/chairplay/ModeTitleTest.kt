@@ -73,9 +73,9 @@ class ModeTitleTest {
 
     // A profile limited to fewer keys is marked in the title, as on the Input page, and unmarked after.
     @Test
-    fun `the main title changes while the profile is locked and comes back after`() {
+    fun `the main title changes while the profile is held and comes back after`() {
         title.pass(drive = false, controllers = false, altscreenShown = false, profile = "ETS2")
-        title.pass(drive = false, controllers = false, altscreenShown = false, profile = "ETS2", locked = true)
+        title.pass(drive = false, controllers = false, altscreenShown = false, profile = "ETS2", held = true)
         title.pass(drive = false, controllers = false, altscreenShown = false, profile = "ETS2")
         assertEquals(3, main.size)
         assertEquals(false, main[0] == main[1])

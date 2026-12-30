@@ -188,22 +188,15 @@
 }
 
 /* A setting that applies only after a restart or the next connection */
-.shell .later,
-.shell .locked {
+.shell .later {
   color: var(--orange);
   font-size: 14px;
   line-height: 1;
   cursor: help;
 }
 
-/* Another app's profile limited to fewer keys (ProfileControls), in the text's color */
-.shell .locked {
-  color: inherit;
-}
-
 /* The restart's power sign (PendingMark), as tall as the ⟳ of the next connection beside the same text */
 .shell .later svg,
-.shell .locked svg,
 .shell .pending svg {
   display: block;
   width: 1em;

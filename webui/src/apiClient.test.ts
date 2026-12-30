@@ -63,6 +63,8 @@ describe('Api', () => {
     const requests = answer(200)
     expect(await new Api().keyBindings()).toEqual({})
     expect(requests[0].url).toBe('/api/controls')
+    await new Api().keyBindings('My truck')
+    expect(requests[1].url).toBe('/api/controls?profile=My%20truck')
 
     answer(404)
     expect(await new Api().keyBindings()).toBeNull()
@@ -74,6 +76,8 @@ describe('Api', () => {
     expect(await new Api().saveKeyBindings({ 'key.home': 'F6' })).toEqual({ ok: true, applies: {} })
     expect(requests[0].url).toBe('/api/controls')
     expect(JSON.parse(String(requests[0].init.body))).toEqual({ changes: { 'key.home': 'F6' } })
+    await new Api().saveKeyBindings({ 'key.home': 'F6' }, 'Desk')
+    expect(JSON.parse(String(requests[1].init.body))).toEqual({ changes: { 'key.home': 'F6' }, profile: 'Desk' })
   })
 
   it('asks the app to forget the iPhone', async () => {

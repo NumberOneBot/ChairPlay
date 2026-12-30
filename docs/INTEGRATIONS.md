@@ -309,7 +309,7 @@ With bit 13, the app touches CarPlay's picture as a click in ChairPlay's window 
 
 ### Input profile
 
-With bit 15, the app names one of ChairPlay's input profiles in `profile`, for example the one made for its game. While the app sends it, ChairPlay's keys, gamepad, and wheel work by that profile's bindings, and act while another app has the focus, whatever **Global keyboard shortcuts** and **Global controllers** say. The Input page shows the profile held, with its choice locked.
+With bit 15, the app names one of ChairPlay's input profiles in `profile`, for example the one made for its game. While the app sends it, ChairPlay's keys, gamepad, and wheel work by that profile's bindings, and act while another app has the focus, whatever **Global keyboard shortcuts** and **Global controllers** say. The Input page marks the profile held with a lock, and the player can still open and edit any other there.
 
 - Keep the bit and the name in every update while the profile should hold, for example while the player sits in a car.
 - The profile chosen on the Input page is in force again when a record comes without bit 15, when `counter` stops changing for 0.5 s, and when **Receive from other apps** is turned off.

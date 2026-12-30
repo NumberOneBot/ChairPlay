@@ -278,7 +278,7 @@ private fun runCarPlay(windowsOpen: () -> Unit) {
     val modes = { drive: Boolean ->
         if (drive != driveTold) ui.gpsChanged().also { driveTold = drive }
         val now = bindings.get()
-        modeTitle.pass(drive, now.globalJoysticks, altView.on && altscreen.visible, now.profile, appControls.gate.limited)
+        modeTitle.pass(drive, now.globalJoysticks, altView.on && altscreen.visible, now.profile, now.fromGame)
     }
     // GLFW needs its windows and event loop on the main thread; the bring-up runs on its own.
     runWindows(

@@ -21,10 +21,10 @@ internal class ModeTitle(
 ) {
     private var shown: Pair<String?, String?>? = null
 
-    fun pass(drive: Boolean, controllers: Boolean, altscreenShown: Boolean, profile: String = InputProfiles.DEFAULT, locked: Boolean = false) {
+    fun pass(drive: Boolean, controllers: Boolean, altscreenShown: Boolean, profile: String = InputProfiles.DEFAULT, held: Boolean = false) {
         val mainDrive = this.drive.takeIf { drive && !altscreenShown }
-        // A lock after the name while the profile is limited to fewer keys, as on the Input page.
-        val named = "Bindings: $profile${if (locked) " $LOCK" else ""}".takeUnless { InputProfiles.isDefault(profile) && !locked }
+        // A lock after the name while another app holds the profile, as on the Input page.
+        val named = "Bindings: $profile${if (held) " $LOCK" else ""}".takeUnless { InputProfiles.isDefault(profile) && !held }
         // A profile's name says enough; global controllers show only on Default.
         val main = listOfNotNull(mainDrive, named ?: this.controllers.takeIf { controllers }).joinToString(" · ").ifEmpty { null }
         val next = main to this.drive.takeIf { drive && altscreenShown }

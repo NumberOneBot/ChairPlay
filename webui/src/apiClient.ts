@@ -126,8 +126,8 @@ export class Api implements Backend {
     await this.request('POST', 'setup-check', {})
   }
 
-  async keyBindings(): Promise<ControlsData | null> {
-    const { status, data } = await this.request('GET', 'controls')
+  async keyBindings(profile?: string): Promise<ControlsData | null> {
+    const { status, data } = await this.request('GET', profile ? `controls?profile=${encodeURIComponent(profile)}` : 'controls')
     return status === 200 ? (data as ControlsData) : null
   }
 
@@ -139,12 +139,12 @@ export class Api implements Backend {
     await this.request('POST', 'input/capture/cancel', {})
   }
 
-  async saveKeyBindings(changes: Record<string, string>): Promise<SaveOutcome> {
-    return this.saveTo('controls', changes)
+  async saveKeyBindings(changes: Record<string, string>, profile?: string): Promise<SaveOutcome> {
+    return this.saveTo('controls', changes, profile)
   }
 
-  private async saveTo(path: 'settings' | 'controls', changes: Record<string, string>): Promise<SaveOutcome> {
-    const { status, data } = await this.request('POST', path, { changes })
+  private async saveTo(path: 'settings' | 'controls', changes: Record<string, string>, profile?: string): Promise<SaveOutcome> {
+    const { status, data } = await this.request('POST', path, { changes, profile })
     if (status === 200) return { ok: true, applies: data.applies ?? {} }
     if (status === 400 && data.errors) return { ok: false, errors: data.errors }
     throw new ApiError(data.error ?? `saving failed (${status})`)

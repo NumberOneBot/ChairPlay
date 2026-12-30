@@ -105,7 +105,8 @@ class UiServer(
                 "settings" -> json(exchange, 200, api.settings())
                 "passphrase" -> json(exchange, 200, mapOf("passphrase" to api.savedPassphrase()))
                 "folder-sizes" -> json(exchange, 200, api.folderSizes())
-                "controls" -> api.controls()?.let { json(exchange, 200, it) } ?: json(exchange, 404, mapOf("error" to "no key bindings"))
+                "controls" -> api.controls(shownProfile(exchange))?.let { json(exchange, 200, it) }
+                    ?: json(exchange, 404, mapOf("error" to "no key bindings"))
                 else -> events(exchange)
             }
             method == "POST" && route in POST_ROUTES -> post(exchange, route)
@@ -113,6 +114,9 @@ class UiServer(
             else -> json(exchange, 404, mapOf("error" to "no such API"))
         }
     }
+
+    /** The profile the Input page asks for: `controls?profile=ETS2`. */
+    private fun shownProfile(exchange: HttpExchange): String? = exchange.requestURI.query?.removePrefix("profile=")
 
     private fun post(exchange: HttpExchange, route: String) {
         val type = exchange.requestHeaders.getFirst("Content-Type").orEmpty()

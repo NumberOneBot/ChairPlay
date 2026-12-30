@@ -207,9 +207,10 @@ internal class UiSettings(
      *
      * Each action's keys, defaults, fixed keys and why, and whether it takes only an axis.
      * Also the wheel and repeat settings, as input.properties names them.
+     * While another app holds a profile, the page may name another [profile] to show.
      */
-    fun controls(): Map<String, Any?>? {
-        val config = bindings?.read() ?: return null
+    fun controls(profile: String? = null): Map<String, Any?>? {
+        val config = bindings?.read(profile) ?: return null
         return linkedMapOf(
             "actions" to ControlAction.entries.associate { action ->
                 action.key to mapOf(
@@ -222,7 +223,7 @@ internal class UiSettings(
             "devices" to devices(),
             "profiles" to (bindings?.profiles() ?: emptyList()),
             "profile" to config.profile,
-            "held" to config.fromGame,
+            "held" to bindings?.held().orEmpty(),
             "settings" to linkedMapOf(
                 "global.enabled" to config.globalEnabled.toString(),
                 "global.joysticks" to config.globalJoysticks.toString(),
@@ -234,15 +235,15 @@ internal class UiSettings(
         )
     }
 
-    /** A save also tells the controls window's page, whose buttons show each action's first key. */
-    fun saveControls(changes: Map<String, String>): SaveResult {
+    /** Saves the keys to [profile], the one in force without it. The controls window's buttons then show their first keys. */
+    fun saveControls(changes: Map<String, String>, profile: String? = null): SaveResult {
         val file = bindings ?: return SaveResult(changes.keys.associateWith { "The app has no key bindings to change" }, emptyMap())
         // The page's profile actions come as saves of their own keys.
         val result = when {
             "profile.copy" in changes -> file.copy(changes.getValue("profile.copy"))
             "profile.rename" in changes -> file.rename(changes.getValue("profile.rename"), changes["profile.to"].orEmpty())
             "profile.delete" in changes -> file.delete(changes.getValue("profile.delete"))
-            else -> file.save(changes)
+            else -> file.save(changes, profile)
         }
         return when (result) {
             is ControlsSave.Refused -> SaveResult(mapOf(result.key to result.message), emptyMap())

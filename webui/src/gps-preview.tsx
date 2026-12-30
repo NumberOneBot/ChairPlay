@@ -12,7 +12,6 @@ import { ControlsScreen } from './ControlsScreen'
 import { applySkin, applyTint, tintFor } from './accent'
 import { gpsState } from './gps/gpsTesting'
 import { Shell } from './shell/Shell'
-import { appState } from './testing'
 import './styles/index.css'
 
 export interface Scene {
@@ -29,8 +28,8 @@ export interface Scene {
   /** Input page: actions' inputs other than the defaults, and the joysticks plugged in. */
   inputs?: Record<string, string[]>
   devices?: Record<string, string>
-  /** Input page: the profiles, the one shown, and whether another app holds it. */
-  profile?: { profiles: string[]; profile: string; held?: boolean }
+  /** Input page: the profiles, the one shown, and those another app holds. */
+  profile?: { profiles: string[]; profile: string; held?: string[] }
   /** The app's state past the GPS output: Get started, Connection's errors, the waiting screen. */
   state?: Partial<AppState>
   /** Saved settings other than the fixtures'. */
@@ -102,14 +101,7 @@ export const SCENES: Record<string, Scene> = {
   'input-profile': { ...wheelInput, profile: { profiles: ['Default', 'Desk', 'Wheel'], profile: 'Wheel' } },
   'input-held': {
     ...wheelInput,
-    profile: { profiles: ['Default', 'Desk', 'Wheel'], profile: 'Wheel', held: true },
-  },
-  // A held profile limited to fewer keys shows a lock after its name.
-  'input-locked': {
-    output: outputs.carplayOff,
-    section: 'Input',
-    profile: { profiles: ['Default', 'Desk', 'Wheel'], profile: 'Wheel', held: true },
-    state: { controls: { ...appState().controls!, profileHeld: true, profileLocked: true } },
+    profile: { profiles: ['Default', 'Desk', 'Wheel'], profile: 'Wheel', held: ['Wheel'] },
   },
   // A cockpit cursor's profile shows its notice under the profile's buttons.
   'input-cursor': { output: outputs.carplayOff, section: 'Input', inputs: { 'key.cursor': ['Pad RB'] } },
@@ -169,7 +161,7 @@ function Preview() {
     if (scene.devices) fake.bindings!.devices = scene.devices
     if (scene.profile) Object.assign(fake.bindings!, scene.profile)
     // As ControlsConfig: another app's profile turns both global switches on.
-    if (scene.profile?.held) Object.assign(fake.bindings!.settings, { 'global.enabled': 'true', 'global.joysticks': 'true' })
+    if (scene.profile?.held?.length) Object.assign(fake.bindings!.settings, { 'global.enabled': 'true', 'global.joysticks': 'true' })
     if (scene.values) fake.data = { ...fake.data, values: { ...fake.data.values, ...scene.values } }
     return fake
   }, [scene])
