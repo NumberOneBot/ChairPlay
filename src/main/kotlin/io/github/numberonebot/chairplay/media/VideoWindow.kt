@@ -2,6 +2,7 @@ package io.github.numberonebot.chairplay.media
 
 import io.github.numberonebot.chairplay.config.WindowPlacement
 import io.github.numberonebot.chairplay.config.WindowSize
+import io.github.numberonebot.chairplay.config.withPixels
 import io.github.numberonebot.chairplay.input.PointerEvent
 import io.github.numberonebot.chairplay.input.Size
 import io.github.numberonebot.chairplay.platform.Platforms
@@ -57,7 +58,16 @@ class VideoWindow(
     @Volatile
     var stream: WindowSize? = stream
         internal set
-    internal val streamRequest = AtomicReference<WindowSize?>()
+
+    /** The height over the width of [stream]'s pixels, as the iPhone draws it for a game's screen; 1 for square ones. */
+    @Volatile
+    internal var pixelAspect = 1.0
+
+    /** [stream] in the shape it shows with: the window's own shape and Actual size. */
+    val shownStream: WindowSize? get() = stream?.withPixels(pixelAspect)
+
+    internal class StreamRequest(val size: WindowSize, val pixelAspect: Double)
+    internal val streamRequest = AtomicReference<StreamRequest?>()
     internal val minRequest = AtomicReference<WindowSize?>()
     internal val latest = AtomicReference<DecodedFrame?>()
     internal val closing = AtomicBoolean()
@@ -98,15 +108,16 @@ class VideoWindow(
     }
 
     /**
-     * Safe from any thread: the picture is [size] from now on, as a connection with another display size brings.
+     * Safe from any thread: the picture is [size] from now on, as a connection with another display size brings,
+     * its pixels [pixelAspect] times as high as wide.
      *
      * The window takes its shape, if it keeps one, and its smallest size. A window showing the old picture 1:1 goes
      * to the new one's size; another keeps its width. [min] replaces the smallest size, for a minimum that follows
      * the picture's shape.
      */
-    fun setStream(size: WindowSize, min: WindowSize? = null) {
+    fun setStream(size: WindowSize, min: WindowSize? = null, pixelAspect: Double = 1.0) {
         minRequest.set(min)
-        streamRequest.set(size)
+        streamRequest.set(StreamRequest(size, pixelAspect))
         wake()
     }
 
@@ -206,7 +217,7 @@ class VideoWindow(
     var framebufferSize = Size(0, 0)
         internal set
 
-    /** Size of the newest frame on screen; zero until the first one. */
+    /** Size of the newest frame on screen, its pixels in their shape; zero until the first one. */
     @Volatile
     var pictureSize = Size(0, 0)
         internal set

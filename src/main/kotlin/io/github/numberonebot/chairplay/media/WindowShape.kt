@@ -2,6 +2,7 @@ package io.github.numberonebot.chairplay.media
 
 import io.github.numberonebot.chairplay.config.WindowSize
 import io.github.numberonebot.chairplay.config.fittedTo
+import io.github.numberonebot.chairplay.config.withPixels
 import io.github.numberonebot.chairplay.input.Size
 import org.lwjgl.glfw.GLFW.*
 
@@ -11,15 +12,17 @@ internal fun VideoWindow.limitSize(window: Long) {
     val min = minSize ?: return
     val scale = FloatArray(1)
     glfwGetWindowContentScale(window, scale, null)
-    val size = windowSizeLimit(min, aspect, stream, scale[0], minScales)
+    val size = windowSizeLimit(min, aspect, shownStream, scale[0], minScales)
     glfwSetWindowSizeLimits(window, size.width, size.height, GLFW_DONT_CARE, GLFW_DONT_CARE)
     minimumSize = Size(size.width, size.height)
 }
 
 /** [VideoWindow.setStream] on the GL thread: the new picture's shape and smallest size, and the window's size for it. */
-internal fun VideoWindow.applyStream(window: Long, size: WindowSize) {
-    val old = stream
-    stream = size
+internal fun VideoWindow.applyStream(window: Long, stream: WindowSize, pixelAspect: Double = 1.0) {
+    val old = shownStream
+    this.stream = stream
+    this.pixelAspect = pixelAspect
+    val size = stream.withPixels(pixelAspect)
     if (size == old) return
     val w = IntArray(1)
     val h = IntArray(1)
@@ -37,7 +40,7 @@ internal fun VideoWindow.applyStream(window: Long, size: WindowSize) {
 
 /** [VideoWindow.setKeepsShape] on the GL thread: the window takes the picture's shape at once, or lets go of it. */
 internal fun VideoWindow.applyKeepsShape(window: Long, keeps: Boolean) {
-    val shape = (stream ?: WindowSize(width, height)).takeIf { keeps }
+    val shape = (shownStream ?: WindowSize(width, height)).takeIf { keeps }
     if (shape == aspect) return
     takeShape(window, shape)
     limitSize(window)

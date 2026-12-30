@@ -5,6 +5,7 @@ import io.github.numberonebot.chairplay.config.WindowSize
 import io.github.numberonebot.chairplay.config.fittedTo
 import io.github.numberonebot.chairplay.config.isVisibleOn
 import io.github.numberonebot.chairplay.config.openingSize
+import io.github.numberonebot.chairplay.config.withPixels
 import io.github.numberonebot.chairplay.input.Size
 import io.github.numberonebot.chairplay.log.LogLevel
 import io.github.numberonebot.chairplay.platform.CloseWatch
@@ -156,9 +157,9 @@ internal class WindowLoop(private val owner: VideoWindow) {
         val gl = checkNotNull(this@WindowLoop.gl)
         tracker?.let { gl.ground = commands.runPending(window, it, uiShown = child?.covers == true, pageShown = child?.covers == true) }
         shownRequest.getAndSet(null)?.let { applyShown(window, it) }
-        streamRequest.getAndSet(null)?.let { size ->
+        streamRequest.getAndSet(null)?.let { request ->
             minRequest.getAndSet(null)?.let { minSize = it }
-            applyStream(window, size)
+            applyStream(window, request.size, request.pixelAspect)
         }
         keepsShapeRequest.getAndSet(null)?.let { applyKeepsShape(window, it) }
         resizeRequest.getAndSet(null)?.let { size ->
@@ -178,9 +179,8 @@ internal class WindowLoop(private val owner: VideoWindow) {
             gl.upload(fresh)
             reveal.picture(meanLuma(fresh))
             fresh.release()
-            val size = Size(fresh.width, fresh.height)
-            picture = size
-            pictureSize = size
+            picture = Size(fresh.width, fresh.height)
+            pictureSize = WindowSize(fresh.width, fresh.height).withPixels(pixelAspect).let { Size(it.width, it.height) }
         }
         // A resize repaints the last picture even when no new one has arrived, or black before the first.
         glfwGetFramebufferSize(window, w, h)
@@ -220,7 +220,7 @@ internal class WindowLoop(private val owner: VideoWindow) {
                 }
             }
             shown == null -> gl.clear(w[0], h[0])
-            else -> gl.draw(shown, w[0], h[0])
+            else -> gl.draw(pictureSize, w[0], h[0])
         }
         gl.dim(1f - content.brightness, w[0], h[0])
         topLayer?.let { top ->

@@ -2,6 +2,12 @@
 
 New features and fixed bugs in ChairPlay.
 
+## Unreleased
+
+### Fixed
+
+- When another app's screen has pixels that are not square, the CarPlay window shows the picture in its right shape, as that screen does. Before, it was stretched or squeezed.
+
 ## 1.2.8 - 2026-12-30
 
 ### Changed

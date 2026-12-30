@@ -51,6 +51,10 @@ private fun ceilDiv(a: Long, b: Long): Int = ((a + b - 1) / b).toInt()
 fun WindowSize.fittedTo(aspect: WindowSize): WindowSize =
     WindowSize(width, Math.round(width.toDouble() * aspect.height / aspect.width).toInt().coerceAtLeast(1))
 
+/** This picture as it shows with pixels [aspect] times as high as wide (DisplaySettings.pixelAspect), keeping its width. */
+fun WindowSize.withPixels(aspect: Double): WindowSize =
+    WindowSize(width, Math.round(height * aspect).toInt().coerceAtLeast(1))
+
 /**
  * The size a window opens at: the one it was left at ([restore]), else [configured].
  *

@@ -149,23 +149,6 @@ class WindowFullscreenTest {
         assertEquals("(maximized, fullscreen) to shown", emptySet<Any>(), seen.filterValues { !it }.keys)
     }
 
-    /** Skips the test where the picture's window cannot open, as on a build server with no graphics card. */
-    private fun assumeOpenGl() {
-        assumeTrue("no GLFW", glfwInit())
-        try {
-            glfwDefaultWindowHints()
-            glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3)
-            glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3)
-            glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE)
-            glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE)
-            val window = glfwCreateWindow(64, 64, "OpenGL test", 0, 0)
-            assumeTrue("no OpenGL 3.3 core window", window != 0L)
-            glfwDestroyWindow(window)
-        } finally {
-            glfwTerminate()
-        }
-    }
-
     private fun withWindow(test:(Long, PlacementTracker) -> Unit) {
         assertTrue(glfwInit())
         try {
@@ -225,3 +208,20 @@ class WindowFullscreenTest {
 }
 
 private const val WS_EX_TOPMOST = 0x0008
+
+/** Skips the test where the picture's window cannot open, as on a build server with no graphics card. */
+internal fun assumeOpenGl() {
+    assumeTrue("no GLFW", glfwInit())
+    try {
+        glfwDefaultWindowHints()
+        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3)
+        glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3)
+        glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE)
+        glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE)
+        val window = glfwCreateWindow(64, 64, "OpenGL test", 0, 0)
+        assumeTrue("no OpenGL 3.3 core window", window != 0L)
+        glfwDestroyWindow(window)
+    } finally {
+        glfwTerminate()
+    }
+}

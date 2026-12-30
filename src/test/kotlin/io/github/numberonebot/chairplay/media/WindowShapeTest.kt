@@ -63,6 +63,22 @@ class WindowShapeTest {
         assertEquals(full, size(window))
     }
 
+    // A game's screen can have pixels lower than wide: the iPhone draws for them, so the window shows them so too.
+    @Test
+    fun `a picture of the same size with lower pixels makes the window lower`() = withWindow { owner, window ->
+        owner.applyStream(window, picture, pixelAspect = 0.75)
+        glfwPollEvents()
+
+        assertEquals(picture, owner.stream)
+        assertEquals(WindowSize(800, 240), owner.aspect)
+        assertEquals(WindowSize(800, 240), size(window))
+
+        owner.applyStream(window, picture)
+        glfwPollEvents()
+
+        assertEquals(picture, size(window))
+    }
+
     private fun size(window: Long): WindowSize {
         val w = IntArray(1)
         val h = IntArray(1)

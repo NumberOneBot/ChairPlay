@@ -34,6 +34,6 @@ internal fun VideoWindow.asUiMainWindow(available: () -> Boolean = { true }) = o
     override val height get() = framebufferSize.height
     override val minWidth get() = minimumSize.width
     override val minHeight get() = minimumSize.height
-    override val picture get() = stream
+    override val picture get() = shownStream
     override fun resizeTo(width: Int, height: Int) = this@asUiMainWindow.resizeTo(width, height)
 }

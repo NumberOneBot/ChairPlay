@@ -30,9 +30,10 @@ internal fun screenApplies(ui: ChairPlayUi, window: VideoWindow, title: MainTitl
     ui.connected(now)
     audio.connected(now)
     val size = WindowSize(now.displayWidth, now.displayHeight)
-    if (size != window.stream) {
+    val pixelAspect = now.display.pixelAspect
+    if (size != window.stream || pixelAspect != window.pixelAspect) {
         log("display ${size.width}x${size.height} px from this connection on")
-        window.setStream(size)
+        window.setStream(size, pixelAspect = pixelAspect)
         title.connecting(size)
     }
 }
