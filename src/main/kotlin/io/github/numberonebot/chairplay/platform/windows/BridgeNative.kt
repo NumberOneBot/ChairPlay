@@ -52,6 +52,9 @@ internal interface BridgeLibrary : Library {
     /** Writes the phone's signal, 0 to 4 bars, -1 while not known, to the status file; nothing when there is none. */
     fun cpb_status_signal(bars: Int)
 
+    /** Adds the brightness keys' steps to those an app keeps its own screen's brightness by; nothing when there is no file. */
+    fun cpb_status_app_brightness(steps: Int)
+
     /**
      * Creates the telemetry file (BridgeLayout.TELEMETRY_SIZE bytes) when no game has, else opens it without clearing
      * it; 0, else negative.

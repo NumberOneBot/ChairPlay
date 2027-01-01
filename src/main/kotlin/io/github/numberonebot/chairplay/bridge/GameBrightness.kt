@@ -20,7 +20,11 @@ data class GameBrightnessSet(val percent: Int, val seq: Int) {
  * [look] is told once per change; true (show the pill) for a step or an app's value after its first.
  * Safe from any thread.
  */
-class GameBrightness(private val status: (Int) -> Unit, private val look: (Boolean) -> Unit = {}, private val min: () -> Int = { MIN }) {
+class GameBrightness(
+    private val status: (Int) -> Unit, private val look: (Boolean) -> Unit = {}, private val min: () -> Int = { MIN },
+    /** Takes the steps meant for an app's own screen, whose brightness the app keeps. */
+    val stepApp: (Int) -> Unit = {},
+) {
     @Volatile var percent = FULL
         private set
     private var seq: Int? = null

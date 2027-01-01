@@ -60,6 +60,10 @@ private object NativeFrameSink : FrameSink {
     override fun signal(bars: Int?) {
         if (BridgeNative.loadError == null) BridgeNative.lib.cpb_status_signal(bars ?: -1)
     }
+
+    override fun appBrightness(steps: Int) {
+        if (BridgeNative.loadError == null) BridgeNative.lib.cpb_status_app_brightness(steps)
+    }
 }
 
 private object NativeTelemetrySource : TelemetrySource {

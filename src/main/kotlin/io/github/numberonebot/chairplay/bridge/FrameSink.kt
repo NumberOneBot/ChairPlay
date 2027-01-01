@@ -38,4 +38,7 @@ internal interface FrameSink {
 
     /** Writes the phone's signal, 0 to 4 [bars], null while not known, to the status file; safe from any thread. */
     fun signal(bars: Int?) {}
+
+    /** Adds the brightness keys' [steps] in the status file, for an app's own screen; safe from any thread. */
+    fun appBrightness(steps: Int) {}
 }

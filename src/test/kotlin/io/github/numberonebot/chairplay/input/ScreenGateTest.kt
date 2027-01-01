@@ -12,9 +12,10 @@ class ScreenGateTest {
     private val siri = KeyBinding(GLFW_KEY_S, 0)
     private val screen = KeyBinding(GLFW_KEY_C, 0)
     private val throttle = KeyBinding(GLFW_KEY_UP, 0)
+    private val brighter = KeyBinding(GLFW_KEY_B, 0)
 
     private fun config(fromGame: Boolean, screenLock: Boolean = true) = ControlsConfig(
-        mapOf(select to ControlAction.SELECT, siri to ControlAction.SIRI, screen to ControlAction.CAR_SCREEN),
+        mapOf(select to ControlAction.SELECT, siri to ControlAction.SIRI, screen to ControlAction.CAR_SCREEN, brighter to ControlAction.BRIGHTNESS_UP),
         mapOf(throttle to ControlAction.THROTTLE),
         fromGame = fromGame, screenLock = screenLock,
     )
@@ -40,6 +41,19 @@ class ScreenGateTest {
 
         gate.screen(off = false, car = false)
         assertSame(fromGame, bindings.get())
+    }
+
+    @Test
+    fun `another app's own screen keeps the brightness keys too`() {
+        val bindings = AtomicReference(ControlsConfig.DEFAULT)
+        val gate = ScreenGate(bindings)
+        gate.set(config(fromGame = true))
+        for (car in listOf(true, false)) {  // in its turn, and in CarPlay's place with no iPhone
+            gate.screen(off = false, car = car, app = true)
+            assertEquals(setOf(ControlAction.CAR_SCREEN, ControlAction.SIRI, ControlAction.BRIGHTNESS_UP), actions(bindings.get()))
+        }
+        gate.screen(off = true, car = true, app = true)
+        assertEquals(emptySet<ControlAction>(), actions(bindings.get()))
     }
 
     @Test

@@ -272,6 +272,15 @@ CPB_API void cpb_status_signal(int bars) {
     cpb_seq_end(s);
 }
 
+CPB_API void cpb_status_app_brightness(int steps) {
+    CpbLock lock;
+    cpb_status* s = bridge.status;
+    if (!s) return;
+    cpb_seq_begin(s);
+    s->app_brightness += steps;
+    cpb_seq_end(s);
+}
+
 CPB_API void cpb_frame_screen(int screen) {
     CpbLock lock;
     cpb_status* s = bridge.status;

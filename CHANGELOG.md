@@ -7,7 +7,7 @@ New features and fixed bugs in ChairPlay.
 ### Added
 
 - Another app can open a route on CarPlay: `POST directions` takes the destination's latitude and longitude, and the iPhone's navigation app shows the routes to it.
-- Another app can add a screen of its own to the car's display: the **Car screen** input then goes round CarPlay, that screen, and the car's own.
+- Another app can add a screen of its own to the car's display: the **Car screen** input then goes round CarPlay, that screen, and the car's own, and the **Brightness up** and **Brightness down** inputs change what shows now.
 
 ### Changed
 

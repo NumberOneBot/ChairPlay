@@ -21,12 +21,14 @@ import java.util.concurrent.atomic.AtomicReference
 class AppControlsTest {
     private val config = configWith()
     private val touchSender = Executors.newSingleThreadExecutor()
-    private val brightness = GameBrightness(status = {})
+    private val appSteps = mutableListOf<Int>()
+    private val brightness = GameBrightness(status = {}, stepApp = appSteps::add)
+    private val screen = BridgeScreen {}
     private val controls = AppControls(
         bindings = AtomicReference(ControlsConfig.DEFAULT),
         volume = Volume(),
         brightness = brightness,
-        screen = BridgeScreen {},
+        screen = screen,
         driving = Driving(config.gps),
         altView = AltscreenView(config.dir, config, VideoWindow(320, 240), touchSender, { null }, {}),
         touchSender = touchSender,
@@ -51,5 +53,19 @@ class AppControlsTest {
 
         controls.send(Control.BrightnessStep(-1))
         assertEquals(75, controls.page.state()["brightness"])
+    }
+
+    // With no iPhone the app's screen shows in CarPlay's place.
+    @Test
+    fun `a brightness step goes to the app while its own screen shows`() {
+        brightness.given(GameBrightnessSet(80, 1))
+        screen.app(true)
+        controls.send(Control.BrightnessStep(-1))
+        screen.carButton()
+        controls.send(Control.BrightnessStep(1))
+        screen.appButton()
+        controls.send(Control.BrightnessStep(1))
+        assertEquals(listOf(-1, 1), appSteps)
+        assertEquals(85, brightness.percent)
     }
 }

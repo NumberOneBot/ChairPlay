@@ -19,6 +19,9 @@ class BridgeScreen(private val publish: (Int) -> Unit) {
     /** Whether anything but CarPlay shows. */
     val carShown: Boolean @Synchronized get() = shown != CARPLAY
 
+    /** Whether the app's screen shows: in its turn, or in CarPlay's place with no iPhone ([phone] false). */
+    @Synchronized fun appShown(phone: Boolean): Boolean = shown == APP || (app && !phone && shown == CARPLAY)
+
     @Synchronized fun carButton() = update { chosen = CAR }
 
     @Synchronized fun carPlay() = update { chosen = CARPLAY }

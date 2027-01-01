@@ -45,6 +45,9 @@ CPB_API void cpb_status_brightness(int percent);
 /* Writes the phone's signal, 0 to 4 bars, -1 while not known, to the status file; nothing when there is none. */
 CPB_API void cpb_status_signal(int bars);
 
+/* Adds the brightness keys' steps to those an app keeps its own screen's brightness by; nothing when there is no file. */
+CPB_API void cpb_status_app_brightness(int steps);
+
 /* Writes state 0 and an empty texture name, then releases the device and the textures; the status file stays. */
 CPB_API void cpb_frame_close(void);
 

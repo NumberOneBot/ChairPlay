@@ -7,6 +7,7 @@ import java.util.concurrent.atomic.AtomicReference
  *
  * A game's profile then keeps only the keys that can bring CarPlay back:
  *  - car's own screen shown: only Car screen and Siri;
+ *  - another app's own screen shown: the brightness keys too, which the app takes;
  *  - screen dark, car off, or app not in front: none.
  * The user's own profile, or held.screen.lock off, keeps every key.
  * Siri and calls show CarPlay on the car's screen, so every key acts while they last.
@@ -24,10 +25,15 @@ class ScreenGate(private val bindings: AtomicReference<ControlsConfig>) {
     /** Whether the game's profile is cut to fewer keys now; the Input page shows a lock then. */
     val limited: Boolean @Synchronized get() = kept != null && full.fromGame && full.screenLock
 
-    /** Tells what the cab's screen shows: nothing ([off]), the car's own picture ([car]), or CarPlay; true when [limited] changed. */
-    @Synchronized fun screen(off: Boolean, car: Boolean): Boolean {
+    /**
+     * Tells what the cab's screen shows: nothing ([off]), the app's own screen ([app]), the car's ([car]), or CarPlay.
+     *
+     * Returns true when [limited] changed.
+     */
+    @Synchronized fun screen(off: Boolean, car: Boolean, app: Boolean = false): Boolean {
         val now = when {
             off -> emptySet()
+            app -> APP_KEYS
             car -> PHONE_KEYS
             else -> null
         }
@@ -45,5 +51,6 @@ class ScreenGate(private val bindings: AtomicReference<ControlsConfig>) {
 
     private companion object {
         val PHONE_KEYS = setOf(ControlAction.CAR_SCREEN, ControlAction.SIRI)
+        val APP_KEYS = PHONE_KEYS + setOf(ControlAction.BRIGHTNESS_UP, ControlAction.BRIGHTNESS_DOWN)
     }
 }

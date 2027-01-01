@@ -67,6 +67,17 @@ class BridgeLookTest {
         }
     }
 
+    @Test fun `the brightness steps for an app's own screen add up in the status file`() {
+        val out = ByteBuffer.allocateDirect(BridgeLayout.SIZE).order(ByteOrder.LITTLE_ENDIAN)
+        fun sum(): Int {
+            assertEquals(1, lib.cpb_test_read_status(out))
+            return out.getInt(168)
+        }
+        val before = sum()
+        for (steps in listOf(1, 1, -3)) lib.cpb_status_app_brightness(steps)
+        assertEquals(before - 1, sum())
+    }
+
     private fun publish(width: Int, height: Int): Int {
         val bgra = ByteBuffer.allocateDirect(width * height * 4).order(ByteOrder.LITTLE_ENDIAN)
         repeat(width * height) { bgra.putInt(PIXEL) }

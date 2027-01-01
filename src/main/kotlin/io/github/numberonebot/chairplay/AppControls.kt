@@ -121,7 +121,7 @@ internal class AppControls(
             Control.Screenshot -> screenshots()
             Control.ControlsWindow -> controlsWindow()
             Control.AltscreenWindow -> altscreenWindow()
-            is Control.BrightnessStep -> brightness.step(control.steps)
+            is Control.BrightnessStep -> if (screen.appShown(phone = active() != null)) brightness.stepApp(control.steps) else brightness.step(control.steps)
             is Control.VolumeStep -> {
                 volume.change(control.steps)
                 volumeTitle?.show(volume.level, volume.muted)
