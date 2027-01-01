@@ -65,6 +65,7 @@ internal fun wireGame(
     }
     // A game's input profile holds while the game sends it; the user's choice returns after.
     game.profile = { name, over -> GameProfile.select(name, over, config.dir, controls.gate::set, ::log).also { changed() } }
+    game.appScreen = screens.screen::app
     game.screenOff = { off -> if (controls.gate.screen(off, screens.screen.carShown)) changed() }
     // The brightness a game app asks for its screens, taken once per change.
     game.brightness = screens.brightness::given

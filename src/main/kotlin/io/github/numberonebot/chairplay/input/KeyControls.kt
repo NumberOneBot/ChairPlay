@@ -46,7 +46,7 @@ sealed interface Control {
     data object GaugeSize : Control
     /** Shows or hides the gauges, saved as gps.gauges.show; nothing goes to the iPhone. */
     data object GaugesShow : Control
-    /** Switches a game's car display between CarPlay and the car's own screen (BridgeScreen.toggle). */
+    /** Switches a game's car display to its next screen (BridgeScreen.toggle). */
     data object CarScreenToggle : Control
     /** Turns Binaural 3D (audio.head) on or off and saves it; nothing goes to the iPhone. */
     data object HeadToggle : Control
@@ -54,6 +54,8 @@ sealed interface Control {
     data object CarPlayScreen : Control
     /** A game's car button: its car display shows the car's own screen (BridgeScreen). */
     data object CarScreen : Control
+    /** A game's button for the app's own screen on its car display (BridgeScreen). */
+    data object AppScreen : Control
 
     /** A car's NAV, MEDIA or PHONE key: CarPlay opens [screen]. */
     data class ShowScreen(val screen: PhoneScreen) : Control

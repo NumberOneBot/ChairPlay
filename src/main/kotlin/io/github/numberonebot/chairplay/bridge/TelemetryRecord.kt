@@ -56,6 +56,8 @@ data class TelemetryRecord(
     val screenOff: Boolean = false,
     /** The car's speakers (flag bit 20), which the head's music sounds from; null when not given. */
     val speakers: CarSpeakers? = null,
+    /** The app has a screen of its own for the car's display (flag bit 21), which BridgeScreen switches to. */
+    val appScreen: Boolean = false,
 ) {
     companion object {
         private const val MAGIC = 0
@@ -116,6 +118,7 @@ data class TelemetryRecord(
         private const val FLAG_CAB = 262144
         private const val FLAG_SCREEN_OFF = 524288
         private const val FLAG_SPEAKERS = 1048576
+        private const val FLAG_APP_SCREEN = 2097152
         /** A redline at or below 1000 rpm or above 20000 is no engine's, and would make the dial's numbers unreadable. */
         private const val LOWEST_REDLINE = 1000.0
         private const val HIGHEST_REDLINE = 20000.0
@@ -180,6 +183,7 @@ data class TelemetryRecord(
                 cab = if (flags and FLAG_CAB == 0) null else CabBox.read(b, size),
                 screenOff = flags and FLAG_SCREEN_OFF != 0,
                 speakers = if (flags and FLAG_SPEAKERS == 0) null else CarSpeakers.read(b, size),
+                appScreen = flags and FLAG_APP_SCREEN != 0,
             )
         }
 
@@ -213,6 +217,7 @@ data class TelemetryRecord(
             if (record.cab != null) flags = flags or FLAG_CAB
             if (record.screenOff) flags = flags or FLAG_SCREEN_OFF
             if (record.speakers != null) flags = flags or FLAG_SPEAKERS
+            if (record.appScreen) flags = flags or FLAG_APP_SCREEN
             b.putInt(FLAGS, flags)
             record.profile?.let { BridgeLayout.writeText(b, PROFILE, PROFILE_MAX, it) }
             record.profileOver?.let { BridgeLayout.writeText(b, PROFILE_OVER, PROFILE_MAX, it) }

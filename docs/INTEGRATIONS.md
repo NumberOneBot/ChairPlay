@@ -67,7 +67,7 @@ ChairPlay creates `Local\ChairPlay.Bridge.v1` as it starts, with **Publish as a 
 | 64 | u32 | `streamFps` | Pictures in the last second |
 | 68 | u32 | `producerPid` | ChairPlay's process ID |
 | 72 | char[64] | `textureName` | The current texture's name, UTF-8, zero-ended; empty when there is none |
-| 136 | u32 | `screen` | What the car's display shows: 0 CarPlay (the texture), 1 the car's own screen; see [The car's own screen](#the-cars-own-screen) |
+| 136 | u32 | `screen` | What the car's display shows: 0 CarPlay (the texture), 1 the car's own screen, 2 your app's own screen; see [The car's own screen](#the-cars-own-screen) |
 | 140 | u32 | `uiPort` | The port of ChairPlay's settings page and its local HTTP API, at `http://127.0.0.1:<uiPort>/` |
 | 144 | char[16] | `appVersion` | ChairPlay's version, such as `1.1.3`, UTF-8, zero-ended; empty for a development build |
 | 160 | u32 | `brightness` | The shared picture's brightness ChairPlay holds, percent, from `bridge.brightness.min` to 100; 0 before it took one from an app; see [Screen brightness](#screen-brightness) |
@@ -93,11 +93,14 @@ When ChairPlay turns sharing off or closes normally, it writes `state = 0` and a
 
 ChairPlay decides what the car's display shows as a car's head unit does, and says it in `screen`. Show the texture while `screen` is 0, and the display's own content while it is 1, for example the car's original screen texture.
 
+Your app can add a screen of its own, for example a dashboard it draws: set bit 21 of the telemetry's `flags` in every update while it has one. The **Car screen** input then goes from CarPlay to your app's screen, to the car's own, and back to CarPlay; `screen` is 2 while your app's screen shows. When an update comes without the bit, the car's own screen takes its place. While no iPhone is connected, show your app's screen in CarPlay's place, at `screen` 0 too: the input then goes between it and the car's own.
+
 | Event | `screen` |
 |---|---|
 | CarPlay's car button (the first app on its home screen, ChairPlay's armchair here), or Back on CarPlay's home screen with **Back button leaves CarPlay** on (it is off by default, and Back there stays in CarPlay). With **Show the car button** off under **Car button** on the CarPlay page, CarPlay has no such button and Back there stays in CarPlay: neither changes `screen` | 1: the car's own screen |
 | The app's car button (bit 15 of the telemetry's `buttons`, see [Controls](#controls)) | 1: the car's own screen |
-| Siri or a phone call, while the car's own screen shows | 0 for as long as it lasts, then 1 again, as CarPlay borrows a car's screen |
+| The app's button for its own screen (bit 16 of the telemetry's `buttons`), while the app has one | 2: the app's own screen |
+| Siri or a phone call, while another screen shows | 0 for as long as it lasts, then 1 or 2 again, as CarPlay borrows a car's screen |
 | The app's CarPlay button (bit 14 of the telemetry's `buttons`, see [Controls](#controls)) | 0: CarPlay |
 | ChairPlay's window showing CarPlay again (Esc or **Show CarPlay** over its settings) | 0: CarPlay |
 
@@ -148,7 +151,7 @@ One app writes at a time. Two writers at once are not supported.
 | 6 | u16 | `size` | Bytes of defined fields: 512 in version 1 (96 before the pedals and the wheel, 108 before the top speed, 112 before the controls, 128 before the car's display, 140 before the display's options, 144 before the touch, 156 before the input profile, 172 before the mouse wheel, 176 before the profile over it, 192 before the brightness, 200 before the head, 236 before the cab's box, 253 before the display's height, 256 before the safe areas, 362 before the speakers) |
 | 8 | u32 | `seq` | Seqlock: odd while the app writes |
 | 12 | u32 | `counter` | The app adds one with each update; ChairPlay judges freshness by its changes, not by a clock |
-| 16 | u32 | `flags` | Bit 0 (1): `rpm` is given. Bit 1 (2): `gear` is given. Bit 2 (4): paused, for example in a menu or a replay. Bit 3 (8): `redline` is given. Bit 4 (16): `throttle` is given. Bit 5 (32): `brake` is given. Bit 6 (64): `steer_degrees` is given. Bit 7 (128): `top_speed` is given. Bit 8 (256): the position is given: `speed`, `heading`, `latitude`, and `longitude`. Bit 9 (512): the controls are given: `buttons` and the three steps. Bit 10 (1024): the car's display is given: `display_width`, `display_height`, `display_width_mm`, and `display_options`. Bit 11 (2048): the car's theme is given. Bit 12 (4096): the theme is dark, light without it; read only with bit 11. Bit 13 (8192): the touch is given: `touch_x`, `touch_y`, and `touch_down`. Bit 14 (16384): `speed` is given without a place, for the gauges; see [Gauges](#gauges). Bit 15 (32768): `profile` is given; see [Input profile](#input-profile). Bit 16 (65536): the car is switched on, for its music; see [Pause](#pause). Bit 17 (131072): the player's head is given: `head_x` to `head_up_z`; see [The player's head](#the-players-head). Bit 18 (262144): the cab's box is given: `cab_left` to `cab_high_step`. Bit 19 (524288): the car's screen is off, the car switched off, or your app's window is not in front; see [Input profile](#input-profile). Bit 20 (1048576): the car's speakers are given: `speaker_left` and `speaker_right`; see [The player's head](#the-players-head) |
+| 16 | u32 | `flags` | Bit 0 (1): `rpm` is given. Bit 1 (2): `gear` is given. Bit 2 (4): paused, for example in a menu or a replay. Bit 3 (8): `redline` is given. Bit 4 (16): `throttle` is given. Bit 5 (32): `brake` is given. Bit 6 (64): `steer_degrees` is given. Bit 7 (128): `top_speed` is given. Bit 8 (256): the position is given: `speed`, `heading`, `latitude`, and `longitude`. Bit 9 (512): the controls are given: `buttons` and the three steps. Bit 10 (1024): the car's display is given: `display_width`, `display_height`, `display_width_mm`, and `display_options`. Bit 11 (2048): the car's theme is given. Bit 12 (4096): the theme is dark, light without it; read only with bit 11. Bit 13 (8192): the touch is given: `touch_x`, `touch_y`, and `touch_down`. Bit 14 (16384): `speed` is given without a place, for the gauges; see [Gauges](#gauges). Bit 15 (32768): `profile` is given; see [Input profile](#input-profile). Bit 16 (65536): the car is switched on, for its music; see [Pause](#pause). Bit 17 (131072): the player's head is given: `head_x` to `head_up_z`; see [The player's head](#the-players-head). Bit 18 (262144): the cab's box is given: `cab_left` to `cab_high_step`. Bit 19 (524288): the car's screen is off, the car switched off, or your app's window is not in front; see [Input profile](#input-profile). Bit 20 (1048576): the car's speakers are given: `speaker_left` and `speaker_right`; see [The player's head](#the-players-head). Bit 21 (2097152): your app has a screen of its own for the car's display; see [The car's own screen](#the-cars-own-screen) |
 | 20 | i32 | `gear` | −1 reverse, 0 neutral, 1 and up forward gears |
 | 24 | f64 | `speed` | m/s, signed: below 0 is reversing. Required with bit 8 or bit 14 |
 | 32 | f64 | `heading` | Degrees clockwise from true north, 0 to 360. Required with bit 8 |
@@ -250,6 +253,7 @@ With bit 9, the app works CarPlay as ChairPlay's keys do, whether or not GPS spo
 | 13 | 8192 | Siri | Siri as the bit turns on |
 | 14 | 16384 | CarPlay | Shows CarPlay on the car's display again (`screen` 0 in the status file) as the bit turns on, as a car's CarPlay button does |
 | 15 | 32768 | Car | Shows the car's own screen (`screen` 1 in the status file) as the bit turns on, as a car's own button for its screen does |
+| 16 | 65536 | App | Shows your app's own screen (`screen` 2 in the status file) as the bit turns on, while bit 21 of `flags` says it has one |
 
 - Set a bit while the button is down and clear it when it is let go, every update. ChairPlay sees what is held at each read, so keep a bit set for at least 50 ms: a press shorter than one read can be missed.
 - The steps are counters, not presses: on each step add one to the field (or take one), and keep the sum. ChairPlay turns the knob, zooms, or steps the volume by the difference since its last read, so no step is lost however fast an encoder turns. They wrap round as 32-bit integers.
@@ -422,6 +426,7 @@ These snippets use [`bridge_layout.h`](../native/bridge/bridge_layout.h), whose 
 #define CPB_BUTTON_SIRI 8192u
 #define CPB_BUTTON_CARPLAY 16384u
 #define CPB_BUTTON_CAR 32768u
+#define CPB_BUTTON_APP 65536u
 
 #define CPB_DISPLAY_RIGHT_HAND_DRIVE 1u
 #define CPB_DISPLAY_DOCK_AUTO 0u
@@ -435,6 +440,7 @@ These snippets use [`bridge_layout.h`](../native/bridge/bridge_layout.h), whose 
 
 #define CPB_SCREEN_CARPLAY 0u
 #define CPB_SCREEN_CAR 1u
+#define CPB_SCREEN_APP 2u
 
 struct cpb_status {
     uint32_t magic;             /*   0 */
@@ -456,7 +462,7 @@ struct cpb_status {
     uint32_t stream_fps;        /*  64 */
     uint32_t producer_pid;      /*  68 */
     char texture_name[64];      /*  72 */
-    uint32_t screen;            /* 136: whose screen to show: 0 CarPlay's (the texture), 1 the car's own */
+    uint32_t screen;            /* 136: whose screen to show: 0 CarPlay's (the texture), 1 the car's own, 2 the app's */
     uint32_t ui_port;           /* 140: ChairPlay's local API, http://127.0.0.1:<ui_port>/api/ */
     char app_version[16];       /* 144: ChairPlay's version, X.Y.Z; empty for a development build */
     uint32_t brightness;        /* 160: the shared picture's brightness held, percent; 0 before one was taken */

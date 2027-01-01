@@ -47,6 +47,8 @@ internal class GameTelemetry(private val open: () -> TelemetryInput, private val
     @Volatile var brightness: (GameBrightnessSet?, Boolean) -> Unit = { _, _ -> }
     /** Hears each pass whether the cab screen is off because the car is (flag bit 19); false with no game. */
     @Volatile var screenOff: (Boolean) -> Unit = {}
+    /** Hears from each fresh record whether the app has a screen of its own (flag bit 21); a quiet game changes nothing. */
+    @Volatile var appScreen: (Boolean) -> Unit = {}
     // The car display and look the game sent last. Window loop thread only.
     private var lastDisplay: CarDisplay? = null
     private var lastDark: Boolean? = null
@@ -83,6 +85,8 @@ internal class GameTelemetry(private val open: () -> TelemetryInput, private val
      * Both cases share this path so a part added later is released on close too.
      */
     private fun give(fresh: TelemetryRecord?) {
+        // First, so a record that offers the app's screen can press its button too.
+        fresh?.let { appScreen(it.appScreen) }
         controls.update(fresh?.controls)
         pause.update(fresh?.paused, fresh?.play)
         touch.update(fresh?.touch)

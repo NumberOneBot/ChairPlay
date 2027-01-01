@@ -34,7 +34,7 @@ internal class AppControls(
     private val bindings: AtomicReference<ControlsConfig>,
     private val volume: Volume,
     private val brightness: io.github.numberonebot.chairplay.bridge.GameBrightness,
-    /** Which screen a game's car display shows, CarPlay or the car's own, for the screen keys. */
+    /** Which screen a game's car display shows, for the screen keys. */
     private val screen: io.github.numberonebot.chairplay.bridge.BridgeScreen,
     private val driving: Driving,
     private val altView: AltscreenView,
@@ -111,12 +111,13 @@ internal class AppControls(
             Control.Fullscreen -> fullscreen()
             Control.GaugeSize -> gaugeSize()
             Control.GaugesShow -> gaugesShow()
-            Control.CarScreenToggle -> screen.toggle()
+            Control.CarScreenToggle -> screen.toggle(phone = active() != null)
             Control.HeadToggle -> headToggle()
             Control.Reconnect -> reconnect()
             Control.Settings -> settings()
             Control.CarPlayScreen -> screen.carPlay()
             Control.CarScreen -> screen.carButton()
+            Control.AppScreen -> screen.appButton()
             Control.Screenshot -> screenshots()
             Control.ControlsWindow -> controlsWindow()
             Control.AltscreenWindow -> altscreenWindow()

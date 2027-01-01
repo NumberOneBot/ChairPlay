@@ -44,6 +44,8 @@
 #define CPB_TELEMETRY_SCREEN_OFF 524288u
 /* the car's speakers: speaker_left and speaker_right, without which the head changes nothing */
 #define CPB_TELEMETRY_SPEAKERS 1048576u
+/* the app has a screen of its own for the car's display, which cpb_status.screen can turn to */
+#define CPB_TELEMETRY_APP_SCREEN 2097152u
 
 /* cpb_telemetry.buttons: held while set. The first seven hold CarPlay's knob, the rest act as they turn on. */
 #define CPB_BUTTON_LEFT 1u
@@ -62,6 +64,7 @@
 #define CPB_BUTTON_SIRI 8192u
 #define CPB_BUTTON_CARPLAY 16384u
 #define CPB_BUTTON_CAR 32768u
+#define CPB_BUTTON_APP 65536u
 
 /* cpb_telemetry.display_options, read in a record of 144 bytes or more: bit 0 the driver side, bits 1-2 the dock,
    bit 3 rounded corners (without it the game says nothing of them), bit 4 black outside the safe area (without it
@@ -80,6 +83,7 @@
 /* cpb_status.screen */
 #define CPB_SCREEN_CARPLAY 0u
 #define CPB_SCREEN_CAR 1u
+#define CPB_SCREEN_APP 2u
 
 struct cpb_status {
     uint32_t magic;             /*   0 */

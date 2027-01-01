@@ -48,6 +48,7 @@ internal class PhoneSender(
             Control.Settings,
             Control.CarPlayScreen,
             Control.CarScreen,
+            Control.AppScreen,
             Control.Screenshot,
             Control.ControlsWindow,
             Control.AltscreenWindow,

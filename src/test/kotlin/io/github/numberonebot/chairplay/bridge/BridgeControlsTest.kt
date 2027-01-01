@@ -69,6 +69,13 @@ class BridgeControlsTest {
         assertEquals(emptyList<Control>(), update(buttons = CAR))
     }
 
+    @Test
+    fun `the app's button asks for its own screen once a press`() {
+        update(buttons = 0)
+        assertEquals(listOf(Control.AppScreen), update(buttons = APP))
+        assertEquals(emptyList<Control>(), update(buttons = APP))
+    }
+
     // Counters send all steps since the last record, however many came between two reads, like a mouse wheel.
     @Test
     fun `counters step the knob, the zoom and the volume by what they moved`() {
@@ -130,5 +137,6 @@ class BridgeControlsTest {
         const val SIRI = 1 shl 13
         const val CARPLAY = 1 shl 14
         const val CAR = 1 shl 15
+        const val APP = 1 shl 16
     }
 }

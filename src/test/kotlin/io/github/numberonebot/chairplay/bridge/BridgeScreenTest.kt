@@ -63,6 +63,44 @@ class BridgeScreenTest {
     }
 
     @Test
+    fun `the car screen key goes round CarPlay, the app's screen, and the car's own`() {
+        screen.app(true)
+        repeat(3) { screen.toggle() }
+        assertEquals(listOf(BridgeScreen.APP, BridgeScreen.CAR, BridgeScreen.CARPLAY), published)
+    }
+
+    // With no iPhone the app's screen is there in CarPlay's place: a turn of its own would be a press that changes nothing.
+    @Test
+    fun `with no iPhone the car screen key goes between CarPlay's place and the car's own screen`() {
+        screen.app(true)
+        repeat(2) { screen.toggle(phone = false) }
+        assertEquals(listOf(BridgeScreen.CAR, BridgeScreen.CARPLAY), published)
+    }
+
+    @Test
+    fun `an app's screen offered or taken back leaves what shows, but for the app's own`() {
+        screen.app(true)
+        screen.app(false)
+        screen.carButton()
+        screen.app(true)
+        assertEquals(listOf(BridgeScreen.CAR), published)
+        screen.appButton()
+        screen.app(false)
+        assertEquals(listOf(BridgeScreen.CAR, BridgeScreen.APP, BridgeScreen.CAR), published)
+    }
+
+    @Test
+    fun `the app's button shows nothing without its screen, and a call borrows it as the car's`() {
+        screen.appButton()
+        assertEquals(emptyList<Int>(), published)
+        screen.app(true)
+        screen.appButton()
+        screen.voice(true)
+        screen.voice(false)
+        assertEquals(listOf(BridgeScreen.APP, BridgeScreen.CARPLAY, BridgeScreen.APP), published)
+    }
+
+    @Test
     fun `the car screen toggles the player's choice, shown once a call ends`() {
         screen.voice(true)
         screen.toggle()
