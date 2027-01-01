@@ -57,6 +57,9 @@ sealed interface Control {
 
     /** A car's NAV, MEDIA or PHONE key: CarPlay opens [screen]. */
     data class ShowScreen(val screen: PhoneScreen) : Control
+
+    /** Another app's destination: CarPlay opens the route to it (PhoneControl.directions). */
+    data class Directions(val latitude: Double, val longitude: Double) : Control
 }
 
 /**

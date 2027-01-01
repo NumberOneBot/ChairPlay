@@ -120,6 +120,7 @@ abstract class UiControllerFixture {
         override fun control(action: String, down: Boolean) = (action != "eject").also { calls += "$action $down" }
         override fun altscreenContent(content: String) = (content == "hud").also { calls += "altscreen $content" }
         override fun volume(level: Int) = true.also { calls += "volume $level" }
+        override fun directions(latitude: Double, longitude: Double) = true.also { calls += "directions $latitude $longitude" }
         override fun state(): Map<String, Any?> = mapOf("volume" to mapOf("level" to 60, "muted" to false))
     }
 

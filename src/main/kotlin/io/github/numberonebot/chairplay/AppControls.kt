@@ -203,6 +203,13 @@ internal class AppControls(
             return true
         }
 
+        override fun directions(latitude: Double, longitude: Double): Boolean {
+            if (active() == null) return false
+            send(Control.Directions(latitude, longitude))
+            log("another app's destination sent to the iPhone")
+            return true
+        }
+
         override fun volume(level: Int): Boolean {
             volume.set(level)
             return true

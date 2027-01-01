@@ -10,6 +10,7 @@ import io.github.numberonebot.chairplay.phone.MediaKey
 import io.github.numberonebot.chairplay.phone.PhoneControl
 import io.github.numberonebot.chairplay.phone.PhoneScreen
 import io.github.numberonebot.chairplay.phone.TouchPoint
+import java.util.Locale
 import kotlin.math.abs
 
 /** The calls of AirPlaySession that [CarPlayControl] makes, so a test can record them. */
@@ -75,6 +76,10 @@ class CarPlayControl internal constructor(private val wire: CarPlayWire) : Phone
             PhoneScreen.PHONE -> "mobilephone:"
         },
     )
+
+    /** Apple's unified map link: the default navigation app opens with the routes to the place. */
+    override fun directions(latitude: Double, longitude: Double) =
+        wire.requestUi(String.format(Locale.ROOT, "geo-navigation:///directions?destination=%.6f,%.6f", latitude, longitude))
 
     override fun mapZoom(steps: Int): Boolean {
         var sent = true

@@ -21,6 +21,7 @@ internal val POST_ROUTES = setOf(
     "demo",
     "demo-speed",
     "volume",
+    "directions",
     "input/capture",
     "input/capture/cancel",
     "windows-location",
@@ -134,6 +135,14 @@ internal fun postRoute(api: UiApi, route: String, body: Map<*, *>): Pair<Int, Ma
         "volume" -> {
             val level = (body["level"] as? Number)?.toInt() ?: return fail(400, "send the level as a number")
             done(api.volume(level), 404, "no volume")
+        }
+        "directions" -> {
+            val latitude = (body["latitude"] as? Number)?.toDouble()
+            val longitude = (body["longitude"] as? Number)?.toDouble()
+            if (latitude == null || longitude == null || latitude !in -90.0..90.0 || longitude !in -180.0..180.0) {
+                return fail(400, "send latitude and longitude in degrees")
+            }
+            done(api.directions(latitude, longitude), 409, "no iPhone is connected")
         }
         "input/capture" -> 200 to mapOf("name" to api.captureInput())
         "input/capture/cancel" -> {

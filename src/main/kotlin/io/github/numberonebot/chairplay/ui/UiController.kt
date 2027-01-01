@@ -144,6 +144,8 @@ class UiController(
     // The controls' volume, which tells the pages of the change itself.
     override fun volume(level: Int): Boolean = controls?.volume(level) ?: false
 
+    override fun directions(latitude: Double, longitude: Double): Boolean = controls?.directions(latitude, longitude) ?: false
+
     override fun windowsLocation(): Map<String, Any?> = locate().toPage()
 
     override fun demo(kind: String?): Boolean {

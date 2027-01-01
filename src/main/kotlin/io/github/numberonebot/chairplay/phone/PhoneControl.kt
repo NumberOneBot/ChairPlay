@@ -41,4 +41,7 @@ interface PhoneControl {
 
     /** Opens [screen] on the phone's main display; nothing on a phone without such a request. */
     fun showScreen(screen: PhoneScreen) {}
+
+    /** Opens the phone's route to a place, in degrees; the driver starts it. Nothing on a phone without such a request. */
+    fun directions(latitude: Double, longitude: Double) {}
 }

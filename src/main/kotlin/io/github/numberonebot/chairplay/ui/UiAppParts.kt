@@ -113,6 +113,9 @@ interface UiControls {
     /** Shows [content] ("hud", "map", "map-card", "card") on the AltScreen; false when it cannot be shown. */
     fun altscreenContent(content: String): Boolean
 
+    /** Opens the phone's route to another app's place, in degrees; false without a connected phone. */
+    fun directions(latitude: Double, longitude: Double): Boolean = false
+
     /** Sets the app's volume to [level] percent (the Audio page's slider), unmuting it; false when there is none. */
     fun volume(level: Int): Boolean = false
 

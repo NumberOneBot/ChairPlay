@@ -34,6 +34,7 @@ internal class PhoneSender(
             is Control.Telephony -> target.call(control.key)
             Control.Siri -> target.voiceAssistant()
             is Control.ShowScreen -> target.showScreen(control.screen)
+            is Control.Directions -> target.directions(control.latitude, control.longitude)
             is Control.MapZoom -> target.mapZoom(control.steps)
             Control.NextAltscreenContent, Control.NextAltscreenCards, is Control.ShowAltscreenContent ->
                 altView.step(control, session)

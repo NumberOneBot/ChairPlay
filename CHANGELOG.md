@@ -2,6 +2,16 @@
 
 New features and fixed bugs in ChairPlay.
 
+## Unreleased
+
+### Added
+
+- Another app can open a route on CarPlay: `POST directions` takes the destination's latitude and longitude, and the iPhone's navigation app shows the routes to it.
+
+### Changed
+
+- The Input page opens and edits any profile while another app holds one.
+
 ## 1.2.8 - 2026-12-30
 
 ### Changed

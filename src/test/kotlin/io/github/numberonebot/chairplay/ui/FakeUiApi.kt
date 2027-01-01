@@ -98,6 +98,12 @@ internal class FakeUiApi : UiApi {
     }
 
 
+    var directed = true
+    override fun directions(latitude: Double, longitude: Double): Boolean {
+        calls += "directions $latitude $longitude"
+        return directed
+    }
+
     override fun volume(level: Int): Boolean {
         calls += "volume $level"
         return true

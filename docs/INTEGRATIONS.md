@@ -727,6 +727,7 @@ ChairPlay's settings page works the app through a small HTTP API, and another ap
 
 | Request | Body | Does |
 |---|---|---|
+| `POST directions` | `{"latitude": 50.3447, "longitude": 6.9519}` | Opens the route to that place in the iPhone's default navigation app on CarPlay; the driver starts it with the app's own button. The route begins where the iPhone is: at your app's car while the telemetry gives its position (bit 8) and GPS spoofing is on, else at the iPhone's real place. 409 while no iPhone is connected |
 | `POST gps-enabled` | `{"enabled": true \| false}` | Turns GPS spoofing on or off. The answer's `outcome` says what happened |
 | `POST drive-mode` | `{"on": true \| false}` | Turns drive mode on or off; 409 while the GPS is off |
 | `POST gps-drive` | `{"throttle": 0–1, "brake": 0–1, "steer": -1–1}` | Drives the GPS car as drive mode's pedals and wheel do; a missing value is at rest. 409 while the GPS is off |

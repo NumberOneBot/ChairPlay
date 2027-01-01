@@ -12,6 +12,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Locale
 
 class CarPlayControlTest {
     private class Recorder(var zoomWorks: Boolean = true) : CarPlayWire {
@@ -30,6 +31,20 @@ class CarPlayControlTest {
     fun `each screen key asks CarPlay for its screen by the URL the iPhone opens`() {
         PhoneScreen.entries.forEach(control::showScreen)
         assertEquals(listOf<Any>("ui" to "maps:", "ui" to "nowplaying:", "ui" to "mobilephone:"), wire.sent)
+    }
+
+    // The iPhone opens this link as the route in its default navigation app. A comma parts the two numbers, so neither
+    // may have one of its own, whatever the PC's language.
+    @Test
+    fun `directions ask CarPlay for the route to the place in the PC's every language`() {
+        val before = Locale.getDefault()
+        try {
+            Locale.setDefault(Locale.GERMANY)
+            control.directions(50.3447, -6.95190004)
+        } finally {
+            Locale.setDefault(before)
+        }
+        assertEquals(listOf<Any>("ui" to "geo-navigation:///directions?destination=50.344700,-6.951900"), wire.sent)
     }
 
     private val wire = Recorder()
