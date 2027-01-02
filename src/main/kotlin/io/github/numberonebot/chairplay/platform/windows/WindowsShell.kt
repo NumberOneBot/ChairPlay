@@ -10,7 +10,9 @@ import com.sun.jna.platform.win32.WinReg
 import com.sun.jna.platform.win32.WinUser
 import io.github.numberonebot.chairplay.config.DesktopConfig
 import io.github.numberonebot.chairplay.platform.DesktopShell
+import io.github.numberonebot.chairplay.platform.SystemFont
 import io.github.numberonebot.chairplay.platform.SystemPage
+import java.nio.file.Files
 import java.nio.file.Path
 
 /** The Windows desktop's facts, from the registry, and the app folder beside the exe. */
@@ -53,11 +55,19 @@ internal class WindowsShell : DesktopShell {
         ) == 0
     }.getOrNull()
 
+    /** Microsoft YaHei has the Chinese and Japanese letters, Malgun Gothic the Korean ones; both come with Windows 10 and 11. */
+    override fun eastAsianFonts(): List<SystemFont> {
+        val folder = Path.of(System.getenv("SystemRoot") ?: "C:/Windows", "Fonts")
+        return listOf("msyh.ttc" to "msyhbd.ttc", "malgun.ttf" to "malgunbd.ttf")
+            .map { (regular, bold) -> SystemFont(folder.resolve(regular), folder.resolve(bold)) }
+            .filter { Files.exists(it.regular) && Files.exists(it.bold) }
+    }
+
     override fun dataDirectory(): Path = DesktopConfig.appDirectory()
 
     // The frozen helper (PyInstaller --onedir) the image ships in helper\ beside ChairPlay.exe.
     override fun usbGpsHelper(): Path? =
-        DesktopConfig.appDirectory().resolve("helper").resolve("usbgps.exe").takeIf { java.nio.file.Files.isRegularFile(it) }
+        DesktopConfig.appDirectory().resolve("helper").resolve("usbgps.exe").takeIf { Files.isRegularFile(it) }
 
     /** Windows' own message box, for when no app window can show the failure. */
     override fun showError(text: String) {

@@ -5,6 +5,7 @@ import io.github.numberonebot.chairplay.drive.GaugeMotion
 import io.github.numberonebot.chairplay.hud.maneuver.ManeuverView
 import io.github.numberonebot.chairplay.hud.maneuver.RepaintTimer
 import io.github.numberonebot.chairplay.media.WindowOverlay
+import io.github.numberonebot.chairplay.platform.Platforms
 import org.lwjgl.nanovg.NVGColor
 import org.lwjgl.nanovg.NVGPaint
 import org.lwjgl.nanovg.NanoVG.*
@@ -12,7 +13,6 @@ import org.lwjgl.nanovg.NanoVGGL3.NVG_ANTIALIAS
 import org.lwjgl.nanovg.NanoVGGL3.NVG_STENCIL_STROKES
 import org.lwjgl.nanovg.NanoVGGL3.nvgCreate
 import org.lwjgl.nanovg.NanoVGGL3.nvgDelete
-import java.nio.ByteBuffer
 
 /**
  * What the HUD draws at a moment: the session's data, the last cover, and the GPS car's wells.
@@ -35,7 +35,8 @@ class HudView(
  * Fonts ([HUD_FONTS]) ship with the app, so the HUD looks the same on every system:
  *  - text in Inter;
  *  - distances and calls in wide Roboto Flex SemiBold;
- *  - the waiting message in Reddit Sans Bold, with Inter Bold for missing glyphs.
+ *  - the waiting message in Reddit Sans Bold, with Inter Bold for missing glyphs;
+ *  - Chinese, Japanese and Korean letters in the system's fonts ([HudFonts]).
  * Symbols the fonts lack (play, pause) are drawn as vectors.
  *
  * The maneuver is the MHI2Q project's animated renderer ([ManeuverView]) where its library runs, else a vector arrow.
@@ -53,8 +54,7 @@ class HudPainter(
     internal var vg = 0L
         private set
     private var fonts = false
-    // NanoVG reads the font files from these buffers for as long as the context lives.
-    private val fontData = mutableListOf<ByteBuffer>()
+    private val fontFiles = HudFonts(Platforms.current.shell.eastAsianFonts(), log)
     internal var cover = -1
     internal var coverId: Int? = null
     // The song keeps its cover while the iPhone sends a new one, as when playback starts.
@@ -74,16 +74,8 @@ class HudPainter(
     override fun open() {
         vg = nvgCreate(NVG_ANTIALIAS or NVG_STENCIL_STROKES)
         check(vg != 0L) { "cannot create the HUD's NanoVG context" }
-        fun font(name: String, file: String): Boolean {
-            val bytes = HudPainter::class.java.getResourceAsStream("/fonts/$file")?.use { it.readBytes() } ?: return false
-            val buffer = ByteBuffer.allocateDirect(bytes.size).put(bytes).flip()
-            fontData += buffer
-            return nvgCreateFontMem(vg, name, buffer, false) >= 0
-        }
-        fonts = HUD_FONTS.all { font(it.name, it.file) }
-        if (fonts) {
-            HUD_FONTS.forEach { face -> face.fallback?.let { nvgAddFallbackFont(vg, face.name, it) } }
-        } else log("HUD: the fonts are missing from the app; the HUD draws no text")
+        fonts = fontFiles.open(vg)
+        if (!fonts) log("HUD: the fonts are missing from the app; the HUD draws no text")
         HudPainter::class.java.getResourceAsStream("/icons/music-note.png")?.use { it.readBytes() }
             ?.let(::coverPixels)?.let { pixels ->
                 emptyCoverNote = nvgCreateImageRGBA(vg, pixels.width, pixels.height, NVG_IMAGE_GENERATE_MIPMAPS, pixels.rgba)
@@ -98,7 +90,7 @@ class HudPainter(
         emptyCoverNote = -1
         if (vg != 0L) nvgDelete(vg)
         vg = 0L
-        fontData.clear()
+        fontFiles.close()
     }
 
     override fun paint(width: Int, height: Int) {

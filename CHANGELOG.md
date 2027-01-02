@@ -13,6 +13,10 @@ New features and fixed bugs in ChairPlay.
 
 - The Input page opens and edits any profile while another app holds one.
 
+### Fixed
+
+- The HUD shows Chinese, Japanese, and Korean song titles, streets, and callers. Before, it drew an empty box for each letter.
+
 ## 1.2.8 - 2026-12-30
 
 ### Changed

@@ -7,6 +7,7 @@ This update lets other apps open a route on CarPlay and add a screen of their ow
 - **Another app can open a route on CarPlay.** It sends the destination's latitude and longitude, and the iPhone's navigation app shows the routes to it.
 - **Another app can add a screen of its own to the car's display.** The **Car screen** input then goes round CarPlay, that screen, and the car's own. The **Brightness up** and **Brightness down** inputs change what shows now.
 - **The Input page edits any profile at any time.** Before, it was held to one profile while another app used it.
+- **The HUD shows Chinese, Japanese, and Korean text.** Song titles, streets, and callers in these languages came out as empty boxes before.
 
 For developers, `POST directions` and the car's screens are described in [INTEGRATIONS.md](https://github.com/NumberOneBot/ChairPlay/blob/v1.2.9/docs/INTEGRATIONS.md).
 
