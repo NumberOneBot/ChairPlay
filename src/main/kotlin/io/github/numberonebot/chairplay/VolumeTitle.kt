@@ -12,7 +12,7 @@ internal class VolumeTitle(
     @Synchronized
     fun show(level: Int, muted: Boolean) {
         until = clock() + 2_000_000_000L
-        display(if (muted) "🔇 Muted" else "${when { level == 0 -> "🔇"; level <= 33 -> "🔈"; level <= 66 -> "🔉"; else -> "🔊" }} $level%")
+        display(if (muted) "Muted" else "Volume: $level%")
     }
 
     /** Seconds until another window-loop pass is needed; null when there is no feedback left. */
