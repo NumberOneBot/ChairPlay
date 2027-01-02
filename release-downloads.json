@@ -527,7 +527,7 @@
     },
     "987962380": {
       "digest": "sha256:a8729e9710a4119e057b7aedee961f092c13814dc818df6e8cc0aa02c72eb35a",
-      "download_count": 37,
+      "download_count": 41,
       "name": "ChairPlay-1.2.9-setup.exe",
       "size": 72894810,
       "tag": "v1.2.9"
@@ -541,7 +541,7 @@
     },
     "987962384": {
       "digest": "sha256:ea99f1e6a0fff6726a1e59d338b45a1fdfc689b5bc89045d3d0abd90fe9a4e8c",
-      "download_count": 23,
+      "download_count": 24,
       "name": "ChairPlay-1.2.9-portable.zip",
       "size": 88342647,
       "tag": "v1.2.9"
@@ -3203,9 +3203,14 @@
       1798907254,
       2930,
       1826
+    ],
+    [
+      1798910824,
+      2934,
+      1827
     ]
   ],
-  "installer": 2930,
-  "portable": 1826,
-  "total": 4756
+  "installer": 2934,
+  "portable": 1827,
+  "total": 4761
 }
