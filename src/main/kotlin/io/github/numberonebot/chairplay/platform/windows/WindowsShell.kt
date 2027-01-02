@@ -55,10 +55,14 @@ internal class WindowsShell : DesktopShell {
         ) == 0
     }.getOrNull()
 
-    /** Microsoft YaHei has the Chinese and Japanese letters, Malgun Gothic the Korean ones; both come with Windows 10 and 11. */
-    override fun eastAsianFonts(): List<SystemFont> {
+    /**
+     * Fonts that come with Windows 10 and 11.
+     *
+     * Microsoft YaHei has the Chinese and Japanese letters, Malgun Gothic the Korean ones, Segoe UI the Hebrew and Arabic ones.
+     */
+    override fun fallbackFonts(): List<SystemFont> {
         val folder = Path.of(System.getenv("SystemRoot") ?: "C:/Windows", "Fonts")
-        return listOf("msyh.ttc" to "msyhbd.ttc", "malgun.ttf" to "malgunbd.ttf")
+        return listOf("msyh.ttc" to "msyhbd.ttc", "malgun.ttf" to "malgunbd.ttf", "segoeui.ttf" to "segoeuib.ttf")
             .map { (regular, bold) -> SystemFont(folder.resolve(regular), folder.resolve(bold)) }
             .filter { Files.exists(it.regular) && Files.exists(it.bold) }
     }

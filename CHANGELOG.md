@@ -15,7 +15,7 @@ New features and fixed bugs in ChairPlay.
 
 ### Fixed
 
-- The HUD shows Chinese, Japanese, and Korean song titles, streets, and callers. Before, it drew an empty box for each letter.
+- The HUD shows song titles, streets, and callers in Chinese, Japanese, Korean, Arabic, and Hebrew. Before, it drew an empty box for each letter.
 
 ## 1.2.8 - 2026-12-30
 

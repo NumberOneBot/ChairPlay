@@ -16,12 +16,12 @@ import org.lwjgl.opengl.GL11.*
 class HudScriptsTest {
     // A letter no font has is drawn as the same empty box whatever it is, so two such letters draw alike.
     @Test
-    fun `Chinese, Japanese and Korean letters are drawn by every face of the HUD`() {
+    fun `letters the app's fonts lack are drawn by every face of the HUD`() {
         val fonts = Path.of(System.getenv("SystemRoot") ?: "C:/Windows", "Fonts")
-        assumeTrue("no such fonts on this system", listOf("msyh.ttc", "malgun.ttf").all { Files.exists(fonts.resolve(it)) })
+        assumeTrue("no such fonts on this system", listOf("msyh.ttc", "malgun.ttf", "segoeui.ttf").all { Files.exists(fonts.resolve(it)) })
         withHudPainter { painter ->
             for (face in listOf(REGULAR, BOLD, WIDE, STATUS)) {
-                for ((one, other) in listOf("音" to "路", "あ" to "ぬ", "가" to "힣")) {
+                for ((one, other) in listOf("音" to "路", "あ" to "ぬ", "가" to "힣", "\u05D0" to "\u05E9", "\u0628" to "\u0645")) {
                     assertFalse("$face draws $one and $other alike", drawn(painter, one, face).contentEquals(drawn(painter, other, face)))
                 }
             }

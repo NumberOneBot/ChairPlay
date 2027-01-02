@@ -19,8 +19,8 @@ internal interface DesktopShell {
     /** Whether the system's apps use the dark theme, or null if it cannot be read. */
     fun appsDark(): Boolean?
 
-    /** The system's fonts with Chinese, Japanese and Korean letters, in the order to look a letter up. */
-    fun eastAsianFonts(): List<SystemFont> = emptyList()
+    /** The system's fonts for the letters the app's own lack, in the order to look a letter up. */
+    fun fallbackFonts(): List<SystemFont> = emptyList()
 
     /** The app folder, where the settings, keys and pairings live. */
     fun dataDirectory(): Path

@@ -36,7 +36,7 @@ class HudView(
  *  - text in Inter;
  *  - distances and calls in wide Roboto Flex SemiBold;
  *  - the waiting message in Reddit Sans Bold, with Inter Bold for missing glyphs;
- *  - Chinese, Japanese and Korean letters in the system's fonts ([HudFonts]).
+ *  - Chinese, Japanese, Korean, Hebrew and Arabic letters in the system's fonts ([HudFonts]).
  * Symbols the fonts lack (play, pause) are drawn as vectors.
  *
  * The maneuver is the MHI2Q project's animated renderer ([ManeuverView]) where its library runs, else a vector arrow.
@@ -54,7 +54,7 @@ class HudPainter(
     internal var vg = 0L
         private set
     private var fonts = false
-    private val fontFiles = HudFonts(Platforms.current.shell.eastAsianFonts(), log)
+    private val fontFiles = HudFonts(Platforms.current.shell.fallbackFonts(), log)
     internal var cover = -1
     internal var coverId: Int? = null
     // The song keeps its cover while the iPhone sends a new one, as when playback starts.
@@ -198,7 +198,7 @@ class HudPainter(
         nvgFontSize(vg, size)
         nvgTextAlign(vg, align or NVG_ALIGN_MIDDLE)
         nvgFillColor(vg, rgba(rgb))
-        nvgText(vg, x, y, text)
+        nvgText(vg, x, y, drawnOrder(text))
         return bounds(text, size, font)
     }
 
@@ -213,7 +213,7 @@ class HudPainter(
         nvgResetTransform(vg)
         nvgFontFace(vg, font)
         nvgFontSize(vg, size)
-        val width = nvgTextBounds(vg, 0f, 0f, text, null as java.nio.FloatBuffer?)
+        val width = nvgTextBounds(vg, 0f, 0f, drawnOrder(text), null as java.nio.FloatBuffer?)
         nvgRestore(vg)
         return width
     }

@@ -10,7 +10,7 @@ import org.lwjgl.nanovg.NanoVG.nvgCreateFontMem
 /**
  * Gives a NanoVG context the HUD's faces ([HUD_FONTS]) and, for the letters they lack, the [system]'s fonts.
  *
- * The app's fonts have no Chinese, Japanese or Korean letters, and fonts that do are too large to ship.
+ * The app's fonts have no Chinese, Japanese, Korean, Hebrew or Arabic letters, and fonts that do are too large to ship.
  */
 internal class HudFonts(private val system: List<SystemFont>, private val log: (String) -> Unit) {
     // NanoVG reads the font files from these buffers for as long as the context lives.
@@ -40,7 +40,7 @@ internal class HudFonts(private val system: List<SystemFont>, private val log: (
 
     fun close() = data.clear()
 
-    /** [file] in memory as the system pages it in: these fonts are 13 to 20 MB, and few of their letters are drawn. */
+    /** [file] in memory as the system pages it in: these fonts are up to 20 MB, and few of their letters are drawn. */
     private fun mapped(file: Path): ByteBuffer =
         FileChannel.open(file).use { it.map(FileChannel.MapMode.READ_ONLY, 0, it.size()) }
 }
